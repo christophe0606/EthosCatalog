@@ -28,6 +28,8 @@ int microphone_start(void);
 // Configure mono capture before the first read. Supports 16/48 kHz, up to 512 samples.
 int microphone_start_configured(uint32_t sample_rate, uint32_t block_samples);
 int microphone_read(int16_t *block, bool *discontinuity);
+// Stop after the capture owner has stopped reading.
+void microphone_stop(void);
 extern volatile uint32_t microphone_drops, microphone_overflows;
 // Initialize before starting audio. Only the LCD thread calls present/touch.
 int lcd_init(uint16_t *initial_frame);

@@ -64,6 +64,7 @@ project:
         - file: generated/app_params.c
     - group: Project-specific CMSIS Stream nodes
       files:
+        - file: nodes_impl/MicrophoneSource.hpp
         - file: nodes_impl/EthosGain.hpp
         - file: nodes_impl/SendToLCD.hpp
         - file: nodes_impl/LCD.hpp

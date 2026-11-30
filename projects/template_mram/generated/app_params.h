@@ -18,11 +18,10 @@ typedef struct {
 } RFFTMagnitudeParams;
 
 typedef struct {
-    HardwareParams hw_;
+    int32_t sample_rate;
 } MicrophoneSourceParams;
 
 typedef struct {
-    HardwareParams hw_;
     int32_t sample_rate;
     int32_t block_samples;
     int32_t fps;

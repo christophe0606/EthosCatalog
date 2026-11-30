@@ -2,11 +2,11 @@
 #pragma once
 #include "../../../common/nodes_impl/c/FFT.hpp"
 #include "../../../common/nodes_impl/c/HannWindow.hpp"
-#include "../../../common/nodes_impl/c/MicrophoneSource.hpp"
 #include "../../../common/nodes_impl/c/PCMToFloat.hpp"
 #include "../../../common/nodes_impl/c/RFFTMagnitude.hpp"
 #include "../../../common/nodes_impl/c/RemoveDC.hpp"
 #include "../../../common/nodes_impl/c/SlidingBuffer.hpp"
 #include "../nodes_impl/EthosGain.hpp"
 #include "../nodes_impl/LCD.hpp"
+#include "../nodes_impl/MicrophoneSource.hpp"
 #include "../nodes_impl/SendToLCD.hpp"

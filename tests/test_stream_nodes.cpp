@@ -44,9 +44,10 @@ extern "C" int embedded_gain_forward(void*, float* in, float* out, size_t count)
     return 0;
 }
 static int starts, presents, renders, touches, releases;
+static unsigned capture_samples = MIC_BLOCK_SAMPLES;
 static int mic_start() { ++starts; return 0; }
 static int mic_read(int16_t* pcm) {
-    for (unsigned i=0;i<MIC_BLOCK_SAMPLES;++i,++captured)
+    for (unsigned i=0;i<capture_samples;++i,++captured)
         pcm[i] = ramp ? int16_t(captured) : int16_t(16384.0*std::sin(6.283185307179586*43*captured/SPECTRUM_FFT_SIZE));
     ++reads; return 0;
 }
@@ -59,6 +60,27 @@ static void render(uint16_t*,const float* magnitudes,bool) {
     std::copy_n(magnitudes,SPECTRUM_BINS,rendered_magnitude);
     ++renders;
 }
+#ifdef TEST_TEMPLATE_MRAM
+StreamStats stream_stats;
+extern "C" int hardware_microphone_start(uint32_t rate, uint32_t samples) {
+    assert(rate == MIC_SAMPLE_RATE);
+    capture_samples = samples;
+    return mic_start();
+}
+extern "C" int microphone_read(int16_t* pcm, bool* discontinuity) {
+    *discontinuity = false;
+    return mic_read(pcm);
+}
+extern "C" int hardware_lcd_start(uint16_t* frame) { assert(frame); return 0; }
+extern "C" int lcd_touch(unsigned* x, unsigned* y, bool* contact) { return touch(x, y, contact); }
+extern "C" int lcd_present(uint16_t* frame) { return present(frame); }
+extern "C" bool spectrum_touch(unsigned x, unsigned y, bool press) { return ui_touch(x, y, press); }
+extern "C" void spectrum_touch_release() { release(); }
+extern "C" void spectrum_ui_reset() {}
+extern "C" void spectrum_render(uint16_t* frame, const float* magnitudes, bool log) {
+    if (magnitudes) render(frame, magnitudes, log);
+}
+#endif
 template<int N> static void test_fft_size() {
     float input[N], packed_storage[N+2]{}, bins_storage[N/2+3]{};
     float* packed=packed_storage+1;
@@ -126,23 +148,32 @@ int main() {
     test_sliding_overlap<8,8>(); test_sliding_overlap<1,1>();
     test_fft_size<32>(); test_fft_size<64>(); test_fft_size<128>(); test_fft_size<256>();
     test_fft_size<512>(); test_fft_size<1024>(); test_fft_size<2048>(); test_fft_size<4096>();
-    StreamStats stats{};
     HardwareParams hw{};
+#ifdef TEST_TEMPLATE_MRAM
+    auto& stats = stream_stats;
+    const MicrophoneSourceParams mic_params{MIC_SAMPLE_RATE};
+#else
+    StreamStats stats{};
     hw.stats=&stats; hw.microphone_start=mic_start; hw.microphone_read=mic_read;
     hw.microphone_block_samples=MIC_BLOCK_SAMPLES;
-    // A source firing may end inside a hardware block or span two blocks.
-    // Values must remain in order across both boundaries.
+    const MicrophoneSourceParams mic_params{hw};
+#endif
+    // Verify sample order when the source produces 300 samples per firing.
     {
         int16_t data[300]{};
         FIFO<int16_t,300,1,0> fifo(data);
-        MicrophoneSource<int16_t,300> source(fifo,MicrophoneSourceParams{hw});
+        MicrophoneSource<int16_t,300> source(fifo,mic_params);
         assert(source.init()==CG_SUCCESS);
         ramp=true;
         for (unsigned n=0;n<6;++n) {
             assert(source.run()==CG_SUCCESS);
             for (unsigned i=0;i<300;++i) assert(data[i]==int16_t(n*300+i));
         }
+#ifdef TEST_TEMPLATE_MRAM
+        assert(reads==6 && starts==1);
+#else
         assert(reads==4 && starts==1);
+#endif
     }
     ramp=false; captured=reads=starts=0; stats={};
     int16_t pcm_data[MIC_BLOCK_SAMPLES]{};
@@ -156,7 +187,7 @@ int main() {
     FIFO<float,SPECTRUM_FFT_SIZE,1,0> sliding_fifo(history), dc_fifo(dc_data), window_fifo(window_data), fft_fifo(packed);
     FIFO<float,SPECTRUM_BINS,1,0> bin_fifo(bins);
     hw.module=&hw; hw.inference_input=inference; hw.inference_samples=MIC_BLOCK_SAMPLES;
-    MicrophoneSource<int16_t,MIC_BLOCK_SAMPLES> mic(pcm,MicrophoneSourceParams{hw});
+    MicrophoneSource<int16_t,MIC_BLOCK_SAMPLES> mic(pcm,mic_params);
     PCMToFloat<int16_t,256,float,256> convert(pcm,audio);
     EthosGain<float,MIC_BLOCK_SAMPLES,float,MIC_BLOCK_SAMPLES> gain(audio,gain_fifo,EthosGainParams{hw});
     SlidingBuffer<float,MIC_BLOCK_SAMPLES,float,SPECTRUM_FFT_SIZE> sliding(gain_fifo,sliding_fifo);
@@ -201,10 +232,16 @@ int main() {
     float spectrum[SPECTRUM_BINS]{};
     FIFO<float,SPECTRUM_BINS,1,0> spectrum_fifo(spectrum);
     Queue queue;
+#ifdef TEST_TEMPLATE_MRAM
+    SendToLCD<float,SPECTRUM_BINS> send(spectrum_fifo,&queue,SendToLCDParams{48000,512,20});
+#else
     SendToLCD<float,SPECTRUM_BINS> send(spectrum_fifo,&queue,SendToLCDParams{hw,48000,512,20});
+#endif
     uint16_t frames[2]{};
     hw.framebuffers[0]=frames; hw.framebuffers[1]=frames+1;
+#ifndef TEST_TEMPLATE_MRAM
     hw.lcd_touch=touch; hw.lcd_present=present; hw.ui_touch=ui_touch; hw.ui_release=release; hw.ui_render=render;
+#endif
     LCD lcd(LCDParams{hw,2048,48000,20});
     assert(send.init()==CG_SUCCESS && lcd.init()==CG_SUCCESS);
     send.subscribe(0,lcd,0);
@@ -238,5 +275,5 @@ int main() {
     assert(other_lcd.processEvent(0,std::move(other_event))==CG_SUCCESS);
     assert(rendered_magnitude[10]==0 && rendered_magnitude[20]==7.0f);
     assert(other_lcd.peak_hz()==468 && lcd.peak_hz()==234);
-    std::cout << "Stream nodes: PASS (sample reblocking, mixed rates, overlap-only storage, zero-padded frames, Ethos boundary, FFT amplitude, immutable spectra, bounded slots, LCD events)\n";
+    std::cout << "Stream nodes: PASS (capture order, mixed rates, overlap-only storage, zero-padded frames, Ethos boundary, FFT amplitude, immutable spectra, bounded slots, LCD events)\n";
 }

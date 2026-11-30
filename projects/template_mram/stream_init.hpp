@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
 #pragma once
 #include "hardware_params.h"
-int stream_configure_and_start(const HardwareParams *hardware);
+// Run the graph on the CMSIS Stream threads until it stops or reports an error.
+int stream_run_app(const HardwareParams& hardware);

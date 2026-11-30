@@ -85,6 +85,20 @@ int microphone_start_configured(uint32_t sample_rate, uint32_t block_samples)
 }
 
 
+void microphone_stop(void)
+{
+    audio_armed = false;
+    if (owner) {
+        Driver_PDM.PowerControl(ARM_POWER_OFF);
+        Driver_PDM.Uninitialize();
+        owner = NULL;
+    }
+    audio_produced = audio_consumed = 0;
+    capture_sequence = last_sequence = 0;
+    audio_restart = false;
+    audio_error = 0;
+}
+
 int microphone_read(int16_t *block, bool *discontinuity)
 {
     *discontinuity = false;

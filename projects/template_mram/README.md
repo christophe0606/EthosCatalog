@@ -23,10 +23,16 @@ audio for the gain and FFT stages. If stereo capture is enabled later, represent
 each left/right pair as one stereo sample and add an explicit stereo-to-mono
 node before the mono processing chain.
 
-`app.py` describes the CMSIS Stream graph. `hardware_params.cpp` owns the
-persistent model pools, NPU-visible input and LCD buffers. `app_main.cpp` checks a
-signed ramp against the expected gain and requires actual Ethos PMU activity
-before starting capture. `gain_test_passed == 1` records that check.
+`app.py` describes the CMSIS Stream graph and generates its settings.
+`hardware_params.cpp` owns the model pools, NPU-visible input, LCD buffers and
+peripheral lifecycle. The microphone and LCD nodes call the board drivers
+directly to capture, read touch and present frames. `app_main.cpp` checks a
+signed ramp against the expected gain and requires Ethos PMU activity before
+starting the graph. `gain_test_passed == 1` records that check.
+
+`stream_init.cpp` uses the CMSIS Stream runtime to allocate memory, start the
+graph threads, and join them on graph stop or error. The application thread
+releases the graph and stops microphone capture after both threads exit.
 
 - Stream dataflow: CMSIS `osPriorityRealtime`, 32 KiB stack, blocking microphone input.
 - Stream events: CMSIS `osPriorityHigh`, 8 KiB stack, nominal 20 fps LCD updates.

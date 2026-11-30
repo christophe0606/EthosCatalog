@@ -421,7 +421,7 @@ This generally requires customizations because:
 * It initializes the stream_execution_context_t that contain pointer to the scheduler API and this API may change between different project
 * It needs to cast some function pointers to match the expected types in the stream_execution_context_t structure and this is project dependent
 
-To summarize, the main issue is that some API of the generated scheduler and soem datatype are project specific. So the initialization code cannot be generic because it must works with different type because the API is strongly typed.
+To summarize, the main issue is that some API of the generated scheduler and some datatype are project specific. So the initialization code cannot be generic because it must works with different type because the API is strongly typed.
 
 If the API of CMSIS Stream had been based on void and void*, the file could have been genereic.
 

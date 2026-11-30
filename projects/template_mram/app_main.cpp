@@ -11,8 +11,10 @@
 #include "main.h"
 #include "se_services_port.h"
 #include "stream_init.hpp"
+#include "stream_types.h"
 
 extern "C" {
+StreamStats stream_stats;
 volatile int32_t pipeline_error;
 volatile uint32_t gain_test_passed;
 uint64_t gain_benchmark_cycles[10];
@@ -96,7 +98,8 @@ extern "C" int app_main(void)
         network_input = hardware.inference_input;
         error = gain_self_test();
     }
-    if (!error) error = stream_configure_and_start(&hardware);
+    if (!error) error = stream_run_app(hardware);
+    hardware_params_uninit(&hardware);
     if (error) { stream_stats.error = error; pipeline_error = error; }
     return error;
 }
