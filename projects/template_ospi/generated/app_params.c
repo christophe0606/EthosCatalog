@@ -8,10 +8,9 @@ AppParams appParams = {
         .amplitude_scale = 0.001953125f,
     },
     .microphone = {
-        .hw_ = {0},
+        .sample_rate = 48000,
     },
     .send = {
-        .hw_ = {0},
         .sample_rate = 48000,
         .block_samples = 512,
         .fps = 20,
@@ -27,7 +26,5 @@ void app_params_set_hardware(const HardwareParams *params)
 {
     if (!params) return;
     appParams.gain.hw_ = *params;
-    appParams.microphone.hw_ = *params;
-    appParams.send.hw_ = *params;
     appParams.lcd.hw_ = *params;
 }

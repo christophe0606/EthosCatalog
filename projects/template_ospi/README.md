@@ -15,12 +15,16 @@ Audio uses CMSIS Realtime priority with a 32 KiB stack; the LCD event thread
 uses High priority with an 8 KiB stack and nominal 20 fps updates. The nine-step
 schedule shares two aligned FIFO buffers totaling 16,384 bytes.
 
-`nodes/` and `nodes_impl/` contain this project's own copies of EthosGain,
-SendToLCD, LCD and the ExecuTorch gain adapter. They are independent of MRAM's
-application nodes. `spectrum_ui.c` owns the drawing, animation and touch policy;
-LCD retains its magnitudes and peak frequency. `hardware_params.cpp` initializes
-the model, pools, framebuffers and injected driver/UI callbacks. RTE shims use
-the shared runtime configuration and the project's `stream_init.cpp`.
+`nodes/` and `nodes_impl/` contain this project's microphone, EthosGain,
+SendToLCD and LCD nodes and the ExecuTorch gain adapter. `hardware_params.cpp`
+owns the model pools, NPU-visible input, LCD buffers and peripheral lifecycle.
+The microphone and LCD nodes call the board drivers directly to capture, read
+touch and present frames. `spectrum_ui.c` provides the spectrum drawing and touch
+functions, and the LCD node retains its magnitudes and peak frequency.
+
+`stream_init.cpp` uses the CMSIS Stream runtime to allocate memory, start the
+graph threads, and join them on graph stop or error. The application thread
+releases the graph and stops microphone capture after both threads exit.
 
 The model is the same signed elementwise `x * 2.0` demonstration as MRAM, with
 int16 activations and multiply constant, no convolution, and float boundaries.

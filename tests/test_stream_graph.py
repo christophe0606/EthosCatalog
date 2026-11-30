@@ -55,7 +55,7 @@ class OSPIStreamGraph(StreamGraph):
     app = ospi_app
 
     def test_application_nodes_are_owned_by_ospi(self):
-        for name in ('EthosGain', 'SendToLCD', 'LCD'):
+        for name in ('MicrophoneSource', 'EthosGain', 'SendToLCD', 'LCD'):
             node = getattr(self.app, name)
             self.assertIsNot(node, getattr(app, name))
             self.assertTrue(node.__module__.startswith('projects.template_ospi.nodes.'))

@@ -60,7 +60,6 @@ static void render(uint16_t*,const float* magnitudes,bool) {
     std::copy_n(magnitudes,SPECTRUM_BINS,rendered_magnitude);
     ++renders;
 }
-#ifdef TEST_TEMPLATE_MRAM
 StreamStats stream_stats;
 extern "C" int hardware_microphone_start(uint32_t rate, uint32_t samples) {
     assert(rate == MIC_SAMPLE_RATE);
@@ -80,7 +79,6 @@ extern "C" void spectrum_ui_reset() {}
 extern "C" void spectrum_render(uint16_t* frame, const float* magnitudes, bool log) {
     if (magnitudes) render(frame, magnitudes, log);
 }
-#endif
 template<int N> static void test_fft_size() {
     float input[N], packed_storage[N+2]{}, bins_storage[N/2+3]{};
     float* packed=packed_storage+1;
@@ -149,15 +147,8 @@ int main() {
     test_fft_size<32>(); test_fft_size<64>(); test_fft_size<128>(); test_fft_size<256>();
     test_fft_size<512>(); test_fft_size<1024>(); test_fft_size<2048>(); test_fft_size<4096>();
     HardwareParams hw{};
-#ifdef TEST_TEMPLATE_MRAM
     auto& stats = stream_stats;
     const MicrophoneSourceParams mic_params{MIC_SAMPLE_RATE};
-#else
-    StreamStats stats{};
-    hw.stats=&stats; hw.microphone_start=mic_start; hw.microphone_read=mic_read;
-    hw.microphone_block_samples=MIC_BLOCK_SAMPLES;
-    const MicrophoneSourceParams mic_params{hw};
-#endif
     // Verify sample order when the source produces 300 samples per firing.
     {
         int16_t data[300]{};
@@ -169,11 +160,7 @@ int main() {
             assert(source.run()==CG_SUCCESS);
             for (unsigned i=0;i<300;++i) assert(data[i]==int16_t(n*300+i));
         }
-#ifdef TEST_TEMPLATE_MRAM
         assert(reads==6 && starts==1);
-#else
-        assert(reads==4 && starts==1);
-#endif
     }
     ramp=false; captured=reads=starts=0; stats={};
     int16_t pcm_data[MIC_BLOCK_SAMPLES]{};
@@ -232,16 +219,9 @@ int main() {
     float spectrum[SPECTRUM_BINS]{};
     FIFO<float,SPECTRUM_BINS,1,0> spectrum_fifo(spectrum);
     Queue queue;
-#ifdef TEST_TEMPLATE_MRAM
     SendToLCD<float,SPECTRUM_BINS> send(spectrum_fifo,&queue,SendToLCDParams{48000,512,20});
-#else
-    SendToLCD<float,SPECTRUM_BINS> send(spectrum_fifo,&queue,SendToLCDParams{hw,48000,512,20});
-#endif
     uint16_t frames[2]{};
     hw.framebuffers[0]=frames; hw.framebuffers[1]=frames+1;
-#ifndef TEST_TEMPLATE_MRAM
-    hw.lcd_touch=touch; hw.lcd_present=present; hw.ui_touch=ui_touch; hw.ui_release=release; hw.ui_render=render;
-#endif
     LCD lcd(LCDParams{hw,2048,48000,20});
     assert(send.init()==CG_SUCCESS && lcd.init()==CG_SUCCESS);
     send.subscribe(0,lcd,0);

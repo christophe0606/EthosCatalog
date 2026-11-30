@@ -80,6 +80,7 @@ project:
     - group: Project-specific CMSIS Stream nodes
       for-context: [.Debug, .Release]
       files:
+        - file: nodes_impl/MicrophoneSource.hpp
         - file: nodes_impl/EthosGain.hpp
         - file: nodes_impl/SendToLCD.hpp
         - file: nodes_impl/LCD.hpp

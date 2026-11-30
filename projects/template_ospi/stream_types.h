@@ -11,3 +11,11 @@ typedef struct {
     // Diagnostic timestamp of the latest source firing, outside the dataflow.
     volatile uint32_t audio_started;
 } StreamStats;
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+extern StreamStats stream_stats;
+#ifdef __cplusplus
+}
+#endif

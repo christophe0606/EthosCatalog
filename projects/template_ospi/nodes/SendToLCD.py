@@ -8,7 +8,6 @@ class SendToLCD(ProjectNode, GenericSink):
     block_samples is the audio hop represented by a spectrum, not the bin count.
     """
     folder = "../nodes_impl"
-    needsHardware = True
     def __init__(self, name, bins, sample_rate, block_samples, fps=20):
         GenericSink.__init__(self, name, identified=False, selectors=["spectrum"])
         self.addInput("i", CType(F32), sample_count(bins))
