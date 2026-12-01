@@ -1,0 +1,12 @@
+sdsio:
+  interface:
+    usb:
+  streams:
+    - name: Span_In
+    - name: Span_Out
+  flag-info:
+    - 0: large output
+  play:
+    - step: reconstruct
+      labels: [0]
+      clearflags: 0x01

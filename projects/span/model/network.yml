@@ -1,0 +1,51 @@
+network:
+  name: SPAN x3 tile21 staged
+  model: model/model.py
+  quantize: model/staged_quantize.py
+  quantization:
+    type: post_training_quantization
+    quantization: partial
+    error:
+      max_absolute_float_error: 0.040205180644989014
+      minimum_vs_float_rgb_psnr_db: 47.89374741544389
+      scope: 15 held-out 21-pixel tiles before Vela, compared with the full pretrained
+        tile model
+  methods:
+    stem:
+      graph: model/exports/span_x3_tile21_staged_8_attention_safe_esa_stem.pt2
+      safetensors: model/exports/span_x3_tile21_staged_8_attention_safe_esa_stem.safetensors
+    sptb_0:
+      graph: model/exports/span_x3_tile21_staged_8_attention_safe_esa_sptb_0.pt2
+      safetensors: model/exports/span_x3_tile21_staged_8_attention_safe_esa_sptb_0.safetensors
+    sptb_1:
+      graph: model/exports/span_x3_tile21_staged_8_attention_safe_esa_sptb_1.pt2
+      safetensors: model/exports/span_x3_tile21_staged_8_attention_safe_esa_sptb_1.safetensors
+    sptb_2:
+      graph: model/exports/span_x3_tile21_staged_8_attention_safe_esa_sptb_2.pt2
+      safetensors: model/exports/span_x3_tile21_staged_8_attention_safe_esa_sptb_2.safetensors
+    sptb_3:
+      graph: model/exports/span_x3_tile21_staged_8_attention_safe_esa_sptb_3.pt2
+      safetensors: model/exports/span_x3_tile21_staged_8_attention_safe_esa_sptb_3.safetensors
+    sptb_4:
+      graph: model/exports/span_x3_tile21_staged_8_attention_safe_esa_sptb_4.pt2
+      safetensors: model/exports/span_x3_tile21_staged_8_attention_safe_esa_sptb_4.safetensors
+    sptb_5:
+      graph: model/exports/span_x3_tile21_staged_8_attention_safe_esa_sptb_5.pt2
+      safetensors: model/exports/span_x3_tile21_staged_8_attention_safe_esa_sptb_5.safetensors
+    tail:
+      graph: model/exports/span_x3_tile21_staged_8_attention_safe_esa_tail.pt2
+      safetensors: model/exports/span_x3_tile21_staged_8_attention_safe_esa_tail.safetensors
+  flash_ospi: true
+  ospi:
+    address: 3221225472
+    size: 33554432
+    pname: M55_HP
+  vela:
+    ini: ../../.cmsis/ensemble_vela.ini
+    system_config: Ethos_U85_SRAM_OSPI
+    memory_mode: Shared_Sram
+  extract_delegate_segments: true
+  assets:
+    sr2:
+      file: model/exports/sr2.pte
+      address: 3226468352

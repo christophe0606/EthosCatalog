@@ -44,7 +44,8 @@ int gain_forward(EmbeddedModule *module, float *input, float *output,
 }
 EmbeddedModule *initialize_runtime(const unsigned char *pte, size_t pte_size,
                                   uint8_t *method_pool, uint32_t method_size,
-                                  uint8_t *temp_pool, uint32_t temp_size)
+                                  uint8_t *temp_pool, uint32_t temp_size,
+                                  std::unique_ptr<DataLoader> data_loader)
 {
     static bool initialized;
     alignas(EmbeddedModule) static unsigned char storage[sizeof(EmbeddedModule)];
@@ -53,8 +54,11 @@ EmbeddedModule *initialize_runtime(const unsigned char *pte, size_t pte_size,
     auto method = std::make_unique<PeakAllocator>(method_size, method_pool);
     auto temp = std::make_unique<PeakAllocator>(temp_size, temp_pool);
     method_usage = method.get(); temp_usage = temp.get();
+    if (!data_loader) {
+        data_loader = std::make_unique<executorch::extension::BufferDataLoader>(pte, pte_size);
+    }
     auto *module = new (storage) EmbeddedModule(pte, pte_size,
-        std::make_unique<executorch::extension::BufferDataLoader>(pte, pte_size),
+        std::move(data_loader),
         std::move(method), std::move(temp));
     initialized = true;
     // Intentionally no destructor: the runtime and its allocators live until reset.

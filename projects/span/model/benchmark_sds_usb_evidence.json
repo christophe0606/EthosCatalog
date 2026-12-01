@@ -1,0 +1,63 @@
+{
+  "recorded_at": "2026-12-01T12:11:41Z",
+  "board": "Alif DevKit-E8",
+  "target": "DevKit-E8@SPAN_Demo",
+  "build_job": "b-32",
+  "load_job": "d-34",
+  "sds_server_version": "3.1.0",
+  "sds_server_exit_code": 0,
+  "scale": 3,
+  "board_counters": {
+    "crc32": 449755421,
+    "startup_state": 5,
+    "startup_tile_ticks": 17764,
+    "program_bytes": 699440,
+    "timer_hz": 1000,
+    "input_edge": 107,
+    "output_edge": 321,
+    "session_ticks": 642068,
+    "received_frames": 1,
+    "reconstructed_frames": 1,
+    "displayed_frames": 1,
+    "recorded_frames": 1,
+    "tiles_completed": 36,
+    "last_timeslot": 0,
+    "last_tile_ticks": 17788,
+    "processing_start_tick": 25886,
+    "last_processing_ticks": 640316,
+    "last_frame_ticks": 640357,
+    "delegate_calls": 4212,
+    "overflow": 0,
+    "control_exchanges": 26448,
+    "dropped_events": 0,
+    "io_timeouts": 0,
+    "npu_cycles": 10797329773,
+    "model_error": 0,
+    "lcd_error": 0,
+    "stream_error": 0,
+    "transport_error": 0
+  },
+  "frame_seconds": 640.357,
+  "processing_seconds": 640.316,
+  "session_seconds": 642.068,
+  "frame_rate_fps": 0.0015616289038770561,
+  "input": {
+    "file": "Span_In.0.sds",
+    "bytes": 34355,
+    "sha256": "11fab928f26ab4f0881b5fd9eb0c85e3153f29fc04758ada0b186f6fa438c455"
+  },
+  "capture": {
+    "file": "Span_Out.0.p.sds",
+    "bytes": 309131,
+    "sha256": "7fdfa71ea9c4344c724650ba337d2f5b7440ea1d8be546fc98b3e46a146a6bac",
+    "fixture": "1916.10",
+    "timeslot_ms": 0,
+    "rgb_mse": 60.05991466180129,
+    "rgb_psnr_db": 30.344956500867852,
+    "exact_match": false
+  },
+  "host_reference_rgb_psnr_db": {
+    "original_full_frame": 30.434026418850912,
+    "staged_tiled_pre_vela": 30.34468841960763
+  }
+}

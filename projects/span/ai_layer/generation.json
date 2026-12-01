@@ -1,0 +1,82 @@
+{
+  "project": "projects/span/span.cproject.yml",
+  "config_sha256": "98cf70c0de7ff88ac0d057f3e1f8d056b2937afb7a10a9ee155d55fc606018aa",
+  "pte_sha256": "50af010d71bbbf4d052cb5cc4d548fce140bab8cf8a8de21c088ca9662839fc7",
+  "method_caches": {
+    "stem": {
+      "graph_sha256": "173885ced521b0eafb955e4c8ed79f0dd8cfb0e085f3a5f44e0729d891324f93",
+      "safetensors_sha256": "1728afb6a4bc6ed788ba1fb47fad831fa7c4df13a5a18f3b630f70cb7b1c6971"
+    },
+    "sptb_0": {
+      "graph_sha256": "3d6dcb01748e6bb4a4aac617d5c7296bc1757306d79715023f6efa8f5364fe61",
+      "safetensors_sha256": "8c00c26eec791f446c5847979d213775f7f53d2f2ee3a7906b39ff1eb0814008"
+    },
+    "sptb_1": {
+      "graph_sha256": "85ce9d85e1dd9d8a977809072a9ef5f706ad16f31b5ba9e482929cc51031f26f",
+      "safetensors_sha256": "c5208e18ac74dbefcd659dd9a9440fe38bf0e34a56b05140be004b9403cdeb4a"
+    },
+    "sptb_2": {
+      "graph_sha256": "44f81cbfdcd5844fbf48e5e9762fabe886e9d891608cd665ac22795d9f4771d0",
+      "safetensors_sha256": "25d629c5a0b06d1930825688781bdf08a8081b9ed80b926e45c2dc0a0e18dd56"
+    },
+    "sptb_3": {
+      "graph_sha256": "5e89edb816b40e23913653d31d769bf68f61ecb195568c2ab8e4e4d3d1ad7607",
+      "safetensors_sha256": "c6c55113a096eb29c6bf8c499112b65fd487496a20282c308bafec09d424e640"
+    },
+    "sptb_4": {
+      "graph_sha256": "5f0b8bb0bc78b928328357316b5aa8ce194e9c8015ab5020b88dee2314cfae77",
+      "safetensors_sha256": "a0ff229d136dd58629e3c4068fb32d6dd5cb7a0c5ad55d56090bf44cb5d87959"
+    },
+    "sptb_5": {
+      "graph_sha256": "aadfba4ac0adf795139eb959d1488ac87356dbc624f429399a03d6e9044c1752",
+      "safetensors_sha256": "a8fa0136181278f1bb572cba36d89e064bfd2e386f8481e6c81a2819277623a3"
+    },
+    "tail": {
+      "graph_sha256": "ba86d38ec4db897e2748255adef435a5a4f9b2b3aa61f668373bfe12ca7b728a",
+      "safetensors_sha256": "40217cd308168b8de611a17aab1805730766557934f66705ad783460a9c34975"
+    }
+  },
+  "assets": {
+    "sr2": {
+      "file": "model/exports/sr2.pte",
+      "address": 3226468352,
+      "size": 4583104,
+      "sha256": "76e906cd4b490c442ab09db634639aa802bb8ffaaffcfd67703f45e93cd7958c",
+      "crc32": 3193241100
+    }
+  },
+  "flash_ospi": true,
+  "vela": {
+    "ini": "../../.cmsis/ensemble_vela.ini",
+    "system_config": "Ethos_U85_SRAM_OSPI",
+    "memory_mode": "Shared_Sram"
+  },
+  "extract_delegate_segments": true,
+  "delegates": 117,
+  "operators": [
+    "Portable adaptive_avg_pool2d",
+    "Portable add",
+    "Portable cat",
+    "Portable clone_dim_order",
+    "Portable constant_pad_nd",
+    "Portable convolution",
+    "Portable div",
+    "Portable gelu",
+    "Portable max_pool2d_with_indices",
+    "Portable mul",
+    "Portable native_layer_norm",
+    "Portable permute_copy",
+    "Portable select_copy",
+    "Portable sigmoid",
+    "Portable slice_copy",
+    "Portable split_with_sizes_copy",
+    "Portable sub",
+    "Portable unfold_copy",
+    "Portable unsqueeze_copy",
+    "Portable upsample_bilinear2d",
+    "Portable upsample_nearest2d",
+    "Quantized dequantize",
+    "Quantized quantize"
+  ],
+  "pte_bytes": 4589184
+}

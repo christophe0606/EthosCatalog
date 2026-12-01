@@ -1,0 +1,13 @@
+// Copyright 2026 Arm Limited and/or its affiliates.
+// SPDX-License-Identifier: Apache-2.0
+#pragma once
+
+#include "../../common/stream/app_config.hpp"
+#include "SdsPictureEndpoint.hpp"
+
+// The generated free function deletes nodes. Clear their old addresses before
+// allocating a fresh graph so that partial initialization can be rolled back.
+#define CG_BEFORE_NODE_INIT nodes = {}
+
+extern SdsPictureSourceParams spanReplayParams;
+extern SdsPictureSinkParams spanRecordParams;

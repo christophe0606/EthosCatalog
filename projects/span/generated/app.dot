@@ -1,0 +1,113 @@
+
+
+
+
+
+
+digraph structs {
+    bgcolor = "white"
+    node [shape=plaintext,color="black",fontcolor="black",fontname="Times-Roman"]
+    rankdir=LR
+    edge [arrowsize="0.5",color="black",fontcolor="black",fontname="Times-Roman"]
+
+
+lcd [label=<
+<TABLE color="#8B4513" bgcolor="white" BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="4">
+  <TR>
+    <TD ALIGN="CENTER" PORT="i"><FONT COLOR="#8B4513" POINT-SIZE="14.0">lcd<BR/>(SpanDisplay)</FONT></TD>
+  </TR>
+</TABLE>>];
+
+record [label=<
+<TABLE color="#8B4513" bgcolor="white" BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="4">
+  <TR>
+    <TD ALIGN="CENTER" PORT="i"><FONT COLOR="#8B4513" POINT-SIZE="14.0">record<BR/>(SdsPictureSink)</FONT></TD>
+  </TR>
+</TABLE>>];
+
+
+replay [label=<
+<TABLE color="#8B4513" bgcolor="white" BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="4">
+  <TR>
+    <TD PORT="iev0"><FONT POINT-SIZE="12.0" COLOR="black">iev0</FONT></TD>
+    <TD ALIGN="CENTER" ROWSPAN="2"><FONT COLOR="#8B4513" POINT-SIZE="14.0">replay<BR/>(SdsPictureSource)</FONT></TD>
+    <TD PORT="oev0"><FONT POINT-SIZE="12.0" COLOR="black">oev0</FONT></TD>
+  </TR>
+<TR>
+
+<TD></TD>
+<TD PORT="oev1"><FONT POINT-SIZE="12.0" COLOR="black">oev1</FONT></TD>
+</TR>
+
+</TABLE>>];
+
+
+stitch [label=<
+<TABLE color="black" bgcolor="white" BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="4">
+  <TR>
+    <TD PORT="iev0"><FONT POINT-SIZE="12.0" COLOR="black">iev0</FONT></TD>
+    <TD ALIGN="CENTER" ROWSPAN="2"><FONT COLOR="black" POINT-SIZE="14.0">stitch<BR/>(SpanStitch)</FONT></TD>
+    <TD PORT="oev0"><FONT POINT-SIZE="12.0" COLOR="black">oev0</FONT></TD>
+  </TR>
+<TR>
+
+<TD></TD>
+<TD PORT="oev1"><FONT POINT-SIZE="12.0" COLOR="black">oev1</FONT></TD>
+</TR>
+
+</TABLE>>];
+
+
+tiles [label=<
+<TABLE color="black" bgcolor="white" BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="4">
+  <TR>
+    <TD PORT="iev0"><FONT POINT-SIZE="12.0" COLOR="black">iev0</FONT></TD>
+    <TD ALIGN="CENTER" ROWSPAN="3"><FONT COLOR="black" POINT-SIZE="14.0">tiles<BR/>(SpanTiles)</FONT></TD>
+    <TD PORT="oev0"><FONT POINT-SIZE="12.0" COLOR="black">oev0</FONT></TD>
+  </TR>
+<TR>
+<TD PORT="iev1"><FONT POINT-SIZE="12.0" COLOR="black">iev1</FONT></TD>
+
+
+<TD></TD></TR><TR>
+<TD PORT="iev2"><FONT POINT-SIZE="12.0" COLOR="black">iev2</FONT></TD>
+
+
+<TD></TD></TR>
+
+</TABLE>>];
+
+upscale [label=<
+<TABLE color="#3A6088" bgcolor="white" BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="4">
+  <TR>
+    <TD ALIGN="CENTER" PORT="i"><FONT COLOR="#3A6088" POINT-SIZE="14.0">upscale<BR/>(SpanUpscale)</FONT></TD>
+  </TR>
+</TABLE>>];
+
+
+
+
+
+replay:oev0 -> tiles:iev0 [style="dashed",color="black",fontsize="12.0",fontcolor="black",label=<>
+
+]
+replay:oev1 -> tiles:iev1 [style="dashed",color="black",fontsize="12.0",fontcolor="black",label=<>
+
+]
+tiles:oev0 -> upscale:i [style="dashed",color="black",fontsize="12.0",fontcolor="black",label=<>
+
+]
+upscale:i -> stitch:iev0 [style="dashed",color="black",fontsize="12.0",fontcolor="black",label=<>
+
+]
+stitch:oev0 -> record:i [style="dashed",color="black",fontsize="12.0",fontcolor="black",label=<>
+
+]
+stitch:oev0 -> lcd:i [style="dashed",color="black",fontsize="12.0",fontcolor="black",label=<>
+
+]
+stitch:oev1 -> tiles:iev2 [style="dashed",color="black",fontsize="12.0",fontcolor="black",label=<>
+
+]
+
+}

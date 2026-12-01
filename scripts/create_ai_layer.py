@@ -116,7 +116,8 @@ def components(pte, pack):
     available = set(re.findall(r'Csub="([^"]+)"', next(pack.glob("*.pdsc")).read_text()))
     family = {"aten": "Portable", "quantized_decomposed": "Quantized", "cortex_m": "Cortex-M",
               "dim_order_ops": "Portable"}
-    aliases = {"_softmax": "softmax", "_clone_dim_order": "clone_dim_order",
+    aliases = {"_softmax": "softmax", "_adaptive_avg_pool2d": "adaptive_avg_pool2d",
+               "_clone_dim_order": "clone_dim_order",
                "_to_dim_order_copy": "to_dim_order_copy"}
     program = deserialize_pte_binary(pte).program
     required = {operator.name for plan in program.execution_plan for operator in plan.operators}

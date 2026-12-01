@@ -6,7 +6,7 @@
             "type": "gdbtarget",
             "request": "launch",
             "cwd": "${workspaceFolder}/",
-            "program": "out/template_ospi/DevKit-E8/Release/template_ospi.axf",
+            "program": "out/span/DevKit-E8/ReleaseDemo/span.axf",
             "gdb": "arm-none-eabi-gdb",
             "auxiliaryGdb": true,
             "preLaunchTask": "CMSIS Load",
@@ -47,7 +47,7 @@
             "type": "gdbtarget",
             "request": "attach",
             "cwd": "${workspaceFolder}/",
-            "program": "out/template_ospi/DevKit-E8/Release/template_ospi.axf",
+            "program": "out/span/DevKit-E8/ReleaseDemo/span.axf",
             "gdb": "arm-none-eabi-gdb",
             "auxiliaryGdb": true,
             "initCommands": [

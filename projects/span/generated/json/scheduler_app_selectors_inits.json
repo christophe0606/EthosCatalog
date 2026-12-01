@@ -1,0 +1,49 @@
+{
+  "SpanDisplay": {
+    "isTemplate": false,
+    "selectors": [
+      "SEL_PICTURE_ID"
+    ]
+  },
+  "SdsPictureSink": {
+    "isTemplate": false,
+    "selectors": [
+      "SEL_PICTURE_ID"
+    ]
+  },
+  "SdsPictureSource": {
+    "isTemplate": false,
+    "selectors": [
+      "SEL_PICTURE_ID",
+      "SEL_PICTUREEND_ID",
+      "SEL_PICTUREERROR_ID",
+      "SEL_PICTUREDROPPED_ID"
+    ]
+  },
+  "SpanStitch": {
+    "isTemplate": false,
+    "selectors": [
+      "SEL_TILERESULT_ID",
+      "SEL_PICTURE_ID",
+      "SEL_NEXTTILE_ID"
+    ]
+  },
+  "SpanTiles": {
+    "isTemplate": false,
+    "selectors": [
+      "SEL_PICTURE_ID",
+      "SEL_PICTUREEND_ID",
+      "SEL_PICTUREERROR_ID",
+      "SEL_PICTUREDROPPED_ID",
+      "SEL_NEXTTILE_ID",
+      "SEL_TILE_ID"
+    ]
+  },
+  "SpanUpscale": {
+    "isTemplate": false,
+    "selectors": [
+      "SEL_TILE_ID",
+      "SEL_TILERESULT_ID"
+    ]
+  }
+}

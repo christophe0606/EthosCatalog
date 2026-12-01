@@ -8,7 +8,12 @@ and should not have been previously converted by Vela. The goal is to run the ne
 on Ethos U85 so it should use datatype and quantization supported by Ethos.
 
 The conversion process must ensure that the network maintains its 
-original functionality and accuracy.
+original functionality and accuracy. 
+
+As far as possible, we should try to keep the datatype as int8 or int16 so that 
+most of the operators can run on Ethos. We want to demonstrate the usefulness of Ethos.
+If it is not possible to keep int8 or int16 for accuracy or speed reasons and the 
+operators must be kept in float then the reason must be documented.
 
 If the network is already in quantized form (using Ethos quantization scheme) then
 we can just generate the .pt2 or .safetensor file directly and do the conversions 

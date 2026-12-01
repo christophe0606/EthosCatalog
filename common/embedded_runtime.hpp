@@ -11,5 +11,6 @@ int gain_forward(EmbeddedModule *module, float *input, float *output,
 // The application owns pool sizes, placement and exclusive module use.
 EmbeddedModule *initialize_runtime(const unsigned char *pte, size_t pte_size,
                                   uint8_t *method_pool, uint32_t method_size,
-                                  uint8_t *temp_pool, uint32_t temp_size);
+                                  uint8_t *temp_pool, uint32_t temp_size,
+                                  std::unique_ptr<DataLoader> data_loader = {});
 }

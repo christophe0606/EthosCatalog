@@ -26,7 +26,8 @@ when building or loading firmware for the board.
 
 * Nothing covered by GPL license must be included in this project. GPL use is forbidden. Network dual licensed can be used if the other license is not GPL.
 
-* For open source reuse, copyright and licenses must be preserved. License must be compatible with Apache.
+* For open source reuse, copyright and licenses must be preserved. License must be compatible with Apache but we accept the licenses that prevent commercial use and this
+restriction must be clearly documented in the project. When there is a license restriction we link to it on the root catalog list.
 
 * Don't record any reference (in documentation, comments or scripts) to a local project outside of this one. Only use references to public project available on the web, local path pointing inside this project. If there is a the need to refer to an external project, the scripts should use a command line argument to receive the path to this project. A script must never hardcode any absolute path or use local paths that point outside of this project
 

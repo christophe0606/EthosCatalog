@@ -1,0 +1,95 @@
+# Copyright 2026 Arm Limited and/or its affiliates.
+# SPDX-License-Identifier: Apache-2.0
+"""Verify and package the 2× SPAN PTE beside the generated 3× OSPI model."""
+
+import argparse
+import json
+from pathlib import Path
+import sys
+
+import yaml
+from executorch.exir._serialize._program import _flatbuffer_to_program, _get_extended_header
+from executorch.exir.schema import DataLocation
+
+from inspect_pte import inspect_pte
+
+
+PROJECT = Path(__file__).resolve().parents[1]
+ROOT = PROJECT.parents[1]
+sys.path.insert(0, str(ROOT / "scripts"))
+from create_ai_layer import header
+from quantized_model import cache_provenance, model_assets, sha256
+
+METHODS = {"stem", "tail", *(f"sptb_{index}" for index in range(6))}
+SCALE2_ASSET = Path("model/exports/sr2.pte")
+SCALE2_OFFSET = 5 * 1024 * 1024
+
+
+def check_program(pte, scale):
+    extended = _get_extended_header(pte)
+    if not extended or not 0 < extended.program_size <= extended.segment_base_offset < len(pte):
+        raise ValueError(f"The {scale}× PTE must have separate delegate segments")
+    flatbuffer = _flatbuffer_to_program(pte[:extended.program_size])
+    if any(delegate.processed.location != DataLocation.SEGMENT
+           for method in flatbuffer.execution_plan for delegate in method.delegates):
+        raise ValueError(f"The {scale}× PTE contains inline delegate data")
+    report = inspect_pte(pte)
+    methods = report["methods"]
+    if set(methods) != METHODS or "cmsis_operator_error" in report:
+        raise ValueError(f"The {scale}× PTE does not use the complete SPAN runtime interface")
+    if any(method["delegate_io_count_mismatches"] or method["delegate_io_value_mismatches"]
+           for method in methods.values()):
+        raise ValueError(f"The {scale}× PTE contains inconsistent delegate I/O")
+    rgb = {"shape": [1, 3, 21 * scale, 21 * scale], "dtype": "FLOAT", "dim_order": [0, 1, 2, 3]}
+    if methods["tail"]["outputs"] != [rgb]:
+        raise ValueError(f"The {scale}× PTE tail must return a float32 NCHW RGB tile")
+    return set(report["cmsis_operator_components"])
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("scale2_pte", type=Path, help="Validated, segmented 2× SPAN PTE")
+    parser.add_argument("--publish", action="store_true", help="Update the project and generated flash metadata")
+    args = parser.parse_args()
+
+    config_path = PROJECT / "model/network.yml"
+    config = yaml.safe_load(config_path.read_text(encoding="utf-8"))
+    network = config["network"]
+    layer = PROJECT / "ai_layer"
+    primary_path = layer / "model.pte"
+    report_path = layer / "generation.json"
+    generation = json.loads(report_path.read_text(encoding="utf-8"))
+    primary = primary_path.read_bytes()
+    scale2 = args.scale2_pte.read_bytes()
+
+    if not network.get("flash_ospi") or not network.get("extract_delegate_segments"):
+        raise ValueError("Generate the 3× OSPI layer with separate delegate segments first")
+    if (generation["config_sha256"] != sha256(config_path) or
+            generation["pte_sha256"] != sha256(primary_path) or
+            any(generation.get(key) != value for key, value in cache_provenance(PROJECT, network).items())):
+        raise ValueError("The generated primary layer is out of sync with its network caches")
+    main_operators, sr2_operators = check_program(primary, 3), check_program(scale2, 2)
+    if not sr2_operators.issubset(main_operators):
+        raise ValueError("The 2× PTE needs a different runtime component set")
+
+    limit = network["ospi"]["size"]
+    if len(primary) > SCALE2_OFFSET or len(scale2) > limit - SCALE2_OFFSET:
+        raise ValueError("The two SPAN PTEs exceed their reserved flash ranges")
+    address = network["ospi"]["address"] + SCALE2_OFFSET
+    print(f"Verified 2× SPAN with {len(scale2)} bytes at {address:#010x}")
+    if not args.publish:
+        return
+
+    destination = PROJECT / SCALE2_ASSET
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    destination.write_bytes(scale2)
+    network.setdefault("assets", {})["sr2"] = {"file": SCALE2_ASSET.as_posix(), "address": address}
+    assets = model_assets(PROJECT, network, len(primary))
+    config_path.write_text(yaml.safe_dump(config, sort_keys=False), encoding="utf-8", newline="\n")
+    (layer / "model_pte.h").write_text(header(network, primary, assets), encoding="utf-8", newline="\n")
+    generation.update(assets=assets, config_sha256=sha256(config_path))
+    report_path.write_text(json.dumps(generation, indent=2) + "\n", encoding="utf-8")
+
+
+if __name__ == "__main__":
+    main()

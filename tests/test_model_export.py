@@ -27,10 +27,12 @@ class ModelExport(unittest.TestCase):
         class Lookup(torch.nn.Module):
             def __init__(self):
                 super().__init__()
-                self.register_buffer("table", torch.arange(12, dtype=torch.float32).reshape(3, 4))
+                self.register_buffer("table", torch.arange(36, dtype=torch.float32).reshape(3, 12))
 
             def forward(self, token):
-                return torch.softmax(torch.nn.functional.embedding(token, self.table), dim=-1).clone()
+                embedded = torch.nn.functional.embedding(token, self.table)
+                pooled = torch.nn.functional.adaptive_avg_pool2d(embedded.reshape(1, 1, 3, 4), (2, 3))
+                return torch.softmax(embedded, dim=-1).clone(), pooled
 
         spec = EthosUCompileSpec(target="ethos-u85-256", system_config="Ethos_U85_SRAM_OSPI",
                                 memory_mode="Shared_Sram", config_ini=str(ROOT / ".cmsis/ensemble_vela.ini"))
@@ -59,16 +61,17 @@ class ModelExport(unittest.TestCase):
                 self.assertEqual(inspected, [set(programs)])
                 pack = Path(directory) / "pack"
                 pack.mkdir()
-                # Component names intentionally differ from _softmax and
-                # _clone_dim_order operator names in the serialized program.
+                # Pack component names can differ from serialized operator names.
                 (pack / "fixture.pdsc").write_text("<components>" + "".join(
                     f'<component Csub="{name}"/>' for name in
                     ("Portable embedding", "Portable softmax", "Portable clone_dim_order",
-                     "Portable clone", "Quantized quantize", "Quantized dequantize")
+                     "Portable clone", "Portable view_copy", "Portable adaptive_avg_pool2d",
+                     "Quantized quantize", "Quantized dequantize")
                 ) + "</components>")
                 _, operators = components(payload, pack)
                 self.assertIn("Portable embedding", operators)
                 self.assertIn("Portable softmax", operators)
+                self.assertIn("Portable adaptive_avg_pool2d", operators)
                 # A project DataLoader must see real backend segments, while
                 # the same runtime operators and learned delegate bytes survive.
                 segmented, segment_delegates = export_model(

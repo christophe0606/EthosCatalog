@@ -1,0 +1,8 @@
+{
+  "lcd": 0,
+  "record": 1,
+  "replay": 2,
+  "stitch": 3,
+  "tiles": 4,
+  "upscale": 5
+}
