@@ -1,8 +1,18 @@
-# Ethos Catalog
+# Ethos Agentic Flow
 
-A collection of neural networks, benchmarks and demos for Arm Ethos NPUs.
+An agentic flow to port AI networks to an Alif E8 devkit board in an autonomous way. It uses the CMSIS developer assistant.
 
-The goal of the project is to identify networks that can run on a board using Ethos. 
+Just user the planner skill like for instance:
+```
+$planner Port the network from the URL <some URL>
+In final demo, we want to be real time and display the waveform on LCD
+```
+
+The agentic flow was used to generate a collection of neural networks, benchmarks and demos for Arm Ethos NPUs.
+
+The first projects were generated with a work-in-progress flow and will need lots of improvements. So consider this project as experimental.
+
+Another goal of the project is to identify networks that can run on a board using Ethos. 
 
 As consequences:
 
