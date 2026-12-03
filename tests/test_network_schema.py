@@ -85,7 +85,7 @@ class NetworkSchema(unittest.TestCase):
     def test_required_fields(self):
         records = [
             ((), ("network",)),
-            (("network",), ("name", "model", "quantize", "quantization", "safetensors", "graph", "flash_ospi", "vela")),
+            (("network",), ("name", "variant", "model", "quantize", "quantization", "safetensors", "graph", "flash_ospi", "vela")),
             (("network", "quantization"), ("type", "quantization", "error")),
             (("network", "vela"), ("ini", "system_config", "memory_mode")),
             (("network", "ospi"), ("address", "size")),
@@ -178,6 +178,17 @@ class NetworkSchema(unittest.TestCase):
                     invalid["network"]["quantization"][field] = value
                     self.assertTrue(self.errors(invalid))
 
+    def test_network_variant(self):
+        document = deepcopy(self.template)
+        for variant in ("fully_accurate", "fully_quantized", "average"):
+            with self.subTest(variant=variant):
+                document["network"]["variant"] = variant
+                self.assertEqual(self.errors(document), [])
+        for variant in ("full", "int8", None):
+            with self.subTest(variant=variant):
+                document["network"]["variant"] = variant
+                self.assertTrue(self.errors(document))
+
     def test_error_accepts_network_dependent_measurements_without_metric_constraints(self):
         measurements = (
             None, 0, 0.0001, -0.4, "96.1% recognition", True, False, [], {},
@@ -257,15 +268,18 @@ class NetworkSchema(unittest.TestCase):
                 self.assertEqual(main([str(path)]), 1)
             self.assertIn("$.network.flash_ospi", stderr.getvalue())
 
-    def test_discovery_includes_both_extensions(self):
+    def test_discovery_includes_both_extensions_in_project_model_directories(self):
         with tempfile.TemporaryDirectory(dir=ROOT / "tmp") as directory:
             root = Path(directory)
-            projects = root / "projects"
-            projects.mkdir()
+            model = root / "projects/example/model"
+            model.mkdir(parents=True)
             for name in ("network.yml", "network.yaml", "not-network.yml", "network.txt"):
-                (projects / name).touch()
+                (model / name).touch()
+            archive = model / "artifacts/example/model"
+            archive.mkdir(parents=True)
+            (archive / "network.yml").touch()
             with patch("validate_networks.ROOT", root):
-                self.assertEqual([path.name for path in network_files()], ["network.yaml", "network.yml"])
+                self.assertEqual(network_files(), [model / "network.yaml", model / "network.yml"])
 
     def test_cli_default_and_explicit_files_from_project_directory(self):
         script = ROOT / "scripts/validate_networks.py"

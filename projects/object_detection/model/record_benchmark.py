@@ -145,7 +145,8 @@ def main():
                   'input':'Four fixtures: original source RGB sample after host preprocessing, constant -128, horizontal ramp, random_0 seed 20261019; benchmark repeats random_0; both INT8 heads checked',
                   'timing_scope':'module.forward() including ExecuTorch and PMU hooks; excludes input/output copies, setup, validation, decoding and UART. Four validation forwards then one immediate warmup; no debugger halt during measured loop.',
                   'uart_run':'last complete startup in benchmark_uart.txt','measurement_source':'UART4 COM5 115200 8N1; NPU PMU, RTOS system timer, allocator high-water marks'}}
-    network={'operation':'YOLO Fastest 192 face v4; two independently quantized NHWC detection heads, three anchors per cell, six values per anchor',
+    network={'variant':'fully_accurate',
+             'operation':'YOLO Fastest 192 face v4; two independently quantized NHWC detection heads, three anchors per cell, six values per anchor',
              'input_shape':[1,192,192,1],'output_shapes':fixtures['output_shapes'],'float_boundary':False,
              'quantization':'Original int8 TFLite quantization retained. Reported tolerance/error is board versus default TFLite in LSB. BUILTIN_REF diagnostic separately in board_validation.json.'}
     (MODEL/'benchmark.yml').write_text(yaml.safe_dump({'benchmarks':{'network':network,'benchmark':[bench]}},sort_keys=False))

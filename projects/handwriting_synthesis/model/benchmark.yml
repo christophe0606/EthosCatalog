@@ -1,5 +1,6 @@
 benchmarks:
   network:
+    variant: fully_accurate
     operation: 'One autoregressive handwriting stroke step: three LSTM dense gates,
       text attention dense and GMM dense on NPU; recurrent state/attention/window/mixture
       sampling on CPU. Text and persistent state are initialized/retained internally.'

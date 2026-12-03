@@ -327,12 +327,12 @@ solution:
             clock: 10000000
             protocol: swd
         - set: SPAN_Demo
-          images:
-            - project-context: span.ReleaseDemo
           debugger:
             name: ULINKplus@pyOCD
             clock: 10000000
             protocol: swd
+          images:
+            - project-context: dtln_aec.ReleaseSRAM
         - set: SPAN_Demo_X2
           images:
             - project-context: span.ReleaseSpanDemoX2
@@ -373,19 +373,25 @@ solution:
       optimize: speed
       misc:
         - for-compiler: AC6
-          C-CPP: [-O3, -ffast-math]
+          C-CPP:
+            - -O3
+            - -ffast-math
     - type: ReleaseSpanX2
       debug: on
       optimize: speed
       misc:
         - for-compiler: AC6
-          C-CPP: [-O3, -ffast-math]
+          C-CPP:
+            - -O3
+            - -ffast-math
     - type: ReleaseSpanDemoX2
       debug: on
       optimize: speed
       misc:
         - for-compiler: AC6
-          C-CPP: [-O3, -ffast-math]
+          C-CPP:
+            - -O3
+            - -ffast-math
   projects:
     - project: projects/template_mram/template_mram.cproject.yml
       for-context:

@@ -298,6 +298,26 @@ class ProjectScripts(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "does not fit"):
             c_array(b"\x01\x02", self.network)
 
+    def test_ospi_accepts_legacy_config_hash_when_only_baseline_variant_was_added(self):
+        self.prepare_ospi()
+        report_path = self.project / "ai_layer/generation.json"
+        report = json.loads(report_path.read_text())
+        del self.network["variant"]
+        self.write_config()
+        report["config_sha256"] = sha256(self.config_file)
+        report_path.write_text(json.dumps(report))
+
+        self.network["variant"] = "fully_accurate"
+        self.write_config()
+        result = self.flash_script("--run", self.run_file, "--output", self.output)
+        self.assertEqual(result.returncode, 0, result.stderr)
+
+        self.network["variant"] = "fully_quantized"
+        self.write_config()
+        result = self.flash_script("--run", self.run_file, "--output", self.output)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("does not match", result.stderr)
+
     def test_ospi_explicit_algorithm_selects_matching_overlapping_range(self):
         self.prepare_ospi()
         loader = self.run_file.parent / "project.FLM"

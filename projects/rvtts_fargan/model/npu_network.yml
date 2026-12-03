@@ -1,5 +1,6 @@
 network:
   name: rvTTS FARGAN (prosody, acoustic and neural vocoder)
+  variant: fully_accurate
   model: model/model.py
   quantize: model/quantize.py
   quantization:

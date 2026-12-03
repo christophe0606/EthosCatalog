@@ -1,6 +1,7 @@
 # Measured CPU FARGAN hybrid demo; user listening accepted. Historical NPU result: benchmark_npu_81.yml.
 benchmarks:
   network:
+    variant: fully_accurate
     operation: 'rvTTS hybrid full UART text synthesis: Ethos prosody/acoustic and CPU FARGAN; 172 feature
       frames, PCM16 output'
     input_shape:

@@ -2,7 +2,7 @@
 
 An agentic flow to port AI networks to an Alif E8 devkit board in an autonomous way. It uses the CMSIS developer assistant.
 
-Just user the planner skill like for instance:
+Just use the planner skill like for instance:
 ```
 $planner Port the network from the URL <some URL>
 In final demo, we want to be real time and display the waveform on LCD

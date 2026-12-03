@@ -56,7 +56,8 @@ class BenchmarkSchema(unittest.TestCase):
 
     def test_platform_is_independent_of_cmsis_and_vela(self):
         document = {"benchmarks": {
-            "network": {"operation": "y = 2*x", "input_shape": [1, 512], "output_shape": [1, 512]},
+            "network": {"variant": "fully_accurate", "operation": "y = 2*x",
+                        "input_shape": [1, 512], "output_shape": [1, 512]},
             "benchmark": [{
                 "platform": {"os": "Linux", "cpu": "Cortex-A78"},
                 "measurements": {"time": {"ms": 1.25}},
@@ -117,6 +118,31 @@ class BenchmarkSchema(unittest.TestCase):
                 document["benchmarks"]["networks"][1]["network"].update(fields)
                 self.assertTrue(any("$.benchmarks.networks[1].network" in error and message in error
                                     for error in self.errors(document)))
+
+    def test_network_variant_accepts_only_the_three_versions_in_both_layouts(self):
+        single = deepcopy(self.template)
+        named = self.named_document()
+        for document, network in ((single, single["benchmarks"]["network"]),
+                                  (named, named["benchmarks"]["networks"][0]["network"])):
+            for variant in ("fully_accurate", "fully_quantized", "average"):
+                with self.subTest(variant=variant):
+                    network["variant"] = variant
+                    self.assertEqual(self.errors(document), [])
+            for variant in ("int8", None):
+                with self.subTest(variant=variant):
+                    network["variant"] = variant
+                    self.assertTrue(self.errors(document))
+            del network["variant"]
+            self.assertTrue(self.errors(document))
+
+    def test_method_can_be_recorded_for_multiple_variants(self):
+        document = self.named_document()
+        groups = document["benchmarks"]["networks"]
+        for variant in ("fully_quantized", "average"):
+            alternative = deepcopy(groups[0])
+            alternative["network"]["variant"] = variant
+            groups.append(alternative)
+        self.assertEqual(self.errors(document), [])
 
     def test_named_layout_requires_groups_with_identity_and_results(self):
         self.assertTrue(self.errors({"benchmarks": {"networks": []}}))

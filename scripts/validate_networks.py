@@ -56,13 +56,13 @@ def load_network(path):
 
 
 def network_files():
-    return sorted(path for path in (ROOT / "projects").rglob("*")
+    return sorted(path for path in (ROOT / "projects").glob("*/model/network.*")
                   if path.is_file() and path.name in {"network.yml", "network.yaml"})
 
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("files", nargs="*", type=Path, help="Default: all network.yml/yaml under projects/")
+    parser.add_argument("files", nargs="*", type=Path, help="Default: network.yml/yaml in each project's model directory")
     args = parser.parse_args(argv)
     files = args.files or network_files()
     if not files:

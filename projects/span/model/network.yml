@@ -1,5 +1,6 @@
 network:
   name: SPAN x3 tile21 staged
+  variant: fully_accurate
   model: model/model.py
   quantize: model/staged_quantize.py
   quantization:

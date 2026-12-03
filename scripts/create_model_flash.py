@@ -9,8 +9,10 @@ project-local ai_layer/model.pte. Program the resulting file with CMSIS flash.
 """
 import argparse
 from copy import deepcopy
+import hashlib
 import json
 from pathlib import Path
+import re
 
 import yaml
 
@@ -22,6 +24,17 @@ from quantized_model import cache_provenance, model_assets
 class IndentedDumper(yaml.SafeDumper):
     def increase_indent(self, flow=False, indentless=False):
         return super().increase_indent(flow, False)
+
+
+def matches_config_hash(config_file, variant, expected_hash):
+    content = config_file.read_bytes()
+    if hashlib.sha256(content).hexdigest() == expected_hash:
+        return True
+    if variant != "fully_accurate":
+        return False
+    # Accept a pre-variant layer when only the baseline label was added.
+    legacy, count = re.subn(rb"(?m)^  variant: fully_accurate\r?\n", b"", content)
+    return count == 1 and hashlib.sha256(legacy).hexdigest() == expected_hash
 
 
 def main():
@@ -43,7 +56,7 @@ def main():
     report = json.loads((model.parent / "generation.json").read_text(encoding="utf-8"))
     assets = model_assets(project_file.parent, network, model.stat().st_size)
     if (report["project"] != project_file.relative_to(solution_file.parent).as_posix()
-            or report["config_sha256"] != sha256(config_file)
+            or not matches_config_hash(config_file, network["variant"], report["config_sha256"])
             or report["pte_sha256"] != sha256(model)
             or any(report.get(key) != value for key, value in cache_provenance(project_file.parent, network).items())
             or report.get("assets", {}) != assets

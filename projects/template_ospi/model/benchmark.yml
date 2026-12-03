@@ -1,6 +1,7 @@
 # Network benchmark; measured results and compiler estimates are separate sections.
 benchmarks:
   network:
+    variant: fully_accurate
     operation: y = 2*x, signed elementwise multiply, no convolution, bias or ReLU
     input_shape:
     - 1

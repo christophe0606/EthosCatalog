@@ -79,7 +79,8 @@ def main():
                 record["real_time_factor"]=record["forward_ms"]/10
                 run.update(input="First timed complete schedule after one warmup; N+2 consecutive frame calls including flush. input_shape is float feature/state tensor; also int64[1,44] indices.",timing_scope="Pitch/embedding input lookup, previous-period indices, neural frame execute, persistent state copies, de-emphasis and PCM16 clipping/rounding. Excludes one-time init, utterance pitch statistics, shared features, UART, LCD and I2S. FAIL retains independent frame-fixture numerical failure.")
                 filename="benchmark_full_frame_"+name+".yml"
-            network=dict(operation=operation,input_shape=shape,output_shape=outshape,float_boundary=True,quantization="symmetric int16 activations; supplied per-tensor int8 shared weights and per-channel int8 vocoder weights")
+            network=dict(variant="fully_accurate",operation=operation,input_shape=shape,output_shape=outshape,float_boundary=True,
+                         quantization="symmetric int16 activations; supplied per-tensor int8 shared weights and per-channel int8 vocoder weights")
             if kind=="sequences":network.update(samples_per_forward=record["pcm_samples"],sample_rate_hz=16000,block_deadline_ms=record["audio_ms"])
             elif kind=="full_frames" or name=="fargan_frame":network.update(samples_per_forward=160,sample_rate_hz=16000,block_deadline_ms=10)
             memory=dict(model_bytes=model_bytes,input_tensor_bytes=input_bytes,ethos=dict(weights_region_bytes=weights,arena_region_bytes=arena),executorch=dict(method_pool_peak_bytes=method_peak,temp_pool_peak_bytes=temp_peak))

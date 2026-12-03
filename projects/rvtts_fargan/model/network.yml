@@ -1,5 +1,6 @@
 network:
   name: rvTTS FARGAN hybrid (Ethos prosody/acoustic and CPU vocoder)
+  variant: fully_accurate
   model: model/shared_model.py
   quantize: model/quantize_shared.py
   quantization:

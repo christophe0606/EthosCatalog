@@ -1,5 +1,6 @@
 benchmarks:
   network:
+    variant: fully_accurate
     operation: 'MicroNet Large keyword spotting: 16 convolutions including depthwise,
       ReLU6, average pool, 12 class scores (no softmax)'
     input_shape:

@@ -99,6 +99,7 @@ project directory, one level above `model/`.
 
 | Setting | Purpose |
 | --- | --- |
+| `variant` | Configured network version: `fully_accurate`, `fully_quantized`, or `average` |
 | `model` | Model source |
 | `quantize` | Project-specific quantization or import script |
 | `quantization.type` | `post_training_quantization` in current projects; the schema also recognizes `quantization_aware_training` |
@@ -268,7 +269,8 @@ Complete the [tool setup](#set-up-the-tools) first. The example below creates
    Use the cache format and helpers in `scripts/quantized_model.py` to save the
    graph and tensors. That module provides cache I/O and compiler configuration;
    calibration policy belongs to the project.
-3. Edit `projects/my_network/model/network.yml`. Set `network.name` and review
+3. Edit `projects/my_network/model/network.yml`. Set `network.name` and
+   `network.variant` for the configured version. Review
    the project-relative `model`, `quantize`, `safetensors`, `graph` and `vela.ini`
    paths. Choose Vela settings that match the model's memory placement. Keep
    model sources and caches inside the project. For MRAM, use `flash_ospi: false`;
@@ -366,12 +368,16 @@ header first, followed by the generated catalog.
 ## Benchmark records
 
 Store each project's latest results in `model/benchmark.yml` under
-`benchmarks.networks`. Give each network a unique `network.name`. For every
+`benchmarks.networks`. Set `network.variant` to `fully_accurate`,
+`fully_quantized`, or `average` for the version measured, using the value
+from the corresponding model configuration. Give each entry
+a `network.name` that is unique within its variant. For every
 ExecuTorch method you benchmark, record `network.pte` as the project-relative
 PTE path and `network.method` as the exported method name. Measure each method
 independently with representative inputs, including when several methods
 share a PTE. Keep one `benchmark` entry per configuration for each network,
 with references to the matching UART capture and Vela summary when present.
+Use a separate network entry for each variant of a method or workload.
 Update each configuration's entry in place and use Git for its history.
 Record any end-to-end measurements under their own workload name.
 

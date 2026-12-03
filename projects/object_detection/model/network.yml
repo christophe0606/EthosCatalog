@@ -1,6 +1,7 @@
 # Paths are relative to the project directory, one level above this file.
 network:
   name: YOLO Fastest 192 face v4 (prequantized int8)
+  variant: fully_accurate
   model: model/model.py
   quantize: model/quantize.py
   quantization:

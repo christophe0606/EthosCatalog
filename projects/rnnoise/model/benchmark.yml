@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: Apache-2.0
 benchmarks:
   network:
+    variant: fully_accurate
     operation: RNNoise INT8 42-feature frame and explicit GRU states24/48/96; output
       denoise96,gains22,noise48,VADstate24,probability1
     input_shape:

@@ -49,7 +49,7 @@ $defs:
   network:
     type: object
     additionalProperties: false
-    required: [operation]
+    required: [operation, variant]
     dependentRequired:
       pte: [method]
       method: [pte]
@@ -63,7 +63,10 @@ $defs:
     properties:
       name:
         $ref: '#/$defs/text'
-        description: Stable name for the benchmarked network or workload, unique within the file.
+        description: Stable name for the benchmarked network or workload, unique within each variant in the file.
+      variant:
+        enum: [fully_accurate, fully_quantized, average]
+        description: Network version benchmarked by every configuration in this group.
       pte:
         $ref: '#/$defs/text'
         description: ExecuTorch PTE file path relative to the project directory.

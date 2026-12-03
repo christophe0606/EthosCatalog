@@ -13,18 +13,26 @@ uv run scripts/validate_networks.py
 
 Explicit file arguments are relative to the current working directory; multiple
 files and files outside the repository are accepted. Without arguments, the
-validator scans `projects/` in this repository for `network.yml` and
-`network.yaml`, regardless of the current working directory. It prints `OK` for
+validator checks `projects/*/model/network.yml` and `projects/*/model/network.yaml`,
+regardless of the current working directory. It prints `OK` for
 valid files and reports errors with the file and YAML property path to stderr.
 It exits with status 0 when every file passes, 1 for invalid or unreadable files,
 and 2 for command usage errors or an empty scan.
 
-The `network` mapping requires `name`, `model`, `quantize`, `quantization`,
+The `network` mapping requires `name`, `variant`, `model`, `quantize`, `quantization`,
 `flash_ospi` and `vela`, plus either a `safetensors`/`graph` pair or `methods`.
 Configuration text fields must
 contain a non-whitespace character. `vela` requires `ini`, `system_config` and
 `memory_mode`. Unknown configuration keys are rejected outside the unrestricted
 `quantization.error` value. Duplicate and non-string YAML mapping keys are rejected.
+
+`network.variant` identifies the configured version. Use `fully_accurate` for
+the version that preserves the original accuracy as closely as possible,
+`fully_quantized` for the version that quantizes all operators supported by
+Ethos, or `average` for the version that balances accuracy and speed. The variant
+applies to the entire configuration, including all exported methods. Use the same
+value when recording [benchmark results](#benchmark-yaml) for that version. The
+quantization mapping records the method, calibration provenance, and measured error.
 
 The single-graph pair exports the method `forward`. A multi-method model instead
 defines a nonempty `methods` mapping; it cannot also define the top-level cache
@@ -160,13 +168,18 @@ single-network projects. Each item contains `network` metadata and a nonempty
 `benchmark` list. Every benchmark entry records one configuration with its own
 `platform`, `measurements`, `run` and optional `estimates`.
 
+Set `network.variant` in either layout to the version measured, using one of
+the [network configuration values](#network-configuration). The
+`network.quantization` field can describe the actual tensor precision.
+
 Give each network a stable `network.name`. For a PTE method, specify both the
 project-relative `network.pte` path and the exact exported `network.method`,
 including `forward` for a default forward method. Store the configurations for
-that method in the same item. The validator checks that names and PTE/method
-pairs are unique within the file. Native and end-to-end workloads can use a
-name alone. The existing `benchmarks.network` and `benchmarks.benchmark` layout
-is still accepted, with identity fields optional. Use one layout per file.
+each method and variant in one item. Names and PTE/method pairs must be unique
+within each variant in the file. Native and end-to-end workloads can omit
+`network.pte` and `network.method`. In the single-network layout
+(`benchmarks.network` and `benchmarks.benchmark`), `network.name` is also
+optional. Use one layout per file.
 
 This example records two methods measured independently from the same PTE.
 
@@ -175,6 +188,7 @@ benchmarks:
   networks:
     - network:
         name: Encoder
+        variant: fully_accurate
         pte: ai_layer/model.pte
         method: encode
         operation: Encode an input frame
@@ -190,6 +204,7 @@ benchmarks:
             test_result: PASS
     - network:
         name: Decoder
+        variant: fully_accurate
         pte: ai_layer/model.pte
         method: decode
         operation: Decode the representation with a conditioning tensor

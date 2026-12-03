@@ -81,7 +81,8 @@ def main():
         'timing_scope':'ms/cycles: sum of five real NPU_ACTIVE intervals. forward_ms: complete Engine::step including input assembly, five float-boundary dense calls, output copies, all LSTM gates, full76-position attention/window, mixture/pen sampling, termination check, finite validation and PMU hooks. Excludes UART prints between samples, model load/CRC, method warmup, LCD and UART input.',
         'uart_run':'Uninterrupted explicitly triggered Release benchmark after CMSIS debugger startup settled; no breakpoints or debug reads during measured execution.',
         'measurement_source':'UART4 COM7 115200 8N1; aggregate PMU callbacks, per-method region snapshots, PeakAllocator high-water marks; benchmark_dense_methods.json has separate dense statistics.'}}
-    doc={'benchmarks':{'network':{'operation':'One autoregressive handwriting stroke step: three LSTM dense gates, text attention dense and GMM dense on NPU; recurrent state/attention/window/mixture sampling on CPU. Text and persistent state are initialized/retained internally.',
+    doc={'benchmarks':{'network':{'variant':'fully_accurate',
+      'operation':'One autoregressive handwriting stroke step: three LSTM dense gates, text attention dense and GMM dense on NPU; recurrent state/attention/window/mixture sampling on CPU. Text and persistent state are initialized/retained internally.',
       'input_shape':[1,3],'output_shape':[1,3],'samples_per_forward':1,'float_boundary':True,
       'quantization':'Five a16w8 dense methods; int16 activations/int8 weights; float32 method boundaries and CPU state.'},'benchmark':[record]}}
     destination=HERE/'benchmark.yml'

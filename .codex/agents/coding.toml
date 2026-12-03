@@ -4,7 +4,13 @@ model = "gpt-6.2-sol"
 model_reasoning_effort = "high"
 developer_instructions = """
 Implement the complete network demo using CMSIS Stream. Follow the organization
-and validation constraints below.
+and validation constraints below. The demo must work with either the fully accurate or the average version.
+The project will have a build setting to select the fully accurate variant for all networks, or
+the average version for all networks. If the networks are in OSPI flash, only one version is flashed
+(the one that must be tested). At the end, the board will be left running with the best working demo:
+* Fully accurate if it is fast enough
+* Average version if fully accurate version cannot work
+
 The user may have given additional details about what the final demo must do.
 
 Represent the required preprocessing and postprocessing as CMSIS Stream nodes.

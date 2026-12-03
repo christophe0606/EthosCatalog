@@ -1,5 +1,6 @@
 benchmarks:
   network:
+    variant: fully_accurate
     operation: YOLO Fastest 192 face v4; two independently quantized NHWC detection
       heads, three anchors per cell, six values per anchor
     input_shape:

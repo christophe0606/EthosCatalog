@@ -83,7 +83,7 @@ def main():
                 scope = "Full feature schedule: OSPI embedding lookup, input assembly, paired bidirectional GRU scan, head, halo tiles, state/output copies, finite checks. " + details["scope"]
                 source = f"benchmark_inputs.h: {n} frames, seed {dict([(2,800),(81,802),(157,803)])[n]}; phone/stress uint8 and word uint16 arrays; reference supplied int8 weights with float activations."
                 record["real_time_factor_features_only"] = record["forward_ms"] / record["audio_ms"]
-            network = dict(operation=operation, input_shape=shape, output_shape=output_shape, float_boundary=True,
+            network = dict(variant="fully_accurate", operation=operation, input_shape=shape, output_shape=output_shape, float_boundary=True,
                            quantization="symmetric int16 activations and supplied per-tensor int8 weights; float graph boundaries")
             if not is_method:
                 network.update(samples_per_forward=int(name)*160, sample_rate_hz=16000, block_deadline_ms=record["audio_ms"])

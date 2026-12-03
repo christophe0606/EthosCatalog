@@ -1,5 +1,6 @@
 network:
   name: Phonon 31m English q8 (experimental feasibility failure)
+  variant: fully_accurate
   model: model/model.py
   quantize: model/export_stages.py
   quantization:

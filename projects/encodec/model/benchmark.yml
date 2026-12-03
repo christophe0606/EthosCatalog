@@ -3,6 +3,7 @@
 benchmarks:
   networks:
   - network:
+      variant: fully_accurate
       name: EnCodec encoder front
       pte: ai_layer/performance-baseline.pte
       method: encode_front
@@ -85,6 +86,7 @@ benchmarks:
           input: Method inputs from the 12-block period-149 audio fixture
           timing_scope: Independently timed host invocation of this PTE method, including ExecuTorch input setup, dispatch and result retrieval. PASS records successful execution and the expected output tensor types and sizes. The 148,632-byte FlatBuffer metadata is staged in DTCM before timing.
   - network:
+      variant: fully_accurate
       name: EnCodec encoder first recurrent step
       pte: ai_layer/performance-baseline.pte
       method: encode_hidden0
@@ -167,6 +169,7 @@ benchmarks:
           input: Method inputs from the 12-block period-149 audio fixture
           timing_scope: Independently timed host invocation of this PTE method, including ExecuTorch input setup, dispatch and result retrieval. PASS records successful execution and the expected output tensor types and sizes. The 148,632-byte FlatBuffer metadata is staged in DTCM before timing.
   - network:
+      variant: fully_accurate
       name: EnCodec encoder second input projection
       pte: ai_layer/performance-baseline.pte
       method: encode_project1
@@ -249,6 +252,7 @@ benchmarks:
           input: Method inputs from the 12-block period-149 audio fixture
           timing_scope: Independently timed host invocation of this PTE method, including ExecuTorch input setup, dispatch and result retrieval. PASS records successful execution and the expected output tensor types and sizes. The 148,632-byte FlatBuffer metadata is staged in DTCM before timing.
   - network:
+      variant: fully_accurate
       name: EnCodec encoder second recurrent step
       pte: ai_layer/performance-baseline.pte
       method: encode_hidden1
@@ -331,6 +335,7 @@ benchmarks:
           input: Method inputs from the 12-block period-149 audio fixture
           timing_scope: Independently timed host invocation of this PTE method, including ExecuTorch input setup, dispatch and result retrieval. PASS records successful execution and the expected output tensor types and sizes. The 148,632-byte FlatBuffer metadata is staged in DTCM before timing.
   - network:
+      variant: fully_accurate
       name: EnCodec encoder back and quantizer
       pte: ai_layer/performance-baseline.pte
       method: encode_back
@@ -413,6 +418,7 @@ benchmarks:
           input: Method inputs from the 12-block period-149 audio fixture
           timing_scope: Independently timed host invocation of this PTE method, including ExecuTorch input setup, dispatch and result retrieval. PASS records successful execution and the expected output tensor types and sizes. The 148,632-byte FlatBuffer metadata is staged in DTCM before timing.
   - network:
+      variant: fully_accurate
       name: EnCodec decoder front and codebook lookup
       pte: ai_layer/performance-baseline.pte
       method: decode_front
@@ -495,6 +501,7 @@ benchmarks:
           input: Method inputs from the 12-block period-149 audio fixture
           timing_scope: Independently timed host invocation of this PTE method, including ExecuTorch input setup, dispatch and result retrieval. PASS records successful execution and the expected output tensor types and sizes. The 148,632-byte FlatBuffer metadata is staged in DTCM before timing.
   - network:
+      variant: fully_accurate
       name: EnCodec decoder first recurrent step
       pte: ai_layer/performance-baseline.pte
       method: decode_hidden0
@@ -577,6 +584,7 @@ benchmarks:
           input: Method inputs from the 12-block period-149 audio fixture
           timing_scope: Independently timed host invocation of this PTE method, including ExecuTorch input setup, dispatch and result retrieval. PASS records successful execution and the expected output tensor types and sizes. The 148,632-byte FlatBuffer metadata is staged in DTCM before timing.
   - network:
+      variant: fully_accurate
       name: EnCodec decoder second input projection
       pte: ai_layer/performance-baseline.pte
       method: decode_project1
@@ -659,6 +667,7 @@ benchmarks:
           input: Method inputs from the 12-block period-149 audio fixture
           timing_scope: Independently timed host invocation of this PTE method, including ExecuTorch input setup, dispatch and result retrieval. PASS records successful execution and the expected output tensor types and sizes. The 148,632-byte FlatBuffer metadata is staged in DTCM before timing.
   - network:
+      variant: fully_accurate
       name: EnCodec decoder second recurrent step
       pte: ai_layer/performance-baseline.pte
       method: decode_hidden1
@@ -741,6 +750,7 @@ benchmarks:
           input: Method inputs from the 12-block period-149 audio fixture
           timing_scope: Independently timed host invocation of this PTE method, including ExecuTorch input setup, dispatch and result retrieval. PASS records successful execution and the expected output tensor types and sizes. The 148,632-byte FlatBuffer metadata is staged in DTCM before timing.
   - network:
+      variant: fully_accurate
       name: EnCodec decoder back
       pte: ai_layer/performance-baseline.pte
       method: decode_back
@@ -823,6 +833,7 @@ benchmarks:
           input: Method inputs from the 12-block period-149 audio fixture
           timing_scope: Independently timed host invocation of this PTE method, including ExecuTorch input setup, dispatch and result retrieval. PASS records successful execution and the expected output tensor types and sizes. The 148,632-byte FlatBuffer metadata is staged in DTCM before timing.
   - network:
+      variant: fully_accurate
       name: EnCodec reconstruction block
       operation: Encoder, quantizer and decoder
       input_shape: [1, 1, 2880]
@@ -973,6 +984,7 @@ benchmarks:
           input: "12 consecutive period-149 audio blocks"
           timing_scope: "Complete streaming codec block. 12 of 12 blocks missed the 120 ms compute deadline. The hot encoder convolution is also staged in SRAM1. The firmware uses shape-guarded portable kernel overrides."
   - network:
+      variant: fully_accurate
       name: "EnCodec encoder front (Vela Size)"
       pte: "ai_layer/size-baseline.pte"
       method: "encode_front"
@@ -1096,6 +1108,7 @@ benchmarks:
           timing_scope: Independently timed PTE invocation with SRAM staging and Helium recurrent activations. PASS records
             successful method execution. End-to-end processing missed the audio deadline.
   - network:
+      variant: fully_accurate
       name: "EnCodec encoder first recurrent step (Vela Size)"
       pte: "ai_layer/size-baseline.pte"
       method: "encode_hidden0"
@@ -1218,6 +1231,7 @@ benchmarks:
           timing_scope: Independently timed PTE invocation with SRAM staging and Helium recurrent activations. PASS records
             successful method execution. End-to-end processing missed the audio deadline.
   - network:
+      variant: fully_accurate
       name: "EnCodec encoder second input projection (Vela Size)"
       pte: "ai_layer/size-baseline.pte"
       method: "encode_project1"
@@ -1341,6 +1355,7 @@ benchmarks:
           timing_scope: Independently timed PTE invocation with SRAM staging and Helium recurrent activations. PASS records
             successful method execution. End-to-end processing missed the audio deadline.
   - network:
+      variant: fully_accurate
       name: "EnCodec encoder second recurrent step (Vela Size)"
       pte: "ai_layer/size-baseline.pte"
       method: "encode_hidden1"
@@ -1463,6 +1478,7 @@ benchmarks:
           timing_scope: Independently timed PTE invocation with SRAM staging and Helium recurrent activations. PASS records
             successful method execution. End-to-end processing missed the audio deadline.
   - network:
+      variant: fully_accurate
       name: "EnCodec encoder back and quantizer (Vela Size)"
       pte: "ai_layer/size-baseline.pte"
       method: "encode_back"
@@ -1586,6 +1602,7 @@ benchmarks:
           timing_scope: Independently timed PTE invocation with SRAM staging and Helium recurrent activations. PASS records
             successful method execution. End-to-end processing missed the audio deadline.
   - network:
+      variant: fully_accurate
       name: "EnCodec decoder front and codebook lookup (Vela Size)"
       pte: "ai_layer/size-baseline.pte"
       method: "decode_front"
@@ -1709,6 +1726,7 @@ benchmarks:
           timing_scope: Independently timed PTE invocation with SRAM staging and Helium recurrent activations. PASS records
             successful method execution. End-to-end processing missed the audio deadline.
   - network:
+      variant: fully_accurate
       name: "EnCodec decoder first recurrent step (Vela Size)"
       pte: "ai_layer/size-baseline.pte"
       method: "decode_hidden0"
@@ -1831,6 +1849,7 @@ benchmarks:
           timing_scope: Independently timed PTE invocation with SRAM staging and Helium recurrent activations. PASS records
             successful method execution. End-to-end processing missed the audio deadline.
   - network:
+      variant: fully_accurate
       name: "EnCodec decoder second input projection (Vela Size)"
       pte: "ai_layer/size-baseline.pte"
       method: "decode_project1"
@@ -1954,6 +1973,7 @@ benchmarks:
           timing_scope: Independently timed PTE invocation with SRAM staging and Helium recurrent activations. PASS records
             successful method execution. End-to-end processing missed the audio deadline.
   - network:
+      variant: fully_accurate
       name: "EnCodec decoder second recurrent step (Vela Size)"
       pte: "ai_layer/size-baseline.pte"
       method: "decode_hidden1"
@@ -2076,6 +2096,7 @@ benchmarks:
           timing_scope: Independently timed PTE invocation with SRAM staging and Helium recurrent activations. PASS records
             successful method execution. End-to-end processing missed the audio deadline.
   - network:
+      variant: fully_accurate
       name: "EnCodec decoder back (Vela Size)"
       pte: "ai_layer/size-baseline.pte"
       method: "decode_back"
@@ -2199,6 +2220,7 @@ benchmarks:
           timing_scope: Independently timed PTE invocation with SRAM staging and Helium recurrent activations. PASS records
             successful method execution. End-to-end processing missed the audio deadline.
   - network:
+      variant: fully_accurate
       name: EnCodec encoder front (Banded A16, Vela Size)
       pte: ai_layer/banded-a16-size.pte
       method: encode_front
@@ -2241,6 +2263,7 @@ benchmarks:
           timing_scope: Independently timed PTE method invocation with Banded A16 scheduling and SRAM staging. PASS
             records successful method execution. End-to-end processing missed all 12 audio deadlines.
   - network:
+      variant: fully_accurate
       name: EnCodec encoder first recurrent step (Banded A16, Vela Size)
       pte: ai_layer/banded-a16-size.pte
       method: encode_hidden0
@@ -2283,6 +2306,7 @@ benchmarks:
           timing_scope: Independently timed PTE method invocation with Banded A16 scheduling and SRAM staging. PASS
             records successful method execution. End-to-end processing missed all 12 audio deadlines.
   - network:
+      variant: fully_accurate
       name: EnCodec encoder second input projection (Banded A16, Vela Size)
       pte: ai_layer/banded-a16-size.pte
       method: encode_project1
@@ -2331,6 +2355,7 @@ benchmarks:
           timing_scope: Independently timed PTE method invocation with Banded A16 scheduling and SRAM staging. PASS
             records successful method execution. End-to-end processing missed all 12 audio deadlines.
   - network:
+      variant: fully_accurate
       name: EnCodec encoder second recurrent step (Banded A16, Vela Size)
       pte: ai_layer/banded-a16-size.pte
       method: encode_hidden1
@@ -2373,6 +2398,7 @@ benchmarks:
           timing_scope: Independently timed PTE method invocation with Banded A16 scheduling and SRAM staging. PASS
             records successful method execution. End-to-end processing missed all 12 audio deadlines.
   - network:
+      variant: fully_accurate
       name: EnCodec encoder back and quantizer (Banded A16, Vela Size)
       pte: ai_layer/banded-a16-size.pte
       method: encode_back
@@ -2415,6 +2441,7 @@ benchmarks:
           timing_scope: Independently timed PTE method invocation with Banded A16 scheduling and SRAM staging. PASS
             records successful method execution. End-to-end processing missed all 12 audio deadlines.
   - network:
+      variant: fully_accurate
       name: EnCodec decoder front and codebook lookup (Banded A16, Vela Size)
       pte: ai_layer/banded-a16-size.pte
       method: decode_front
@@ -2457,6 +2484,7 @@ benchmarks:
           timing_scope: Independently timed PTE method invocation with Banded A16 scheduling and SRAM staging. PASS
             records successful method execution. End-to-end processing missed all 12 audio deadlines.
   - network:
+      variant: fully_accurate
       name: EnCodec decoder first recurrent step (Banded A16, Vela Size)
       pte: ai_layer/banded-a16-size.pte
       method: decode_hidden0
@@ -2499,6 +2527,7 @@ benchmarks:
           timing_scope: Independently timed PTE method invocation with Banded A16 scheduling and SRAM staging. PASS
             records successful method execution. End-to-end processing missed all 12 audio deadlines.
   - network:
+      variant: fully_accurate
       name: EnCodec decoder second input projection (Banded A16, Vela Size)
       pte: ai_layer/banded-a16-size.pte
       method: decode_project1
@@ -2547,6 +2576,7 @@ benchmarks:
           timing_scope: Independently timed PTE method invocation with Banded A16 scheduling and SRAM staging. PASS
             records successful method execution. End-to-end processing missed all 12 audio deadlines.
   - network:
+      variant: fully_accurate
       name: EnCodec decoder second recurrent step (Banded A16, Vela Size)
       pte: ai_layer/banded-a16-size.pte
       method: decode_hidden1
@@ -2589,6 +2619,7 @@ benchmarks:
           timing_scope: Independently timed PTE method invocation with Banded A16 scheduling and SRAM staging. PASS
             records successful method execution. End-to-end processing missed all 12 audio deadlines.
   - network:
+      variant: fully_accurate
       name: EnCodec decoder back (Banded A16, Vela Size)
       pte: ai_layer/banded-a16-size.pte
       method: decode_back
@@ -2631,6 +2662,7 @@ benchmarks:
           timing_scope: Independently timed PTE method invocation with Banded A16 scheduling and SRAM staging. PASS
             records successful method execution. End-to-end processing missed all 12 audio deadlines.
   - network:
+      variant: fully_accurate
       name: EnCodec encoder front (Packed A16W8, Vela Size)
       pte: ai_layer/packed-a16w8-size.pte
       method: encode_front
@@ -2680,6 +2712,7 @@ benchmarks:
           timing_scope: Independently timed PTE invocation with the reordered encoder and packed decoder. PASS records
             successful method execution. End-to-end processing missed the audio deadline.
   - network:
+      variant: fully_accurate
       name: EnCodec encoder first recurrent step (Packed A16W8, Vela Size)
       pte: ai_layer/packed-a16w8-size.pte
       method: encode_hidden0
@@ -2728,6 +2761,7 @@ benchmarks:
           timing_scope: Independently timed PTE invocation with the reordered encoder and packed decoder. PASS records
             successful method execution. End-to-end processing missed the audio deadline.
   - network:
+      variant: fully_accurate
       name: EnCodec encoder second input projection (Packed A16W8, Vela Size)
       pte: ai_layer/packed-a16w8-size.pte
       method: encode_project1
@@ -2777,6 +2811,7 @@ benchmarks:
           timing_scope: Independently timed PTE invocation with the reordered encoder and packed decoder. PASS records
             successful method execution. End-to-end processing missed the audio deadline.
   - network:
+      variant: fully_accurate
       name: EnCodec encoder second recurrent step (Packed A16W8, Vela Size)
       pte: ai_layer/packed-a16w8-size.pte
       method: encode_hidden1
@@ -2825,6 +2860,7 @@ benchmarks:
           timing_scope: Independently timed PTE invocation with the reordered encoder and packed decoder. PASS records
             successful method execution. End-to-end processing missed the audio deadline.
   - network:
+      variant: fully_accurate
       name: EnCodec encoder back and quantizer (Packed A16W8, Vela Size)
       pte: ai_layer/packed-a16w8-size.pte
       method: encode_back
@@ -2874,6 +2910,7 @@ benchmarks:
           timing_scope: Independently timed PTE invocation with the reordered encoder and packed decoder. PASS records
             successful method execution. End-to-end processing missed the audio deadline.
   - network:
+      variant: fully_accurate
       name: EnCodec decoder front and codebook lookup (Packed A16W8, Vela Size)
       pte: ai_layer/packed-a16w8-size.pte
       method: decode_front
@@ -2923,6 +2960,7 @@ benchmarks:
           timing_scope: Independently timed PTE invocation with the reordered encoder and packed decoder. PASS records
             successful method execution. End-to-end processing missed the audio deadline.
   - network:
+      variant: fully_accurate
       name: EnCodec decoder first recurrent step (Packed A16W8, Vela Size)
       pte: ai_layer/packed-a16w8-size.pte
       method: decode_hidden0
@@ -2971,6 +3009,7 @@ benchmarks:
           timing_scope: Independently timed PTE invocation with the reordered encoder and packed decoder. PASS records
             successful method execution. End-to-end processing missed the audio deadline.
   - network:
+      variant: fully_accurate
       name: EnCodec decoder second input projection (Packed A16W8, Vela Size)
       pte: ai_layer/packed-a16w8-size.pte
       method: decode_project1
@@ -3020,6 +3059,7 @@ benchmarks:
           timing_scope: Independently timed PTE invocation with the reordered encoder and packed decoder. PASS records
             successful method execution. End-to-end processing missed the audio deadline.
   - network:
+      variant: fully_accurate
       name: EnCodec decoder second recurrent step (Packed A16W8, Vela Size)
       pte: ai_layer/packed-a16w8-size.pte
       method: decode_hidden1
@@ -3068,6 +3108,7 @@ benchmarks:
           timing_scope: Independently timed PTE invocation with the reordered encoder and packed decoder. PASS records
             successful method execution. End-to-end processing missed the audio deadline.
   - network:
+      variant: fully_accurate
       name: EnCodec decoder back (Packed A16W8, Vela Size)
       pte: ai_layer/packed-a16w8-size.pte
       method: decode_back
@@ -3117,6 +3158,7 @@ benchmarks:
           timing_scope: Independently timed PTE invocation with the reordered encoder and packed decoder. PASS records
             successful method execution. End-to-end processing missed the audio deadline.
   - network:
+      variant: fully_accurate
       name: EnCodec encoder front (Packed endpoints, Vela Size)
       pte: ai_layer/packed-endpoints-size.pte
       method: encode_front
@@ -3166,6 +3208,7 @@ benchmarks:
           timing_scope: Independently timed PTE invocation over 12 loopback blocks and 100 standalone blocks for its
             direction. Both standalone stages met all block deadlines.
   - network:
+      variant: fully_accurate
       name: EnCodec encoder first recurrent step (Packed endpoints, Vela Size)
       pte: ai_layer/packed-endpoints-size.pte
       method: encode_hidden0
@@ -3214,6 +3257,7 @@ benchmarks:
           timing_scope: Independently timed PTE invocation over 12 loopback blocks and 100 standalone blocks for its
             direction. Both standalone stages met all block deadlines.
   - network:
+      variant: fully_accurate
       name: EnCodec encoder second input projection (Packed endpoints, Vela Size)
       pte: ai_layer/packed-endpoints-size.pte
       method: encode_project1
@@ -3263,6 +3307,7 @@ benchmarks:
           timing_scope: Independently timed PTE invocation over 12 loopback blocks and 100 standalone blocks for its
             direction. Both standalone stages met all block deadlines.
   - network:
+      variant: fully_accurate
       name: EnCodec encoder second recurrent step (Packed endpoints, Vela Size)
       pte: ai_layer/packed-endpoints-size.pte
       method: encode_hidden1
@@ -3311,6 +3356,7 @@ benchmarks:
           timing_scope: Independently timed PTE invocation over 12 loopback blocks and 100 standalone blocks for its
             direction. Both standalone stages met all block deadlines.
   - network:
+      variant: fully_accurate
       name: EnCodec encoder back and quantizer (Packed endpoints, Vela Size)
       pte: ai_layer/packed-endpoints-size.pte
       method: encode_back
@@ -3360,6 +3406,7 @@ benchmarks:
           timing_scope: Independently timed PTE invocation over 12 loopback blocks and 100 standalone blocks for its
             direction. Both standalone stages met all block deadlines.
   - network:
+      variant: fully_accurate
       name: EnCodec decoder front and codebook lookup (Packed endpoints, Vela Size)
       pte: ai_layer/packed-endpoints-size.pte
       method: decode_front
@@ -3409,6 +3456,7 @@ benchmarks:
           timing_scope: Independently timed PTE invocation over 12 loopback blocks and 100 standalone blocks for its
             direction. Both standalone stages met all block deadlines.
   - network:
+      variant: fully_accurate
       name: EnCodec decoder first recurrent step (Packed endpoints, Vela Size)
       pte: ai_layer/packed-endpoints-size.pte
       method: decode_hidden0
@@ -3457,6 +3505,7 @@ benchmarks:
           timing_scope: Independently timed PTE invocation over 12 loopback blocks and 100 standalone blocks for its
             direction. Both standalone stages met all block deadlines.
   - network:
+      variant: fully_accurate
       name: EnCodec decoder second input projection (Packed endpoints, Vela Size)
       pte: ai_layer/packed-endpoints-size.pte
       method: decode_project1
@@ -3506,6 +3555,7 @@ benchmarks:
           timing_scope: Independently timed PTE invocation over 12 loopback blocks and 100 standalone blocks for its
             direction. Both standalone stages met all block deadlines.
   - network:
+      variant: fully_accurate
       name: EnCodec decoder second recurrent step (Packed endpoints, Vela Size)
       pte: ai_layer/packed-endpoints-size.pte
       method: decode_hidden1
@@ -3554,6 +3604,7 @@ benchmarks:
           timing_scope: Independently timed PTE invocation over 12 loopback blocks and 100 standalone blocks for its
             direction. Both standalone stages met all block deadlines.
   - network:
+      variant: fully_accurate
       name: EnCodec decoder back (Packed endpoints, Vela Size)
       pte: ai_layer/packed-endpoints-size.pte
       method: decode_back

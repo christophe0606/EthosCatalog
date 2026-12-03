@@ -37,6 +37,7 @@ def main():
     backend, original = map(float, re.search(r'Errors: backend=([\d.]+), original_float=([\d.]+)', uart).groups())
     result = {'benchmarks': {
         'network': {
+            'variant': 'fully_accurate',
             'operation': 'YAMNet sound event classification of one 96x64 log-mel patch; CPU float first/depthwise convolutions and fourteen automatically partitioned Ethos delegates for pointwise/head work.',
             'input_shape': [1, 96, 64], 'output_shape': [1, 521],
             'sample_rate_hz': 16000, 'samples_per_forward': 15600, 'float_boundary': True,

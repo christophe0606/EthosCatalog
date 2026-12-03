@@ -1,5 +1,6 @@
 benchmarks:
   network:
+    variant: fully_accurate
     operation: YAMNet sound event classification of one 96x64 log-mel patch; CPU float first/depthwise
       convolutions and fourteen automatically partitioned Ethos delegates for pointwise/head work.
     input_shape:

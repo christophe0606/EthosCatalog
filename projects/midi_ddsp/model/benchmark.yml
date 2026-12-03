@@ -1,5 +1,6 @@
 benchmarks:
   network:
+    variant: fully_accurate
     operation: MIDI-DDSP complete learned block schedule, 1000 frames, four score notes, one
       fixed instrument; input columns are note pitch and duration
     input_shape:

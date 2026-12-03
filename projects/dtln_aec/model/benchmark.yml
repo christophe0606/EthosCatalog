@@ -3,6 +3,7 @@
 benchmarks:
   networks:
   - network:
+      variant: fully_accurate
       name: DTLN-aec stage1
       pte: ai_layer/model.pte
       method: stage1
@@ -106,6 +107,7 @@ benchmarks:
         input: Warm recurrent fixture from model/model_test_data.h
         timing_scope: Independent method median. Method and temp pool peaks are cumulative since boot.
   - network:
+      variant: fully_accurate
       name: DTLN-aec stage2
       pte: ai_layer/model.pte
       method: stage2

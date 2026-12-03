@@ -1,5 +1,6 @@
 network:
   name: MIDI-DDSP pretrained 13-instrument synthesis
+  variant: fully_accurate
   model: model/model.py
   quantize: model/quantize_deployment.py
   quantization:

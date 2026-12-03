@@ -1,6 +1,7 @@
 # Measured on Alif DevKit-E8; no template data or compiler time estimates.
 benchmarks:
   network:
+    variant: fully_accurate
     operation: rvTTS prosody_head; all four methods remain loaded
     input_shape:
     - 32

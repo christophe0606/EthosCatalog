@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: Apache-2.0
 network:
   name: DTLN-aec 128
+  variant: fully_accurate
   model: model/model.py
   quantize: model/quantize.py
   quantization:

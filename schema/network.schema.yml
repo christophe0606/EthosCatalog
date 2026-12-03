@@ -11,6 +11,7 @@ properties:
     additionalProperties: false
     required:
     - name
+    - variant
     - model
     - quantize
     - quantization
@@ -29,6 +30,9 @@ properties:
       name:
         $ref: '#/$defs/text'
         description: Human-readable network name.
+      variant:
+        enum: [fully_accurate, fully_quantized, average]
+        description: Network version represented by the configured model and caches.
       model:
         $ref: '#/$defs/text'
         description: Model source path, relative to and contained within the project directory.

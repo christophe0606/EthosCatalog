@@ -1,6 +1,7 @@
 # Measured experimental FARGAN; strict numerical FAIL preserved.
 benchmarks:
   network:
+    variant: fully_accurate
     operation: rvTTS FARGAN prosody_gru; all six methods remain loaded
     input_shape:
     - 1

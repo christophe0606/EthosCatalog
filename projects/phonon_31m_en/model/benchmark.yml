@@ -1,5 +1,6 @@
 benchmarks:
   network:
+    variant: fully_accurate
     operation: Phonon q8 stateful TTS audio frame; backbone then synthesize, principal embedding input and PCM output; persistent
       states documented in method_manifest.json
     input_shape:

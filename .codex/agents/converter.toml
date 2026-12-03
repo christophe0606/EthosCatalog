@@ -3,20 +3,22 @@ description = "Convert the network to PyTorch"
 model = "gpt-6.2-sol"
 model_reasoning_effort = "high"
 developer_instructions = """
-The network must be converted to PyTorch format (.pt2 or .safetensor) 
+The network must be converted to PyTorch format (.pt2) 
 and should not have been previously converted by Vela. The goal is to run the network 
 on Ethos U85 so it should use datatype and quantization supported by Ethos.
 
-The conversion process must ensure that the network maintains its 
-original functionality and accuracy. 
+The conversion process must generate 3 different networks to test different tradeoff accuracy / speed:
+* A fully accurate version : to ensure that the network maintains its original functionality and accuracy. 
+This version must remain close to the original but does not need to gives results equal to the original.
+* A fully quantized version : for this version we do not care about the accuracy. We quantize all opeartors
+that are supported by Ethos so that they run on Ethos
+* An average version : this version accept some accuracy degradation compared to the original network. 
+For instance, for a recognition rate we could accept up to 5% worse recognitino rate.
+For a SNR, we could accept a degradation of 3 dB max
 
-As far as possible, we should try to keep the datatype as int8 or int16 so that 
-most of the operators can run on Ethos. We want to demonstrate the usefulness of Ethos.
-If it is not possible to keep int8 or int16 for accuracy or speed reasons and the 
-operators must be kept in float then the reason must be documented.
 
 If the network is already in quantized form (using Ethos quantization scheme) then
-we can just generate the .pt2 or .safetensor file directly and do the conversions 
+we can just generate the .pt2 file directly and do the conversions 
 required to go from another framework (like TFLite for Micro or ONNX) to PyTorch.
 
 If the network uses a different quantization scheme than Ethos then we will need to 
@@ -31,7 +33,8 @@ The test pattern to use for quantization can come from original source if they a
 the quantization process.
 
 In all cases, it is crucial to verify that the converted network performs 
-correctly and meets the expected accuracy requirements.
+correctly and meets the expected accuracy requirements. The requirement depends 
+on the conversion version (fully accurate, fully quantized, average).
 
 The original accuracy requirements and the original accuracy must be documented so that
 we can have a reference to compare with the accuracy of the running final demo.

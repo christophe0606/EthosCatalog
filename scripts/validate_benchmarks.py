@@ -76,14 +76,17 @@ def network_identity_errors(groups):
         network = group["network"]
         path = f"$.benchmarks.networks[{index}].network"
         name = network["name"]
-        if name in names:
-            yield f"{path}.name: duplicate network name {name!r}"
-        names.add(name)
+        variant = network["variant"]
+        name_key = variant, name
+        if name_key in names:
+            yield f"{path}.name: duplicate network name {name!r} for variant {variant!r}"
+        names.add(name_key)
         if "pte" in network:
             pte_method = network["pte"], network["method"]
-            if pte_method in pte_methods:
-                yield f"{path}: duplicate PTE and method {pte_method!r}"
-            pte_methods.add(pte_method)
+            method_key = variant, pte_method
+            if method_key in pte_methods:
+                yield f"{path}: duplicate PTE and method {pte_method!r} for variant {variant!r}"
+            pte_methods.add(method_key)
 
 
 def benchmark_files():

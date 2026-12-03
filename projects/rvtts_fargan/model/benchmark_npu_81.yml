@@ -1,6 +1,7 @@
 # Measured experimental FARGAN; strict numerical FAIL preserved.
 benchmarks:
   network:
+    variant: fully_accurate
     operation: rvTTS FARGAN full prosody/acoustic/vocoder synthesis, 81 frames, PCM16
       output
     input_shape:

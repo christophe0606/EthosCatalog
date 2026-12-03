@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: Apache-2.0
 benchmarks:
   network:
+    variant: fully_accurate
     operation: 'Streaming Silero VAD16k: STFT, convolutional encoder, explicit LSTM
       cell and probability head; inputs audio[1,576],h/c[1,128]'
     input_shape:

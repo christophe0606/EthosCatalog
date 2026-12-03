@@ -1,6 +1,7 @@
 benchmarks:
   networks:
   - network:
+      variant: fully_accurate
       name: SPAN x3 stem
       operation: Extract shallow features from normalized RGB
       input_shape: &id002
@@ -95,6 +96,7 @@ benchmarks:
           Debugger. Ethos memory figures are the largest region sizes observed over
           this method's delegates.
   - network:
+      variant: fully_accurate
       name: SPAN x3 sptb_0
       operation: Run SPAN sliding-proxy transformer block 0 and spatial attention
       input_shape: *id001
@@ -181,6 +183,7 @@ benchmarks:
           CMSIS Debugger. Ethos memory figures are the largest region sizes observed
           over this method's delegates.
   - network:
+      variant: fully_accurate
       name: SPAN x3 sptb_1
       operation: Run SPAN sliding-proxy transformer block 1 and spatial attention
       input_shape: *id001
@@ -267,6 +270,7 @@ benchmarks:
           CMSIS Debugger. Ethos memory figures are the largest region sizes observed
           over this method's delegates.
   - network:
+      variant: fully_accurate
       name: SPAN x3 sptb_2
       operation: Run SPAN sliding-proxy transformer block 2 and spatial attention
       input_shape: *id001
@@ -353,6 +357,7 @@ benchmarks:
           CMSIS Debugger. Ethos memory figures are the largest region sizes observed
           over this method's delegates.
   - network:
+      variant: fully_accurate
       name: SPAN x3 sptb_3
       operation: Run SPAN sliding-proxy transformer block 3 and spatial attention
       input_shape: *id001
@@ -439,6 +444,7 @@ benchmarks:
           CMSIS Debugger. Ethos memory figures are the largest region sizes observed
           over this method's delegates.
   - network:
+      variant: fully_accurate
       name: SPAN x3 sptb_4
       operation: Run SPAN sliding-proxy transformer block 4 and spatial attention
       input_shape: *id001
@@ -525,6 +531,7 @@ benchmarks:
           CMSIS Debugger. Ethos memory figures are the largest region sizes observed
           over this method's delegates.
   - network:
+      variant: fully_accurate
       name: SPAN x3 sptb_5
       operation: Run SPAN sliding-proxy transformer block 5 and spatial attention
       input_shape: *id001
@@ -611,6 +618,7 @@ benchmarks:
           CMSIS Debugger. Ethos memory figures are the largest region sizes observed
           over this method's delegates.
   - network:
+      variant: fully_accurate
       name: SPAN x3 tail
       operation: Fuse shallow residual and reconstruct RGB by pixel shuffle
       input_shapes:
@@ -703,6 +711,7 @@ benchmarks:
           Debugger. Ethos memory figures are the largest region sizes observed over
           this method's delegates.
   - network:
+      variant: fully_accurate
       name: SPAN x3 tile
       operation: Run the complete eight-stage RGB tile inference with skip and feature
         copies
@@ -781,6 +790,7 @@ benchmarks:
           Debugger. ExecuTorch allocator peaks cover the full loaded eight-method
           module.
   - network:
+      variant: fully_accurate
       name: SPAN x2 stem
       operation: Extract shallow features from normalized RGB
       input_shape: *id002
@@ -867,6 +877,7 @@ benchmarks:
           Debugger. Ethos memory figures are the largest region sizes observed over
           this method's delegates.
   - network:
+      variant: fully_accurate
       name: SPAN x2 sptb_0
       operation: Run SPAN sliding-proxy transformer block 0 and spatial attention
       input_shape: *id001
@@ -953,6 +964,7 @@ benchmarks:
           CMSIS Debugger. Ethos memory figures are the largest region sizes observed
           over this method's delegates.
   - network:
+      variant: fully_accurate
       name: SPAN x2 sptb_1
       operation: Run SPAN sliding-proxy transformer block 1 and spatial attention
       input_shape: *id001
@@ -1039,6 +1051,7 @@ benchmarks:
           CMSIS Debugger. Ethos memory figures are the largest region sizes observed
           over this method's delegates.
   - network:
+      variant: fully_accurate
       name: SPAN x2 sptb_2
       operation: Run SPAN sliding-proxy transformer block 2 and spatial attention
       input_shape: *id001
@@ -1125,6 +1138,7 @@ benchmarks:
           CMSIS Debugger. Ethos memory figures are the largest region sizes observed
           over this method's delegates.
   - network:
+      variant: fully_accurate
       name: SPAN x2 sptb_3
       operation: Run SPAN sliding-proxy transformer block 3 and spatial attention
       input_shape: *id001
@@ -1211,6 +1225,7 @@ benchmarks:
           CMSIS Debugger. Ethos memory figures are the largest region sizes observed
           over this method's delegates.
   - network:
+      variant: fully_accurate
       name: SPAN x2 sptb_4
       operation: Run SPAN sliding-proxy transformer block 4 and spatial attention
       input_shape: *id001
@@ -1297,6 +1312,7 @@ benchmarks:
           CMSIS Debugger. Ethos memory figures are the largest region sizes observed
           over this method's delegates.
   - network:
+      variant: fully_accurate
       name: SPAN x2 sptb_5
       operation: Run SPAN sliding-proxy transformer block 5 and spatial attention
       input_shape: *id001
@@ -1383,6 +1399,7 @@ benchmarks:
           CMSIS Debugger. Ethos memory figures are the largest region sizes observed
           over this method's delegates.
   - network:
+      variant: fully_accurate
       name: SPAN x2 tail
       operation: Fuse shallow residual and reconstruct RGB by pixel shuffle
       input_shapes:
@@ -1475,6 +1492,7 @@ benchmarks:
           Debugger. Ethos memory figures are the largest region sizes observed over
           this method's delegates.
   - network:
+      variant: fully_accurate
       name: SPAN x2 tile
       operation: Run the complete eight-stage RGB tile inference with skip and feature
         copies

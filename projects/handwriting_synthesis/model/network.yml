@@ -1,5 +1,6 @@
 network:
   name: Handwriting synthesis (pretrained Graves LSTM)
+  variant: fully_accurate
   model: model/model.py
   quantize: model/quantize.py
   quantization:
