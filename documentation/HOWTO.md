@@ -99,7 +99,7 @@ project directory, one level above `model/`.
 
 | Setting | Purpose |
 | --- | --- |
-| `variant` | Configured network version: `fully_accurate`, `fully_quantized`, or `average` |
+| `variant` | Configured network version: `fully_accurate`, `fully_quantized`, or `lower_accuracy` |
 | `model` | Model source |
 | `quantize` | Project-specific quantization or import script |
 | `quantization.type` | `post_training_quantization` in current projects; the schema also recognizes `quantization_aware_training` |
@@ -369,7 +369,7 @@ header first, followed by the generated catalog.
 
 Store each project's latest results in `model/benchmark.yml` under
 `benchmarks.networks`. Set `network.variant` to `fully_accurate`,
-`fully_quantized`, or `average` for the version measured, using the value
+`fully_quantized`, or `lower_accuracy` for the version measured, using the value
 from the corresponding model configuration. Give each entry
 a `network.name` that is unique within its variant. For every
 ExecuTorch method you benchmark, record `network.pte` as the project-relative

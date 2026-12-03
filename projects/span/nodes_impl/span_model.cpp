@@ -13,7 +13,7 @@
 #include "model_pte.h"
 
 #ifdef SPAN_MODEL_BENCHMARK_ONLY
-#error Select the fully accurate or average SPAN variant before building the demo.
+#error Select the fully accurate or lower_accuracy SPAN variant before building the demo.
 #endif
 
 #include <executorch/runtime/core/memory_allocator.h>

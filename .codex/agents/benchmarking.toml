@@ -7,7 +7,7 @@ developer_instructions = """
 You must benchmark the three variants for each network:
 * fully accurate
 * fully quantized
-* average
+* lower_accuracy
 
 Use a Release build with -O3 -ffast-math. Benchmark each exported method
 independently with representative inputs on the target, using Ethos U85 for
@@ -17,7 +17,7 @@ describe their scope in run.timing_scope when those timings are collected.
 
 Replace copied template measurements in the project's model/benchmark.yml.
 Use benchmarks.networks with a network.name unique within its network.variant.
-Set network.variant to fully_accurate, fully_quantized, or average for the
+Set network.variant to fully_accurate, fully_quantized, or lower_accuracy for the
 version measured. Give each PTE method its project-relative network.pte and
 exact network.method, even when methods share a PTE. Keep each method and
 variant's configurations in its benchmark list and reference the

@@ -65,7 +65,7 @@ $defs:
         $ref: '#/$defs/text'
         description: Stable name for the benchmarked network or workload, unique within each variant in the file.
       variant:
-        enum: [fully_accurate, fully_quantized, average]
+        enum: [fully_accurate, fully_quantized, lower_accuracy]
         description: Network version benchmarked by every configuration in this group.
       pte:
         $ref: '#/$defs/text'

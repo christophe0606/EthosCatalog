@@ -130,7 +130,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--scale", choices=(2, 3), type=int)
     parser.add_argument("--output", type=Path)
-    parser.add_argument("--variant", choices=("fully_accurate", "average", "fully_quantized"),
+    parser.add_argument("--variant", choices=("fully_accurate", "lower_accuracy", "fully_quantized"),
                         help="select the A16W8, mixed A8W8/A16W8, or global A8W8 PTQ policy")
     parser.add_argument("--limit-stages", choices=range(1, 9), type=int, default=8,
                         help="emit a prefix solely to diagnose lowering and memory")
@@ -155,7 +155,7 @@ def main():
         first_graph = Path(project_caches["stem"]["graph"])
         match = re.fullmatch(
             r"span_x([23])_tile21_staged_([1-8])(_attention)?(_safe_esa)?"
-            r"(_average|_fully_quantized)?_stem", first_graph.stem)
+            r"(_lower_accuracy|_fully_quantized)?_stem", first_graph.stem)
         if not match or int(match[2]) != len(project_caches):
             parser.error("The configured cache names must identify the scale and staged method count")
         args.scale, args.limit_stages = int(match[1]), int(match[2])

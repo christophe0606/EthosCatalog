@@ -12,7 +12,7 @@ The conversion process must generate 3 different networks to test different trad
 This version must remain close to the original but does not need to gives results equal to the original.
 * A fully quantized version : for this version we do not care about the accuracy. We quantize all opeartors
 that are supported by Ethos so that they run on Ethos
-* An average version : this version accept some accuracy degradation compared to the original network. 
+* A lower-accuracy version (`lower_accuracy`) accepts some accuracy degradation compared with the original network.
 For instance, for a recognition rate we could accept up to 5% worse recognitino rate.
 For a SNR, we could accept a degradation of 3 dB max
 
@@ -34,7 +34,7 @@ the quantization process.
 
 In all cases, it is crucial to verify that the converted network performs 
 correctly and meets the expected accuracy requirements. The requirement depends 
-on the conversion version (fully accurate, fully quantized, average).
+on the conversion version (`fully_accurate`, `fully_quantized`, `lower_accuracy`).
 
 The original accuracy requirements and the original accuracy must be documented so that
 we can have a reference to compare with the accuracy of the running final demo.

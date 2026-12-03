@@ -180,11 +180,11 @@ class NetworkSchema(unittest.TestCase):
 
     def test_network_variant(self):
         document = deepcopy(self.template)
-        for variant in ("fully_accurate", "fully_quantized", "average"):
+        for variant in ("fully_accurate", "fully_quantized", "lower_accuracy"):
             with self.subTest(variant=variant):
                 document["network"]["variant"] = variant
                 self.assertEqual(self.errors(document), [])
-        for variant in ("full", "int8", None):
+        for variant in ("full", "int8", "average", None):
             with self.subTest(variant=variant):
                 document["network"]["variant"] = variant
                 self.assertTrue(self.errors(document))

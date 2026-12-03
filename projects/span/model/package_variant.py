@@ -22,7 +22,7 @@ METHODS = ("stem", *(f"sptb_{index}" for index in range(6)), "tail")
 PROGRAM_CAPACITY = 704 * 1024
 # Both models share the same total NPU-visible SRAM reservation. The global
 # A8W8 plan trades part of the activation arena for more delegate scratch.
-POOL_CAPACITIES = {"average": (1056 * 1024, 672 * 1024),
+POOL_CAPACITIES = {"lower_accuracy": (1056 * 1024, 672 * 1024),
                    "fully_quantized": (912 * 1024, 816 * 1024)}
 
 
@@ -56,7 +56,7 @@ def read_export(variant, scale):
         raise ValueError(f"{scale}× {variant} is missing its fixture or delegation expectations")
     tail_step = benchmark.get("tail_quantization_step")
     invalid_step = tail_step is not None and (not math.isfinite(tail_step) or tail_step <= 0)
-    if invalid_step or (variant == "average" and tail_step is None):
+    if invalid_step or (variant == "lower_accuracy" and tail_step is None):
         raise ValueError(f"{scale}× {variant} needs the calibrated RGB output quantization step")
     # Vela's INT8 rounding can differ by one final RGB code from PT2.
     tolerance = tail_step + 1e-6 if tail_step else 0.001
@@ -110,7 +110,7 @@ def comparison(variant):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("variant", choices=("fully_accurate", "average", "fully_quantized"))
+    parser.add_argument("variant", choices=("fully_accurate", "lower_accuracy", "fully_quantized"))
     parser.add_argument("--run", type=Path, help="Application cbuild-run with the OSPI programming algorithm")
     parser.add_argument("--output", type=Path, help="Model-only cbuild-run output")
     parser.add_argument("--algorithm", type=Path, help="OSPI algorithm when the run file lists multiple matches")

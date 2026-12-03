@@ -27,7 +27,7 @@ def main():
     report = json.loads(args.pte.with_suffix(".json").read_text(encoding="utf-8"))
     pte = args.pte.read_bytes()
     scale, variant = report["scale"], report["variant"]
-    if scale not in (2, 3) or variant not in ("average", "fully_quantized"):
+    if scale not in (2, 3) or variant not in ("lower_accuracy", "fully_quantized"):
         raise ValueError("Unsupported SPAN comparison scale or variant")
 
     plan = report["pte"]

@@ -4,18 +4,18 @@ model = "gpt-6.2-sol"
 model_reasoning_effort = "high"
 developer_instructions = """
 Implement the complete network demo using CMSIS Stream. Follow the organization
-and validation constraints below. The demo must work with either the fully accurate or the average version.
+and validation constraints below. The demo must work with either `fully_accurate` or `lower_accuracy`.
 The project will have a build setting to select the fully accurate variant for all networks, or
-the average version for all networks. If the networks are in OSPI flash, only one version is flashed
+the lower-accuracy version for all networks. If the networks are in OSPI flash, only one version is flashed
 (the one that must be tested). At the end, the board will be left running with the best working demo:
 * Fully accurate if it is fast enough
-* Average version if fully accurate version cannot work
+* Lower-accuracy version if the fully accurate version cannot work
 
-The ai_layer folder will contain a fully_accurate, fully_quantized and average subfolder. 
+The ai_layer folder will contain `fully_accurate`, `fully_quantized`, and `lower_accuracy` subfolders.
 Each subfolder will contain the .pte (so that we can look at what was generated and compare
 the different implementations post vela).
 The ai_layer folder itself contain the `.c`, `.h`, and clayer files. In ai_layer we only have the C version of the
-pte we want to run on the board and a comment in the C to know what is the source pte (fully_connected, fully_quantized, average)
+pte we want to run on the board and a comment in the C to know what is the source pte (`fully_accurate`, `fully_quantized`, `lower_accuracy`)
 
 The user may have given additional details about what the final demo must do.
 

@@ -1,6 +1,6 @@
 {
   "project": "projects/span/span.cproject.yml",
-  "config_sha256": "31590520a8b0eb94943a3c47909382d1fa3a25425eb4e66afa99b4ab336d1294",
+  "config_sha256": "d13d48126e2e335b7d9ebe8eb033fd1a5659de42bf33f34f9543a035cdf8fa44",
   "pte_sha256": "c0bf283034f2cd511aa3c1c4fe8f7c5c23f45c5ef851e980b6ec8babd37649f9",
   "method_caches": {
     "stem": {
@@ -38,7 +38,7 @@
   },
   "assets": {
     "sr2": {
-      "file": "ai_layer/average/span_x2.pte",
+      "file": "ai_layer/lower_accuracy/span_x2.pte",
       "address": 3226468352,
       "size": 4583888,
       "sha256": "65f033e102ea028e73bcdaea609d32401de8da2c71f3a8f4b56408840bc2fd61",

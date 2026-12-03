@@ -1,9 +1,9 @@
 {
-  "variant": "average",
+  "variant": "lower_accuracy",
   "scale": "x3",
   "target": "DevKit-E8@SPAN_Benchmark_Average",
   "context": "span.ReleaseSpanAverage+DevKit-E8",
-  "pte": "ai_layer/average/span_x3.pte",
+  "pte": "ai_layer/lower_accuracy/span_x3.pte",
   "model_bytes": 4589168,
   "model_sha256": "c0bf283034f2cd511aa3c1c4fe8f7c5c23f45c5ef851e980b6ec8babd37649f9",
   "expected_crc32": 1894811873,

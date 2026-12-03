@@ -124,11 +124,11 @@ class BenchmarkSchema(unittest.TestCase):
         named = self.named_document()
         for document, network in ((single, single["benchmarks"]["network"]),
                                   (named, named["benchmarks"]["networks"][0]["network"])):
-            for variant in ("fully_accurate", "fully_quantized", "average"):
+            for variant in ("fully_accurate", "fully_quantized", "lower_accuracy"):
                 with self.subTest(variant=variant):
                     network["variant"] = variant
                     self.assertEqual(self.errors(document), [])
-            for variant in ("int8", None):
+            for variant in ("int8", "average", None):
                 with self.subTest(variant=variant):
                     network["variant"] = variant
                     self.assertTrue(self.errors(document))
@@ -138,7 +138,7 @@ class BenchmarkSchema(unittest.TestCase):
     def test_method_can_be_recorded_for_multiple_variants(self):
         document = self.named_document()
         groups = document["benchmarks"]["networks"]
-        for variant in ("fully_quantized", "average"):
+        for variant in ("fully_quantized", "lower_accuracy"):
             alternative = deepcopy(groups[0])
             alternative["network"]["variant"] = variant
             groups.append(alternative)

@@ -83,7 +83,7 @@ The comparison uses the same pretrained weights, 21-pixel LR input tile and eigh
 | Variant | Post-training quantization policy |
 | --- | --- |
 | `fully_accurate` | A16W8 for learned convolution modules and 16-bit activations in window attention. |
-| `average` | A8W8 for learned convolution modules and 16-bit activations in window attention. The reconstruction comparison allows up to 3 dB of RGB PSNR loss against full-frame FP32 on the evaluated fixtures. |
+| `lower_accuracy` | A8W8 for learned convolution modules and 16-bit activations in window attention. The reconstruction comparison allows up to 3 dB of RGB PSNR loss against full-frame FP32 on the evaluated fixtures. |
 | `fully_quantized` | Global A8W8 annotation with per-channel weights and min/max activation calibration. Unsupported high-rank window operations retain float precision. |
 
 The scoped recipes and the global recipe with `--safe-esa` keep the shared ESA projection in float to avoid the delegate output loss described above. ExecuTorch selects the Ethos-U delegate subgraphs in each named method. The static windows avoid the unsupported `map` primitives and the stage boundaries keep each ExecuTorch activation arena bounded.
@@ -94,11 +94,11 @@ Vela 5.1.0's TOSA reader rejected the unfiltered global A8 export for the first 
 
 The filtered two-method ×3 probe compiled to 556,112 bytes with nine delegates. Its serialized delegate I/O and CMSIS operator checks passed. The first SPTB needs an 882,368-byte ExecuTorch arena and 792,288 bytes of Vela delegate scratch. The global recipe places additional arithmetic in Vela and raises the benchmark scratch requirement.
 
-Build and publish a comparison export from the workspace root. Choose scale `2` or `3` and `average` or `fully_quantized`. The compact JSON report includes original FP32 and pre-Vela fixture outputs for the firmware benchmark, held-out tile accuracy, and the serialized PTE's operator, delegate, and memory plan.
+Build and publish a comparison export from the workspace root. Choose scale `2` or `3` and `lower_accuracy` or `fully_quantized`. The compact JSON report includes original FP32 and pre-Vela fixture outputs for the firmware benchmark, held-out tile accuracy, and the serialized PTE's operator, delegate, and memory plan.
 
 ```powershell
 $spanScale = 3
-$spanVariant = 'average'
+$spanVariant = 'lower_accuracy'
 $spanOutput = "tmp/span-$spanVariant-x$spanScale"
 uv run projects/span/model/staged_quantize.py --scale $spanScale --variant $spanVariant --delegate-attention --safe-esa --extract-delegate-segments --output $spanOutput
 uv run projects/span/model/publish_variant.py "$spanOutput/span_x${spanScale}_tile21_staged_8_attention_safe_esa_$spanVariant.pte"
@@ -125,7 +125,7 @@ The two frame holdouts are `1916.10` and `1923.995`, listed in that order. Each 
 
 All eight evaluated frames meet the 3 dB comparison limit. The largest pre-Vela loss is 0.42373 dB at 640×640.
 
-The mixed-precision tail dequantizes a uniform INT8 output immediately before pixel shuffle and denormalization. One code changes final normalized RGB by approximately 0.00390167 at ×2 or 0.00387658 at ×3. Each conversion report records its exact step for sampled fixture comparisons. [×2 conversion evidence](exports/average/x2/conversion.json) · [×3 conversion evidence](exports/average/x3/conversion.json)
+The mixed-precision tail dequantizes a uniform INT8 output immediately before pixel shuffle and denormalization. One code changes final normalized RGB by approximately 0.00390167 at ×2 or 0.00387658 at ×3. Each conversion report records its exact step for sampled fixture comparisons. [×2 conversion evidence](exports/lower_accuracy/x2/conversion.json) · [×3 conversion evidence](exports/lower_accuracy/x3/conversion.json)
 
 ### Global INT8 exports
 

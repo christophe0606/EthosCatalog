@@ -29,7 +29,7 @@ contain a non-whitespace character. `vela` requires `ini`, `system_config` and
 `network.variant` identifies the configured version. Use `fully_accurate` for
 the version that preserves the original accuracy as closely as possible,
 `fully_quantized` for the version that quantizes all operators supported by
-Ethos, or `average` for the version that balances accuracy and speed. The variant
+Ethos, or `lower_accuracy` for the version that balances accuracy and speed. The variant
 applies to the entire configuration, including all exported methods. Use the same
 value when recording [benchmark results](#benchmark-yaml) for that version. The
 quantization mapping records the method, calibration provenance, and measured error.

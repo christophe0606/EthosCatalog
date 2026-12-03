@@ -327,7 +327,7 @@ class ProjectScripts(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         images = yaml.safe_load(self.output.read_text())["cbuild-run"]["output"]
         self.assertEqual([image["file"] for image in images], [primary.as_posix(), companion.as_posix()])
-        source.write_text(source.read_text().replace("fully_accurate/span_x3.pte", "average/span_x3.pte"))
+        source.write_text(source.read_text().replace("fully_accurate/span_x3.pte", "lower_accuracy/span_x3.pte"))
         result = self.flash_script("--run", self.run_file, "--output", self.output)
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("root AI layer selects a different PTE", result.stderr)

@@ -25,13 +25,13 @@ On the replacement board it reached `model_programming_wait` with
 
 ## USB image demo
 
-Select `fully_accurate` or `average` before building `DevKit-E8@SPAN_Demo`
+Select `fully_accurate` or `lower_accuracy` before building `DevKit-E8@SPAN_Demo`
 for 3× or `DevKit-E8@SPAN_Demo_X2` for 2×. Program the matching model pair
 into OSPI before loading the firmware. At startup the application checks the
 model CRC, runs all eight methods on a reference tile, checks the output,
 and presents that tile on the landscape LCD.
 
-Both scales of the fully accurate and average releases passed this reference
+Both scales of the fully accurate and lower-accuracy releases passed this reference
 tile, reached the SDS USB control loop and reported zero errors.
 [Board startup counters](model/benchmark_demo_startup.json)
 
@@ -45,7 +45,7 @@ the model-only programming manifest using the `.cbuild-run.yml` for the
 selected CMSIS target.
 
 ```powershell
-$spanVariant = 'average'
+$spanVariant = 'lower_accuracy'
 uv run projects/span/model/package_variant.py $spanVariant
 # Build the desired SPAN target in CMSIS before preparing the flash manifest.
 uv run projects/span/model/package_variant.py $spanVariant --run out/EthosCatalog+DevKit-E8.cbuild-run.yml --algorithm board/flash/DevKit-E8_IS25WX.FLM
@@ -128,22 +128,22 @@ overhead.
 | `fully_accurate` | [x2][span-fully_accurate-x2] | `sptb_4` | 2950.666 | 122.222 | 0.0020639 |
 | `fully_accurate` | [x2][span-fully_accurate-x2] | `sptb_5` | 2941.612 | 122.256 | 0.00015279 |
 | `fully_accurate` | [x2][span-fully_accurate-x2] | `tail` | 70.631 | 10.610 | 0.0044534 |
-| `average` | [x2][span-average-x2] | `stem` | 8.497 | 0.637 | 0.0018522 |
-| `average` | [x2][span-average-x2] | `sptb_0` | 2924.093 | 118.270 | 0.023311 |
-| `average` | [x2][span-average-x2] | `sptb_1` | 2946.971 | 118.269 | 0.044532 |
-| `average` | [x2][span-average-x2] | `sptb_2` | 2938.959 | 118.267 | 0.089114 |
-| `average` | [x2][span-average-x2] | `sptb_3` | 2934.098 | 118.260 | 0.029032 |
-| `average` | [x2][span-average-x2] | `sptb_4` | 2943.676 | 118.191 | 0.010103 |
-| `average` | [x2][span-average-x2] | `sptb_5` | 2931.042 | 118.207 | 0.00028448 |
-| `average` | [x2][span-average-x2] | `tail` | 67.469 | 7.143 | 0.0061931 |
-| `average` | [x3][span-average-x3] | `stem` | 8.509 | 0.637 | 0.00075947 |
-| `average` | [x3][span-average-x3] | `sptb_0` | 2933.066 | 118.248 | 0.043842 |
-| `average` | [x3][span-average-x3] | `sptb_1` | 2927.712 | 118.252 | 0.040383 |
-| `average` | [x3][span-average-x3] | `sptb_2` | 2931.942 | 118.248 | 0.023959 |
-| `average` | [x3][span-average-x3] | `sptb_3` | 2936.639 | 118.192 | 0.00044182 |
-| `average` | [x3][span-average-x3] | `sptb_4` | 2937.290 | 118.136 | 0.0020841 |
-| `average` | [x3][span-average-x3] | `sptb_5` | 2920.532 | 118.176 | 0.00033318 |
-| `average` | [x3][span-average-x3] | `tail` | 108.076 | 9.953 | 0.0055779 |
+| `lower_accuracy` | [x2][span-lower-accuracy-x2] | `stem` | 8.497 | 0.637 | 0.0018522 |
+| `lower_accuracy` | [x2][span-lower-accuracy-x2] | `sptb_0` | 2924.093 | 118.270 | 0.023311 |
+| `lower_accuracy` | [x2][span-lower-accuracy-x2] | `sptb_1` | 2946.971 | 118.269 | 0.044532 |
+| `lower_accuracy` | [x2][span-lower-accuracy-x2] | `sptb_2` | 2938.959 | 118.267 | 0.089114 |
+| `lower_accuracy` | [x2][span-lower-accuracy-x2] | `sptb_3` | 2934.098 | 118.260 | 0.029032 |
+| `lower_accuracy` | [x2][span-lower-accuracy-x2] | `sptb_4` | 2943.676 | 118.191 | 0.010103 |
+| `lower_accuracy` | [x2][span-lower-accuracy-x2] | `sptb_5` | 2931.042 | 118.207 | 0.00028448 |
+| `lower_accuracy` | [x2][span-lower-accuracy-x2] | `tail` | 67.469 | 7.143 | 0.0061931 |
+| `lower_accuracy` | [x3][span-lower-accuracy-x3] | `stem` | 8.509 | 0.637 | 0.00075947 |
+| `lower_accuracy` | [x3][span-lower-accuracy-x3] | `sptb_0` | 2933.066 | 118.248 | 0.043842 |
+| `lower_accuracy` | [x3][span-lower-accuracy-x3] | `sptb_1` | 2927.712 | 118.252 | 0.040383 |
+| `lower_accuracy` | [x3][span-lower-accuracy-x3] | `sptb_2` | 2931.942 | 118.248 | 0.023959 |
+| `lower_accuracy` | [x3][span-lower-accuracy-x3] | `sptb_3` | 2936.639 | 118.192 | 0.00044182 |
+| `lower_accuracy` | [x3][span-lower-accuracy-x3] | `sptb_4` | 2937.290 | 118.136 | 0.0020841 |
+| `lower_accuracy` | [x3][span-lower-accuracy-x3] | `sptb_5` | 2920.532 | 118.176 | 0.00033318 |
+| `lower_accuracy` | [x3][span-lower-accuracy-x3] | `tail` | 108.076 | 9.953 | 0.0055779 |
 | `fully_quantized` | [x2][span-fully_quantized-x2] | `stem` | 1.244 | 0.667 | 0.0015371 |
 | `fully_quantized` | [x2][span-fully_quantized-x2] | `sptb_0` | 912.499 | 111.659 | 0.29239 |
 | `fully_quantized` | [x2][span-fully_quantized-x2] | `sptb_1` | 914.153 | 111.790 | 0.11945 |
@@ -163,8 +163,8 @@ overhead.
 
 [span-fully_accurate-x3]: ai_layer/fully_accurate/span_x3.pte
 [span-fully_accurate-x2]: ai_layer/fully_accurate/span_x2.pte
-[span-average-x2]: ai_layer/average/span_x2.pte
-[span-average-x3]: ai_layer/average/span_x3.pte
+[span-lower-accuracy-x2]: ai_layer/lower_accuracy/span_x2.pte
+[span-lower-accuracy-x3]: ai_layer/lower_accuracy/span_x3.pte
 [span-fully_quantized-x2]: ai_layer/fully_quantized/span_x2.pte
 [span-fully_quantized-x3]: ai_layer/fully_quantized/span_x3.pte
 
@@ -182,8 +182,8 @@ transport, and display.
 | --- | --- | ---: | ---: |
 | `fully_accurate` | x3 | 17.755 | 749.802 |
 | `fully_accurate` | x2 | 17.751 | 745.853 |
-| `average` | x2 | 17.697 | 717.245 |
-| `average` | x3 | 17.704 | 719.841 |
+| `lower_accuracy` | x2 | 17.697 | 717.245 |
+| `lower_accuracy` | x3 | 17.704 | 719.841 |
 | `fully_quantized` | x2 | 5.499 | 678.194 |
 | `fully_quantized` | x3 | 5.500 | 678.372 |
 
@@ -191,7 +191,7 @@ Global INT8 reduced tile time by about 3.2×. At 3×, 36 tiles still take about
 198 seconds of inference for a 321×321 frame. The largest sampled RGB errors
 against the original FP32 tile were 0.017866 at 2× and 0.096322 at 3× on the
 unit RGB scale. Both runs passed the firmware execution, shape, repeatability
-and PMU checks. The average variant saved at most 0.054 seconds per tile, so
+and PMU checks. The lower-accuracy variant saved at most 0.054 seconds per tile, so
 the final demo uses the fully accurate model.
 
 ## Single-frame board measurement

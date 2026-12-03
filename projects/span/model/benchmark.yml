@@ -1571,7 +1571,7 @@ benchmarks:
           Debugger. ExecuTorch allocator peaks cover the full loaded eight-method
           module.
   - network:
-      variant: average
+      variant: lower_accuracy
       name: SPAN x2 stem
       operation: Extract shallow features from normalized RGB
       input_shape: &id006
@@ -1587,7 +1587,7 @@ benchmarks:
       float_boundary: true
       quantization: A8W8 convolution and int16 window attention with float CPU residual
         operators
-      pte: ai_layer/average/span_x2.pte
+      pte: ai_layer/lower_accuracy/span_x2.pte
       method: stem
     benchmark:
     - platform:
@@ -1661,13 +1661,13 @@ benchmarks:
         timing_scope: One loaded method's execute call and return only. Excludes argument
           setup, inter-stage copies and output checking. Includes CPU operators and
           NPU driver overhead.
-        measurement_source: benchmark_board_average_x2.json method 'stem', captured
+        measurement_source: benchmark_board_lower_accuracy_x2.json method 'stem', captured
           with CMSIS Debugger. Ethos memory figures are the largest region sizes observed
           over this method's delegates. Test result checks execution, sample validity
           and PMU agreement. The absolute error compares three elements with the pre-Vela
           PT2 stage.
   - network:
-      variant: average
+      variant: lower_accuracy
       name: SPAN x2 sptb_0
       operation: Run SPAN sliding-proxy transformer block 0 and spatial attention
       input_shape: *id005
@@ -1675,7 +1675,7 @@ benchmarks:
       float_boundary: true
       quantization: A8W8 convolution and int16 window attention with float CPU residual
         operators
-      pte: ai_layer/average/span_x2.pte
+      pte: ai_layer/lower_accuracy/span_x2.pte
       method: sptb_0
     benchmark:
     - platform:
@@ -1749,13 +1749,13 @@ benchmarks:
         timing_scope: One loaded method's execute call and return only. Excludes argument
           setup, inter-stage copies and output checking. Includes CPU operators and
           NPU driver overhead.
-        measurement_source: benchmark_board_average_x2.json method 'sptb_0', captured
+        measurement_source: benchmark_board_lower_accuracy_x2.json method 'sptb_0', captured
           with CMSIS Debugger. Ethos memory figures are the largest region sizes observed
           over this method's delegates. Test result checks execution, sample validity
           and PMU agreement. The absolute error compares three elements with the pre-Vela
           PT2 stage.
   - network:
-      variant: average
+      variant: lower_accuracy
       name: SPAN x2 sptb_1
       operation: Run SPAN sliding-proxy transformer block 1 and spatial attention
       input_shape: *id005
@@ -1763,7 +1763,7 @@ benchmarks:
       float_boundary: true
       quantization: A8W8 convolution and int16 window attention with float CPU residual
         operators
-      pte: ai_layer/average/span_x2.pte
+      pte: ai_layer/lower_accuracy/span_x2.pte
       method: sptb_1
     benchmark:
     - platform:
@@ -1837,13 +1837,13 @@ benchmarks:
         timing_scope: One loaded method's execute call and return only. Excludes argument
           setup, inter-stage copies and output checking. Includes CPU operators and
           NPU driver overhead.
-        measurement_source: benchmark_board_average_x2.json method 'sptb_1', captured
+        measurement_source: benchmark_board_lower_accuracy_x2.json method 'sptb_1', captured
           with CMSIS Debugger. Ethos memory figures are the largest region sizes observed
           over this method's delegates. Test result checks execution, sample validity
           and PMU agreement. The absolute error compares three elements with the pre-Vela
           PT2 stage.
   - network:
-      variant: average
+      variant: lower_accuracy
       name: SPAN x2 sptb_2
       operation: Run SPAN sliding-proxy transformer block 2 and spatial attention
       input_shape: *id005
@@ -1851,7 +1851,7 @@ benchmarks:
       float_boundary: true
       quantization: A8W8 convolution and int16 window attention with float CPU residual
         operators
-      pte: ai_layer/average/span_x2.pte
+      pte: ai_layer/lower_accuracy/span_x2.pte
       method: sptb_2
     benchmark:
     - platform:
@@ -1925,13 +1925,13 @@ benchmarks:
         timing_scope: One loaded method's execute call and return only. Excludes argument
           setup, inter-stage copies and output checking. Includes CPU operators and
           NPU driver overhead.
-        measurement_source: benchmark_board_average_x2.json method 'sptb_2', captured
+        measurement_source: benchmark_board_lower_accuracy_x2.json method 'sptb_2', captured
           with CMSIS Debugger. Ethos memory figures are the largest region sizes observed
           over this method's delegates. Test result checks execution, sample validity
           and PMU agreement. The absolute error compares three elements with the pre-Vela
           PT2 stage.
   - network:
-      variant: average
+      variant: lower_accuracy
       name: SPAN x2 sptb_3
       operation: Run SPAN sliding-proxy transformer block 3 and spatial attention
       input_shape: *id005
@@ -1939,7 +1939,7 @@ benchmarks:
       float_boundary: true
       quantization: A8W8 convolution and int16 window attention with float CPU residual
         operators
-      pte: ai_layer/average/span_x2.pte
+      pte: ai_layer/lower_accuracy/span_x2.pte
       method: sptb_3
     benchmark:
     - platform:
@@ -2013,13 +2013,13 @@ benchmarks:
         timing_scope: One loaded method's execute call and return only. Excludes argument
           setup, inter-stage copies and output checking. Includes CPU operators and
           NPU driver overhead.
-        measurement_source: benchmark_board_average_x2.json method 'sptb_3', captured
+        measurement_source: benchmark_board_lower_accuracy_x2.json method 'sptb_3', captured
           with CMSIS Debugger. Ethos memory figures are the largest region sizes observed
           over this method's delegates. Test result checks execution, sample validity
           and PMU agreement. The absolute error compares three elements with the pre-Vela
           PT2 stage.
   - network:
-      variant: average
+      variant: lower_accuracy
       name: SPAN x2 sptb_4
       operation: Run SPAN sliding-proxy transformer block 4 and spatial attention
       input_shape: *id005
@@ -2027,7 +2027,7 @@ benchmarks:
       float_boundary: true
       quantization: A8W8 convolution and int16 window attention with float CPU residual
         operators
-      pte: ai_layer/average/span_x2.pte
+      pte: ai_layer/lower_accuracy/span_x2.pte
       method: sptb_4
     benchmark:
     - platform:
@@ -2101,13 +2101,13 @@ benchmarks:
         timing_scope: One loaded method's execute call and return only. Excludes argument
           setup, inter-stage copies and output checking. Includes CPU operators and
           NPU driver overhead.
-        measurement_source: benchmark_board_average_x2.json method 'sptb_4', captured
+        measurement_source: benchmark_board_lower_accuracy_x2.json method 'sptb_4', captured
           with CMSIS Debugger. Ethos memory figures are the largest region sizes observed
           over this method's delegates. Test result checks execution, sample validity
           and PMU agreement. The absolute error compares three elements with the pre-Vela
           PT2 stage.
   - network:
-      variant: average
+      variant: lower_accuracy
       name: SPAN x2 sptb_5
       operation: Run SPAN sliding-proxy transformer block 5 and spatial attention
       input_shape: *id005
@@ -2115,7 +2115,7 @@ benchmarks:
       float_boundary: true
       quantization: A8W8 convolution and int16 window attention with float CPU residual
         operators
-      pte: ai_layer/average/span_x2.pte
+      pte: ai_layer/lower_accuracy/span_x2.pte
       method: sptb_5
     benchmark:
     - platform:
@@ -2189,13 +2189,13 @@ benchmarks:
         timing_scope: One loaded method's execute call and return only. Excludes argument
           setup, inter-stage copies and output checking. Includes CPU operators and
           NPU driver overhead.
-        measurement_source: benchmark_board_average_x2.json method 'sptb_5', captured
+        measurement_source: benchmark_board_lower_accuracy_x2.json method 'sptb_5', captured
           with CMSIS Debugger. Ethos memory figures are the largest region sizes observed
           over this method's delegates. Test result checks execution, sample validity
           and PMU agreement. The absolute error compares three elements with the pre-Vela
           PT2 stage.
   - network:
-      variant: average
+      variant: lower_accuracy
       name: SPAN x2 tail
       operation: Fuse shallow residual and reconstruct RGB by pixel shuffle
       input_shapes:
@@ -2209,7 +2209,7 @@ benchmarks:
       float_boundary: true
       quantization: A8W8 convolution and int16 window attention with float CPU residual
         operators
-      pte: ai_layer/average/span_x2.pte
+      pte: ai_layer/lower_accuracy/span_x2.pte
       method: tail
     benchmark:
     - platform:
@@ -2284,14 +2284,14 @@ benchmarks:
         timing_scope: One loaded method's execute call and return only. Excludes argument
           setup, inter-stage copies and output checking. Includes CPU operators and
           NPU driver overhead.
-        measurement_source: benchmark_board_average_x2.json method 'tail', captured
+        measurement_source: benchmark_board_lower_accuracy_x2.json method 'tail', captured
           with CMSIS Debugger. Ethos memory figures are the largest region sizes observed
           over this method's delegates. Test result checks execution, sample validity
           and PMU agreement. The absolute error compares three elements with the pre-Vela
           PT2 stage. The RGB tolerance is one output quantization step plus float
           rounding allowance.
   - network:
-      variant: average
+      variant: lower_accuracy
       name: SPAN x2 tile
       operation: Run the complete eight-stage RGB tile inference with skip and feature
         copies
@@ -2366,13 +2366,13 @@ benchmarks:
           for a single RGB tile, with argument setup, inter-stage copies and output
           shape checks. Excludes flash CRC, model/method loading, normalization, final
           validation, overlap blending, SDS I/O and display.
-        measurement_source: benchmark_board_average_x2.json method 'tile', captured
+        measurement_source: benchmark_board_lower_accuracy_x2.json method 'tile', captured
           with CMSIS Debugger. ExecuTorch allocator peaks cover the full loaded eight-method
           module. Test result checks execution, sample validity and PMU agreement.
           The absolute error compares three elements with the pre-Vela PT2 stage.
           The RGB tolerance is one output quantization step plus float rounding allowance.
   - network:
-      variant: average
+      variant: lower_accuracy
       name: SPAN x3 stem
       operation: Extract shallow features from normalized RGB
       input_shape: *id006
@@ -2380,7 +2380,7 @@ benchmarks:
       float_boundary: true
       quantization: A8W8 convolution and int16 window attention with float CPU residual
         operators
-      pte: ai_layer/average/span_x3.pte
+      pte: ai_layer/lower_accuracy/span_x3.pte
       method: stem
     benchmark:
     - platform:
@@ -2454,13 +2454,13 @@ benchmarks:
         timing_scope: One loaded method's execute call and return only. Excludes argument
           setup, inter-stage copies and output checking. Includes CPU operators and
           NPU driver overhead.
-        measurement_source: benchmark_board_average_x3.json method 'stem', captured
+        measurement_source: benchmark_board_lower_accuracy_x3.json method 'stem', captured
           with CMSIS Debugger. Ethos memory figures are the largest region sizes observed
           over this method's delegates. Test result checks execution, sample validity
           and PMU agreement. The absolute error compares three elements with the pre-Vela
           PT2 stage.
   - network:
-      variant: average
+      variant: lower_accuracy
       name: SPAN x3 sptb_0
       operation: Run SPAN sliding-proxy transformer block 0 and spatial attention
       input_shape: *id005
@@ -2468,7 +2468,7 @@ benchmarks:
       float_boundary: true
       quantization: A8W8 convolution and int16 window attention with float CPU residual
         operators
-      pte: ai_layer/average/span_x3.pte
+      pte: ai_layer/lower_accuracy/span_x3.pte
       method: sptb_0
     benchmark:
     - platform:
@@ -2542,13 +2542,13 @@ benchmarks:
         timing_scope: One loaded method's execute call and return only. Excludes argument
           setup, inter-stage copies and output checking. Includes CPU operators and
           NPU driver overhead.
-        measurement_source: benchmark_board_average_x3.json method 'sptb_0', captured
+        measurement_source: benchmark_board_lower_accuracy_x3.json method 'sptb_0', captured
           with CMSIS Debugger. Ethos memory figures are the largest region sizes observed
           over this method's delegates. Test result checks execution, sample validity
           and PMU agreement. The absolute error compares three elements with the pre-Vela
           PT2 stage.
   - network:
-      variant: average
+      variant: lower_accuracy
       name: SPAN x3 sptb_1
       operation: Run SPAN sliding-proxy transformer block 1 and spatial attention
       input_shape: *id005
@@ -2556,7 +2556,7 @@ benchmarks:
       float_boundary: true
       quantization: A8W8 convolution and int16 window attention with float CPU residual
         operators
-      pte: ai_layer/average/span_x3.pte
+      pte: ai_layer/lower_accuracy/span_x3.pte
       method: sptb_1
     benchmark:
     - platform:
@@ -2630,13 +2630,13 @@ benchmarks:
         timing_scope: One loaded method's execute call and return only. Excludes argument
           setup, inter-stage copies and output checking. Includes CPU operators and
           NPU driver overhead.
-        measurement_source: benchmark_board_average_x3.json method 'sptb_1', captured
+        measurement_source: benchmark_board_lower_accuracy_x3.json method 'sptb_1', captured
           with CMSIS Debugger. Ethos memory figures are the largest region sizes observed
           over this method's delegates. Test result checks execution, sample validity
           and PMU agreement. The absolute error compares three elements with the pre-Vela
           PT2 stage.
   - network:
-      variant: average
+      variant: lower_accuracy
       name: SPAN x3 sptb_2
       operation: Run SPAN sliding-proxy transformer block 2 and spatial attention
       input_shape: *id005
@@ -2644,7 +2644,7 @@ benchmarks:
       float_boundary: true
       quantization: A8W8 convolution and int16 window attention with float CPU residual
         operators
-      pte: ai_layer/average/span_x3.pte
+      pte: ai_layer/lower_accuracy/span_x3.pte
       method: sptb_2
     benchmark:
     - platform:
@@ -2718,13 +2718,13 @@ benchmarks:
         timing_scope: One loaded method's execute call and return only. Excludes argument
           setup, inter-stage copies and output checking. Includes CPU operators and
           NPU driver overhead.
-        measurement_source: benchmark_board_average_x3.json method 'sptb_2', captured
+        measurement_source: benchmark_board_lower_accuracy_x3.json method 'sptb_2', captured
           with CMSIS Debugger. Ethos memory figures are the largest region sizes observed
           over this method's delegates. Test result checks execution, sample validity
           and PMU agreement. The absolute error compares three elements with the pre-Vela
           PT2 stage.
   - network:
-      variant: average
+      variant: lower_accuracy
       name: SPAN x3 sptb_3
       operation: Run SPAN sliding-proxy transformer block 3 and spatial attention
       input_shape: *id005
@@ -2732,7 +2732,7 @@ benchmarks:
       float_boundary: true
       quantization: A8W8 convolution and int16 window attention with float CPU residual
         operators
-      pte: ai_layer/average/span_x3.pte
+      pte: ai_layer/lower_accuracy/span_x3.pte
       method: sptb_3
     benchmark:
     - platform:
@@ -2806,13 +2806,13 @@ benchmarks:
         timing_scope: One loaded method's execute call and return only. Excludes argument
           setup, inter-stage copies and output checking. Includes CPU operators and
           NPU driver overhead.
-        measurement_source: benchmark_board_average_x3.json method 'sptb_3', captured
+        measurement_source: benchmark_board_lower_accuracy_x3.json method 'sptb_3', captured
           with CMSIS Debugger. Ethos memory figures are the largest region sizes observed
           over this method's delegates. Test result checks execution, sample validity
           and PMU agreement. The absolute error compares three elements with the pre-Vela
           PT2 stage.
   - network:
-      variant: average
+      variant: lower_accuracy
       name: SPAN x3 sptb_4
       operation: Run SPAN sliding-proxy transformer block 4 and spatial attention
       input_shape: *id005
@@ -2820,7 +2820,7 @@ benchmarks:
       float_boundary: true
       quantization: A8W8 convolution and int16 window attention with float CPU residual
         operators
-      pte: ai_layer/average/span_x3.pte
+      pte: ai_layer/lower_accuracy/span_x3.pte
       method: sptb_4
     benchmark:
     - platform:
@@ -2894,13 +2894,13 @@ benchmarks:
         timing_scope: One loaded method's execute call and return only. Excludes argument
           setup, inter-stage copies and output checking. Includes CPU operators and
           NPU driver overhead.
-        measurement_source: benchmark_board_average_x3.json method 'sptb_4', captured
+        measurement_source: benchmark_board_lower_accuracy_x3.json method 'sptb_4', captured
           with CMSIS Debugger. Ethos memory figures are the largest region sizes observed
           over this method's delegates. Test result checks execution, sample validity
           and PMU agreement. The absolute error compares three elements with the pre-Vela
           PT2 stage.
   - network:
-      variant: average
+      variant: lower_accuracy
       name: SPAN x3 sptb_5
       operation: Run SPAN sliding-proxy transformer block 5 and spatial attention
       input_shape: *id005
@@ -2908,7 +2908,7 @@ benchmarks:
       float_boundary: true
       quantization: A8W8 convolution and int16 window attention with float CPU residual
         operators
-      pte: ai_layer/average/span_x3.pte
+      pte: ai_layer/lower_accuracy/span_x3.pte
       method: sptb_5
     benchmark:
     - platform:
@@ -2982,13 +2982,13 @@ benchmarks:
         timing_scope: One loaded method's execute call and return only. Excludes argument
           setup, inter-stage copies and output checking. Includes CPU operators and
           NPU driver overhead.
-        measurement_source: benchmark_board_average_x3.json method 'sptb_5', captured
+        measurement_source: benchmark_board_lower_accuracy_x3.json method 'sptb_5', captured
           with CMSIS Debugger. Ethos memory figures are the largest region sizes observed
           over this method's delegates. Test result checks execution, sample validity
           and PMU agreement. The absolute error compares three elements with the pre-Vela
           PT2 stage.
   - network:
-      variant: average
+      variant: lower_accuracy
       name: SPAN x3 tail
       operation: Fuse shallow residual and reconstruct RGB by pixel shuffle
       input_shapes:
@@ -3002,7 +3002,7 @@ benchmarks:
       float_boundary: true
       quantization: A8W8 convolution and int16 window attention with float CPU residual
         operators
-      pte: ai_layer/average/span_x3.pte
+      pte: ai_layer/lower_accuracy/span_x3.pte
       method: tail
     benchmark:
     - platform:
@@ -3077,14 +3077,14 @@ benchmarks:
         timing_scope: One loaded method's execute call and return only. Excludes argument
           setup, inter-stage copies and output checking. Includes CPU operators and
           NPU driver overhead.
-        measurement_source: benchmark_board_average_x3.json method 'tail', captured
+        measurement_source: benchmark_board_lower_accuracy_x3.json method 'tail', captured
           with CMSIS Debugger. Ethos memory figures are the largest region sizes observed
           over this method's delegates. Test result checks execution, sample validity
           and PMU agreement. The absolute error compares three elements with the pre-Vela
           PT2 stage. The RGB tolerance is one output quantization step plus float
           rounding allowance.
   - network:
-      variant: average
+      variant: lower_accuracy
       name: SPAN x3 tile
       operation: Run the complete eight-stage RGB tile inference with skip and feature
         copies
@@ -3159,7 +3159,7 @@ benchmarks:
           for a single RGB tile, with argument setup, inter-stage copies and output
           shape checks. Excludes flash CRC, model/method loading, normalization, final
           validation, overlap blending, SDS I/O and display.
-        measurement_source: benchmark_board_average_x3.json method 'tile', captured
+        measurement_source: benchmark_board_lower_accuracy_x3.json method 'tile', captured
           with CMSIS Debugger. ExecuTorch allocator peaks cover the full loaded eight-method
           module. Test result checks execution, sample validity and PMU agreement.
           The absolute error compares three elements with the pre-Vela PT2 stage.
