@@ -327,12 +327,12 @@ solution:
             clock: 10000000
             protocol: swd
         - set: SPAN_Demo
+          images:
+            - project-context: span.ReleaseDemo
           debugger:
             name: ULINKplus@pyOCD
             clock: 10000000
             protocol: swd
-          images:
-            - project-context: dtln_aec.ReleaseSRAM
         - set: SPAN_Demo_X2
           images:
             - project-context: span.ReleaseSpanDemoX2

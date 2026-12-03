@@ -1,6 +1,6 @@
 // Copyright 2026 Arm Limited and/or its affiliates.
 // SPDX-License-Identifier: Apache-2.0
-#include "app_config.hpp"
+#include "span_app_config.hpp"
 #include "demo_state.hpp"
 #include "scheduler_app.h"
 #include "stream_event_queue.hpp"

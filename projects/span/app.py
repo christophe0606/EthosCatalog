@@ -10,7 +10,7 @@ sys.path.insert(0, str(PROJECT.parents[1]))
 
 from cmsis_stream.cg.scheduler import Graph
 from common.nodes import SdsPictureSink, SdsPictureSource
-from common.stream_graph import DRIVER_COLOR, GraphStyle, graph_only_requested, mk_app
+from common.stream_graph import DRIVER_COLOR, GraphStyle, configuration, graph_only_requested, mk_app
 from projects.span.nodes import SpanDisplay, SpanStitch, SpanTiles, SpanUpscale
 
 
@@ -33,6 +33,8 @@ def make_graph():
 
 
 if __name__ == "__main__":
+    config = configuration()
+    config.appConfigCName = "span_app_config.hpp"
     mk_app(
         make_graph(),
         PROJECT / "generated",
@@ -42,6 +44,7 @@ if __name__ == "__main__":
             "CMSISSTREAM_EVENT_QUEUE_LENGTH": 4,
             "CMSISSTREAM_EVT_LOW_PRIORITY": "osPriorityNormal",
         },
+        config=config,
         style=GraphStyle({"upscale": "#3A6088", "replay": DRIVER_COLOR,
                           "record": DRIVER_COLOR, "lcd": DRIVER_COLOR}),
         source_notice="// Copyright 2026 Arm Limited and/or its affiliates.\n"

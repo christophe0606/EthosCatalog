@@ -1,2 +1,2 @@
 // SPDX-License-Identifier: Apache-2.0
-#include "../../app_config.hpp"
+#include "../../span_app_config.hpp"

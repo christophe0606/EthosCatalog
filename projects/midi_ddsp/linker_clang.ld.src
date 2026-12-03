@@ -1,2 +1,6 @@
-/* LLVM Embedded linker layout shared by the DevKit-E8 applications. */
+/* Match the AC6 layout for the benchmark buffers in the second SRAM bank. */
+#include "../../board/DevKit-E8/RTE/Device/AE822FA0E5597LS0_M55_HP/app_mem_regions.h"
+#undef APP_SRAM1_BASE
+#define APP_SRAM1_BASE (APP_SRAM0_BASE + APP_SRAM0_SIZE)
+#define APP_LINKER_SRAM1_SECTIONS *(.bss.midi_sram1)
 #include "../../board/DevKit-E8/RTE/Device/AE822FA0E5597LS0_M55_HP/linker_clang.ld.src"

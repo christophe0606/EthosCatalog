@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 #pragma once
 
+// Use a unique filename so the generated scheduler finds SPAN's hooks.
 #include "../../common/stream/app_config.hpp"
 #include "SdsPictureEndpoint.hpp"
 

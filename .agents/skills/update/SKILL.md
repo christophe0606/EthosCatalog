@@ -1,0 +1,44 @@
+---
+name: update
+description: Update an existing project
+---
+
+The skill describes what to do when the user ask for an existing project to be updated.
+
+There may be several reasons why a project needs to be updated:
+
+* Compilation tools have changed. So rebuilding the networks and projects may give better results
+* The agents may have new guidance and constraints
+* The skills may have been updated with new constraints and rules
+
+# Plan of action 
+
+When the user asks to update a new network and gives a project name, you should do:
+
+* Check that the project folder exists. If it does not exist, stop here and return an error.
+* Create a .flow folder in the root project folder if none exists. 
+In the .flow folder, create a new subfolder, if none exist for the selected project, that will be used for the work and used to save markdown reflecting the state of the work, remaining work to do, problems found. If a folder already exists for the selected project, then use this folder.
+The path to this folder will be communicated to each agent at each step
+After each step, save a CHECKPOINT.md in this folder that describes where we are, what remains to be done, what is the long term goal. CHECKPOINT.md are never saved in the project folder.
+For all next steps, when you launch an agent, explain that it is for an update of an existing project.
+* Launch the converter agent to check if new conversion is needed. One may need to generate new variants of the networks.
+Current network may have to be regenerated because compilation tools have changed. The network partionning may have to be redone because
+in previous release it was not done by executorch. 
+* Once the conversion is successful, if anything was changed by the conversion step, launch the benchmarking agent with the
+PTE and exported method names. Benchmark each method independently and record
+its configurations in `benchmarks.networks` in the project's `model/benchmark.yml`.
+Benchmark again what was changed by the conversion step.
+* Give the coding agent the inference times for each PTE and method. Include
+any measured end-to-end timing and its scope so the agent can plan scheduling.
+The coding agent may have to change the demo if benchmarking has strongly changed. Other reasons for reworking the demo : integration rules for CMSIS Stream graph have changed (for instance related to peripheral lifecycle management), rule for CMSIS Stream nodes have changed, new constraint for memory buffers with CMSIS Stream etc ...
+* Launch the review agent with the last checkpoint file.
+When updating a project, the review should check if the
+implementation and networks are following the rules defined in the agents and the skills to detect anything that needs to be updated.
+If the review agent finds no problems, consider the goal is reached. Otherwise, according to the problems found, you may have to restart the coding step,conversion step and benchmark steps with the feedback from the review.
+Run the final release version of the project on the board and let it run. 
+9 - Document all the findings in project folder : problems found during quantizations, performances issues, Ethos crashs etc ...
+
+If the step converter or the step benchmarks are failing then we consider that the network cannot be ported to Ethos and the reason should be clearly documented in the project folder.
+
+The first time you build a new project you need to do a rebuild to ensure there is nothing remaining from a previous build.
+Make sure to clean the build directory before starting the rebuild to avoid any conflicts or leftover artifacts.
