@@ -10,7 +10,7 @@ from pathlib import Path
 import struct
 import sys
 
-from executorch.exir._serialize._program import deserialize_pte_binary
+from executorch.exir._serialize._program import _get_extended_header, deserialize_pte_binary
 from executorch.exir.schema import DelegateCall, Tensor
 import yaml
 
@@ -53,6 +53,8 @@ def inspect_pte(pte):
     solution_path = ROOT / "EthosCatalog.csolution.yml"
     solution = yaml.safe_load(solution_path.read_text(encoding="utf-8"))["solution"]
     result = {"pte_bytes": len(pte), "methods": {}}
+    if extended := _get_extended_header(pte):
+        result["program_bytes"] = extended.program_size
     for method in binary.program.execution_plan:
         def describe(value_id):
             value = method.values[value_id].val

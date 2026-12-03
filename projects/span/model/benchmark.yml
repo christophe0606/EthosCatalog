@@ -17,7 +17,7 @@ benchmarks:
       float_boundary: true
       quantization: A16W8 convolution and int16 window attention with float CPU residual
         operators
-      pte: ai_layer/model.pte
+      pte: ai_layer/fully_accurate/span_x3.pte
       method: stem
     benchmark:
     - platform:
@@ -104,7 +104,7 @@ benchmarks:
       float_boundary: true
       quantization: A16W8 convolution and int16 window attention with float CPU residual
         operators
-      pte: ai_layer/model.pte
+      pte: ai_layer/fully_accurate/span_x3.pte
       method: sptb_0
     benchmark:
     - platform:
@@ -191,7 +191,7 @@ benchmarks:
       float_boundary: true
       quantization: A16W8 convolution and int16 window attention with float CPU residual
         operators
-      pte: ai_layer/model.pte
+      pte: ai_layer/fully_accurate/span_x3.pte
       method: sptb_1
     benchmark:
     - platform:
@@ -278,7 +278,7 @@ benchmarks:
       float_boundary: true
       quantization: A16W8 convolution and int16 window attention with float CPU residual
         operators
-      pte: ai_layer/model.pte
+      pte: ai_layer/fully_accurate/span_x3.pte
       method: sptb_2
     benchmark:
     - platform:
@@ -365,7 +365,7 @@ benchmarks:
       float_boundary: true
       quantization: A16W8 convolution and int16 window attention with float CPU residual
         operators
-      pte: ai_layer/model.pte
+      pte: ai_layer/fully_accurate/span_x3.pte
       method: sptb_3
     benchmark:
     - platform:
@@ -452,7 +452,7 @@ benchmarks:
       float_boundary: true
       quantization: A16W8 convolution and int16 window attention with float CPU residual
         operators
-      pte: ai_layer/model.pte
+      pte: ai_layer/fully_accurate/span_x3.pte
       method: sptb_4
     benchmark:
     - platform:
@@ -539,7 +539,7 @@ benchmarks:
       float_boundary: true
       quantization: A16W8 convolution and int16 window attention with float CPU residual
         operators
-      pte: ai_layer/model.pte
+      pte: ai_layer/fully_accurate/span_x3.pte
       method: sptb_5
     benchmark:
     - platform:
@@ -632,7 +632,7 @@ benchmarks:
       float_boundary: true
       quantization: A16W8 convolution and int16 window attention with float CPU residual
         operators
-      pte: ai_layer/model.pte
+      pte: ai_layer/fully_accurate/span_x3.pte
       method: tail
     benchmark:
     - platform:
@@ -798,7 +798,7 @@ benchmarks:
       float_boundary: true
       quantization: A16W8 convolution and int16 window attention with float CPU residual
         operators
-      pte: model/exports/sr2.pte
+      pte: ai_layer/fully_accurate/span_x2.pte
       method: stem
     benchmark:
     - platform:
@@ -885,7 +885,7 @@ benchmarks:
       float_boundary: true
       quantization: A16W8 convolution and int16 window attention with float CPU residual
         operators
-      pte: model/exports/sr2.pte
+      pte: ai_layer/fully_accurate/span_x2.pte
       method: sptb_0
     benchmark:
     - platform:
@@ -972,7 +972,7 @@ benchmarks:
       float_boundary: true
       quantization: A16W8 convolution and int16 window attention with float CPU residual
         operators
-      pte: model/exports/sr2.pte
+      pte: ai_layer/fully_accurate/span_x2.pte
       method: sptb_1
     benchmark:
     - platform:
@@ -1059,7 +1059,7 @@ benchmarks:
       float_boundary: true
       quantization: A16W8 convolution and int16 window attention with float CPU residual
         operators
-      pte: model/exports/sr2.pte
+      pte: ai_layer/fully_accurate/span_x2.pte
       method: sptb_2
     benchmark:
     - platform:
@@ -1146,7 +1146,7 @@ benchmarks:
       float_boundary: true
       quantization: A16W8 convolution and int16 window attention with float CPU residual
         operators
-      pte: model/exports/sr2.pte
+      pte: ai_layer/fully_accurate/span_x2.pte
       method: sptb_3
     benchmark:
     - platform:
@@ -1233,7 +1233,7 @@ benchmarks:
       float_boundary: true
       quantization: A16W8 convolution and int16 window attention with float CPU residual
         operators
-      pte: model/exports/sr2.pte
+      pte: ai_layer/fully_accurate/span_x2.pte
       method: sptb_4
     benchmark:
     - platform:
@@ -1320,7 +1320,7 @@ benchmarks:
       float_boundary: true
       quantization: A16W8 convolution and int16 window attention with float CPU residual
         operators
-      pte: model/exports/sr2.pte
+      pte: ai_layer/fully_accurate/span_x2.pte
       method: sptb_5
     benchmark:
     - platform:
@@ -1413,7 +1413,7 @@ benchmarks:
       float_boundary: true
       quantization: A16W8 convolution and int16 window attention with float CPU residual
         operators
-      pte: model/exports/sr2.pte
+      pte: ai_layer/fully_accurate/span_x2.pte
       method: tail
     benchmark:
     - platform:
@@ -1570,3 +1570,3159 @@ benchmarks:
         measurement_source: benchmark_board_x2.json method 'tile', captured with CMSIS
           Debugger. ExecuTorch allocator peaks cover the full loaded eight-method
           module.
+  - network:
+      variant: average
+      name: SPAN x2 stem
+      operation: Extract shallow features from normalized RGB
+      input_shape: &id006
+      - 1
+      - 3
+      - 21
+      - 21
+      output_shape: &id005
+      - 1
+      - 60
+      - 21
+      - 21
+      float_boundary: true
+      quantization: A8W8 convolution and int16 window attention with float CPU residual
+        operators
+      pte: ai_layer/average/span_x2.pte
+      method: stem
+    benchmark:
+    - platform:
+        os: RTX5
+        cpu: Cortex-M55
+        memory:
+          weights:
+            type: OSPI1
+            clock_mhz: 100
+            clock_source: SPAN RTE BSP ospi_xip_user.h OSPI_CLOCK_MHZ
+          activations:
+            type: SRAM0
+      measurements:
+        memory:
+          model_bytes: 4583888
+          input_tensor_bytes: 5292
+          ethos:
+            weights_region_bytes: 3008
+            arena_region_bytes: 33520
+        time:
+          ms: 0.6373325
+          cycles: 254933
+          statistic: median
+          min_cycles: 254930
+          max_cycles: 254938
+          mean_cycles: 254933.4
+          forward_ms: 8.4974075
+          forward_timer_hz: 400000000
+          cycles_samples:
+          - 254933
+          - 254938
+          - 254933
+          - 254930
+          - 254933
+          forward_ticks_samples:
+          - 3405103
+          - 3399049
+          - 3397998
+          - 3398796
+          - 3398963
+      run:
+        recorded_at: '2026-12-03T09:18:06.489Z'
+        context: span.ReleaseSpanAverageX2+DevKit-E8
+        target: DevKit-E8@SPAN_Benchmark_Average_X2
+        device: AE822FA0E5597LS0
+        core: M55_HP
+        npu: Ethos-U85
+        macs: 256
+        packs:
+          driver: ARM::CMSIS-Ethos-U@1.0.0
+          board: AlifSemiconductor::Ensemble@2.2.1
+          runtime: PyTorch::ExecuTorch@1.4.1
+        compiler: AC6@6.24.0
+        optimize: -O3 -ffast-math
+        build_job: b-11
+        execution_job: d-13
+        cpu_clock_mhz: 400
+        npu_clock_mhz: 400
+        warmup: 1
+        samples: 5
+        pmu_cross_check: PMCCNTR equals PMEVCNTR0 on every measured invocation group
+        pmu_overflow: 0
+        npu_invocations_per_forward: 1
+        test_result: PASS
+        max_absolute_error: 0.0
+        model_sha256: 65f033e102ea028e73bcdaea609d32401de8da2c71f3a8f4b56408840bc2fd61
+        input: CC0 holdout fixtures/holdout/1916.10.png, 160px LR crop, 21px tile
+          at [72, 72]. Intermediate stages receive the device's preceding features
+          and the saved stem skip for tail. The first, middle and last outputs are
+          checked against PT2.
+        timing_scope: One loaded method's execute call and return only. Excludes argument
+          setup, inter-stage copies and output checking. Includes CPU operators and
+          NPU driver overhead.
+        measurement_source: benchmark_board_average_x2.json method 'stem', captured
+          with CMSIS Debugger. Ethos memory figures are the largest region sizes observed
+          over this method's delegates. Test result checks execution, sample validity
+          and PMU agreement. The absolute error compares three elements with the pre-Vela
+          PT2 stage.
+  - network:
+      variant: average
+      name: SPAN x2 sptb_0
+      operation: Run SPAN sliding-proxy transformer block 0 and spatial attention
+      input_shape: *id005
+      output_shape: *id005
+      float_boundary: true
+      quantization: A8W8 convolution and int16 window attention with float CPU residual
+        operators
+      pte: ai_layer/average/span_x2.pte
+      method: sptb_0
+    benchmark:
+    - platform:
+        os: RTX5
+        cpu: Cortex-M55
+        memory:
+          weights:
+            type: OSPI1
+            clock_mhz: 100
+            clock_source: SPAN RTE BSP ospi_xip_user.h OSPI_CLOCK_MHZ
+          activations:
+            type: SRAM0
+      measurements:
+        memory:
+          model_bytes: 4583888
+          input_tensor_bytes: 105840
+          ethos:
+            weights_region_bytes: 257024
+            arena_region_bytes: 672192
+        time:
+          ms: 118.2697475
+          cycles: 47307899
+          statistic: median
+          min_cycles: 47307788
+          max_cycles: 47307963
+          mean_cycles: 47307887.2
+          forward_ms: 2924.0926375
+          forward_timer_hz: 400000000
+          cycles_samples:
+          - 47307963
+          - 47307851
+          - 47307899
+          - 47307788
+          - 47307935
+          forward_ticks_samples:
+          - 1169606653
+          - 1170017419
+          - 1169637055
+          - 1169816341
+          - 1169585449
+      run:
+        recorded_at: '2026-12-03T09:18:06.489Z'
+        context: span.ReleaseSpanAverageX2+DevKit-E8
+        target: DevKit-E8@SPAN_Benchmark_Average_X2
+        device: AE822FA0E5597LS0
+        core: M55_HP
+        npu: Ethos-U85
+        macs: 256
+        packs:
+          driver: ARM::CMSIS-Ethos-U@1.0.0
+          board: AlifSemiconductor::Ensemble@2.2.1
+          runtime: PyTorch::ExecuTorch@1.4.1
+        compiler: AC6@6.24.0
+        optimize: -O3 -ffast-math
+        build_job: b-11
+        execution_job: d-13
+        cpu_clock_mhz: 400
+        npu_clock_mhz: 400
+        warmup: 1
+        samples: 5
+        pmu_cross_check: PMCCNTR equals PMEVCNTR0 on every measured invocation group
+        pmu_overflow: 0
+        npu_invocations_per_forward: 19
+        test_result: PASS
+        max_absolute_error: 0.016532644629478455
+        model_sha256: 65f033e102ea028e73bcdaea609d32401de8da2c71f3a8f4b56408840bc2fd61
+        input: CC0 holdout fixtures/holdout/1916.10.png, 160px LR crop, 21px tile
+          at [72, 72]. Intermediate stages receive the device's preceding features
+          and the saved stem skip for tail. The first, middle and last outputs are
+          checked against PT2.
+        timing_scope: One loaded method's execute call and return only. Excludes argument
+          setup, inter-stage copies and output checking. Includes CPU operators and
+          NPU driver overhead.
+        measurement_source: benchmark_board_average_x2.json method 'sptb_0', captured
+          with CMSIS Debugger. Ethos memory figures are the largest region sizes observed
+          over this method's delegates. Test result checks execution, sample validity
+          and PMU agreement. The absolute error compares three elements with the pre-Vela
+          PT2 stage.
+  - network:
+      variant: average
+      name: SPAN x2 sptb_1
+      operation: Run SPAN sliding-proxy transformer block 1 and spatial attention
+      input_shape: *id005
+      output_shape: *id005
+      float_boundary: true
+      quantization: A8W8 convolution and int16 window attention with float CPU residual
+        operators
+      pte: ai_layer/average/span_x2.pte
+      method: sptb_1
+    benchmark:
+    - platform:
+        os: RTX5
+        cpu: Cortex-M55
+        memory:
+          weights:
+            type: OSPI1
+            clock_mhz: 100
+            clock_source: SPAN RTE BSP ospi_xip_user.h OSPI_CLOCK_MHZ
+          activations:
+            type: SRAM0
+      measurements:
+        memory:
+          model_bytes: 4583888
+          input_tensor_bytes: 105840
+          ethos:
+            weights_region_bytes: 257024
+            arena_region_bytes: 672192
+        time:
+          ms: 118.26941
+          cycles: 47307764
+          statistic: median
+          min_cycles: 47307628
+          max_cycles: 47307849
+          mean_cycles: 47307751.8
+          forward_ms: 2946.9709075
+          forward_timer_hz: 400000000
+          cycles_samples:
+          - 47307764
+          - 47307743
+          - 47307849
+          - 47307628
+          - 47307775
+          forward_ticks_samples:
+          - 1178550751
+          - 1178589367
+          - 1178804032
+          - 1178901343
+          - 1178788363
+      run:
+        recorded_at: '2026-12-03T09:18:06.489Z'
+        context: span.ReleaseSpanAverageX2+DevKit-E8
+        target: DevKit-E8@SPAN_Benchmark_Average_X2
+        device: AE822FA0E5597LS0
+        core: M55_HP
+        npu: Ethos-U85
+        macs: 256
+        packs:
+          driver: ARM::CMSIS-Ethos-U@1.0.0
+          board: AlifSemiconductor::Ensemble@2.2.1
+          runtime: PyTorch::ExecuTorch@1.4.1
+        compiler: AC6@6.24.0
+        optimize: -O3 -ffast-math
+        build_job: b-11
+        execution_job: d-13
+        cpu_clock_mhz: 400
+        npu_clock_mhz: 400
+        warmup: 1
+        samples: 5
+        pmu_cross_check: PMCCNTR equals PMEVCNTR0 on every measured invocation group
+        pmu_overflow: 0
+        npu_invocations_per_forward: 19
+        test_result: PASS
+        max_absolute_error: 0.01198628544807434
+        model_sha256: 65f033e102ea028e73bcdaea609d32401de8da2c71f3a8f4b56408840bc2fd61
+        input: CC0 holdout fixtures/holdout/1916.10.png, 160px LR crop, 21px tile
+          at [72, 72]. Intermediate stages receive the device's preceding features
+          and the saved stem skip for tail. The first, middle and last outputs are
+          checked against PT2.
+        timing_scope: One loaded method's execute call and return only. Excludes argument
+          setup, inter-stage copies and output checking. Includes CPU operators and
+          NPU driver overhead.
+        measurement_source: benchmark_board_average_x2.json method 'sptb_1', captured
+          with CMSIS Debugger. Ethos memory figures are the largest region sizes observed
+          over this method's delegates. Test result checks execution, sample validity
+          and PMU agreement. The absolute error compares three elements with the pre-Vela
+          PT2 stage.
+  - network:
+      variant: average
+      name: SPAN x2 sptb_2
+      operation: Run SPAN sliding-proxy transformer block 2 and spatial attention
+      input_shape: *id005
+      output_shape: *id005
+      float_boundary: true
+      quantization: A8W8 convolution and int16 window attention with float CPU residual
+        operators
+      pte: ai_layer/average/span_x2.pte
+      method: sptb_2
+    benchmark:
+    - platform:
+        os: RTX5
+        cpu: Cortex-M55
+        memory:
+          weights:
+            type: OSPI1
+            clock_mhz: 100
+            clock_source: SPAN RTE BSP ospi_xip_user.h OSPI_CLOCK_MHZ
+          activations:
+            type: SRAM0
+      measurements:
+        memory:
+          model_bytes: 4583888
+          input_tensor_bytes: 105840
+          ethos:
+            weights_region_bytes: 257024
+            arena_region_bytes: 672192
+        time:
+          ms: 118.2674525
+          cycles: 47306981
+          statistic: median
+          min_cycles: 47306934
+          max_cycles: 47307053
+          mean_cycles: 47306991.4
+          forward_ms: 2938.9593925
+          forward_timer_hz: 400000000
+          cycles_samples:
+          - 47307031
+          - 47307053
+          - 47306958
+          - 47306934
+          - 47306981
+          forward_ticks_samples:
+          - 1175583757
+          - 1175573269
+          - 1175584351
+          - 1175423449
+          - 1175887585
+      run:
+        recorded_at: '2026-12-03T09:18:06.489Z'
+        context: span.ReleaseSpanAverageX2+DevKit-E8
+        target: DevKit-E8@SPAN_Benchmark_Average_X2
+        device: AE822FA0E5597LS0
+        core: M55_HP
+        npu: Ethos-U85
+        macs: 256
+        packs:
+          driver: ARM::CMSIS-Ethos-U@1.0.0
+          board: AlifSemiconductor::Ensemble@2.2.1
+          runtime: PyTorch::ExecuTorch@1.4.1
+        compiler: AC6@6.24.0
+        optimize: -O3 -ffast-math
+        build_job: b-11
+        execution_job: d-13
+        cpu_clock_mhz: 400
+        npu_clock_mhz: 400
+        warmup: 1
+        samples: 5
+        pmu_cross_check: PMCCNTR equals PMEVCNTR0 on every measured invocation group
+        pmu_overflow: 0
+        npu_invocations_per_forward: 19
+        test_result: PASS
+        max_absolute_error: 0.027075469493865967
+        model_sha256: 65f033e102ea028e73bcdaea609d32401de8da2c71f3a8f4b56408840bc2fd61
+        input: CC0 holdout fixtures/holdout/1916.10.png, 160px LR crop, 21px tile
+          at [72, 72]. Intermediate stages receive the device's preceding features
+          and the saved stem skip for tail. The first, middle and last outputs are
+          checked against PT2.
+        timing_scope: One loaded method's execute call and return only. Excludes argument
+          setup, inter-stage copies and output checking. Includes CPU operators and
+          NPU driver overhead.
+        measurement_source: benchmark_board_average_x2.json method 'sptb_2', captured
+          with CMSIS Debugger. Ethos memory figures are the largest region sizes observed
+          over this method's delegates. Test result checks execution, sample validity
+          and PMU agreement. The absolute error compares three elements with the pre-Vela
+          PT2 stage.
+  - network:
+      variant: average
+      name: SPAN x2 sptb_3
+      operation: Run SPAN sliding-proxy transformer block 3 and spatial attention
+      input_shape: *id005
+      output_shape: *id005
+      float_boundary: true
+      quantization: A8W8 convolution and int16 window attention with float CPU residual
+        operators
+      pte: ai_layer/average/span_x2.pte
+      method: sptb_3
+    benchmark:
+    - platform:
+        os: RTX5
+        cpu: Cortex-M55
+        memory:
+          weights:
+            type: OSPI1
+            clock_mhz: 100
+            clock_source: SPAN RTE BSP ospi_xip_user.h OSPI_CLOCK_MHZ
+          activations:
+            type: SRAM0
+      measurements:
+        memory:
+          model_bytes: 4583888
+          input_tensor_bytes: 105840
+          ethos:
+            weights_region_bytes: 257024
+            arena_region_bytes: 672192
+        time:
+          ms: 118.2597775
+          cycles: 47303911
+          statistic: median
+          min_cycles: 47303850
+          max_cycles: 47304055
+          mean_cycles: 47303923.4
+          forward_ms: 2934.09818
+          forward_timer_hz: 400000000
+          cycles_samples:
+          - 47303939
+          - 47303911
+          - 47303862
+          - 47303850
+          - 47304055
+          forward_ticks_samples:
+          - 1173639272
+          - 1173882625
+          - 1173613357
+          - 1173634321
+          - 1173838189
+      run:
+        recorded_at: '2026-12-03T09:18:06.489Z'
+        context: span.ReleaseSpanAverageX2+DevKit-E8
+        target: DevKit-E8@SPAN_Benchmark_Average_X2
+        device: AE822FA0E5597LS0
+        core: M55_HP
+        npu: Ethos-U85
+        macs: 256
+        packs:
+          driver: ARM::CMSIS-Ethos-U@1.0.0
+          board: AlifSemiconductor::Ensemble@2.2.1
+          runtime: PyTorch::ExecuTorch@1.4.1
+        compiler: AC6@6.24.0
+        optimize: -O3 -ffast-math
+        build_job: b-11
+        execution_job: d-13
+        cpu_clock_mhz: 400
+        npu_clock_mhz: 400
+        warmup: 1
+        samples: 5
+        pmu_cross_check: PMCCNTR equals PMEVCNTR0 on every measured invocation group
+        pmu_overflow: 0
+        npu_invocations_per_forward: 19
+        test_result: PASS
+        max_absolute_error: 0.04291689395904541
+        model_sha256: 65f033e102ea028e73bcdaea609d32401de8da2c71f3a8f4b56408840bc2fd61
+        input: CC0 holdout fixtures/holdout/1916.10.png, 160px LR crop, 21px tile
+          at [72, 72]. Intermediate stages receive the device's preceding features
+          and the saved stem skip for tail. The first, middle and last outputs are
+          checked against PT2.
+        timing_scope: One loaded method's execute call and return only. Excludes argument
+          setup, inter-stage copies and output checking. Includes CPU operators and
+          NPU driver overhead.
+        measurement_source: benchmark_board_average_x2.json method 'sptb_3', captured
+          with CMSIS Debugger. Ethos memory figures are the largest region sizes observed
+          over this method's delegates. Test result checks execution, sample validity
+          and PMU agreement. The absolute error compares three elements with the pre-Vela
+          PT2 stage.
+  - network:
+      variant: average
+      name: SPAN x2 sptb_4
+      operation: Run SPAN sliding-proxy transformer block 4 and spatial attention
+      input_shape: *id005
+      output_shape: *id005
+      float_boundary: true
+      quantization: A8W8 convolution and int16 window attention with float CPU residual
+        operators
+      pte: ai_layer/average/span_x2.pte
+      method: sptb_4
+    benchmark:
+    - platform:
+        os: RTX5
+        cpu: Cortex-M55
+        memory:
+          weights:
+            type: OSPI1
+            clock_mhz: 100
+            clock_source: SPAN RTE BSP ospi_xip_user.h OSPI_CLOCK_MHZ
+          activations:
+            type: SRAM0
+      measurements:
+        memory:
+          model_bytes: 4583888
+          input_tensor_bytes: 105840
+          ethos:
+            weights_region_bytes: 257024
+            arena_region_bytes: 672192
+        time:
+          ms: 118.1913425
+          cycles: 47276537
+          statistic: median
+          min_cycles: 47276462
+          max_cycles: 47276624
+          mean_cycles: 47276542
+          forward_ms: 2943.6756325
+          forward_timer_hz: 400000000
+          cycles_samples:
+          - 47276462
+          - 47276624
+          - 47276530
+          - 47276537
+          - 47276557
+          forward_ticks_samples:
+          - 1177403701
+          - 1177470253
+          - 1177300717
+          - 1177763197
+          - 1177523425
+      run:
+        recorded_at: '2026-12-03T09:18:06.489Z'
+        context: span.ReleaseSpanAverageX2+DevKit-E8
+        target: DevKit-E8@SPAN_Benchmark_Average_X2
+        device: AE822FA0E5597LS0
+        core: M55_HP
+        npu: Ethos-U85
+        macs: 256
+        packs:
+          driver: ARM::CMSIS-Ethos-U@1.0.0
+          board: AlifSemiconductor::Ensemble@2.2.1
+          runtime: PyTorch::ExecuTorch@1.4.1
+        compiler: AC6@6.24.0
+        optimize: -O3 -ffast-math
+        build_job: b-11
+        execution_job: d-13
+        cpu_clock_mhz: 400
+        npu_clock_mhz: 400
+        warmup: 1
+        samples: 5
+        pmu_cross_check: PMCCNTR equals PMEVCNTR0 on every measured invocation group
+        pmu_overflow: 0
+        npu_invocations_per_forward: 19
+        test_result: PASS
+        max_absolute_error: 0.001915670931339264
+        model_sha256: 65f033e102ea028e73bcdaea609d32401de8da2c71f3a8f4b56408840bc2fd61
+        input: CC0 holdout fixtures/holdout/1916.10.png, 160px LR crop, 21px tile
+          at [72, 72]. Intermediate stages receive the device's preceding features
+          and the saved stem skip for tail. The first, middle and last outputs are
+          checked against PT2.
+        timing_scope: One loaded method's execute call and return only. Excludes argument
+          setup, inter-stage copies and output checking. Includes CPU operators and
+          NPU driver overhead.
+        measurement_source: benchmark_board_average_x2.json method 'sptb_4', captured
+          with CMSIS Debugger. Ethos memory figures are the largest region sizes observed
+          over this method's delegates. Test result checks execution, sample validity
+          and PMU agreement. The absolute error compares three elements with the pre-Vela
+          PT2 stage.
+  - network:
+      variant: average
+      name: SPAN x2 sptb_5
+      operation: Run SPAN sliding-proxy transformer block 5 and spatial attention
+      input_shape: *id005
+      output_shape: *id005
+      float_boundary: true
+      quantization: A8W8 convolution and int16 window attention with float CPU residual
+        operators
+      pte: ai_layer/average/span_x2.pte
+      method: sptb_5
+    benchmark:
+    - platform:
+        os: RTX5
+        cpu: Cortex-M55
+        memory:
+          weights:
+            type: OSPI1
+            clock_mhz: 100
+            clock_source: SPAN RTE BSP ospi_xip_user.h OSPI_CLOCK_MHZ
+          activations:
+            type: SRAM0
+      measurements:
+        memory:
+          model_bytes: 4583888
+          input_tensor_bytes: 105840
+          ethos:
+            weights_region_bytes: 257024
+            arena_region_bytes: 672192
+        time:
+          ms: 118.2072
+          cycles: 47282880
+          statistic: median
+          min_cycles: 47282864
+          max_cycles: 47282912
+          mean_cycles: 47282887.4
+          forward_ms: 2931.0416125
+          forward_timer_hz: 400000000
+          cycles_samples:
+          - 47282880
+          - 47282909
+          - 47282912
+          - 47282864
+          - 47282872
+          forward_ticks_samples:
+          - 1172416645
+          - 1172546401
+          - 1172243317
+          - 1172224699
+          - 1172500447
+      run:
+        recorded_at: '2026-12-03T09:18:06.489Z'
+        context: span.ReleaseSpanAverageX2+DevKit-E8
+        target: DevKit-E8@SPAN_Benchmark_Average_X2
+        device: AE822FA0E5597LS0
+        core: M55_HP
+        npu: Ethos-U85
+        macs: 256
+        packs:
+          driver: ARM::CMSIS-Ethos-U@1.0.0
+          board: AlifSemiconductor::Ensemble@2.2.1
+          runtime: PyTorch::ExecuTorch@1.4.1
+        compiler: AC6@6.24.0
+        optimize: -O3 -ffast-math
+        build_job: b-11
+        execution_job: d-13
+        cpu_clock_mhz: 400
+        npu_clock_mhz: 400
+        warmup: 1
+        samples: 5
+        pmu_cross_check: PMCCNTR equals PMEVCNTR0 on every measured invocation group
+        pmu_overflow: 0
+        npu_invocations_per_forward: 19
+        test_result: PASS
+        max_absolute_error: 0.0005047074519097805
+        model_sha256: 65f033e102ea028e73bcdaea609d32401de8da2c71f3a8f4b56408840bc2fd61
+        input: CC0 holdout fixtures/holdout/1916.10.png, 160px LR crop, 21px tile
+          at [72, 72]. Intermediate stages receive the device's preceding features
+          and the saved stem skip for tail. The first, middle and last outputs are
+          checked against PT2.
+        timing_scope: One loaded method's execute call and return only. Excludes argument
+          setup, inter-stage copies and output checking. Includes CPU operators and
+          NPU driver overhead.
+        measurement_source: benchmark_board_average_x2.json method 'sptb_5', captured
+          with CMSIS Debugger. Ethos memory figures are the largest region sizes observed
+          over this method's delegates. Test result checks execution, sample validity
+          and PMU agreement. The absolute error compares three elements with the pre-Vela
+          PT2 stage.
+  - network:
+      variant: average
+      name: SPAN x2 tail
+      operation: Fuse shallow residual and reconstruct RGB by pixel shuffle
+      input_shapes:
+      - *id005
+      - *id005
+      output_shape: &id007
+      - 1
+      - 3
+      - 42
+      - 42
+      float_boundary: true
+      quantization: A8W8 convolution and int16 window attention with float CPU residual
+        operators
+      pte: ai_layer/average/span_x2.pte
+      method: tail
+    benchmark:
+    - platform:
+        os: RTX5
+        cpu: Cortex-M55
+        memory:
+          weights:
+            type: OSPI1
+            clock_mhz: 100
+            clock_source: SPAN RTE BSP ospi_xip_user.h OSPI_CLOCK_MHZ
+          activations:
+            type: SRAM0
+      measurements:
+        memory:
+          model_bytes: 4583888
+          input_tensor_bytes: 211680
+          ethos:
+            weights_region_bytes: 33712
+            arena_region_bytes: 61056
+        time:
+          ms: 7.143175
+          cycles: 2857270
+          statistic: median
+          min_cycles: 2857266
+          max_cycles: 2857278
+          mean_cycles: 2857271
+          forward_ms: 67.46937
+          forward_timer_hz: 400000000
+          cycles_samples:
+          - 2857266
+          - 2857278
+          - 2857274
+          - 2857270
+          - 2857267
+          forward_ticks_samples:
+          - 26986489
+          - 26989069
+          - 26987280
+          - 26994915
+          - 26987748
+      run:
+        recorded_at: '2026-12-03T09:18:06.489Z'
+        context: span.ReleaseSpanAverageX2+DevKit-E8
+        target: DevKit-E8@SPAN_Benchmark_Average_X2
+        device: AE822FA0E5597LS0
+        core: M55_HP
+        npu: Ethos-U85
+        macs: 256
+        packs:
+          driver: ARM::CMSIS-Ethos-U@1.0.0
+          board: AlifSemiconductor::Ensemble@2.2.1
+          runtime: PyTorch::ExecuTorch@1.4.1
+        compiler: AC6@6.24.0
+        optimize: -O3 -ffast-math
+        build_job: b-11
+        execution_job: d-13
+        cpu_clock_mhz: 400
+        npu_clock_mhz: 400
+        warmup: 1
+        samples: 5
+        pmu_cross_check: PMCCNTR equals PMEVCNTR0 on every measured invocation group
+        pmu_overflow: 0
+        npu_invocations_per_forward: 2
+        test_result: PASS
+        max_absolute_error: 0.003901660442352295
+        tolerance: 0.0039026727823764087
+        model_sha256: 65f033e102ea028e73bcdaea609d32401de8da2c71f3a8f4b56408840bc2fd61
+        input: CC0 holdout fixtures/holdout/1916.10.png, 160px LR crop, 21px tile
+          at [72, 72]. Intermediate stages receive the device's preceding features
+          and the saved stem skip for tail. The first, middle and last outputs are
+          checked against PT2.
+        timing_scope: One loaded method's execute call and return only. Excludes argument
+          setup, inter-stage copies and output checking. Includes CPU operators and
+          NPU driver overhead.
+        measurement_source: benchmark_board_average_x2.json method 'tail', captured
+          with CMSIS Debugger. Ethos memory figures are the largest region sizes observed
+          over this method's delegates. Test result checks execution, sample validity
+          and PMU agreement. The absolute error compares three elements with the pre-Vela
+          PT2 stage. The RGB tolerance is one output quantization step plus float
+          rounding allowance.
+  - network:
+      variant: average
+      name: SPAN x2 tile
+      operation: Run the complete eight-stage RGB tile inference with skip and feature
+        copies
+      input_shape: *id006
+      output_shape: *id007
+      float_boundary: true
+      quantization: A8W8 convolution and int16 window attention with float CPU residual
+        operators
+    benchmark:
+    - platform:
+        os: RTX5
+        cpu: Cortex-M55
+        memory:
+          weights:
+            type: OSPI1
+            clock_mhz: 100
+            clock_source: SPAN RTE BSP ospi_xip_user.h OSPI_CLOCK_MHZ
+          activations:
+            type: SRAM0
+      measurements:
+        memory:
+          model_bytes: 4583888
+          input_tensor_bytes: 5292
+          executorch:
+            method_pool_peak_bytes: 486736
+            temp_pool_peak_bytes: 672192
+        time:
+          ms: 717.2454975
+          cycles: 286898199
+          statistic: median
+          min_cycles: 286898199
+          max_cycles: 286898199
+          mean_cycles: 286898199
+          forward_ms: 17697.0
+          forward_timer_hz: 1000
+          cycles_samples:
+          - 286898199
+          forward_ticks_samples:
+          - 17697
+      run:
+        recorded_at: '2026-12-03T09:18:06.489Z'
+        context: span.ReleaseSpanAverageX2+DevKit-E8
+        target: DevKit-E8@SPAN_Benchmark_Average_X2
+        device: AE822FA0E5597LS0
+        core: M55_HP
+        npu: Ethos-U85
+        macs: 256
+        packs:
+          driver: ARM::CMSIS-Ethos-U@1.0.0
+          board: AlifSemiconductor::Ensemble@2.2.1
+          runtime: PyTorch::ExecuTorch@1.4.1
+        compiler: AC6@6.24.0
+        optimize: -O3 -ffast-math
+        build_job: b-11
+        execution_job: d-13
+        cpu_clock_mhz: 400
+        npu_clock_mhz: 400
+        warmup: 0
+        samples: 1
+        pmu_cross_check: PMCCNTR equals PMEVCNTR0 on every measured invocation group
+        pmu_overflow: 0
+        npu_invocations_per_forward: 117
+        test_result: PASS
+        max_absolute_error: 0.003901660442352295
+        tolerance: 0.0039026727823764087
+        model_sha256: 65f033e102ea028e73bcdaea609d32401de8da2c71f3a8f4b56408840bc2fd61
+        input: CC0 holdout fixtures/holdout/1916.10.png, 160px LR crop, 21px tile
+          at [72, 72]. Intermediate stages receive the device's preceding features
+          and the saved stem skip for tail. The first, middle and last outputs are
+          checked against PT2.
+        timing_scope: Loaded and warmed-up stage methods, all eight execute calls
+          for a single RGB tile, with argument setup, inter-stage copies and output
+          shape checks. Excludes flash CRC, model/method loading, normalization, final
+          validation, overlap blending, SDS I/O and display.
+        measurement_source: benchmark_board_average_x2.json method 'tile', captured
+          with CMSIS Debugger. ExecuTorch allocator peaks cover the full loaded eight-method
+          module. Test result checks execution, sample validity and PMU agreement.
+          The absolute error compares three elements with the pre-Vela PT2 stage.
+          The RGB tolerance is one output quantization step plus float rounding allowance.
+  - network:
+      variant: average
+      name: SPAN x3 stem
+      operation: Extract shallow features from normalized RGB
+      input_shape: *id006
+      output_shape: *id005
+      float_boundary: true
+      quantization: A8W8 convolution and int16 window attention with float CPU residual
+        operators
+      pte: ai_layer/average/span_x3.pte
+      method: stem
+    benchmark:
+    - platform:
+        os: RTX5
+        cpu: Cortex-M55
+        memory:
+          weights:
+            type: OSPI1
+            clock_mhz: 100
+            clock_source: SPAN RTE BSP ospi_xip_user.h OSPI_CLOCK_MHZ
+          activations:
+            type: SRAM0
+      measurements:
+        memory:
+          model_bytes: 4589168
+          input_tensor_bytes: 5292
+          ethos:
+            weights_region_bytes: 3008
+            arena_region_bytes: 33520
+        time:
+          ms: 0.6373925
+          cycles: 254957
+          statistic: median
+          min_cycles: 254952
+          max_cycles: 254965
+          mean_cycles: 254958.2
+          forward_ms: 8.5087175
+          forward_timer_hz: 400000000
+          cycles_samples:
+          - 254957
+          - 254964
+          - 254965
+          - 254953
+          - 254952
+          forward_ticks_samples:
+          - 3405925
+          - 3404309
+          - 3403487
+          - 3403169
+          - 3402896
+      run:
+        recorded_at: '2026-12-03T09:07:04.096Z'
+        context: span.ReleaseSpanAverage+DevKit-E8
+        target: DevKit-E8@SPAN_Benchmark_Average
+        device: AE822FA0E5597LS0
+        core: M55_HP
+        npu: Ethos-U85
+        macs: 256
+        packs:
+          driver: ARM::CMSIS-Ethos-U@1.0.0
+          board: AlifSemiconductor::Ensemble@2.2.1
+          runtime: PyTorch::ExecuTorch@1.4.1
+        compiler: AC6@6.24.0
+        optimize: -O3 -ffast-math
+        build_job: b-8
+        execution_job: l-10
+        cpu_clock_mhz: 400
+        npu_clock_mhz: 400
+        warmup: 1
+        samples: 5
+        pmu_cross_check: PMCCNTR equals PMEVCNTR0 on every measured invocation group
+        pmu_overflow: 0
+        npu_invocations_per_forward: 1
+        test_result: PASS
+        max_absolute_error: 0.0
+        model_sha256: c0bf283034f2cd511aa3c1c4fe8f7c5c23f45c5ef851e980b6ec8babd37649f9
+        input: CC0 holdout fixtures/holdout/1916.10.png, 107px LR crop, 21px tile
+          at [45, 45]. Intermediate stages receive the device's preceding features
+          and the saved stem skip for tail. The first, middle and last outputs are
+          checked against PT2.
+        timing_scope: One loaded method's execute call and return only. Excludes argument
+          setup, inter-stage copies and output checking. Includes CPU operators and
+          NPU driver overhead.
+        measurement_source: benchmark_board_average_x3.json method 'stem', captured
+          with CMSIS Debugger. Ethos memory figures are the largest region sizes observed
+          over this method's delegates. Test result checks execution, sample validity
+          and PMU agreement. The absolute error compares three elements with the pre-Vela
+          PT2 stage.
+  - network:
+      variant: average
+      name: SPAN x3 sptb_0
+      operation: Run SPAN sliding-proxy transformer block 0 and spatial attention
+      input_shape: *id005
+      output_shape: *id005
+      float_boundary: true
+      quantization: A8W8 convolution and int16 window attention with float CPU residual
+        operators
+      pte: ai_layer/average/span_x3.pte
+      method: sptb_0
+    benchmark:
+    - platform:
+        os: RTX5
+        cpu: Cortex-M55
+        memory:
+          weights:
+            type: OSPI1
+            clock_mhz: 100
+            clock_source: SPAN RTE BSP ospi_xip_user.h OSPI_CLOCK_MHZ
+          activations:
+            type: SRAM0
+      measurements:
+        memory:
+          model_bytes: 4589168
+          input_tensor_bytes: 105840
+          ethos:
+            weights_region_bytes: 257024
+            arena_region_bytes: 672192
+        time:
+          ms: 118.247835
+          cycles: 47299134
+          statistic: median
+          min_cycles: 47299076
+          max_cycles: 47299180
+          mean_cycles: 47299125
+          forward_ms: 2933.0658725
+          forward_timer_hz: 400000000
+          cycles_samples:
+          - 47299136
+          - 47299076
+          - 47299134
+          - 47299180
+          - 47299099
+          forward_ticks_samples:
+          - 1172948753
+          - 1173232163
+          - 1173226349
+          - 1173296189
+          - 1173187775
+      run:
+        recorded_at: '2026-12-03T09:07:04.096Z'
+        context: span.ReleaseSpanAverage+DevKit-E8
+        target: DevKit-E8@SPAN_Benchmark_Average
+        device: AE822FA0E5597LS0
+        core: M55_HP
+        npu: Ethos-U85
+        macs: 256
+        packs:
+          driver: ARM::CMSIS-Ethos-U@1.0.0
+          board: AlifSemiconductor::Ensemble@2.2.1
+          runtime: PyTorch::ExecuTorch@1.4.1
+        compiler: AC6@6.24.0
+        optimize: -O3 -ffast-math
+        build_job: b-8
+        execution_job: l-10
+        cpu_clock_mhz: 400
+        npu_clock_mhz: 400
+        warmup: 1
+        samples: 5
+        pmu_cross_check: PMCCNTR equals PMEVCNTR0 on every measured invocation group
+        pmu_overflow: 0
+        npu_invocations_per_forward: 19
+        test_result: PASS
+        max_absolute_error: 0.03023749589920044
+        model_sha256: c0bf283034f2cd511aa3c1c4fe8f7c5c23f45c5ef851e980b6ec8babd37649f9
+        input: CC0 holdout fixtures/holdout/1916.10.png, 107px LR crop, 21px tile
+          at [45, 45]. Intermediate stages receive the device's preceding features
+          and the saved stem skip for tail. The first, middle and last outputs are
+          checked against PT2.
+        timing_scope: One loaded method's execute call and return only. Excludes argument
+          setup, inter-stage copies and output checking. Includes CPU operators and
+          NPU driver overhead.
+        measurement_source: benchmark_board_average_x3.json method 'sptb_0', captured
+          with CMSIS Debugger. Ethos memory figures are the largest region sizes observed
+          over this method's delegates. Test result checks execution, sample validity
+          and PMU agreement. The absolute error compares three elements with the pre-Vela
+          PT2 stage.
+  - network:
+      variant: average
+      name: SPAN x3 sptb_1
+      operation: Run SPAN sliding-proxy transformer block 1 and spatial attention
+      input_shape: *id005
+      output_shape: *id005
+      float_boundary: true
+      quantization: A8W8 convolution and int16 window attention with float CPU residual
+        operators
+      pte: ai_layer/average/span_x3.pte
+      method: sptb_1
+    benchmark:
+    - platform:
+        os: RTX5
+        cpu: Cortex-M55
+        memory:
+          weights:
+            type: OSPI1
+            clock_mhz: 100
+            clock_source: SPAN RTE BSP ospi_xip_user.h OSPI_CLOCK_MHZ
+          activations:
+            type: SRAM0
+      measurements:
+        memory:
+          model_bytes: 4589168
+          input_tensor_bytes: 105840
+          ethos:
+            weights_region_bytes: 257024
+            arena_region_bytes: 672192
+        time:
+          ms: 118.2518225
+          cycles: 47300729
+          statistic: median
+          min_cycles: 47300549
+          max_cycles: 47300769
+          mean_cycles: 47300705
+          forward_ms: 2927.7115025
+          forward_timer_hz: 400000000
+          cycles_samples:
+          - 47300549
+          - 47300729
+          - 47300767
+          - 47300769
+          - 47300711
+          forward_ticks_samples:
+          - 1171033103
+          - 1171474187
+          - 1171084601
+          - 1171148357
+          - 1170998825
+      run:
+        recorded_at: '2026-12-03T09:07:04.096Z'
+        context: span.ReleaseSpanAverage+DevKit-E8
+        target: DevKit-E8@SPAN_Benchmark_Average
+        device: AE822FA0E5597LS0
+        core: M55_HP
+        npu: Ethos-U85
+        macs: 256
+        packs:
+          driver: ARM::CMSIS-Ethos-U@1.0.0
+          board: AlifSemiconductor::Ensemble@2.2.1
+          runtime: PyTorch::ExecuTorch@1.4.1
+        compiler: AC6@6.24.0
+        optimize: -O3 -ffast-math
+        build_job: b-8
+        execution_job: l-10
+        cpu_clock_mhz: 400
+        npu_clock_mhz: 400
+        warmup: 1
+        samples: 5
+        pmu_cross_check: PMCCNTR equals PMEVCNTR0 on every measured invocation group
+        pmu_overflow: 0
+        npu_invocations_per_forward: 19
+        test_result: PASS
+        max_absolute_error: 0.016349375247955322
+        model_sha256: c0bf283034f2cd511aa3c1c4fe8f7c5c23f45c5ef851e980b6ec8babd37649f9
+        input: CC0 holdout fixtures/holdout/1916.10.png, 107px LR crop, 21px tile
+          at [45, 45]. Intermediate stages receive the device's preceding features
+          and the saved stem skip for tail. The first, middle and last outputs are
+          checked against PT2.
+        timing_scope: One loaded method's execute call and return only. Excludes argument
+          setup, inter-stage copies and output checking. Includes CPU operators and
+          NPU driver overhead.
+        measurement_source: benchmark_board_average_x3.json method 'sptb_1', captured
+          with CMSIS Debugger. Ethos memory figures are the largest region sizes observed
+          over this method's delegates. Test result checks execution, sample validity
+          and PMU agreement. The absolute error compares three elements with the pre-Vela
+          PT2 stage.
+  - network:
+      variant: average
+      name: SPAN x3 sptb_2
+      operation: Run SPAN sliding-proxy transformer block 2 and spatial attention
+      input_shape: *id005
+      output_shape: *id005
+      float_boundary: true
+      quantization: A8W8 convolution and int16 window attention with float CPU residual
+        operators
+      pte: ai_layer/average/span_x3.pte
+      method: sptb_2
+    benchmark:
+    - platform:
+        os: RTX5
+        cpu: Cortex-M55
+        memory:
+          weights:
+            type: OSPI1
+            clock_mhz: 100
+            clock_source: SPAN RTE BSP ospi_xip_user.h OSPI_CLOCK_MHZ
+          activations:
+            type: SRAM0
+      measurements:
+        memory:
+          model_bytes: 4589168
+          input_tensor_bytes: 105840
+          ethos:
+            weights_region_bytes: 257024
+            arena_region_bytes: 672192
+        time:
+          ms: 118.2478375
+          cycles: 47299135
+          statistic: median
+          min_cycles: 47299007
+          max_cycles: 47299169
+          mean_cycles: 47299097.2
+          forward_ms: 2931.9420425
+          forward_timer_hz: 400000000
+          cycles_samples:
+          - 47299135
+          - 47299150
+          - 47299169
+          - 47299025
+          - 47299007
+          forward_ticks_samples:
+          - 1172717543
+          - 1172709653
+          - 1172776817
+          - 1172868779
+          - 1173211745
+      run:
+        recorded_at: '2026-12-03T09:07:04.096Z'
+        context: span.ReleaseSpanAverage+DevKit-E8
+        target: DevKit-E8@SPAN_Benchmark_Average
+        device: AE822FA0E5597LS0
+        core: M55_HP
+        npu: Ethos-U85
+        macs: 256
+        packs:
+          driver: ARM::CMSIS-Ethos-U@1.0.0
+          board: AlifSemiconductor::Ensemble@2.2.1
+          runtime: PyTorch::ExecuTorch@1.4.1
+        compiler: AC6@6.24.0
+        optimize: -O3 -ffast-math
+        build_job: b-8
+        execution_job: l-10
+        cpu_clock_mhz: 400
+        npu_clock_mhz: 400
+        warmup: 1
+        samples: 5
+        pmu_cross_check: PMCCNTR equals PMEVCNTR0 on every measured invocation group
+        pmu_overflow: 0
+        npu_invocations_per_forward: 19
+        test_result: PASS
+        max_absolute_error: 0.011317908763885498
+        model_sha256: c0bf283034f2cd511aa3c1c4fe8f7c5c23f45c5ef851e980b6ec8babd37649f9
+        input: CC0 holdout fixtures/holdout/1916.10.png, 107px LR crop, 21px tile
+          at [45, 45]. Intermediate stages receive the device's preceding features
+          and the saved stem skip for tail. The first, middle and last outputs are
+          checked against PT2.
+        timing_scope: One loaded method's execute call and return only. Excludes argument
+          setup, inter-stage copies and output checking. Includes CPU operators and
+          NPU driver overhead.
+        measurement_source: benchmark_board_average_x3.json method 'sptb_2', captured
+          with CMSIS Debugger. Ethos memory figures are the largest region sizes observed
+          over this method's delegates. Test result checks execution, sample validity
+          and PMU agreement. The absolute error compares three elements with the pre-Vela
+          PT2 stage.
+  - network:
+      variant: average
+      name: SPAN x3 sptb_3
+      operation: Run SPAN sliding-proxy transformer block 3 and spatial attention
+      input_shape: *id005
+      output_shape: *id005
+      float_boundary: true
+      quantization: A8W8 convolution and int16 window attention with float CPU residual
+        operators
+      pte: ai_layer/average/span_x3.pte
+      method: sptb_3
+    benchmark:
+    - platform:
+        os: RTX5
+        cpu: Cortex-M55
+        memory:
+          weights:
+            type: OSPI1
+            clock_mhz: 100
+            clock_source: SPAN RTE BSP ospi_xip_user.h OSPI_CLOCK_MHZ
+          activations:
+            type: SRAM0
+      measurements:
+        memory:
+          model_bytes: 4589168
+          input_tensor_bytes: 105840
+          ethos:
+            weights_region_bytes: 257024
+            arena_region_bytes: 672192
+        time:
+          ms: 118.1915375
+          cycles: 47276615
+          statistic: median
+          min_cycles: 47276504
+          max_cycles: 47276722
+          mean_cycles: 47276600
+          forward_ms: 2936.6389175
+          forward_timer_hz: 400000000
+          cycles_samples:
+          - 47276504
+          - 47276624
+          - 47276535
+          - 47276615
+          - 47276722
+          forward_ticks_samples:
+          - 1174793069
+          - 1174706309
+          - 1174655567
+          - 1174477973
+          - 1174384985
+      run:
+        recorded_at: '2026-12-03T09:07:04.096Z'
+        context: span.ReleaseSpanAverage+DevKit-E8
+        target: DevKit-E8@SPAN_Benchmark_Average
+        device: AE822FA0E5597LS0
+        core: M55_HP
+        npu: Ethos-U85
+        macs: 256
+        packs:
+          driver: ARM::CMSIS-Ethos-U@1.0.0
+          board: AlifSemiconductor::Ensemble@2.2.1
+          runtime: PyTorch::ExecuTorch@1.4.1
+        compiler: AC6@6.24.0
+        optimize: -O3 -ffast-math
+        build_job: b-8
+        execution_job: l-10
+        cpu_clock_mhz: 400
+        npu_clock_mhz: 400
+        warmup: 1
+        samples: 5
+        pmu_cross_check: PMCCNTR equals PMEVCNTR0 on every measured invocation group
+        pmu_overflow: 0
+        npu_invocations_per_forward: 19
+        test_result: PASS
+        max_absolute_error: 0.0029663890600204468
+        model_sha256: c0bf283034f2cd511aa3c1c4fe8f7c5c23f45c5ef851e980b6ec8babd37649f9
+        input: CC0 holdout fixtures/holdout/1916.10.png, 107px LR crop, 21px tile
+          at [45, 45]. Intermediate stages receive the device's preceding features
+          and the saved stem skip for tail. The first, middle and last outputs are
+          checked against PT2.
+        timing_scope: One loaded method's execute call and return only. Excludes argument
+          setup, inter-stage copies and output checking. Includes CPU operators and
+          NPU driver overhead.
+        measurement_source: benchmark_board_average_x3.json method 'sptb_3', captured
+          with CMSIS Debugger. Ethos memory figures are the largest region sizes observed
+          over this method's delegates. Test result checks execution, sample validity
+          and PMU agreement. The absolute error compares three elements with the pre-Vela
+          PT2 stage.
+  - network:
+      variant: average
+      name: SPAN x3 sptb_4
+      operation: Run SPAN sliding-proxy transformer block 4 and spatial attention
+      input_shape: *id005
+      output_shape: *id005
+      float_boundary: true
+      quantization: A8W8 convolution and int16 window attention with float CPU residual
+        operators
+      pte: ai_layer/average/span_x3.pte
+      method: sptb_4
+    benchmark:
+    - platform:
+        os: RTX5
+        cpu: Cortex-M55
+        memory:
+          weights:
+            type: OSPI1
+            clock_mhz: 100
+            clock_source: SPAN RTE BSP ospi_xip_user.h OSPI_CLOCK_MHZ
+          activations:
+            type: SRAM0
+      measurements:
+        memory:
+          model_bytes: 4589168
+          input_tensor_bytes: 105840
+          ethos:
+            weights_region_bytes: 257024
+            arena_region_bytes: 672192
+        time:
+          ms: 118.136495
+          cycles: 47254598
+          statistic: median
+          min_cycles: 47254537
+          max_cycles: 47254686
+          mean_cycles: 47254614
+          forward_ms: 2937.2901425
+          forward_timer_hz: 400000000
+          cycles_samples:
+          - 47254573
+          - 47254686
+          - 47254537
+          - 47254676
+          - 47254598
+          forward_ticks_samples:
+          - 1174564416
+          - 1175023469
+          - 1174916057
+          - 1174982951
+          - 1174531685
+      run:
+        recorded_at: '2026-12-03T09:07:04.096Z'
+        context: span.ReleaseSpanAverage+DevKit-E8
+        target: DevKit-E8@SPAN_Benchmark_Average
+        device: AE822FA0E5597LS0
+        core: M55_HP
+        npu: Ethos-U85
+        macs: 256
+        packs:
+          driver: ARM::CMSIS-Ethos-U@1.0.0
+          board: AlifSemiconductor::Ensemble@2.2.1
+          runtime: PyTorch::ExecuTorch@1.4.1
+        compiler: AC6@6.24.0
+        optimize: -O3 -ffast-math
+        build_job: b-8
+        execution_job: l-10
+        cpu_clock_mhz: 400
+        npu_clock_mhz: 400
+        warmup: 1
+        samples: 5
+        pmu_cross_check: PMCCNTR equals PMEVCNTR0 on every measured invocation group
+        pmu_overflow: 0
+        npu_invocations_per_forward: 19
+        test_result: PASS
+        max_absolute_error: 0.0029595280066132545
+        model_sha256: c0bf283034f2cd511aa3c1c4fe8f7c5c23f45c5ef851e980b6ec8babd37649f9
+        input: CC0 holdout fixtures/holdout/1916.10.png, 107px LR crop, 21px tile
+          at [45, 45]. Intermediate stages receive the device's preceding features
+          and the saved stem skip for tail. The first, middle and last outputs are
+          checked against PT2.
+        timing_scope: One loaded method's execute call and return only. Excludes argument
+          setup, inter-stage copies and output checking. Includes CPU operators and
+          NPU driver overhead.
+        measurement_source: benchmark_board_average_x3.json method 'sptb_4', captured
+          with CMSIS Debugger. Ethos memory figures are the largest region sizes observed
+          over this method's delegates. Test result checks execution, sample validity
+          and PMU agreement. The absolute error compares three elements with the pre-Vela
+          PT2 stage.
+  - network:
+      variant: average
+      name: SPAN x3 sptb_5
+      operation: Run SPAN sliding-proxy transformer block 5 and spatial attention
+      input_shape: *id005
+      output_shape: *id005
+      float_boundary: true
+      quantization: A8W8 convolution and int16 window attention with float CPU residual
+        operators
+      pte: ai_layer/average/span_x3.pte
+      method: sptb_5
+    benchmark:
+    - platform:
+        os: RTX5
+        cpu: Cortex-M55
+        memory:
+          weights:
+            type: OSPI1
+            clock_mhz: 100
+            clock_source: SPAN RTE BSP ospi_xip_user.h OSPI_CLOCK_MHZ
+          activations:
+            type: SRAM0
+      measurements:
+        memory:
+          model_bytes: 4589168
+          input_tensor_bytes: 105840
+          ethos:
+            weights_region_bytes: 257024
+            arena_region_bytes: 672192
+        time:
+          ms: 118.1757825
+          cycles: 47270313
+          statistic: median
+          min_cycles: 47270129
+          max_cycles: 47270379
+          mean_cycles: 47270277.2
+          forward_ms: 2920.5316775
+          forward_timer_hz: 400000000
+          cycles_samples:
+          - 47270197
+          - 47270379
+          - 47270129
+          - 47270313
+          - 47270368
+          forward_ticks_samples:
+          - 1168417601
+          - 1168207421
+          - 1168544723
+          - 1168200635
+          - 1168212671
+      run:
+        recorded_at: '2026-12-03T09:07:04.096Z'
+        context: span.ReleaseSpanAverage+DevKit-E8
+        target: DevKit-E8@SPAN_Benchmark_Average
+        device: AE822FA0E5597LS0
+        core: M55_HP
+        npu: Ethos-U85
+        macs: 256
+        packs:
+          driver: ARM::CMSIS-Ethos-U@1.0.0
+          board: AlifSemiconductor::Ensemble@2.2.1
+          runtime: PyTorch::ExecuTorch@1.4.1
+        compiler: AC6@6.24.0
+        optimize: -O3 -ffast-math
+        build_job: b-8
+        execution_job: l-10
+        cpu_clock_mhz: 400
+        npu_clock_mhz: 400
+        warmup: 1
+        samples: 5
+        pmu_cross_check: PMCCNTR equals PMEVCNTR0 on every measured invocation group
+        pmu_overflow: 0
+        npu_invocations_per_forward: 19
+        test_result: PASS
+        max_absolute_error: 0.0005889509920962155
+        model_sha256: c0bf283034f2cd511aa3c1c4fe8f7c5c23f45c5ef851e980b6ec8babd37649f9
+        input: CC0 holdout fixtures/holdout/1916.10.png, 107px LR crop, 21px tile
+          at [45, 45]. Intermediate stages receive the device's preceding features
+          and the saved stem skip for tail. The first, middle and last outputs are
+          checked against PT2.
+        timing_scope: One loaded method's execute call and return only. Excludes argument
+          setup, inter-stage copies and output checking. Includes CPU operators and
+          NPU driver overhead.
+        measurement_source: benchmark_board_average_x3.json method 'sptb_5', captured
+          with CMSIS Debugger. Ethos memory figures are the largest region sizes observed
+          over this method's delegates. Test result checks execution, sample validity
+          and PMU agreement. The absolute error compares three elements with the pre-Vela
+          PT2 stage.
+  - network:
+      variant: average
+      name: SPAN x3 tail
+      operation: Fuse shallow residual and reconstruct RGB by pixel shuffle
+      input_shapes:
+      - *id005
+      - *id005
+      output_shape: &id008
+      - 1
+      - 3
+      - 63
+      - 63
+      float_boundary: true
+      quantization: A8W8 convolution and int16 window attention with float CPU residual
+        operators
+      pte: ai_layer/average/span_x3.pte
+      method: tail
+    benchmark:
+    - platform:
+        os: RTX5
+        cpu: Cortex-M55
+        memory:
+          weights:
+            type: OSPI1
+            clock_mhz: 100
+            clock_source: SPAN RTE BSP ospi_xip_user.h OSPI_CLOCK_MHZ
+          activations:
+            type: SRAM0
+      measurements:
+        memory:
+          model_bytes: 4589168
+          input_tensor_bytes: 211680
+          ethos:
+            weights_region_bytes: 34144
+            arena_region_bytes: 54688
+        time:
+          ms: 9.9525425
+          cycles: 3981017
+          statistic: median
+          min_cycles: 3981012
+          max_cycles: 3981022
+          mean_cycles: 3981017.4
+          forward_ms: 108.07599
+          forward_timer_hz: 400000000
+          cycles_samples:
+          - 3981022
+          - 3981016
+          - 3981012
+          - 3981020
+          - 3981017
+          forward_ticks_samples:
+          - 43230396
+          - 43218112
+          - 43196514
+          - 43232452
+          - 43251309
+      run:
+        recorded_at: '2026-12-03T09:07:04.096Z'
+        context: span.ReleaseSpanAverage+DevKit-E8
+        target: DevKit-E8@SPAN_Benchmark_Average
+        device: AE822FA0E5597LS0
+        core: M55_HP
+        npu: Ethos-U85
+        macs: 256
+        packs:
+          driver: ARM::CMSIS-Ethos-U@1.0.0
+          board: AlifSemiconductor::Ensemble@2.2.1
+          runtime: PyTorch::ExecuTorch@1.4.1
+        compiler: AC6@6.24.0
+        optimize: -O3 -ffast-math
+        build_job: b-8
+        execution_job: l-10
+        cpu_clock_mhz: 400
+        npu_clock_mhz: 400
+        warmup: 1
+        samples: 5
+        pmu_cross_check: PMCCNTR equals PMEVCNTR0 on every measured invocation group
+        pmu_overflow: 0
+        npu_invocations_per_forward: 2
+        test_result: PASS
+        max_absolute_error: 0.003876596689224243
+        tolerance: 0.003877581322401762
+        model_sha256: c0bf283034f2cd511aa3c1c4fe8f7c5c23f45c5ef851e980b6ec8babd37649f9
+        input: CC0 holdout fixtures/holdout/1916.10.png, 107px LR crop, 21px tile
+          at [45, 45]. Intermediate stages receive the device's preceding features
+          and the saved stem skip for tail. The first, middle and last outputs are
+          checked against PT2.
+        timing_scope: One loaded method's execute call and return only. Excludes argument
+          setup, inter-stage copies and output checking. Includes CPU operators and
+          NPU driver overhead.
+        measurement_source: benchmark_board_average_x3.json method 'tail', captured
+          with CMSIS Debugger. Ethos memory figures are the largest region sizes observed
+          over this method's delegates. Test result checks execution, sample validity
+          and PMU agreement. The absolute error compares three elements with the pre-Vela
+          PT2 stage. The RGB tolerance is one output quantization step plus float
+          rounding allowance.
+  - network:
+      variant: average
+      name: SPAN x3 tile
+      operation: Run the complete eight-stage RGB tile inference with skip and feature
+        copies
+      input_shape: *id006
+      output_shape: *id008
+      float_boundary: true
+      quantization: A8W8 convolution and int16 window attention with float CPU residual
+        operators
+    benchmark:
+    - platform:
+        os: RTX5
+        cpu: Cortex-M55
+        memory:
+          weights:
+            type: OSPI1
+            clock_mhz: 100
+            clock_source: SPAN RTE BSP ospi_xip_user.h OSPI_CLOCK_MHZ
+          activations:
+            type: SRAM0
+      measurements:
+        memory:
+          model_bytes: 4589168
+          input_tensor_bytes: 5292
+          executorch:
+            method_pool_peak_bytes: 486736
+            temp_pool_peak_bytes: 672192
+        time:
+          ms: 719.84091
+          cycles: 287936364
+          statistic: median
+          min_cycles: 287936364
+          max_cycles: 287936364
+          mean_cycles: 287936364
+          forward_ms: 17704.0
+          forward_timer_hz: 1000
+          cycles_samples:
+          - 287936364
+          forward_ticks_samples:
+          - 17704
+      run:
+        recorded_at: '2026-12-03T09:07:04.096Z'
+        context: span.ReleaseSpanAverage+DevKit-E8
+        target: DevKit-E8@SPAN_Benchmark_Average
+        device: AE822FA0E5597LS0
+        core: M55_HP
+        npu: Ethos-U85
+        macs: 256
+        packs:
+          driver: ARM::CMSIS-Ethos-U@1.0.0
+          board: AlifSemiconductor::Ensemble@2.2.1
+          runtime: PyTorch::ExecuTorch@1.4.1
+        compiler: AC6@6.24.0
+        optimize: -O3 -ffast-math
+        build_job: b-8
+        execution_job: l-10
+        cpu_clock_mhz: 400
+        npu_clock_mhz: 400
+        warmup: 0
+        samples: 1
+        pmu_cross_check: PMCCNTR equals PMEVCNTR0 on every measured invocation group
+        pmu_overflow: 0
+        npu_invocations_per_forward: 117
+        test_result: PASS
+        max_absolute_error: 0.003876596689224243
+        tolerance: 0.003877581322401762
+        model_sha256: c0bf283034f2cd511aa3c1c4fe8f7c5c23f45c5ef851e980b6ec8babd37649f9
+        input: CC0 holdout fixtures/holdout/1916.10.png, 107px LR crop, 21px tile
+          at [45, 45]. Intermediate stages receive the device's preceding features
+          and the saved stem skip for tail. The first, middle and last outputs are
+          checked against PT2.
+        timing_scope: Loaded and warmed-up stage methods, all eight execute calls
+          for a single RGB tile, with argument setup, inter-stage copies and output
+          shape checks. Excludes flash CRC, model/method loading, normalization, final
+          validation, overlap blending, SDS I/O and display.
+        measurement_source: benchmark_board_average_x3.json method 'tile', captured
+          with CMSIS Debugger. ExecuTorch allocator peaks cover the full loaded eight-method
+          module. Test result checks execution, sample validity and PMU agreement.
+          The absolute error compares three elements with the pre-Vela PT2 stage.
+          The RGB tolerance is one output quantization step plus float rounding allowance.
+  - network:
+      variant: fully_quantized
+      name: SPAN x2 stem
+      operation: Extract shallow features from normalized RGB
+      input_shape: *id006
+      output_shape: *id005
+      float_boundary: true
+      quantization: Global A8W8 with portable CPU operators where needed
+      pte: ai_layer/fully_quantized/span_x2.pte
+      method: stem
+    benchmark:
+    - platform:
+        os: RTX5
+        cpu: Cortex-M55
+        memory:
+          weights:
+            type: OSPI1
+            clock_mhz: 100
+            clock_source: SPAN RTE BSP ospi_xip_user.h OSPI_CLOCK_MHZ
+          activations:
+            type: SRAM0
+      measurements:
+        memory:
+          model_bytes: 3328944
+          input_tensor_bytes: 5292
+          ethos:
+            weights_region_bytes: 3040
+            arena_region_bytes: 33520
+        time:
+          ms: 0.6670025
+          cycles: 266801
+          statistic: median
+          min_cycles: 266800
+          max_cycles: 266805
+          mean_cycles: 266802
+          forward_ms: 1.2437025
+          forward_timer_hz: 400000000
+          cycles_samples:
+          - 266800
+          - 266801
+          - 266805
+          - 266801
+          - 266803
+          forward_ticks_samples:
+          - 499351
+          - 497481
+          - 497187
+          - 497625
+          - 497391
+      run:
+        recorded_at: '2026-12-03T10:10:30.671Z'
+        context: span.ReleaseSpanQuantizedX2+DevKit-E8
+        target: DevKit-E8@SPAN_Benchmark_Quantized_X2
+        device: AE822FA0E5597LS0
+        core: M55_HP
+        npu: Ethos-U85
+        macs: 256
+        packs:
+          driver: ARM::CMSIS-Ethos-U@1.0.0
+          board: AlifSemiconductor::Ensemble@2.2.1
+          runtime: PyTorch::ExecuTorch@1.4.1
+        compiler: AC6@6.24.0
+        optimize: -O3 -ffast-math
+        build_job: b-24
+        execution_job: d-26
+        cpu_clock_mhz: 400
+        npu_clock_mhz: 400
+        warmup: 1
+        samples: 5
+        pmu_cross_check: PMCCNTR equals PMEVCNTR0 on every measured invocation group
+        pmu_overflow: 0
+        npu_invocations_per_forward: 1
+        test_result: PASS
+        max_absolute_error: 0.0
+        model_sha256: b5d4313959aeecdc8cd8385deb128741bc4d90a3026393b76165d3938bef9e13
+        input: CC0 holdout fixtures/holdout/1916.10.png, 160px LR crop, 21px tile
+          at [72, 72]. Intermediate stages receive the device's preceding features
+          and the saved stem skip for tail. The first, middle and last outputs are
+          checked against PT2.
+        timing_scope: One loaded method's execute call and return only. Excludes argument
+          setup, inter-stage copies and output checking. Includes CPU operators and
+          NPU driver overhead.
+        measurement_source: benchmark_board_fully_quantized_x2.json method 'stem',
+          captured with CMSIS Debugger. Ethos memory figures are the largest region
+          sizes observed over this method's delegates. Test result checks execution,
+          sample validity and PMU agreement. The absolute error compares three elements
+          with the pre-Vela PT2 stage.
+  - network:
+      variant: fully_quantized
+      name: SPAN x2 sptb_0
+      operation: Run SPAN sliding-proxy transformer block 0 and spatial attention
+      input_shape: *id005
+      output_shape: *id005
+      float_boundary: true
+      quantization: Global A8W8 with portable CPU operators where needed
+      pte: ai_layer/fully_quantized/span_x2.pte
+      method: sptb_0
+    benchmark:
+    - platform:
+        os: RTX5
+        cpu: Cortex-M55
+        memory:
+          weights:
+            type: OSPI1
+            clock_mhz: 100
+            clock_source: SPAN RTE BSP ospi_xip_user.h OSPI_CLOCK_MHZ
+          activations:
+            type: SRAM0
+      measurements:
+        memory:
+          model_bytes: 3328944
+          input_tensor_bytes: 105840
+          ethos:
+            weights_region_bytes: 125472
+            arena_region_bytes: 792288
+        time:
+          ms: 111.6592825
+          cycles: 44663713
+          statistic: median
+          min_cycles: 44663655
+          max_cycles: 44663865
+          mean_cycles: 44663747.6
+          forward_ms: 912.4987475
+          forward_timer_hz: 400000000
+          cycles_samples:
+          - 44663688
+          - 44663713
+          - 44663817
+          - 44663865
+          - 44663655
+          forward_ticks_samples:
+          - 364999499
+          - 365005681
+          - 365011301
+          - 364992815
+          - 364999361
+      run:
+        recorded_at: '2026-12-03T10:10:30.671Z'
+        context: span.ReleaseSpanQuantizedX2+DevKit-E8
+        target: DevKit-E8@SPAN_Benchmark_Quantized_X2
+        device: AE822FA0E5597LS0
+        core: M55_HP
+        npu: Ethos-U85
+        macs: 256
+        packs:
+          driver: ARM::CMSIS-Ethos-U@1.0.0
+          board: AlifSemiconductor::Ensemble@2.2.1
+          runtime: PyTorch::ExecuTorch@1.4.1
+        compiler: AC6@6.24.0
+        optimize: -O3 -ffast-math
+        build_job: b-24
+        execution_job: d-26
+        cpu_clock_mhz: 400
+        npu_clock_mhz: 400
+        warmup: 1
+        samples: 5
+        pmu_cross_check: PMCCNTR equals PMEVCNTR0 on every measured invocation group
+        pmu_overflow: 0
+        npu_invocations_per_forward: 8
+        test_result: PASS
+        max_absolute_error: 0.22204294055700302
+        model_sha256: b5d4313959aeecdc8cd8385deb128741bc4d90a3026393b76165d3938bef9e13
+        input: CC0 holdout fixtures/holdout/1916.10.png, 160px LR crop, 21px tile
+          at [72, 72]. Intermediate stages receive the device's preceding features
+          and the saved stem skip for tail. The first, middle and last outputs are
+          checked against PT2.
+        timing_scope: One loaded method's execute call and return only. Excludes argument
+          setup, inter-stage copies and output checking. Includes CPU operators and
+          NPU driver overhead.
+        measurement_source: benchmark_board_fully_quantized_x2.json method 'sptb_0',
+          captured with CMSIS Debugger. Ethos memory figures are the largest region
+          sizes observed over this method's delegates. Test result checks execution,
+          sample validity and PMU agreement. The absolute error compares three elements
+          with the pre-Vela PT2 stage.
+  - network:
+      variant: fully_quantized
+      name: SPAN x2 sptb_1
+      operation: Run SPAN sliding-proxy transformer block 1 and spatial attention
+      input_shape: *id005
+      output_shape: *id005
+      float_boundary: true
+      quantization: Global A8W8 with portable CPU operators where needed
+      pte: ai_layer/fully_quantized/span_x2.pte
+      method: sptb_1
+    benchmark:
+    - platform:
+        os: RTX5
+        cpu: Cortex-M55
+        memory:
+          weights:
+            type: OSPI1
+            clock_mhz: 100
+            clock_source: SPAN RTE BSP ospi_xip_user.h OSPI_CLOCK_MHZ
+          activations:
+            type: SRAM0
+      measurements:
+        memory:
+          model_bytes: 3328944
+          input_tensor_bytes: 105840
+          ethos:
+            weights_region_bytes: 125472
+            arena_region_bytes: 792288
+        time:
+          ms: 111.7901575
+          cycles: 44716063
+          statistic: median
+          min_cycles: 44716008
+          max_cycles: 44716105
+          mean_cycles: 44716052.2
+          forward_ms: 914.15298
+          forward_timer_hz: 400000000
+          cycles_samples:
+          - 44716008
+          - 44716012
+          - 44716105
+          - 44716063
+          - 44716073
+          forward_ticks_samples:
+          - 365661192
+          - 365655743
+          - 365657903
+          - 365663639
+          - 365698751
+      run:
+        recorded_at: '2026-12-03T10:10:30.671Z'
+        context: span.ReleaseSpanQuantizedX2+DevKit-E8
+        target: DevKit-E8@SPAN_Benchmark_Quantized_X2
+        device: AE822FA0E5597LS0
+        core: M55_HP
+        npu: Ethos-U85
+        macs: 256
+        packs:
+          driver: ARM::CMSIS-Ethos-U@1.0.0
+          board: AlifSemiconductor::Ensemble@2.2.1
+          runtime: PyTorch::ExecuTorch@1.4.1
+        compiler: AC6@6.24.0
+        optimize: -O3 -ffast-math
+        build_job: b-24
+        execution_job: d-26
+        cpu_clock_mhz: 400
+        npu_clock_mhz: 400
+        warmup: 1
+        samples: 5
+        pmu_cross_check: PMCCNTR equals PMEVCNTR0 on every measured invocation group
+        pmu_overflow: 0
+        npu_invocations_per_forward: 8
+        test_result: PASS
+        max_absolute_error: 0.04603627324104309
+        model_sha256: b5d4313959aeecdc8cd8385deb128741bc4d90a3026393b76165d3938bef9e13
+        input: CC0 holdout fixtures/holdout/1916.10.png, 160px LR crop, 21px tile
+          at [72, 72]. Intermediate stages receive the device's preceding features
+          and the saved stem skip for tail. The first, middle and last outputs are
+          checked against PT2.
+        timing_scope: One loaded method's execute call and return only. Excludes argument
+          setup, inter-stage copies and output checking. Includes CPU operators and
+          NPU driver overhead.
+        measurement_source: benchmark_board_fully_quantized_x2.json method 'sptb_1',
+          captured with CMSIS Debugger. Ethos memory figures are the largest region
+          sizes observed over this method's delegates. Test result checks execution,
+          sample validity and PMU agreement. The absolute error compares three elements
+          with the pre-Vela PT2 stage.
+  - network:
+      variant: fully_quantized
+      name: SPAN x2 sptb_2
+      operation: Run SPAN sliding-proxy transformer block 2 and spatial attention
+      input_shape: *id005
+      output_shape: *id005
+      float_boundary: true
+      quantization: Global A8W8 with portable CPU operators where needed
+      pte: ai_layer/fully_quantized/span_x2.pte
+      method: sptb_2
+    benchmark:
+    - platform:
+        os: RTX5
+        cpu: Cortex-M55
+        memory:
+          weights:
+            type: OSPI1
+            clock_mhz: 100
+            clock_source: SPAN RTE BSP ospi_xip_user.h OSPI_CLOCK_MHZ
+          activations:
+            type: SRAM0
+      measurements:
+        memory:
+          model_bytes: 3328944
+          input_tensor_bytes: 105840
+          ethos:
+            weights_region_bytes: 125472
+            arena_region_bytes: 792288
+        time:
+          ms: 111.5944575
+          cycles: 44637783
+          statistic: median
+          min_cycles: 44637601
+          max_cycles: 44638015
+          mean_cycles: 44637787.2
+          forward_ms: 914.7763825
+          forward_timer_hz: 400000000
+          cycles_samples:
+          - 44637642
+          - 44637895
+          - 44637783
+          - 44637601
+          - 44638015
+          forward_ticks_samples:
+          - 365905619
+          - 365904962
+          - 365933405
+          - 365945053
+          - 365910553
+      run:
+        recorded_at: '2026-12-03T10:10:30.671Z'
+        context: span.ReleaseSpanQuantizedX2+DevKit-E8
+        target: DevKit-E8@SPAN_Benchmark_Quantized_X2
+        device: AE822FA0E5597LS0
+        core: M55_HP
+        npu: Ethos-U85
+        macs: 256
+        packs:
+          driver: ARM::CMSIS-Ethos-U@1.0.0
+          board: AlifSemiconductor::Ensemble@2.2.1
+          runtime: PyTorch::ExecuTorch@1.4.1
+        compiler: AC6@6.24.0
+        optimize: -O3 -ffast-math
+        build_job: b-24
+        execution_job: d-26
+        cpu_clock_mhz: 400
+        npu_clock_mhz: 400
+        warmup: 1
+        samples: 5
+        pmu_cross_check: PMCCNTR equals PMEVCNTR0 on every measured invocation group
+        pmu_overflow: 0
+        npu_invocations_per_forward: 8
+        test_result: PASS
+        max_absolute_error: 0.20193904638290405
+        model_sha256: b5d4313959aeecdc8cd8385deb128741bc4d90a3026393b76165d3938bef9e13
+        input: CC0 holdout fixtures/holdout/1916.10.png, 160px LR crop, 21px tile
+          at [72, 72]. Intermediate stages receive the device's preceding features
+          and the saved stem skip for tail. The first, middle and last outputs are
+          checked against PT2.
+        timing_scope: One loaded method's execute call and return only. Excludes argument
+          setup, inter-stage copies and output checking. Includes CPU operators and
+          NPU driver overhead.
+        measurement_source: benchmark_board_fully_quantized_x2.json method 'sptb_2',
+          captured with CMSIS Debugger. Ethos memory figures are the largest region
+          sizes observed over this method's delegates. Test result checks execution,
+          sample validity and PMU agreement. The absolute error compares three elements
+          with the pre-Vela PT2 stage.
+  - network:
+      variant: fully_quantized
+      name: SPAN x2 sptb_3
+      operation: Run SPAN sliding-proxy transformer block 3 and spatial attention
+      input_shape: *id005
+      output_shape: *id005
+      float_boundary: true
+      quantization: Global A8W8 with portable CPU operators where needed
+      pte: ai_layer/fully_quantized/span_x2.pte
+      method: sptb_3
+    benchmark:
+    - platform:
+        os: RTX5
+        cpu: Cortex-M55
+        memory:
+          weights:
+            type: OSPI1
+            clock_mhz: 100
+            clock_source: SPAN RTE BSP ospi_xip_user.h OSPI_CLOCK_MHZ
+          activations:
+            type: SRAM0
+      measurements:
+        memory:
+          model_bytes: 3328944
+          input_tensor_bytes: 105840
+          ethos:
+            weights_region_bytes: 125472
+            arena_region_bytes: 792288
+        time:
+          ms: 111.6630125
+          cycles: 44665205
+          statistic: median
+          min_cycles: 44665096
+          max_cycles: 44665375
+          mean_cycles: 44665227.2
+          forward_ms: 914.0781875
+          forward_timer_hz: 400000000
+          cycles_samples:
+          - 44665375
+          - 44665096
+          - 44665321
+          - 44665205
+          - 44665139
+          forward_ticks_samples:
+          - 365637821
+          - 365624699
+          - 365641871
+          - 365631275
+          - 365629937
+      run:
+        recorded_at: '2026-12-03T10:10:30.671Z'
+        context: span.ReleaseSpanQuantizedX2+DevKit-E8
+        target: DevKit-E8@SPAN_Benchmark_Quantized_X2
+        device: AE822FA0E5597LS0
+        core: M55_HP
+        npu: Ethos-U85
+        macs: 256
+        packs:
+          driver: ARM::CMSIS-Ethos-U@1.0.0
+          board: AlifSemiconductor::Ensemble@2.2.1
+          runtime: PyTorch::ExecuTorch@1.4.1
+        compiler: AC6@6.24.0
+        optimize: -O3 -ffast-math
+        build_job: b-24
+        execution_job: d-26
+        cpu_clock_mhz: 400
+        npu_clock_mhz: 400
+        warmup: 1
+        samples: 5
+        pmu_cross_check: PMCCNTR equals PMEVCNTR0 on every measured invocation group
+        pmu_overflow: 0
+        npu_invocations_per_forward: 8
+        test_result: PASS
+        max_absolute_error: 0.5912978649139404
+        model_sha256: b5d4313959aeecdc8cd8385deb128741bc4d90a3026393b76165d3938bef9e13
+        input: CC0 holdout fixtures/holdout/1916.10.png, 160px LR crop, 21px tile
+          at [72, 72]. Intermediate stages receive the device's preceding features
+          and the saved stem skip for tail. The first, middle and last outputs are
+          checked against PT2.
+        timing_scope: One loaded method's execute call and return only. Excludes argument
+          setup, inter-stage copies and output checking. Includes CPU operators and
+          NPU driver overhead.
+        measurement_source: benchmark_board_fully_quantized_x2.json method 'sptb_3',
+          captured with CMSIS Debugger. Ethos memory figures are the largest region
+          sizes observed over this method's delegates. Test result checks execution,
+          sample validity and PMU agreement. The absolute error compares three elements
+          with the pre-Vela PT2 stage.
+  - network:
+      variant: fully_quantized
+      name: SPAN x2 sptb_4
+      operation: Run SPAN sliding-proxy transformer block 4 and spatial attention
+      input_shape: *id005
+      output_shape: *id005
+      float_boundary: true
+      quantization: Global A8W8 with portable CPU operators where needed
+      pte: ai_layer/fully_quantized/span_x2.pte
+      method: sptb_4
+    benchmark:
+    - platform:
+        os: RTX5
+        cpu: Cortex-M55
+        memory:
+          weights:
+            type: OSPI1
+            clock_mhz: 100
+            clock_source: SPAN RTE BSP ospi_xip_user.h OSPI_CLOCK_MHZ
+          activations:
+            type: SRAM0
+      measurements:
+        memory:
+          model_bytes: 3328944
+          input_tensor_bytes: 105840
+          ethos:
+            weights_region_bytes: 125472
+            arena_region_bytes: 792288
+        time:
+          ms: 111.58862
+          cycles: 44635448
+          statistic: median
+          min_cycles: 44635397
+          max_cycles: 44635559
+          mean_cycles: 44635458
+          forward_ms: 913.2438875
+          forward_timer_hz: 400000000
+          cycles_samples:
+          - 44635466
+          - 44635559
+          - 44635420
+          - 44635448
+          - 44635397
+          forward_ticks_samples:
+          - 365320559
+          - 365297801
+          - 365296163
+          - 365295595
+          - 365297555
+      run:
+        recorded_at: '2026-12-03T10:10:30.671Z'
+        context: span.ReleaseSpanQuantizedX2+DevKit-E8
+        target: DevKit-E8@SPAN_Benchmark_Quantized_X2
+        device: AE822FA0E5597LS0
+        core: M55_HP
+        npu: Ethos-U85
+        macs: 256
+        packs:
+          driver: ARM::CMSIS-Ethos-U@1.0.0
+          board: AlifSemiconductor::Ensemble@2.2.1
+          runtime: PyTorch::ExecuTorch@1.4.1
+        compiler: AC6@6.24.0
+        optimize: -O3 -ffast-math
+        build_job: b-24
+        execution_job: d-26
+        cpu_clock_mhz: 400
+        npu_clock_mhz: 400
+        warmup: 1
+        samples: 5
+        pmu_cross_check: PMCCNTR equals PMEVCNTR0 on every measured invocation group
+        pmu_overflow: 0
+        npu_invocations_per_forward: 8
+        test_result: PASS
+        max_absolute_error: 0.06064120680093765
+        model_sha256: b5d4313959aeecdc8cd8385deb128741bc4d90a3026393b76165d3938bef9e13
+        input: CC0 holdout fixtures/holdout/1916.10.png, 160px LR crop, 21px tile
+          at [72, 72]. Intermediate stages receive the device's preceding features
+          and the saved stem skip for tail. The first, middle and last outputs are
+          checked against PT2.
+        timing_scope: One loaded method's execute call and return only. Excludes argument
+          setup, inter-stage copies and output checking. Includes CPU operators and
+          NPU driver overhead.
+        measurement_source: benchmark_board_fully_quantized_x2.json method 'sptb_4',
+          captured with CMSIS Debugger. Ethos memory figures are the largest region
+          sizes observed over this method's delegates. Test result checks execution,
+          sample validity and PMU agreement. The absolute error compares three elements
+          with the pre-Vela PT2 stage.
+  - network:
+      variant: fully_quantized
+      name: SPAN x2 sptb_5
+      operation: Run SPAN sliding-proxy transformer block 5 and spatial attention
+      input_shape: *id005
+      output_shape: *id005
+      float_boundary: true
+      quantization: Global A8W8 with portable CPU operators where needed
+      pte: ai_layer/fully_quantized/span_x2.pte
+      method: sptb_5
+    benchmark:
+    - platform:
+        os: RTX5
+        cpu: Cortex-M55
+        memory:
+          weights:
+            type: OSPI1
+            clock_mhz: 100
+            clock_source: SPAN RTE BSP ospi_xip_user.h OSPI_CLOCK_MHZ
+          activations:
+            type: SRAM0
+      measurements:
+        memory:
+          model_bytes: 3328944
+          input_tensor_bytes: 105840
+          ethos:
+            weights_region_bytes: 125472
+            arena_region_bytes: 792288
+        time:
+          ms: 111.7258925
+          cycles: 44690357
+          statistic: median
+          min_cycles: 44690112
+          max_cycles: 44690400
+          mean_cycles: 44690305.4
+          forward_ms: 913.6337075
+          forward_timer_hz: 400000000
+          cycles_samples:
+          - 44690366
+          - 44690292
+          - 44690112
+          - 44690400
+          - 44690357
+          forward_ticks_samples:
+          - 365449547
+          - 365453483
+          - 365467475
+          - 365467925
+          - 365449259
+      run:
+        recorded_at: '2026-12-03T10:10:30.671Z'
+        context: span.ReleaseSpanQuantizedX2+DevKit-E8
+        target: DevKit-E8@SPAN_Benchmark_Quantized_X2
+        device: AE822FA0E5597LS0
+        core: M55_HP
+        npu: Ethos-U85
+        macs: 256
+        packs:
+          driver: ARM::CMSIS-Ethos-U@1.0.0
+          board: AlifSemiconductor::Ensemble@2.2.1
+          runtime: PyTorch::ExecuTorch@1.4.1
+        compiler: AC6@6.24.0
+        optimize: -O3 -ffast-math
+        build_job: b-24
+        execution_job: d-26
+        cpu_clock_mhz: 400
+        npu_clock_mhz: 400
+        warmup: 1
+        samples: 5
+        pmu_cross_check: PMCCNTR equals PMEVCNTR0 on every measured invocation group
+        pmu_overflow: 0
+        npu_invocations_per_forward: 8
+        test_result: PASS
+        max_absolute_error: 0.009429914643988013
+        model_sha256: b5d4313959aeecdc8cd8385deb128741bc4d90a3026393b76165d3938bef9e13
+        input: CC0 holdout fixtures/holdout/1916.10.png, 160px LR crop, 21px tile
+          at [72, 72]. Intermediate stages receive the device's preceding features
+          and the saved stem skip for tail. The first, middle and last outputs are
+          checked against PT2.
+        timing_scope: One loaded method's execute call and return only. Excludes argument
+          setup, inter-stage copies and output checking. Includes CPU operators and
+          NPU driver overhead.
+        measurement_source: benchmark_board_fully_quantized_x2.json method 'sptb_5',
+          captured with CMSIS Debugger. Ethos memory figures are the largest region
+          sizes observed over this method's delegates. Test result checks execution,
+          sample validity and PMU agreement. The absolute error compares three elements
+          with the pre-Vela PT2 stage.
+  - network:
+      variant: fully_quantized
+      name: SPAN x2 tail
+      operation: Fuse shallow residual and reconstruct RGB by pixel shuffle
+      input_shapes:
+      - *id005
+      - *id005
+      output_shape: &id009
+      - 1
+      - 3
+      - 42
+      - 42
+      float_boundary: true
+      quantization: Global A8W8 with portable CPU operators where needed
+      pte: ai_layer/fully_quantized/span_x2.pte
+      method: tail
+    benchmark:
+    - platform:
+        os: RTX5
+        cpu: Cortex-M55
+        memory:
+          weights:
+            type: OSPI1
+            clock_mhz: 100
+            clock_source: SPAN RTE BSP ospi_xip_user.h OSPI_CLOCK_MHZ
+          activations:
+            type: SRAM0
+      measurements:
+        memory:
+          model_bytes: 3328944
+          input_tensor_bytes: 211680
+          ethos:
+            weights_region_bytes: 40112
+            arena_region_bytes: 95008
+        time:
+          ms: 7.505905
+          cycles: 3002362
+          statistic: median
+          min_cycles: 3002336
+          max_cycles: 3002386
+          mean_cycles: 3002361.2
+          forward_ms: 13.4473575
+          forward_timer_hz: 400000000
+          cycles_samples:
+          - 3002336
+          - 3002362
+          - 3002362
+          - 3002386
+          - 3002360
+          forward_ticks_samples:
+          - 5380485
+          - 5378943
+          - 5378551
+          - 5378491
+          - 5379172
+      run:
+        recorded_at: '2026-12-03T10:10:30.671Z'
+        context: span.ReleaseSpanQuantizedX2+DevKit-E8
+        target: DevKit-E8@SPAN_Benchmark_Quantized_X2
+        device: AE822FA0E5597LS0
+        core: M55_HP
+        npu: Ethos-U85
+        macs: 256
+        packs:
+          driver: ARM::CMSIS-Ethos-U@1.0.0
+          board: AlifSemiconductor::Ensemble@2.2.1
+          runtime: PyTorch::ExecuTorch@1.4.1
+        compiler: AC6@6.24.0
+        optimize: -O3 -ffast-math
+        build_job: b-24
+        execution_job: d-26
+        cpu_clock_mhz: 400
+        npu_clock_mhz: 400
+        warmup: 1
+        samples: 5
+        pmu_cross_check: PMCCNTR equals PMEVCNTR0 on every measured invocation group
+        pmu_overflow: 0
+        npu_invocations_per_forward: 1
+        test_result: PASS
+        max_absolute_error: 0.012307852506637573
+        model_sha256: b5d4313959aeecdc8cd8385deb128741bc4d90a3026393b76165d3938bef9e13
+        input: CC0 holdout fixtures/holdout/1916.10.png, 160px LR crop, 21px tile
+          at [72, 72]. Intermediate stages receive the device's preceding features
+          and the saved stem skip for tail. The first, middle and last outputs are
+          checked against PT2.
+        timing_scope: One loaded method's execute call and return only. Excludes argument
+          setup, inter-stage copies and output checking. Includes CPU operators and
+          NPU driver overhead.
+        measurement_source: benchmark_board_fully_quantized_x2.json method 'tail',
+          captured with CMSIS Debugger. Ethos memory figures are the largest region
+          sizes observed over this method's delegates. Test result checks execution,
+          sample validity and PMU agreement. The absolute error compares three elements
+          with the pre-Vela PT2 stage.
+  - network:
+      variant: fully_quantized
+      name: SPAN x2 tile
+      operation: Run the complete eight-stage RGB tile inference with skip and feature
+        copies
+      input_shape: *id006
+      output_shape: *id009
+      float_boundary: true
+      quantization: Global A8W8 with portable CPU operators where needed
+    benchmark:
+    - platform:
+        os: RTX5
+        cpu: Cortex-M55
+        memory:
+          weights:
+            type: OSPI1
+            clock_mhz: 100
+            clock_source: SPAN RTE BSP ospi_xip_user.h OSPI_CLOCK_MHZ
+          activations:
+            type: SRAM0
+      measurements:
+        memory:
+          model_bytes: 3328944
+          input_tensor_bytes: 5292
+          executorch:
+            method_pool_peak_bytes: 185072
+            temp_pool_peak_bytes: 792288
+        time:
+          ms: 678.1937625
+          cycles: 271277505
+          statistic: median
+          min_cycles: 271277505
+          max_cycles: 271277505
+          mean_cycles: 271277505
+          forward_ms: 5499.0
+          forward_timer_hz: 1000
+          cycles_samples:
+          - 271277505
+          forward_ticks_samples:
+          - 5499
+      run:
+        recorded_at: '2026-12-03T10:10:30.671Z'
+        context: span.ReleaseSpanQuantizedX2+DevKit-E8
+        target: DevKit-E8@SPAN_Benchmark_Quantized_X2
+        device: AE822FA0E5597LS0
+        core: M55_HP
+        npu: Ethos-U85
+        macs: 256
+        packs:
+          driver: ARM::CMSIS-Ethos-U@1.0.0
+          board: AlifSemiconductor::Ensemble@2.2.1
+          runtime: PyTorch::ExecuTorch@1.4.1
+        compiler: AC6@6.24.0
+        optimize: -O3 -ffast-math
+        build_job: b-24
+        execution_job: d-26
+        cpu_clock_mhz: 400
+        npu_clock_mhz: 400
+        warmup: 0
+        samples: 1
+        pmu_cross_check: PMCCNTR equals PMEVCNTR0 on every measured invocation group
+        pmu_overflow: 0
+        npu_invocations_per_forward: 50
+        test_result: PASS
+        max_absolute_error: 0.012307852506637573
+        model_sha256: b5d4313959aeecdc8cd8385deb128741bc4d90a3026393b76165d3938bef9e13
+        input: CC0 holdout fixtures/holdout/1916.10.png, 160px LR crop, 21px tile
+          at [72, 72]. Intermediate stages receive the device's preceding features
+          and the saved stem skip for tail. The first, middle and last outputs are
+          checked against PT2.
+        timing_scope: Loaded and warmed-up stage methods, all eight execute calls
+          for a single RGB tile, with argument setup, inter-stage copies and output
+          shape checks. Excludes flash CRC, model/method loading, normalization, final
+          validation, overlap blending, SDS I/O and display.
+        measurement_source: benchmark_board_fully_quantized_x2.json method 'tile',
+          captured with CMSIS Debugger. ExecuTorch allocator peaks cover the full
+          loaded eight-method module. Test result checks execution, sample validity
+          and PMU agreement. The absolute error compares three elements with the pre-Vela
+          PT2 stage.
+  - network:
+      variant: fully_quantized
+      name: SPAN x3 stem
+      operation: Extract shallow features from normalized RGB
+      input_shape: *id006
+      output_shape: *id005
+      float_boundary: true
+      quantization: Global A8W8 with portable CPU operators where needed
+      pte: ai_layer/fully_quantized/span_x3.pte
+      method: stem
+    benchmark:
+    - platform:
+        os: RTX5
+        cpu: Cortex-M55
+        memory:
+          weights:
+            type: OSPI1
+            clock_mhz: 100
+            clock_source: SPAN RTE BSP ospi_xip_user.h OSPI_CLOCK_MHZ
+          activations:
+            type: SRAM0
+      measurements:
+        memory:
+          model_bytes: 3358256
+          input_tensor_bytes: 5292
+          ethos:
+            weights_region_bytes: 3040
+            arena_region_bytes: 33520
+        time:
+          ms: 0.6670125
+          cycles: 266805
+          statistic: median
+          min_cycles: 266800
+          max_cycles: 266814
+          mean_cycles: 266807.2
+          forward_ms: 1.2432225
+          forward_timer_hz: 400000000
+          cycles_samples:
+          - 266805
+          - 266813
+          - 266804
+          - 266800
+          - 266814
+          forward_ticks_samples:
+          - 499387
+          - 497363
+          - 496326
+          - 497289
+          - 496642
+      run:
+        recorded_at: '2026-12-03T10:03:45.951Z'
+        context: span.ReleaseSpanQuantized+DevKit-E8
+        target: DevKit-E8@SPAN_Benchmark_Quantized
+        device: AE822FA0E5597LS0
+        core: M55_HP
+        npu: Ethos-U85
+        macs: 256
+        packs:
+          driver: ARM::CMSIS-Ethos-U@1.0.0
+          board: AlifSemiconductor::Ensemble@2.2.1
+          runtime: PyTorch::ExecuTorch@1.4.1
+        compiler: AC6@6.24.0
+        optimize: -O3 -ffast-math
+        build_job: b-22
+        execution_job: d-23
+        cpu_clock_mhz: 400
+        npu_clock_mhz: 400
+        warmup: 1
+        samples: 5
+        pmu_cross_check: PMCCNTR equals PMEVCNTR0 on every measured invocation group
+        pmu_overflow: 0
+        npu_invocations_per_forward: 1
+        test_result: PASS
+        max_absolute_error: 0.0
+        model_sha256: c00d588fde1359a088da58a2caa08a1fb59a177bbdc6ebb6f393634f3d3c229c
+        input: CC0 holdout fixtures/holdout/1916.10.png, 107px LR crop, 21px tile
+          at [45, 45]. Intermediate stages receive the device's preceding features
+          and the saved stem skip for tail. The first, middle and last outputs are
+          checked against PT2.
+        timing_scope: One loaded method's execute call and return only. Excludes argument
+          setup, inter-stage copies and output checking. Includes CPU operators and
+          NPU driver overhead.
+        measurement_source: benchmark_board_fully_quantized_x3.json method 'stem',
+          captured with CMSIS Debugger. Ethos memory figures are the largest region
+          sizes observed over this method's delegates. Test result checks execution,
+          sample validity and PMU agreement. The absolute error compares three elements
+          with the pre-Vela PT2 stage.
+  - network:
+      variant: fully_quantized
+      name: SPAN x3 sptb_0
+      operation: Run SPAN sliding-proxy transformer block 0 and spatial attention
+      input_shape: *id005
+      output_shape: *id005
+      float_boundary: true
+      quantization: Global A8W8 with portable CPU operators where needed
+      pte: ai_layer/fully_quantized/span_x3.pte
+      method: sptb_0
+    benchmark:
+    - platform:
+        os: RTX5
+        cpu: Cortex-M55
+        memory:
+          weights:
+            type: OSPI1
+            clock_mhz: 100
+            clock_source: SPAN RTE BSP ospi_xip_user.h OSPI_CLOCK_MHZ
+          activations:
+            type: SRAM0
+      measurements:
+        memory:
+          model_bytes: 3358256
+          input_tensor_bytes: 105840
+          ethos:
+            weights_region_bytes: 125472
+            arena_region_bytes: 792288
+        time:
+          ms: 111.49946
+          cycles: 44599784
+          statistic: median
+          min_cycles: 44599749
+          max_cycles: 44599876
+          mean_cycles: 44599804
+          forward_ms: 914.9577425
+          forward_timer_hz: 400000000
+          cycles_samples:
+          - 44599751
+          - 44599749
+          - 44599784
+          - 44599876
+          - 44599860
+          forward_ticks_samples:
+          - 365993255
+          - 365981027
+          - 365970990
+          - 366014573
+          - 365983097
+      run:
+        recorded_at: '2026-12-03T10:03:45.951Z'
+        context: span.ReleaseSpanQuantized+DevKit-E8
+        target: DevKit-E8@SPAN_Benchmark_Quantized
+        device: AE822FA0E5597LS0
+        core: M55_HP
+        npu: Ethos-U85
+        macs: 256
+        packs:
+          driver: ARM::CMSIS-Ethos-U@1.0.0
+          board: AlifSemiconductor::Ensemble@2.2.1
+          runtime: PyTorch::ExecuTorch@1.4.1
+        compiler: AC6@6.24.0
+        optimize: -O3 -ffast-math
+        build_job: b-22
+        execution_job: d-23
+        cpu_clock_mhz: 400
+        npu_clock_mhz: 400
+        warmup: 1
+        samples: 5
+        pmu_cross_check: PMCCNTR equals PMEVCNTR0 on every measured invocation group
+        pmu_overflow: 0
+        npu_invocations_per_forward: 8
+        test_result: PASS
+        max_absolute_error: 0.17503630742430687
+        model_sha256: c00d588fde1359a088da58a2caa08a1fb59a177bbdc6ebb6f393634f3d3c229c
+        input: CC0 holdout fixtures/holdout/1916.10.png, 107px LR crop, 21px tile
+          at [45, 45]. Intermediate stages receive the device's preceding features
+          and the saved stem skip for tail. The first, middle and last outputs are
+          checked against PT2.
+        timing_scope: One loaded method's execute call and return only. Excludes argument
+          setup, inter-stage copies and output checking. Includes CPU operators and
+          NPU driver overhead.
+        measurement_source: benchmark_board_fully_quantized_x3.json method 'sptb_0',
+          captured with CMSIS Debugger. Ethos memory figures are the largest region
+          sizes observed over this method's delegates. Test result checks execution,
+          sample validity and PMU agreement. The absolute error compares three elements
+          with the pre-Vela PT2 stage.
+  - network:
+      variant: fully_quantized
+      name: SPAN x3 sptb_1
+      operation: Run SPAN sliding-proxy transformer block 1 and spatial attention
+      input_shape: *id005
+      output_shape: *id005
+      float_boundary: true
+      quantization: Global A8W8 with portable CPU operators where needed
+      pte: ai_layer/fully_quantized/span_x3.pte
+      method: sptb_1
+    benchmark:
+    - platform:
+        os: RTX5
+        cpu: Cortex-M55
+        memory:
+          weights:
+            type: OSPI1
+            clock_mhz: 100
+            clock_source: SPAN RTE BSP ospi_xip_user.h OSPI_CLOCK_MHZ
+          activations:
+            type: SRAM0
+      measurements:
+        memory:
+          model_bytes: 3358256
+          input_tensor_bytes: 105840
+          ethos:
+            weights_region_bytes: 125472
+            arena_region_bytes: 792288
+        time:
+          ms: 111.7520375
+          cycles: 44700815
+          statistic: median
+          min_cycles: 44700720
+          max_cycles: 44700981
+          mean_cycles: 44700812
+          forward_ms: 912.7621325
+          forward_timer_hz: 400000000
+          cycles_samples:
+          - 44700823
+          - 44700981
+          - 44700721
+          - 44700720
+          - 44700815
+          forward_ticks_samples:
+          - 365113583
+          - 365116211
+          - 365098337
+          - 365104853
+          - 365099171
+      run:
+        recorded_at: '2026-12-03T10:03:45.951Z'
+        context: span.ReleaseSpanQuantized+DevKit-E8
+        target: DevKit-E8@SPAN_Benchmark_Quantized
+        device: AE822FA0E5597LS0
+        core: M55_HP
+        npu: Ethos-U85
+        macs: 256
+        packs:
+          driver: ARM::CMSIS-Ethos-U@1.0.0
+          board: AlifSemiconductor::Ensemble@2.2.1
+          runtime: PyTorch::ExecuTorch@1.4.1
+        compiler: AC6@6.24.0
+        optimize: -O3 -ffast-math
+        build_job: b-22
+        execution_job: d-23
+        cpu_clock_mhz: 400
+        npu_clock_mhz: 400
+        warmup: 1
+        samples: 5
+        pmu_cross_check: PMCCNTR equals PMEVCNTR0 on every measured invocation group
+        pmu_overflow: 0
+        npu_invocations_per_forward: 8
+        test_result: PASS
+        max_absolute_error: 0.18591108918190002
+        model_sha256: c00d588fde1359a088da58a2caa08a1fb59a177bbdc6ebb6f393634f3d3c229c
+        input: CC0 holdout fixtures/holdout/1916.10.png, 107px LR crop, 21px tile
+          at [45, 45]. Intermediate stages receive the device's preceding features
+          and the saved stem skip for tail. The first, middle and last outputs are
+          checked against PT2.
+        timing_scope: One loaded method's execute call and return only. Excludes argument
+          setup, inter-stage copies and output checking. Includes CPU operators and
+          NPU driver overhead.
+        measurement_source: benchmark_board_fully_quantized_x3.json method 'sptb_1',
+          captured with CMSIS Debugger. Ethos memory figures are the largest region
+          sizes observed over this method's delegates. Test result checks execution,
+          sample validity and PMU agreement. The absolute error compares three elements
+          with the pre-Vela PT2 stage.
+  - network:
+      variant: fully_quantized
+      name: SPAN x3 sptb_2
+      operation: Run SPAN sliding-proxy transformer block 2 and spatial attention
+      input_shape: *id005
+      output_shape: *id005
+      float_boundary: true
+      quantization: Global A8W8 with portable CPU operators where needed
+      pte: ai_layer/fully_quantized/span_x3.pte
+      method: sptb_2
+    benchmark:
+    - platform:
+        os: RTX5
+        cpu: Cortex-M55
+        memory:
+          weights:
+            type: OSPI1
+            clock_mhz: 100
+            clock_source: SPAN RTE BSP ospi_xip_user.h OSPI_CLOCK_MHZ
+          activations:
+            type: SRAM0
+      measurements:
+        memory:
+          model_bytes: 3358256
+          input_tensor_bytes: 105840
+          ethos:
+            weights_region_bytes: 125472
+            arena_region_bytes: 792288
+        time:
+          ms: 111.6384375
+          cycles: 44655375
+          statistic: median
+          min_cycles: 44655122
+          max_cycles: 44655426
+          mean_cycles: 44655308
+          forward_ms: 914.2704275
+          forward_timer_hz: 400000000
+          cycles_samples:
+          - 44655228
+          - 44655375
+          - 44655426
+          - 44655389
+          - 44655122
+          forward_ticks_samples:
+          - 365714447
+          - 365722175
+          - 365708171
+          - 365701529
+          - 365696663
+      run:
+        recorded_at: '2026-12-03T10:03:45.951Z'
+        context: span.ReleaseSpanQuantized+DevKit-E8
+        target: DevKit-E8@SPAN_Benchmark_Quantized
+        device: AE822FA0E5597LS0
+        core: M55_HP
+        npu: Ethos-U85
+        macs: 256
+        packs:
+          driver: ARM::CMSIS-Ethos-U@1.0.0
+          board: AlifSemiconductor::Ensemble@2.2.1
+          runtime: PyTorch::ExecuTorch@1.4.1
+        compiler: AC6@6.24.0
+        optimize: -O3 -ffast-math
+        build_job: b-22
+        execution_job: d-23
+        cpu_clock_mhz: 400
+        npu_clock_mhz: 400
+        warmup: 1
+        samples: 5
+        pmu_cross_check: PMCCNTR equals PMEVCNTR0 on every measured invocation group
+        pmu_overflow: 0
+        npu_invocations_per_forward: 8
+        test_result: PASS
+        max_absolute_error: 0.11486515402793884
+        model_sha256: c00d588fde1359a088da58a2caa08a1fb59a177bbdc6ebb6f393634f3d3c229c
+        input: CC0 holdout fixtures/holdout/1916.10.png, 107px LR crop, 21px tile
+          at [45, 45]. Intermediate stages receive the device's preceding features
+          and the saved stem skip for tail. The first, middle and last outputs are
+          checked against PT2.
+        timing_scope: One loaded method's execute call and return only. Excludes argument
+          setup, inter-stage copies and output checking. Includes CPU operators and
+          NPU driver overhead.
+        measurement_source: benchmark_board_fully_quantized_x3.json method 'sptb_2',
+          captured with CMSIS Debugger. Ethos memory figures are the largest region
+          sizes observed over this method's delegates. Test result checks execution,
+          sample validity and PMU agreement. The absolute error compares three elements
+          with the pre-Vela PT2 stage.
+  - network:
+      variant: fully_quantized
+      name: SPAN x3 sptb_3
+      operation: Run SPAN sliding-proxy transformer block 3 and spatial attention
+      input_shape: *id005
+      output_shape: *id005
+      float_boundary: true
+      quantization: Global A8W8 with portable CPU operators where needed
+      pte: ai_layer/fully_quantized/span_x3.pte
+      method: sptb_3
+    benchmark:
+    - platform:
+        os: RTX5
+        cpu: Cortex-M55
+        memory:
+          weights:
+            type: OSPI1
+            clock_mhz: 100
+            clock_source: SPAN RTE BSP ospi_xip_user.h OSPI_CLOCK_MHZ
+          activations:
+            type: SRAM0
+      measurements:
+        memory:
+          model_bytes: 3358256
+          input_tensor_bytes: 105840
+          ethos:
+            weights_region_bytes: 125472
+            arena_region_bytes: 792288
+        time:
+          ms: 111.5712425
+          cycles: 44628497
+          statistic: median
+          min_cycles: 44628322
+          max_cycles: 44628569
+          mean_cycles: 44628457.8
+          forward_ms: 914.1125525
+          forward_timer_hz: 400000000
+          cycles_samples:
+          - 44628527
+          - 44628322
+          - 44628497
+          - 44628374
+          - 44628569
+          forward_ticks_samples:
+          - 365625833
+          - 365652605
+          - 365639801
+          - 365645021
+          - 365647841
+      run:
+        recorded_at: '2026-12-03T10:03:45.951Z'
+        context: span.ReleaseSpanQuantized+DevKit-E8
+        target: DevKit-E8@SPAN_Benchmark_Quantized
+        device: AE822FA0E5597LS0
+        core: M55_HP
+        npu: Ethos-U85
+        macs: 256
+        packs:
+          driver: ARM::CMSIS-Ethos-U@1.0.0
+          board: AlifSemiconductor::Ensemble@2.2.1
+          runtime: PyTorch::ExecuTorch@1.4.1
+        compiler: AC6@6.24.0
+        optimize: -O3 -ffast-math
+        build_job: b-22
+        execution_job: d-23
+        cpu_clock_mhz: 400
+        npu_clock_mhz: 400
+        warmup: 1
+        samples: 5
+        pmu_cross_check: PMCCNTR equals PMEVCNTR0 on every measured invocation group
+        pmu_overflow: 0
+        npu_invocations_per_forward: 8
+        test_result: PASS
+        max_absolute_error: 0.12520700693130493
+        model_sha256: c00d588fde1359a088da58a2caa08a1fb59a177bbdc6ebb6f393634f3d3c229c
+        input: CC0 holdout fixtures/holdout/1916.10.png, 107px LR crop, 21px tile
+          at [45, 45]. Intermediate stages receive the device's preceding features
+          and the saved stem skip for tail. The first, middle and last outputs are
+          checked against PT2.
+        timing_scope: One loaded method's execute call and return only. Excludes argument
+          setup, inter-stage copies and output checking. Includes CPU operators and
+          NPU driver overhead.
+        measurement_source: benchmark_board_fully_quantized_x3.json method 'sptb_3',
+          captured with CMSIS Debugger. Ethos memory figures are the largest region
+          sizes observed over this method's delegates. Test result checks execution,
+          sample validity and PMU agreement. The absolute error compares three elements
+          with the pre-Vela PT2 stage.
+  - network:
+      variant: fully_quantized
+      name: SPAN x3 sptb_4
+      operation: Run SPAN sliding-proxy transformer block 4 and spatial attention
+      input_shape: *id005
+      output_shape: *id005
+      float_boundary: true
+      quantization: Global A8W8 with portable CPU operators where needed
+      pte: ai_layer/fully_quantized/span_x3.pte
+      method: sptb_4
+    benchmark:
+    - platform:
+        os: RTX5
+        cpu: Cortex-M55
+        memory:
+          weights:
+            type: OSPI1
+            clock_mhz: 100
+            clock_source: SPAN RTE BSP ospi_xip_user.h OSPI_CLOCK_MHZ
+          activations:
+            type: SRAM0
+      measurements:
+        memory:
+          model_bytes: 3358256
+          input_tensor_bytes: 105840
+          ethos:
+            weights_region_bytes: 125472
+            arena_region_bytes: 792288
+        time:
+          ms: 111.52207
+          cycles: 44608828
+          statistic: median
+          min_cycles: 44608541
+          max_cycles: 44608903
+          mean_cycles: 44608767.4
+          forward_ms: 914.4747425
+          forward_timer_hz: 400000000
+          cycles_samples:
+          - 44608667
+          - 44608541
+          - 44608903
+          - 44608828
+          - 44608898
+          forward_ticks_samples:
+          - 365785727
+          - 365783075
+          - 365789897
+          - 365803925
+          - 365790341
+      run:
+        recorded_at: '2026-12-03T10:03:45.951Z'
+        context: span.ReleaseSpanQuantized+DevKit-E8
+        target: DevKit-E8@SPAN_Benchmark_Quantized
+        device: AE822FA0E5597LS0
+        core: M55_HP
+        npu: Ethos-U85
+        macs: 256
+        packs:
+          driver: ARM::CMSIS-Ethos-U@1.0.0
+          board: AlifSemiconductor::Ensemble@2.2.1
+          runtime: PyTorch::ExecuTorch@1.4.1
+        compiler: AC6@6.24.0
+        optimize: -O3 -ffast-math
+        build_job: b-22
+        execution_job: d-23
+        cpu_clock_mhz: 400
+        npu_clock_mhz: 400
+        warmup: 1
+        samples: 5
+        pmu_cross_check: PMCCNTR equals PMEVCNTR0 on every measured invocation group
+        pmu_overflow: 0
+        npu_invocations_per_forward: 8
+        test_result: PASS
+        max_absolute_error: 0.18207710981369019
+        model_sha256: c00d588fde1359a088da58a2caa08a1fb59a177bbdc6ebb6f393634f3d3c229c
+        input: CC0 holdout fixtures/holdout/1916.10.png, 107px LR crop, 21px tile
+          at [45, 45]. Intermediate stages receive the device's preceding features
+          and the saved stem skip for tail. The first, middle and last outputs are
+          checked against PT2.
+        timing_scope: One loaded method's execute call and return only. Excludes argument
+          setup, inter-stage copies and output checking. Includes CPU operators and
+          NPU driver overhead.
+        measurement_source: benchmark_board_fully_quantized_x3.json method 'sptb_4',
+          captured with CMSIS Debugger. Ethos memory figures are the largest region
+          sizes observed over this method's delegates. Test result checks execution,
+          sample validity and PMU agreement. The absolute error compares three elements
+          with the pre-Vela PT2 stage.
+  - network:
+      variant: fully_quantized
+      name: SPAN x3 sptb_5
+      operation: Run SPAN sliding-proxy transformer block 5 and spatial attention
+      input_shape: *id005
+      output_shape: *id005
+      float_boundary: true
+      quantization: Global A8W8 with portable CPU operators where needed
+      pte: ai_layer/fully_quantized/span_x3.pte
+      method: sptb_5
+    benchmark:
+    - platform:
+        os: RTX5
+        cpu: Cortex-M55
+        memory:
+          weights:
+            type: OSPI1
+            clock_mhz: 100
+            clock_source: SPAN RTE BSP ospi_xip_user.h OSPI_CLOCK_MHZ
+          activations:
+            type: SRAM0
+      measurements:
+        memory:
+          model_bytes: 3358256
+          input_tensor_bytes: 105840
+          ethos:
+            weights_region_bytes: 125472
+            arena_region_bytes: 792288
+        time:
+          ms: 111.5164225
+          cycles: 44606569
+          statistic: median
+          min_cycles: 44606429
+          max_cycles: 44606766
+          mean_cycles: 44606574.4
+          forward_ms: 912.1675925
+          forward_timer_hz: 400000000
+          cycles_samples:
+          - 44606442
+          - 44606766
+          - 44606429
+          - 44606666
+          - 44606569
+          forward_ticks_samples:
+          - 364863113
+          - 364883867
+          - 364867037
+          - 364857941
+          - 364870379
+      run:
+        recorded_at: '2026-12-03T10:03:45.951Z'
+        context: span.ReleaseSpanQuantized+DevKit-E8
+        target: DevKit-E8@SPAN_Benchmark_Quantized
+        device: AE822FA0E5597LS0
+        core: M55_HP
+        npu: Ethos-U85
+        macs: 256
+        packs:
+          driver: ARM::CMSIS-Ethos-U@1.0.0
+          board: AlifSemiconductor::Ensemble@2.2.1
+          runtime: PyTorch::ExecuTorch@1.4.1
+        compiler: AC6@6.24.0
+        optimize: -O3 -ffast-math
+        build_job: b-22
+        execution_job: d-23
+        cpu_clock_mhz: 400
+        npu_clock_mhz: 400
+        warmup: 1
+        samples: 5
+        pmu_cross_check: PMCCNTR equals PMEVCNTR0 on every measured invocation group
+        pmu_overflow: 0
+        npu_invocations_per_forward: 8
+        test_result: PASS
+        max_absolute_error: 0.0037720610853284597
+        model_sha256: c00d588fde1359a088da58a2caa08a1fb59a177bbdc6ebb6f393634f3d3c229c
+        input: CC0 holdout fixtures/holdout/1916.10.png, 107px LR crop, 21px tile
+          at [45, 45]. Intermediate stages receive the device's preceding features
+          and the saved stem skip for tail. The first, middle and last outputs are
+          checked against PT2.
+        timing_scope: One loaded method's execute call and return only. Excludes argument
+          setup, inter-stage copies and output checking. Includes CPU operators and
+          NPU driver overhead.
+        measurement_source: benchmark_board_fully_quantized_x3.json method 'sptb_5',
+          captured with CMSIS Debugger. Ethos memory figures are the largest region
+          sizes observed over this method's delegates. Test result checks execution,
+          sample validity and PMU agreement. The absolute error compares three elements
+          with the pre-Vela PT2 stage.
+  - network:
+      variant: fully_quantized
+      name: SPAN x3 tail
+      operation: Fuse shallow residual and reconstruct RGB by pixel shuffle
+      input_shapes:
+      - *id005
+      - *id005
+      output_shape: &id010
+      - 1
+      - 3
+      - 63
+      - 63
+      float_boundary: true
+      quantization: Global A8W8 with portable CPU operators where needed
+      pte: ai_layer/fully_quantized/span_x3.pte
+      method: tail
+    benchmark:
+    - platform:
+        os: RTX5
+        cpu: Cortex-M55
+        memory:
+          weights:
+            type: OSPI1
+            clock_mhz: 100
+            clock_source: SPAN RTE BSP ospi_xip_user.h OSPI_CLOCK_MHZ
+          activations:
+            type: SRAM0
+      measurements:
+        memory:
+          model_bytes: 3358256
+          input_tensor_bytes: 211680
+          ethos:
+            weights_region_bytes: 48864
+            arena_region_bytes: 95008
+        time:
+          ms: 8.2061525
+          cycles: 3282461
+          statistic: median
+          min_cycles: 3282413
+          max_cycles: 3282512
+          mean_cycles: 3282471.4
+          forward_ms: 14.7585575
+          forward_timer_hz: 400000000
+          cycles_samples:
+          - 3282512
+          - 3282510
+          - 3282461
+          - 3282413
+          - 3282461
+          forward_ticks_samples:
+          - 5904201
+          - 5903699
+          - 5903075
+          - 5903423
+          - 5903069
+      run:
+        recorded_at: '2026-12-03T10:03:45.951Z'
+        context: span.ReleaseSpanQuantized+DevKit-E8
+        target: DevKit-E8@SPAN_Benchmark_Quantized
+        device: AE822FA0E5597LS0
+        core: M55_HP
+        npu: Ethos-U85
+        macs: 256
+        packs:
+          driver: ARM::CMSIS-Ethos-U@1.0.0
+          board: AlifSemiconductor::Ensemble@2.2.1
+          runtime: PyTorch::ExecuTorch@1.4.1
+        compiler: AC6@6.24.0
+        optimize: -O3 -ffast-math
+        build_job: b-22
+        execution_job: d-23
+        cpu_clock_mhz: 400
+        npu_clock_mhz: 400
+        warmup: 1
+        samples: 5
+        pmu_cross_check: PMCCNTR equals PMEVCNTR0 on every measured invocation group
+        pmu_overflow: 0
+        npu_invocations_per_forward: 1
+        test_result: PASS
+        max_absolute_error: 0.11431467533111572
+        model_sha256: c00d588fde1359a088da58a2caa08a1fb59a177bbdc6ebb6f393634f3d3c229c
+        input: CC0 holdout fixtures/holdout/1916.10.png, 107px LR crop, 21px tile
+          at [45, 45]. Intermediate stages receive the device's preceding features
+          and the saved stem skip for tail. The first, middle and last outputs are
+          checked against PT2.
+        timing_scope: One loaded method's execute call and return only. Excludes argument
+          setup, inter-stage copies and output checking. Includes CPU operators and
+          NPU driver overhead.
+        measurement_source: benchmark_board_fully_quantized_x3.json method 'tail',
+          captured with CMSIS Debugger. Ethos memory figures are the largest region
+          sizes observed over this method's delegates. Test result checks execution,
+          sample validity and PMU agreement. The absolute error compares three elements
+          with the pre-Vela PT2 stage.
+  - network:
+      variant: fully_quantized
+      name: SPAN x3 tile
+      operation: Run the complete eight-stage RGB tile inference with skip and feature
+        copies
+      input_shape: *id006
+      output_shape: *id010
+      float_boundary: true
+      quantization: Global A8W8 with portable CPU operators where needed
+    benchmark:
+    - platform:
+        os: RTX5
+        cpu: Cortex-M55
+        memory:
+          weights:
+            type: OSPI1
+            clock_mhz: 100
+            clock_source: SPAN RTE BSP ospi_xip_user.h OSPI_CLOCK_MHZ
+          activations:
+            type: SRAM0
+      measurements:
+        memory:
+          model_bytes: 3358256
+          input_tensor_bytes: 5292
+          executorch:
+            method_pool_peak_bytes: 185072
+            temp_pool_peak_bytes: 792288
+        time:
+          ms: 678.37214
+          cycles: 271348856
+          statistic: median
+          min_cycles: 271348856
+          max_cycles: 271348856
+          mean_cycles: 271348856
+          forward_ms: 5500.0
+          forward_timer_hz: 1000
+          cycles_samples:
+          - 271348856
+          forward_ticks_samples:
+          - 5500
+      run:
+        recorded_at: '2026-12-03T10:03:45.951Z'
+        context: span.ReleaseSpanQuantized+DevKit-E8
+        target: DevKit-E8@SPAN_Benchmark_Quantized
+        device: AE822FA0E5597LS0
+        core: M55_HP
+        npu: Ethos-U85
+        macs: 256
+        packs:
+          driver: ARM::CMSIS-Ethos-U@1.0.0
+          board: AlifSemiconductor::Ensemble@2.2.1
+          runtime: PyTorch::ExecuTorch@1.4.1
+        compiler: AC6@6.24.0
+        optimize: -O3 -ffast-math
+        build_job: b-22
+        execution_job: d-23
+        cpu_clock_mhz: 400
+        npu_clock_mhz: 400
+        warmup: 0
+        samples: 1
+        pmu_cross_check: PMCCNTR equals PMEVCNTR0 on every measured invocation group
+        pmu_overflow: 0
+        npu_invocations_per_forward: 50
+        test_result: PASS
+        max_absolute_error: 0.11431467533111572
+        model_sha256: c00d588fde1359a088da58a2caa08a1fb59a177bbdc6ebb6f393634f3d3c229c
+        input: CC0 holdout fixtures/holdout/1916.10.png, 107px LR crop, 21px tile
+          at [45, 45]. Intermediate stages receive the device's preceding features
+          and the saved stem skip for tail. The first, middle and last outputs are
+          checked against PT2.
+        timing_scope: Loaded and warmed-up stage methods, all eight execute calls
+          for a single RGB tile, with argument setup, inter-stage copies and output
+          shape checks. Excludes flash CRC, model/method loading, normalization, final
+          validation, overlap blending, SDS I/O and display.
+        measurement_source: benchmark_board_fully_quantized_x3.json method 'tile',
+          captured with CMSIS Debugger. ExecuTorch allocator peaks cover the full
+          loaded eight-method module. Test result checks execution, sample validity
+          and PMU agreement. The absolute error compares three elements with the pre-Vela
+          PT2 stage.

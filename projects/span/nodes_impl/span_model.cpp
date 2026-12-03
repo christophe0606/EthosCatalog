@@ -4,12 +4,17 @@
 
 #include "../benchmark_fixture.hpp"
 #include "../demo_state.hpp"
+#include "../model_expectations.hpp"
 #include "../program_loader.hpp"
 #include "embedded_runtime.hpp"
 #include "RTE_Components.h"
 #include CMSIS_device_header
 #include "main.h"
 #include "model_pte.h"
+
+#ifdef SPAN_MODEL_BENCHMARK_ONLY
+#error Select the fully accurate or average SPAN variant before building the demo.
+#endif
 
 #include <executorch/runtime/core/memory_allocator.h>
 #include <algorithm>
@@ -23,17 +28,15 @@ namespace {
 using namespace executorch::aten;
 using namespace executorch::runtime;
 using arm::embedded::EmbeddedModule;
-constexpr const char *methods[]{"stem", "sptb_0", "sptb_1", "sptb_2",
-                               "sptb_3", "sptb_4", "sptb_5", "tail"};
-constexpr unsigned count = sizeof(methods) / sizeof(methods[0]);
+constexpr unsigned count = methodNames.size();
 constexpr unsigned edge = inputTileEdge;
 constexpr unsigned inputCount = 3 * edge * edge;
 constexpr unsigned featureCount = 60 * edge * edge;
 constexpr unsigned outputCount = inputCount * demoScale * demoScale;
-constexpr unsigned expectedInvocations = 117;
+constexpr auto &expectations = demoScale == 2 ? x2Expectations : x3Expectations;
 alignas(32) uint8_t methodPool[512 * 1024];
-alignas(32) uint8_t tempPool[672 * 1024] __attribute__((section(".bss.ai_pool")));
-alignas(32) uint8_t arena[1056 * 1024] __attribute__((section(".bss.ai_pool")));
+alignas(32) uint8_t tempPool[modelTempBytes] __attribute__((section(".bss.ai_pool")));
+alignas(32) uint8_t arena[modelArenaBytes] __attribute__((section(".bss.ai_pool")));
 alignas(32) float startupInput[inputCount] __attribute__((section(".bss.ai_pool")));
 alignas(32) float features[featureCount] __attribute__((section(".bss.ai_pool")));
 alignas(32) float skip[featureCount] __attribute__((section(".bss.ai_pool")));
@@ -62,7 +65,7 @@ int model_init(void **opaque) {
     auto *module = arm::embedded::initialize_runtime(model, bytes, methodPool, sizeof(methodPool),
                                                      tempPool, sizeof(tempPool), std::move(loader));
     if (!module) return -3;
-    for (const auto *method : methods) {
+    for (const auto *method : methodNames) {
         const auto status = module->load_method(method, &planned);
         if (status != Error::Ok) return static_cast<int>(status);
     }
@@ -84,8 +87,8 @@ int run_tile(void *opaque, const float *input, const float **result) {
         const bool tail = i + 1 == count;
         const EValue first(i ? Tensor(&featureImpl) : Tensor(&inputImpl));
         const auto output = tail
-            ? module->execute(methods[i], std::vector<EValue>{first, EValue(Tensor(&skipImpl))})
-            : module->execute(methods[i], first);
+            ? module->execute(methodNames[i], std::vector<EValue>{first, EValue(Tensor(&skipImpl))})
+            : module->execute(methodNames[i], first);
         if (!output.ok()) return static_cast<int>(output.error());
         if (output->size() != 1 || !output->front().isTensor()) return -4;
         const auto tensor = output->front().toTensor();
@@ -102,24 +105,23 @@ int run_tile(void *opaque, const float *input, const float **result) {
     spanDemoStats.delegate_calls += ethos_benchmark.invocations;
     spanDemoStats.npu_cycles += ethos_benchmark.cycles;
     spanDemoStats.overflow |= ethos_benchmark.overflow;
-    if (ethos_benchmark.invocations != expectedInvocations || ethos_benchmark.overflow) return -6;
+    if (ethos_benchmark.invocations != expectations.totalDelegateCalls() || ethos_benchmark.overflow) return -6;
     ++spanDemoStats.tiles_completed;
     return 0;
 }
 
 int startup_check(void *module, const float **result) {
     constexpr auto &fixture = demoScale == 2 ? benchmarkTileX2 : benchmarkTileX3;
-    constexpr std::array<float, 3> golden = demoScale == 2
-        ? std::array<float, 3>{-0.005711287F, 0.004627824F, 0.424139202F}
-        : std::array<float, 3>{0.020823658F, 0.206656143F, 0.483545154F};
+    constexpr auto &golden = expectations.tailSamples;
     for (unsigned i = 0; i < inputCount; ++i) startupInput[i] = fixture[i] / 255.0F;
     const int status = run_tile(module, startupInput, result);
     if (status) return status;
     const float *data = *result;
+    constexpr float tolerance = expectations.tailTolerance;
     if (!std::all_of(data, data + outputCount, [](float value) { return std::isfinite(value); }) ||
-        !(std::abs(data[0] - golden[0]) <= 0.001F) ||
-        !(std::abs(data[outputCount / 2] - golden[1]) <= 0.001F) ||
-        !(std::abs(data[outputCount - 1] - golden[2]) <= 0.001F)) return -7;
+        !(std::abs(data[0] - golden[0]) <= tolerance) ||
+        !(std::abs(data[outputCount / 2] - golden[1]) <= tolerance) ||
+        !(std::abs(data[outputCount - 1] - golden[2]) <= tolerance)) return -7;
     spanDemoStats.startup_tile_ticks = spanDemoStats.last_tile_ticks;
     return 0;
 }

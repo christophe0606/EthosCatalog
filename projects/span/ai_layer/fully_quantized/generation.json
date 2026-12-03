@@ -1,0 +1,61 @@
+{
+  "project": "projects/span/span.cproject.yml",
+  "config_sha256": "d799dadf6116b39656456b8ad2a508b3d980b6a4cb5de61d2a4ac1bfcd084a40",
+  "pte_sha256": "c00d588fde1359a088da58a2caa08a1fb59a177bbdc6ebb6f393634f3d3c229c",
+  "method_caches": {
+    "stem": {
+      "graph_sha256": "2ed6affa24e6b654cbf617b5730b288906e5e5061da11e1e900d11bbf6239a64",
+      "safetensors_sha256": "b3f0db23f230b70eb8c3866f9cbdb3c0eb22fa981680907205d2b5036aa14c1b"
+    },
+    "sptb_0": {
+      "graph_sha256": "525312cd9fc3bd591d6231f9464d6b7b39377b093f1175cdb1b06ba27e510367",
+      "safetensors_sha256": "0ad2b4c3d30c4faa42de211feea97c34fcb1b88f8a65bd57618e407f93d8f1f8"
+    },
+    "sptb_1": {
+      "graph_sha256": "62aa5aebf735a95a01d56068ac5c6cd57b26b5e9015ee741cfa6217b182d2071",
+      "safetensors_sha256": "5b237e591de15ed9babcefac4c542309b084436fe26596e6195053d962ced472"
+    },
+    "sptb_2": {
+      "graph_sha256": "67de170214789e4857a4b35184788ea7b4e553c9802f934e883bfae4fa72ecee",
+      "safetensors_sha256": "aebcae0e59af5e54505d67796c1275443a80e9fca3583b3d146c9e07f6c6428f"
+    },
+    "sptb_3": {
+      "graph_sha256": "dd68770692d3d30c5ff75258d7a42012db2bb49c154e5fe65e59d0874810a8eb",
+      "safetensors_sha256": "1b463cd04da96562b4177d1b464070dafc13d775b24eb84224a3dd3899cee7fd"
+    },
+    "sptb_4": {
+      "graph_sha256": "164a562f6f140cca101956a902ec09290690c720b881a482962715b81cfeb8eb",
+      "safetensors_sha256": "f3b5cc3984ecb1ef70efca973810e54747626aee8a2b9f99281d1dbe708ce49a"
+    },
+    "sptb_5": {
+      "graph_sha256": "c4a873cb55fc3932bb44dddc0a6b7a0aad5e4fe47db7c9b2529e80d6a2076bc2",
+      "safetensors_sha256": "817898bda002dab764276f4917fccf76308263ad494689e9f6b69d06873b4110"
+    },
+    "tail": {
+      "graph_sha256": "b045f119b80ba612113673c5c2e40419903adbbbf853624fe2a0fed48fe99c15",
+      "safetensors_sha256": "e3e79d588832db0dbf8abd228c87852ec7d660109fc2937802aa212259306118"
+    }
+  },
+  "assets": {
+    "sr2": {
+      "file": "ai_layer/fully_quantized/span_x2.pte",
+      "address": 3226468352,
+      "size": 3328944,
+      "sha256": "b5d4313959aeecdc8cd8385deb128741bc4d90a3026393b76165d3938bef9e13",
+      "crc32": 2664803540
+    }
+  },
+  "flash_ospi": true,
+  "operators": [
+    "Portable clone_dim_order",
+    "Portable constant_pad_nd",
+    "Portable convolution",
+    "Portable div",
+    "Portable permute_copy",
+    "Portable slice_copy",
+    "Portable unfold_copy",
+    "Portable unsqueeze_copy",
+    "Quantized dequantize",
+    "Quantized quantize"
+  ]
+}

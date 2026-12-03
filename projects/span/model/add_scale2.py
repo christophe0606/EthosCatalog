@@ -17,11 +17,12 @@ from inspect_pte import inspect_pte
 PROJECT = Path(__file__).resolve().parents[1]
 ROOT = PROJECT.parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
-from create_ai_layer import header
-from quantized_model import cache_provenance, model_assets, sha256
+from create_ai_layer import c_array, header
+from create_model_flash import matches_config_hash
+from quantized_model import cache_provenance, model_assets, primary_pte_path, sha256
 
 METHODS = {"stem", "tail", *(f"sptb_{index}" for index in range(6))}
-SCALE2_ASSET = Path("model/exports/sr2.pte")
+SCALE2_ASSET = Path("ai_layer/fully_accurate/span_x2.pte")
 SCALE2_OFFSET = 5 * 1024 * 1024
 
 
@@ -40,10 +41,19 @@ def check_program(pte, scale):
     if any(method["delegate_io_count_mismatches"] or method["delegate_io_value_mismatches"]
            for method in methods.values()):
         raise ValueError(f"The {scale}× PTE contains inconsistent delegate I/O")
-    rgb = {"shape": [1, 3, 21 * scale, 21 * scale], "dtype": "FLOAT", "dim_order": [0, 1, 2, 3]}
-    if methods["tail"]["outputs"] != [rgb]:
-        raise ValueError(f"The {scale}× PTE tail must return a float32 NCHW RGB tile")
-    return set(report["cmsis_operator_components"])
+
+    def tensor(channels, edge):
+        return {"shape": [1, channels, edge, edge], "dtype": "FLOAT", "dim_order": [0, 1, 2, 3]}
+
+    rgb_input = tensor(3, 21)
+    rgb_output = tensor(3, 21 * scale)
+    features = tensor(60, 21)
+    for name, method in methods.items():
+        inputs = [rgb_input] if name == "stem" else [features, features] if name == "tail" else [features]
+        outputs = [rgb_output if name == "tail" else features]
+        if method["inputs"] != inputs or method["outputs"] != outputs:
+            raise ValueError(f"The {scale}× PTE method {name} does not match the float32 NCHW interface")
+    return report
 
 
 def main():
@@ -56,19 +66,20 @@ def main():
     config = yaml.safe_load(config_path.read_text(encoding="utf-8"))
     network = config["network"]
     layer = PROJECT / "ai_layer"
-    primary_path = layer / "model.pte"
-    report_path = layer / "generation.json"
+    primary_path = primary_pte_path(PROJECT, network)
+    report_path = primary_path.with_name("generation.json")
     generation = json.loads(report_path.read_text(encoding="utf-8"))
     primary = primary_path.read_bytes()
     scale2 = args.scale2_pte.read_bytes()
 
     if not network.get("flash_ospi") or not network.get("extract_delegate_segments"):
         raise ValueError("Generate the 3× OSPI layer with separate delegate segments first")
-    if (generation["config_sha256"] != sha256(config_path) or
+    if (not matches_config_hash(config_path, network["variant"], generation["config_sha256"]) or
             generation["pte_sha256"] != sha256(primary_path) or
             any(generation.get(key) != value for key, value in cache_provenance(PROJECT, network).items())):
         raise ValueError("The generated primary layer is out of sync with its network caches")
-    main_operators, sr2_operators = check_program(primary, 3), check_program(scale2, 2)
+    main_operators = set(check_program(primary, 3)["cmsis_operator_components"])
+    sr2_operators = set(check_program(scale2, 2)["cmsis_operator_components"])
     if not sr2_operators.issubset(main_operators):
         raise ValueError("The 2× PTE needs a different runtime component set")
 
@@ -80,12 +91,16 @@ def main():
     if not args.publish:
         return
 
+    source_path = layer / "model_pte.c"
+    if source_path.read_text(encoding="utf-8") != c_array(primary, network):
+        raise ValueError("Select the fully accurate root layer before publishing its 2× PTE")
     destination = PROJECT / SCALE2_ASSET
     destination.parent.mkdir(parents=True, exist_ok=True)
     destination.write_bytes(scale2)
     network.setdefault("assets", {})["sr2"] = {"file": SCALE2_ASSET.as_posix(), "address": address}
     assets = model_assets(PROJECT, network, len(primary))
     config_path.write_text(yaml.safe_dump(config, sort_keys=False), encoding="utf-8", newline="\n")
+    source_path.write_text(c_array(primary, network), encoding="utf-8", newline="\n")
     (layer / "model_pte.h").write_text(header(network, primary, assets), encoding="utf-8", newline="\n")
     generation.update(assets=assets, config_sha256=sha256(config_path))
     report_path.write_text(json.dumps(generation, indent=2) + "\n", encoding="utf-8")

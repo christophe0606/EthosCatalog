@@ -76,7 +76,7 @@ project:
       files:
         - file: benchmark_main.cpp
     - group: SPAN ExecuTorch runtime
-      for-context: [.Release, .ReleaseSpanX2, .ReleaseDemo, .ReleaseSpanDemoX2]
+      not-for-context: [.ProgramModel]
       files:
         - file: program_loader.cpp
         - file: ../../common/arm_embedded_module.cpp

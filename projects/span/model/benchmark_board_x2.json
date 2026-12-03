@@ -2,7 +2,7 @@
   "scale": "x2",
   "target": "DevKit-E8@SPAN_Benchmark_X2",
   "context": "span.ReleaseSpanX2+DevKit-E8",
-  "pte": "model/exports/sr2.pte",
+  "pte": "ai_layer/fully_accurate/span_x2.pte",
   "model_bytes": 4583104,
   "model_sha256": "76e906cd4b490c442ab09db634639aa802bb8ffaaffcfd67703f45e93cd7958c",
   "expected_crc32": 3193241100,

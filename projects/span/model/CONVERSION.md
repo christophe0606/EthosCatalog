@@ -55,6 +55,10 @@ Regenerate the configured pre-Vela cache and segmented AI layer from the reposit
 uv run scripts/create_ai_layer.py --project span --quantize
 ```
 
+This writes the 3× binary to `ai_layer/fully_accurate/span_x3.pte` and selects
+the fully accurate variant in the root AI layer. Use `model/package_variant.py`
+to select another archived pair for deployment.
+
 ## ×2 deployment
 
 The ×2 export uses the same eight methods and delegates. Its tail returns float32 NCHW `[1,3,42,42]`. The maximum ExecuTorch arena and scratch are 1,041,120 and 672,192 bytes. The 15 independent ×2 holdout tiles averaged 54.05 dB against original FP32, with minimum 49.76 dB and max absolute error 0.02133. All serialized delegate argument counts, element counts and byte widths match.
@@ -69,3 +73,67 @@ The segmented ×2 PTE is shipped alongside the ×3 PTE at OSPI1 + 5 MiB. To rebu
 uv run projects/span/model/staged_quantize.py --scale 2 --delegate-attention --safe-esa --extract-delegate-segments --output tmp/span-sr2
 uv run projects/span/model/add_scale2.py tmp/span-sr2/span_x2_tile21_staged_8_attention_safe_esa.pte --publish
 ```
+
+## Quantization policies for comparison
+
+Re-lowering the fully accurate ×2 and ×3 caches with ExecuTorch 1.4.1 and Vela 5.1.0 preserved the method interfaces, CPU kernels, constants and activation plans. One delegate in each SPTB reordered its Vela input descriptors and the corresponding ExecuTorch arguments together. Each argument still maps to the same Vela input and offset. The commands, weights, scratch and output descriptors are identical. The release uses the original board-measured PTEs.
+
+The comparison uses the same pretrained weights, 21-pixel LR input tile and eight float32 NCHW method interfaces for both scales. The recipes calibrate on 15 tiles from the five calibration photographs. The host accuracy check uses 15 tiles from five separate holdout photographs.
+
+| Variant | Post-training quantization policy |
+| --- | --- |
+| `fully_accurate` | A16W8 for learned convolution modules and 16-bit activations in window attention. |
+| `average` | A8W8 for learned convolution modules and 16-bit activations in window attention. The reconstruction comparison allows up to 3 dB of RGB PSNR loss against full-frame FP32 on the evaluated fixtures. |
+| `fully_quantized` | Global A8W8 annotation with per-channel weights and min/max activation calibration. Unsupported high-rank window operations retain float precision. |
+
+The scoped recipes and the global recipe with `--safe-esa` keep the shared ESA projection in float to avoid the delegate output loss described above. ExecuTorch selects the Ethos-U delegate subgraphs in each named method. The static windows avoid the unsupported `map` primitives and the stage boundaries keep each ExecuTorch activation arena bounded.
+
+Use TorchAO's PT2E `MinMaxObserver` for the global recipe. The probe with the `torch.ao` observer left 1,462 observer-state `copy_` operations in the first SPTB export. PyTorch 2.13.0 then failed to functionalize the graph during ExecuTorch lowering with `expected compiled_fn to be GraphModule`. The TorchAO 0.18.0 observer in the current recipe removes these state updates during PT2E conversion. The first SPTB archives at both scales contain quantized activation boundaries and no observer-state copies.
+
+Vela 5.1.0's TOSA reader rejected the unfiltered global A8 export for the first SPTB. The failed TOSA delegate contains rank-seven INT8 reshape and slice operations in the window layout, plus rank-five INT32 rescale and multiply operations in overlap normalization. The rank filter leaves these window paths in float. On the first SPTB probe, it removed 44 rank-five and 152 rank-six quantize/dequantize operations from the pre-Vela graph. Counts at ranks one, three and four matched the unfiltered export.
+
+The filtered two-method ×3 probe compiled to 556,112 bytes with nine delegates. Its serialized delegate I/O and CMSIS operator checks passed. The first SPTB needs an 882,368-byte ExecuTorch arena and 792,288 bytes of Vela delegate scratch. The global recipe places additional arithmetic in Vela and raises the benchmark scratch requirement.
+
+Build and publish a comparison export from the workspace root. Choose scale `2` or `3` and `average` or `fully_quantized`. The compact JSON report includes original FP32 and pre-Vela fixture outputs for the firmware benchmark, held-out tile accuracy, and the serialized PTE's operator, delegate, and memory plan.
+
+```powershell
+$spanScale = 3
+$spanVariant = 'average'
+$spanOutput = "tmp/span-$spanVariant-x$spanScale"
+uv run projects/span/model/staged_quantize.py --scale $spanScale --variant $spanVariant --delegate-attention --safe-esa --extract-delegate-segments --output $spanOutput
+uv run projects/span/model/publish_variant.py "$spanOutput/span_x${spanScale}_tile21_staged_8_attention_safe_esa_$spanVariant.pte"
+```
+
+Publication keeps the post-Vela PTE in `ai_layer/<variant>/span_x<scale>.pte`.
+Its pre-Vela caches and conversion report remain under `model/exports/`.
+
+Both mixed-precision exports have 117 delegates and pass the serialized delegate I/O and CMSIS operator checks. The largest arena is 1,041,120 bytes and the largest delegate scratch region is 672,192 bytes at each scale.
+
+| Scale | Segmented PTE | Program shadow | Median tile PSNR vs FP32 | Minimum tile PSNR vs FP32 | Max absolute float error |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| ×2 | 4,583,888 B | 701,104 B | 47.00 dB | 40.58 dB | 0.05446 |
+| ×3 | 4,589,168 B | 701,128 B | 43.95 dB | 37.35 dB | 0.15020 |
+
+The two frame holdouts are `1916.10` and `1923.995`, listed in that order. Each value measures RGB PSNR against the same HR crop. The mixed-precision frames use the 21-pixel tile and 18-pixel stride before Vela.
+
+| Output geometry | Original full-frame PSNR (dB) | Mixed-precision tiled PSNR (dB) |
+| --- | --- | --- |
+| 320×320 | 33.68538 / 21.56040 | 33.44630 / 21.54250 |
+| 321×321 | 30.43403 / 19.00071 | 30.22565 / 18.94447 |
+| 639×639 | 32.52744 / 19.14362 | 32.19404 / 19.08704 |
+| 640×640 | 35.68943 / 21.62704 | 35.26571 / 21.60412 |
+
+All eight evaluated frames meet the 3 dB comparison limit. The largest pre-Vela loss is 0.42373 dB at 640×640.
+
+The mixed-precision tail dequantizes a uniform INT8 output immediately before pixel shuffle and denormalization. One code changes final normalized RGB by approximately 0.00390167 at ×2 or 0.00387658 at ×3. Each conversion report records its exact step for sampled fixture comparisons. [×2 conversion evidence](exports/average/x2/conversion.json) · [×3 conversion evidence](exports/average/x3/conversion.json)
+
+### Global INT8 exports
+
+Both scales compiled all eight methods with 50 delegates, with one each in `stem` and `tail` and eight in each SPTB. The delegate I/O and CMSIS operator checks passed. The portable components support tensor layout, padding, window extraction and normalization, the shared float ESA projection, and quantization boundaries. The largest activation arena is 882,368 bytes and the largest delegate scratch region is 792,288 bytes at both scales.
+
+| Scale | Segmented PTE | Program shadow | Median tile PSNR vs FP32 | Minimum tile PSNR vs FP32 | Max absolute float error |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| ×2 | 3,328,944 B | 276,768 B | 40.76 dB | 34.54 dB | 0.09896 |
+| ×3 | 3,358,256 B | 276,744 B | 36.21 dB | 31.40 dB | 0.21264 |
+
+The accuracy figures compare 15 held-out tiles at each scale before Vela against the pretrained FP32 tile model. The per-scale reports contain the PTE and method-cache hashes and the original FP32 and pre-Vela outputs for the board fixture. [×2 conversion evidence](exports/fully_quantized/x2/conversion.json) · [×3 conversion evidence](exports/fully_quantized/x3/conversion.json)

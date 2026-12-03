@@ -1,0 +1,74 @@
+{
+  "project": "projects/span/span.cproject.yml",
+  "config_sha256": "31590520a8b0eb94943a3c47909382d1fa3a25425eb4e66afa99b4ab336d1294",
+  "pte_sha256": "c0bf283034f2cd511aa3c1c4fe8f7c5c23f45c5ef851e980b6ec8babd37649f9",
+  "method_caches": {
+    "stem": {
+      "graph_sha256": "02addbf47ca2806bf3d45456b0f2eb17111628ea9870db5815f7d094fb65e288",
+      "safetensors_sha256": "cff6fc30d447f939d1aed85d8beee3f3d5523e3f10dfd7eb984d39c9803e540e"
+    },
+    "sptb_0": {
+      "graph_sha256": "c85456d25ed776e2b34ca62ce770f521271060ab6c1d898f602198861f702234",
+      "safetensors_sha256": "c5a84ea978bfe1f4cc82dfc48e0e937b30271eb5a93af7a658a5efb228ebb149"
+    },
+    "sptb_1": {
+      "graph_sha256": "21a436e84d477b7d955f3606da7aa08083db328f60fdcc3e2b7f4928a30aab49",
+      "safetensors_sha256": "ea3da832730ebbdc18809890ed6a53694c636d7d9630ee5b5a05b20e0fd00002"
+    },
+    "sptb_2": {
+      "graph_sha256": "8f064be30525d1b275549ea6d17ee722619cf43efed9534065d6b576467b2131",
+      "safetensors_sha256": "894857245dcf28d7262d4ec14659824e4798d30ffe4d0598274490df4ff6609d"
+    },
+    "sptb_3": {
+      "graph_sha256": "04c2dd55beab97d4916e653c98274b8c7f5519774ef087e52d92169f446b362e",
+      "safetensors_sha256": "3d95474adc986e8b8357b929346e69bf1420d16ac052bd27c00f98b4a5d98fea"
+    },
+    "sptb_4": {
+      "graph_sha256": "8f43daa87ccd229e115953eedccaa89c86a34d965d615b860b6c379149a2fb2f",
+      "safetensors_sha256": "4f5bd21ce7f9f024d53b39635ada38baccf3247d80e981a02fe02f25b6571fba"
+    },
+    "sptb_5": {
+      "graph_sha256": "2381e8a45264dd5f41530f7c419678299999fe58db43d1d3fbffb3c25bbbb718",
+      "safetensors_sha256": "3264d39c6778e1b8946d5644cfa5fc206a29e0116a85ba3f3b7717527df7cdd7"
+    },
+    "tail": {
+      "graph_sha256": "24c726f41a5534518b595c58d78fbb14677745203b84ffc0dcfe907d0c6d5d87",
+      "safetensors_sha256": "88f64bb4d5d60b15f72d6f93125381bb9c7a33bc5f9abb8dad1f5ddd6ff6ea07"
+    }
+  },
+  "assets": {
+    "sr2": {
+      "file": "ai_layer/average/span_x2.pte",
+      "address": 3226468352,
+      "size": 4583888,
+      "sha256": "65f033e102ea028e73bcdaea609d32401de8da2c71f3a8f4b56408840bc2fd61",
+      "crc32": 2243295545
+    }
+  },
+  "flash_ospi": true,
+  "operators": [
+    "Portable adaptive_avg_pool2d",
+    "Portable add",
+    "Portable cat",
+    "Portable clone_dim_order",
+    "Portable constant_pad_nd",
+    "Portable convolution",
+    "Portable div",
+    "Portable gelu",
+    "Portable max_pool2d_with_indices",
+    "Portable mul",
+    "Portable native_layer_norm",
+    "Portable permute_copy",
+    "Portable select_copy",
+    "Portable sigmoid",
+    "Portable slice_copy",
+    "Portable split_with_sizes_copy",
+    "Portable sub",
+    "Portable unfold_copy",
+    "Portable unsqueeze_copy",
+    "Portable upsample_bilinear2d",
+    "Portable upsample_nearest2d",
+    "Quantized dequantize",
+    "Quantized quantize"
+  ]
+}

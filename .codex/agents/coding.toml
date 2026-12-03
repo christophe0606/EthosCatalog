@@ -11,6 +11,12 @@ the average version for all networks. If the networks are in OSPI flash, only on
 * Fully accurate if it is fast enough
 * Average version if fully accurate version cannot work
 
+The ai_layer folder will contain a fully_accurate, fully_quantized and average subfolder. 
+Each subfolder will contain the .pte (so that we can look at what was generated and compare
+the different implementations post vela).
+The ai_layer folder itself contain the `.c`, `.h`, and clayer files. In ai_layer we only have the C version of the
+pte we want to run on the board and a comment in the C to know what is the source pte (fully_connected, fully_quantized, average)
+
 The user may have given additional details about what the final demo must do.
 
 Represent the required preprocessing and postprocessing as CMSIS Stream nodes.

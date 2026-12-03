@@ -6,6 +6,7 @@
 #include "cmsis_os2.h"
 #include "embedded_runtime.hpp"
 #include "main.h"
+#include "model_expectations.hpp"
 #include "model_pte.h"
 #include "program_loader.hpp"
 
@@ -27,15 +28,14 @@ constexpr unsigned inputCount = 3 * edge * edge;
 constexpr unsigned featureCount = 60 * edge * edge;
 constexpr unsigned outputCount = inputCount * scale * scale;
 constexpr unsigned runs = 5;
-constexpr const char *methodNames[] = {
-    "stem", "sptb_0", "sptb_1", "sptb_2", "sptb_3", "sptb_4", "sptb_5", "tail",
-};
-constexpr unsigned methodCount = sizeof(methodNames) / sizeof(methodNames[0]);
+using span::methodNames;
+constexpr unsigned methodCount = methodNames.size();
+constexpr auto &expectations = scale == 2 ? span::x2Expectations : span::x3Expectations;
 
 // Method metadata is CPU-only. Keep the delegate scratch and tensors in SRAM0.
 alignas(32) uint8_t methodPool[512 * 1024];
-alignas(32) uint8_t tempPool[672 * 1024] __attribute__((section(".bss.ai_pool")));
-alignas(32) uint8_t arena[1056 * 1024] __attribute__((section(".bss.ai_pool")));
+alignas(32) uint8_t tempPool[span::modelTempBytes] __attribute__((section(".bss.ai_pool")));
+alignas(32) uint8_t arena[span::modelArenaBytes] __attribute__((section(".bss.ai_pool")));
 alignas(32) float input[inputCount] __attribute__((section(".bss.ai_pool")));
 alignas(32) float feature[featureCount] __attribute__((section(".bss.ai_pool")));
 alignas(32) float skip[featureCount] __attribute__((section(".bss.ai_pool")));
@@ -167,7 +167,7 @@ int benchmark() {
         }
         const bool rgbOutput = index == methodCount - 1;
         const auto arguments = arguments_for(index);
-        const uint32_t expectedInvocations = index == 0 ? 1 : rgbOutput ? 2 : 19;
+        const uint32_t expectedInvocations = expectations.delegateCalls[index];
         weightsPeak = 0;
         arenaPeak = 0;
         for (unsigned attempt = 0; attempt <= runs; ++attempt) {
@@ -230,7 +230,7 @@ int benchmark() {
         if (!index) std::memcpy(skip, values, sizeof(skip));
     }
     save_sample(span_tile_sample, 0, osKernelGetTickCount() - tileStart);
-    if (ethos_benchmark.invocations != 117 || ethos_benchmark.overflow ||
+    if (ethos_benchmark.invocations != expectations.totalDelegateCalls() || ethos_benchmark.overflow ||
         ethos_benchmark.cycles != ethos_benchmark.active_cycles) return -13;
     const auto &reference = span_output_samples[methodCount - 1];
     if (!tileOutput || !all_finite(tileOutput, outputCount) ||

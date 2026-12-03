@@ -1,6 +1,7 @@
 network:
   name: SPAN x3 tile21 staged
   variant: fully_accurate
+  pte: ai_layer/fully_accurate/span_x3.pte
   model: model/model.py
   quantize: model/staged_quantize.py
   quantization:
@@ -48,5 +49,5 @@ network:
   extract_delegate_segments: true
   assets:
     sr2:
-      file: model/exports/sr2.pte
+      file: ai_layer/fully_accurate/span_x2.pte
       address: 3226468352

@@ -42,6 +42,11 @@ compiled into one PTE. A method with `delegate: false` may run only on CPU;
 every other method must produce an Ethos delegate. Flash provenance covers
 every named graph and tensor cache, including CPU methods.
 
+Optional `network.pte` gives the primary generated PTE's project-relative path
+inside `ai_layer/`. It defaults to `ai_layer/model.pte`. The firmware source and
+layer description are generated at the root of `ai_layer/`. For a project that
+sets `network.pte`, additional `.pte` assets can be stored beside the primary PTE.
+
 Optional boolean `extract_delegate_segments` defaults to `false`. Setting it to
 `true` places backend payloads in separate segments within the same PTE file,
 so a project DataLoader can handle them individually. It does not implement

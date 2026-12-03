@@ -97,6 +97,9 @@ properties:
       flash_ospi:
         type: boolean
         description: Whether the model is programmed separately into the OSPI partition.
+      pte:
+        $ref: '#/$defs/text'
+        description: Optional generated primary PTE path relative to the project, within ai_layer. Defaults to ai_layer/model.pte.
       extract_delegate_segments:
         type: boolean
         default: false

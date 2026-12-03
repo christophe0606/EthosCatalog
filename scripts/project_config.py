@@ -7,7 +7,7 @@ from pathlib import Path
 import yaml
 
 from validate_networks import load_network
-from quantized_model import method_configs
+from quantized_model import method_configs, primary_pte_path
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_SOLUTION = ROOT / "EthosCatalog.csolution.yml"
@@ -87,6 +87,7 @@ def selected_project(solution_file=DEFAULT_SOLUTION, project=None):
         raise ValueError(f"Selected project does not exist: {project_file}")
     config_file = project_file.parent / "model/network.yml"
     network = load_network(config_file)
+    primary_pte_path(project_file.parent, network)
     paths = {key: network[key] for key in ("model", "quantize")}
     for name, settings in method_configs(network).items():
         paths.update({f"{name}.{key}": settings[key] for key in ("graph", "safetensors")})

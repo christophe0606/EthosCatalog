@@ -298,6 +298,40 @@ class ProjectScripts(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "does not fit"):
             c_array(b"\x01\x02", self.network)
 
+    def test_ospi_archived_pte_keeps_one_root_layer_and_flashes_matching_pair(self):
+        self.prepare_ospi()
+        layer = self.project / "ai_layer"
+        self.network["pte"] = "ai_layer/fully_accurate/span_x3.pte"
+        self.network["assets"] = {"sr2": {"file": "ai_layer/fully_accurate/span_x2.pte", "address": 0xC0010100}}
+        primary = self.project / self.network["pte"]
+        companion = self.project / self.network["assets"]["sr2"]["file"]
+        companion.parent.mkdir()
+        companion.write_bytes(b"companion PTE")
+        self.write_config()
+        with (patch.object(sys, "argv", ["create_ai_layer.py", "--solution", str(self.solution_file),
+                                        "--project", "another"]),
+              patch.object(create_ai_layer, "executorch_pack", return_value=("1.4.1", self.root)),
+              patch.object(create_ai_layer, "prepare_quantized_model"),
+              patch.object(create_ai_layer, "compile_spec"),
+              patch.object(create_ai_layer, "load_quantized_program"),
+              patch.object(create_ai_layer, "export_model", return_value=(b"selected PTE", 1)),
+              patch.object(create_ai_layer, "components", return_value=(["Runtime"], []))):
+            create_ai_layer.main()
+        self.assertEqual(primary.read_bytes(), b"selected PTE")
+        self.assertEqual((layer / "model.pte").read_bytes(), b"fixture network payload")
+        source = layer / "model_pte.c"
+        self.assertIn(f'Source PTE ({self.network["variant"]}): {self.network["pte"]}', source.read_text())
+        self.assertTrue(primary.with_name("generation.json").is_file())
+
+        result = self.flash_script("--run", self.run_file, "--output", self.output)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        images = yaml.safe_load(self.output.read_text())["cbuild-run"]["output"]
+        self.assertEqual([image["file"] for image in images], [primary.as_posix(), companion.as_posix()])
+        source.write_text(source.read_text().replace("fully_accurate/span_x3.pte", "average/span_x3.pte"))
+        result = self.flash_script("--run", self.run_file, "--output", self.output)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("root AI layer selects a different PTE", result.stderr)
+
     def test_ospi_accepts_legacy_config_hash_when_only_baseline_variant_was_added(self):
         self.prepare_ospi()
         report_path = self.project / "ai_layer/generation.json"

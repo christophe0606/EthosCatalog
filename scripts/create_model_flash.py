@@ -5,7 +5,7 @@
 
 MRAM projects need only the ordinary application load and produce no separate
 model programming file. OSPI projects use their model/network.yml partition and the
-project-local ai_layer/model.pte. Program the resulting file with CMSIS flash.
+project-local PTE. Program the resulting file with CMSIS flash.
 """
 import argparse
 from copy import deepcopy
@@ -17,8 +17,8 @@ import re
 import yaml
 
 from project_config import DEFAULT_SOLUTION, selected_project
-from create_ai_layer import sha256
-from quantized_model import cache_provenance, model_assets
+from create_ai_layer import c_array, header, sha256
+from quantized_model import cache_provenance, model_assets, primary_pte_path
 
 
 class IndentedDumper(yaml.SafeDumper):
@@ -37,23 +37,11 @@ def matches_config_hash(config_file, variant, expected_hash):
     return count == 1 and hashlib.sha256(legacy).hexdigest() == expected_hash
 
 
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--solution", type=Path, default=DEFAULT_SOLUTION)
-    parser.add_argument("--project", help="Application name or cproject path; default: CMSIS UI selection")
-    parser.add_argument("--run", type=Path, help="Application cbuild-run from the selected target (required for OSPI)")
-    parser.add_argument("--output", type=Path, help="Default: out/<project>-model.cbuild-run.yml")
-    parser.add_argument("--algorithm", type=Path, help="Optional locally built OSPI FLM")
-    args = parser.parse_args()
-    solution_file, _, project_file, config_file, network = selected_project(args.solution, args.project)
-    output = args.output or solution_file.parent / f"out/{project_file.stem.removesuffix('.cproject')}-model.cbuild-run.yml"
-    if not network["flash_ospi"]:
-        print(f"{network['name']}: flash_ospi is false; the model is embedded in the application. Load the application into MRAM with CMSIS.")
-        return
-    if not args.run:
-        parser.error("OSPI projects require --run <application>.cbuild-run.yml")
-    model = project_file.parent / "ai_layer/model.pte"
-    report = json.loads((model.parent / "generation.json").read_text(encoding="utf-8"))
+def prepare_model_flash(solution_file, project_file, config_file, network, model,
+                        application_run, output, algorithm=None):
+    """Write and verify the model-only programming manifest for a generated layer."""
+    generation_file = model.with_name("generation.json")
+    report = json.loads(generation_file.read_text(encoding="utf-8"))
     assets = model_assets(project_file.parent, network, model.stat().st_size)
     if (report["project"] != project_file.relative_to(solution_file.parent).as_posix()
             or not matches_config_hash(config_file, network["variant"], report["config_sha256"])
@@ -62,28 +50,34 @@ def main():
             or report.get("assets", {}) != assets
             or not report["flash_ospi"]):
         raise ValueError("Generated layer does not match the selected project/config/cache/model; regenerate it before preparing a flash file")
-    run = deepcopy(yaml.safe_load(args.run.read_text(encoding="utf-8"))["cbuild-run"])
+    if "pte" in network:
+        layer = project_file.parent / "ai_layer"
+        pte = model.read_bytes()
+        if ((layer / "model_pte.c").read_text(encoding="utf-8") != c_array(pte, network) or
+                not (layer / "model_pte.h").read_text(encoding="utf-8").startswith(header(network, pte, assets))):
+            raise ValueError("The root AI layer selects a different PTE. Select the matching variant before preparing its flash file")
+    run = deepcopy(yaml.safe_load(application_run.read_text(encoding="utf-8"))["cbuild-run"])
     address, partition_size = network["ospi"]["address"], network["ospi"]["size"]
     size = model.stat().st_size
     if size > partition_size:
         raise ValueError("Model exceeds its project's OSPI partition")
     algorithms = [item for item in run.get("programming", [])
                   if item["start"] <= address and address + partition_size <= item["start"] + item["size"]]
-    if args.algorithm and len(algorithms) > 1:
+    if algorithm and len(algorithms) > 1:
         # A project loader can overlap the pack's default flash range. Preserve
         # the RAM/range settings of the explicitly selected existing entry.
         algorithms = [item for item in algorithms
-                      if (args.run.resolve().parent / item["algorithm"]).resolve() == args.algorithm.resolve()]
+                      if (application_run.resolve().parent / item["algorithm"]).resolve() == algorithm.resolve()]
     if len(algorithms) != 1:
         raise ValueError("Expected one programming algorithm covering the entire project model partition")
-    if args.algorithm:
-        algorithm = args.algorithm.resolve()
+    if algorithm:
+        algorithm = algorithm.resolve()
         if not algorithm.is_file():
             raise ValueError("Requested flash algorithm does not exist")
         algorithms[0]["algorithm"] = algorithm.as_posix()
     else:
         # cbuild-run paths are relative to the original file, not this new file.
-        algorithms[0]["algorithm"] = (args.run.resolve().parent / algorithms[0]["algorithm"]).resolve().as_posix()
+        algorithms[0]["algorithm"] = (application_run.resolve().parent / algorithms[0]["algorithm"]).resolve().as_posix()
     run["generated-by"] = "scripts/create_model_flash.py (model-only)"
     run["solution"] = solution_file.as_posix()
     pname = network.get("ospi", {}).get("pname", "M55_HP")
@@ -107,6 +101,26 @@ def main():
     output.parent.mkdir(parents=True, exist_ok=True)
     output.write_text(yaml.dump({"cbuild-run": run}, Dumper=IndentedDumper, sort_keys=False), encoding="utf-8")
     print(f"Prepared {output}: {network['name']}, {size} bytes at {address:#x}")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--solution", type=Path, default=DEFAULT_SOLUTION)
+    parser.add_argument("--project", help="Application name or cproject path; default: CMSIS UI selection")
+    parser.add_argument("--run", type=Path, help="Application cbuild-run from the selected target (required for OSPI)")
+    parser.add_argument("--output", type=Path, help="Default: out/<project>-model.cbuild-run.yml")
+    parser.add_argument("--algorithm", type=Path, help="Optional locally built OSPI FLM")
+    args = parser.parse_args()
+    solution_file, _, project_file, config_file, network = selected_project(args.solution, args.project)
+    output = args.output or solution_file.parent / f"out/{project_file.stem.removesuffix('.cproject')}-model.cbuild-run.yml"
+    if not network["flash_ospi"]:
+        print(f"{network['name']}: flash_ospi is false; the model is embedded in the application. Load the application into MRAM with CMSIS.")
+        return
+    if not args.run:
+        parser.error("OSPI projects require --run <application>.cbuild-run.yml")
+    model = primary_pte_path(project_file.parent, network)
+    prepare_model_flash(solution_file, project_file, config_file, network, model,
+                        args.run, output, args.algorithm)
 
 
 if __name__ == "__main__":

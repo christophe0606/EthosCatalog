@@ -29,6 +29,13 @@ def cache_provenance(project_dir, network):
     }}
 
 
+def primary_pte_path(project_dir, network):
+    path = (project_dir / network.get("pte", "ai_layer/model.pte")).resolve()
+    if path.suffix != ".pte" or not path.is_relative_to((project_dir / "ai_layer").resolve()):
+        raise ValueError("The primary PTE must be a .pte file inside ai_layer/")
+    return path
+
+
 def model_assets(project_dir, network, pte_size):
     """Validate asset placement and bind bytes to generation/flash provenance."""
     if not network.get("assets"):
@@ -40,8 +47,11 @@ def model_assets(project_dir, network, pte_size):
     result = {}
     for name, asset in network["assets"].items():
         path = (project_dir / asset["file"]).resolve()
-        if not path.is_relative_to((project_dir / "model").resolve()):
-            raise ValueError(f"Model asset {name} must remain inside model/")
+        in_model = path.is_relative_to((project_dir / "model").resolve())
+        beside_primary = ("pte" in network and path.suffix == ".pte"
+                          and path.parent == primary_pte_path(project_dir, network).parent)
+        if not (in_model or beside_primary):
+            raise ValueError(f"Model asset {name} must remain inside model/ or be a .pte beside the primary PTE")
         data = path.read_bytes()
         address = asset["address"]
         end = address + len(data)
