@@ -198,6 +198,39 @@ descriptions and C++ wrapper will be required.
   nodes need a detailed explanation of their architecture, memory 
   management, state macine, multi-threading etc ...
 
+## SDS integration constraint 
+When transitionning between two test patterns we need
+to reset memories of the CMSIS Stream graph and event queue.
+We should not destroy and recreate the graph.
+Instead we must rely on the pause / resume functions from the
+CMSIS Stream pack (for instance stream_pause_current_scheduler, 
+stream_resume_scheduler).
+When the graph is paused, we can :
+* flush all events in the event queue before restarting.
+* Check all nodes for an implementation of the StateResetInterface
+  and if it is implemented call its reset function.
+
+Graph switch between pause / resume will flush the content of the
+dataflow FIFOs and call the ContextSwitchInterface on nodes that
+implement it.
+
+For hardware, the context switch interface should already been handling
+the pause / resume of hardware peripheral (like pausing / resuming
+audio generation).
+
+The user may want to use two versions of a graph : with a SDS
+source or with a real peripheral (microphone for instance)
+but the use of a SDS source requires some SDS state management.
+This SDS state management should be done in the SDS source node
+so that we can easily replace a SDS node by something else.
+There is the need to resume / reset the graph in a SDS flow
+when we switch from one pattern to another. This can't be 
+done by the SDS node since in this case the graph is paused.
+It could be done by the application handler. The SDS source
+should inform the application handler that a SDS_EOS has been
+received before pausing the graph.
+
+
 ## Validation constraints
 
 - After rebuilding, load and run that updated build on the board.

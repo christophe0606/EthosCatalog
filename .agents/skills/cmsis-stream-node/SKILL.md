@@ -39,7 +39,7 @@ The name of the ports are given in the description (i and o in the above templat
 - If events are used, the node may introduce new events and the user should provide the name of the new events.
 - The user must say if the component has parameters than can be set at initialization
 - The user must say if the component is visible from the outside world
-- The user must specify if the component has a state that must be managed during context switches
+- The user must specify if the component has a state that must be managed during context switches or reset
 
 
 ## Python description for the component
@@ -234,3 +234,10 @@ The CMSIS Stream class templates are providing atomic reference counting
 that is important in multi-threaded environment and they also
 provide move semantic to avoid copies.
 They also provide a secure way to access the content of a shared buffer.
+
+## C API
+If the node must do something when the graph is paused / resumed then
+it must implement the ContextSwitchInterface interface.
+
+If a node has a state that may have to be reset when doing unit testing
+with SDS, then it must implement the StateResetInterface.

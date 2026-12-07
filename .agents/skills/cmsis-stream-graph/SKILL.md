@@ -378,7 +378,8 @@ Default values are generally ok.
 
 Interface provided by the node to the external world.
 RTE default is generally ok and can be copied as it is.
-It provides `StreamNodeInterface` and `ContextSwitchInterface`
+It provides `StreamNodeInterface`,  `ContextSwitchInterface`
+and `StateResetInterface`.
 
 ```c
 struct CStreamNode
@@ -391,7 +392,7 @@ struct CStreamNode
 Note that if a project needs more API, then the project will need a custom implementation.
 We want to share this file as much as possible between all projects to avoid duplicating when implementation is the same but for some project we may need new API.
 
-Note that StreamNodeInterface and ContextSwitchInterface are always available in all nodes that expose an API to outside world.
+Note that StreamNodeInterface is always available in all nodes that expose an API to outside world.
 ```
 
 ## IdentifiedNode.hpp
@@ -407,6 +408,7 @@ It must uses `stream_runtime_init.hpp` API for the CMSIS Stream graph lifecyle:
 * creating the memory
 * flushing the memory
 * stopping the threads
+* pausing / resuming the graph execution
 
 etc ...
 
