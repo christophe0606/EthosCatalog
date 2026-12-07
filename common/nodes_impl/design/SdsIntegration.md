@@ -1,0 +1,223 @@
+# SDS integration with CMSIS Stream
+
+The shared SDS audio nodes support playback, recording, or both. One
+`SdsSession` can provide a playback endpoint and several named recorders. The
+same application entry point can run a graph with live peripherals by omitting
+the SDS service from its hardware setup. For images, use the event-driven
+[picture playback and recording](#picture-playback-and-recording) path.
+
+## Ownership
+
+| Component | Responsibility |
+| --- | --- |
+| Hardware setup | Initialize and uninitialize the SDS transport, provide named endpoints and their buffers, and bind the session and optional service. DTLN uses the DevKit-E8 USB transport. |
+| `StreamRunService` | On the application thread, wait for a host request, open a pattern, poll the transport during execution, and close the pattern after the workers are parked or released. Own host policy such as playback mode, flags, and termination. |
+| `SdsSession` | Own the endpoint handles and shared playback timing. Open playback before recorders. Flush and close all recorders before closing playback. |
+| `SdsSource` and `SdsSink` | Transfer whole records on the dataflow thread. The source owns pacing, timeslot validation, and detection of end of input. Each sink owns its write attempts and, in record-only mode, its timeslot counter. |
+| Common `stream_run_app()` | Own the scheduler, event queue, and worker lifecycle. Coordinate pause acknowledgement, node reset, resume, optional output drain, and safe teardown. |
+
+[Shared session](../c/SdsSession.hpp) · [Runner API](../../stream/stream_init.hpp) · [DTLN hardware example](../../../projects/dtln_aec/hardware_params_sds.cpp)
+
+## Enable audio endpoints in a graph
+
+Use the shared constructor forms from `common.nodes`. The sample count is the
+number of values transferred per firing. `frames_per_record` is the number of
+samples per channel, so this example plays 128 frames of two interleaved
+channels at 16 kHz. Each recorder writes a mono 128-sample block.
+
+```python
+from cmsis_stream.cg.scheduler import CType, F32
+from common.nodes import SdsSink, SdsSource
+
+audio = CType(F32)
+source = SdsSource("replay", audio, 256, sample_rate=16000, frames_per_record=128)
+processed = SdsSink("processed", audio, 128, recorder=0, period_ms=8)
+monitor = SdsSink("monitor", audio, 128, recorder=1, period_ms=8)
+```
+
+Connect the source's `o` and each sink's `i` to the appropriate dataflow
+ports. The generator supplies `AppParams.hardware` for shared hardware and emits
+`STREAM_APP_USES_SDS_SESSION`, `STREAM_APP_USES_SDS_PLAYBACK`, and
+`STREAM_APP_USES_SDS_RECORDER` in `app_sizes.h` as applicable. The recorder
+flag indicates presence. The hardware setup supplies the endpoint table and
+matches its zero-based indices to the sinks in the graph.
+
+Hardware setup places the session in `HardwareParams.sds`. Each endpoint
+needs a stable host stream name and a buffer large enough for a full SDS
+record and its header. Keep the endpoint table, buffers, session, and run
+state alive until the runner returns. Call `app_params_set_hardware()` before
+scheduler initialization. Bind the generated scheduler
+entry points in `app_main()`, call `stream_run_app(app, service)`, then
+uninitialize hardware after it returns. Hardware parameters can hold pointers
+to the session and service objects.
+
+For playback with recording, the sinks stamp each output with the last
+timeslot published by the source and use its next release deadline for
+write retries. Wire the graph so each recorder's firings have the intended
+timestamp relationship to the source. For recording from a live peripheral,
+omit the playback endpoint and set each sink's `period_ms` to the duration
+of its block. Each recorder then starts its timeslots at zero for each open
+pattern. Without SDS endpoints, hardware setup can leave the service null
+and the runner starts immediately. The live source still has to provide the
+types, rates, and channels required by the rest of the graph.
+
+[Graph generator](../../stream_graph.py) · [DTLN graph](../../../projects/dtln_aec/app.py) · [DTLN application entry](../../../projects/dtln_aec/app_main.cpp)
+
+## What `run_control` enables
+
+`run_control` is an optional argument to the graph generator `mk_app()`.
+It defaults to `False`. With `run_control=True`, the generator adds the
+`appParams.run` pointer and enables scheduler checks that use a shared
+`StreamRunState`.
+
+| Feature | Scheduler behavior |
+| --- | --- |
+| `stream_request_pause()` | With shared run state, stop before the next node fires. The RTOS parks the workers so the controller can reset and resume the graph. |
+| `stream_request_finish()` | Stop at the next iteration boundary and mark the run as gracefully complete. The common runner can then drain pending output before the RTOS parks the event worker. |
+| Iteration timing | A nonzero `timing.budgetTicks` enables timing for completed iterations. The state records the maximum and the number of deadline misses. The shared SDS source excludes time spent waiting for its scheduled release. |
+
+Point `appParams.run` and `StreamApplication::run` at the **same**
+`StreamRunState` before starting the graph. If it uses `SdsSession`, give
+the session that state too. The SDS source marks `endOfInput` there when it
+sees `SDS_EOS`, allowing the runner to recognize clean completion and drain
+outputs. The argument applies to any dataflow graph using the shared
+scheduler configuration, including a microphone graph. SDS transport
+selection and initialization are handled by hardware setup.
+
+[Scheduler checks](../../stream/app_config.hpp) · [Run state](../../stream/StreamRunState.hpp) · [Runner API](../../stream/stream_init.hpp)
+
+## Transition between patterns
+
+1. The hardware service prepares the first pattern before the workers start.
+   On later patterns it prepares new endpoints while the existing graph is
+   parked. `SdsSession::startPattern()` opens the streams and resets shared
+   playback timing. If an open fails partway through, the session attempts to
+   close the handles that opened successfully.
+2. At `SDS_EOS`, `SdsSource::run()` sets `StreamRunState::endOfInput` and
+   returns `CG_STOP_SCHEDULER` before advancing its output FIFO. The generated
+   schedule exits before the next node. For graceful completion, the common
+   wrapper first starts all participating `DrainableStreamOutput` nodes, then
+   waits for their bounded completions while event dispatch is still active.
+   DTLN uses this step for speaker playback and final LCD presentation.
+3. The CMSIS-RTOS runtime pauses the event queue and runs node pause hooks. It
+   reports `kStopGraph` and acknowledges the pause. The runner waits for that
+   acknowledgement and clears remaining queued events before calling the
+   hardware service to finish the pattern. The pattern controller uses this
+   acknowledgement as its boundary for closing the handles.
+4. `SdsSession::finishPattern()` closes the recorders before the input stream.
+   It clears `SDS_FLAG_START` only after closing succeeds. A failed close
+   retains its handle for retry. This ordering lets the SDS host flush each
+   capture and advance its playlist.
+5. The runner resets the private state of identified nodes that implement
+   `ResettableStreamState`. It calls the SDK resume function, which resets
+   the FIFOs and calls node resume hooks. The existing nodes and worker
+   threads handle the next pattern. The first firing waits until both
+   workers acknowledge resume, so an empty pattern can finish immediately.
+
+An external cancellation can request a pause at the next node boundary
+through `stream_request_pause()` or the hardware service's `poll()` result.
+For an explicit graceful finish of a runner-controlled dataflow graph, use
+`stream_request_finish()` to finish at an iteration boundary. For a healthy
+pattern transition, the runner handles the stop-to-pause path and reuses
+the graph. The service closes endpoints on the application thread once
+workers are parked or joined. The runner joins workers before releasing
+scheduler resources during teardown.
+
+EOF establishes that the input stream is exhausted. The schedule determines
+whether all input has reached every sink at that point. DTLN reads its next
+record at the start of each hop, after the previous hop reached the sinks.
+Reblocking, algorithmic delay, and trailing samples may require input padding
+or application-specific processing to finish the last output. Output drains
+handle samples and events the graph has already produced.
+
+[DTLN pattern sequence](../../../projects/dtln_aec/documentation/SDS_TESTS.md) · [RTOS stop and resume implementation](../../../thirdparty/CMSIS-Stream/platform/cmsis_rtos_runtime/stream_runtime_init.cpp)
+
+## Audio with explicit stream handles
+
+Applications that manage audio handles directly can still pass the explicit
+`SdsSourceParams` or `SdsSinkParams` C++ argument expression. They supply open
+handles and timing and use `bindStream()` while workers are parked. EnCodec
+is an example of this integration. The shared-session generator flags apply
+to the shared constructor forms.
+
+[Audio source](SdsSource.md) · [Audio sink](SdsSink.md) · [EnCodec example](../../../projects/encodec/app.py)
+
+## Picture playback and recording
+
+Use `SdsPictureSource` to replay frames on the event thread and
+`SdsPictureSink` to record frames from an event producer. For direct replay
+and capture, connect the source's picture output to the sink. The two
+parameter names below refer to C++ objects visible to the generated scheduler.
+
+```python
+from cmsis_stream.cg.scheduler import Graph
+from common.nodes import SdsPictureSink, SdsPictureSource
+
+graph = Graph()
+replay = SdsPictureSource("replay", "pictureReplayParams", identified=True)
+record = SdsPictureSink("record", "pictureRecordParams")
+graph.connect(replay["oev0"], record["iev0"])
+```
+
+| Port or event | Purpose |
+| --- | --- |
+| Source `iev0` with `kDo` | Request one picture record. |
+| Source `oev0` and sink `iev0` with `picture(uint32_t timeslot, BufferPtr pixels)` | Transfer one picture and its recorded timestamp. The sink preserves the incoming timeslot. |
+| Source `oev1` with `pictureEnd` | Notify the controller that playback reached EOF. |
+| Source `oev1` with `pictureError(status)` or `pictureDropped(status)` | Report a fatal source error or a recoverable dropped picture. The source also delivers these two statuses to the application handler. |
+
+### Set up streams and buffers
+
+Initialize the transport and open the required SDS streams before initializing
+the graph. Supply the input handle and image pool in `SdsPictureSourceParams`,
+and the output handle in `SdsPictureSinkParams`. Set each endpoint's
+`pictureBytes` to its exact pixel payload size. The producer, consumer, and
+host format must agree on pixel format, dimensions, and stride at that
+endpoint. Size each SDS stream buffer for a complete record and its header.
+
+The source reads the pixels directly into an RTOS memory-pool block of at
+least `SdsPictureSourceParams::poolBlockBytes(pictureBytes)` bytes. The event's
+`BufferPtr` returns that block to the pool after the final reference is
+released. Size the pool for the maximum number of queued or retained pictures,
+plus one reserved discard block when using `SdsPictureOverflowPolicy::Skip`.
+The sink writes from the event's existing buffer under a shared lock.
+
+### Drive playback and finish a capture
+
+Start the playback controller after the graph is ready. Issue `kDo` requests
+from a timer or a controller thread at the desired playback rate. Keep one
+request outstanding until its picture or status arrives, and clear the pending
+request if the event queue rejects it. `framesPerSecond` validates the incoming
+SDS timeslots. The controller's request cadence determines playback speed.
+Configure `timeoutTicks` to bound read and write retries on the event thread.
+
+Route `replay["oev1"]` to the playback controller's status node. On
+`pictureEnd`, stop requesting frames, allow pending picture writes to finish,
+and have the application thread stop or pause the graph before closing the
+capture stream. On `pictureError`, signal the application thread to handle the
+failure. A `pictureDropped` status frees the controller to issue the next
+request. Keep the pool alive until queued events and retained `BufferPtr`s
+have been released, including references that outlive the graph.
+
+The picture constructor path uses explicit handles and an event controller.
+For a new input or output handle, construct the picture nodes with the new
+parameters. In an event-only application using the common runner, the
+controller turns `pictureEnd` into an application stop or pause request.
+`run_control` governs dataflow boundaries, so it is optional for picture-only
+graphs.
+
+[Picture source design](SdsPictureSource.md) · [Picture sink design](SdsPictureSink.md)
+
+## Validation
+
+The SDS node host tests cover playback pacing, retry deadlines, multiple
+recorders, record-only timing, FIFO commit behavior, and close retry. They also
+cover picture event wiring, timeslot and payload preservation, EOF and dropped
+picture notifications, and pool block release after the last reference. The
+DTLN runner host tests cover consecutive patterns, an empty pattern, node
+and FIFO reset, graceful finish, and final speaker and LCD output. For a
+board demo, validate the actual transport separately. Check that each
+capture flushes before the host advances and that a graph configured without
+SDS starts from its own peripherals.
+
+[SDS node tests](../../../tests/test_sds_nodes.cpp) · [DTLN runner tests](../../../tests/test_dtln_stream.cpp) · [USB replay procedure](../../../projects/dtln_aec/documentation/SDS_REPLAY.md)

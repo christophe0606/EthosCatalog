@@ -20,11 +20,11 @@ The LCD shows the microphone and echo-cancelled waveforms. [Demo setup](../READM
 3. `app_main()` checks and benchmarks `stage1` and `stage2` independently.
    It enters the streaming demo once both methods pass their startup checks.
    [Startup benchmarks](../benchmark.cpp)
-4. `demo.cpp` initializes the display and USB SDS, then waits for the host's
-   playback request. For each clip, it opens `Dtln_In` for replay and
-   `Dtln_Out` for capture, ensures the speaker is initialized, and calls
-   `dtln_stream_start()`. The demo services SDS while the graph runs and
-   closes both streams when the clip finishes. [Replay controller](../demo.cpp)
+4. `app_main()` initializes hardware and supplies the generated scheduler to
+   `stream_run_app()`. When the graph contains SDS nodes, the hardware setup
+   provides a USB SDS service that opens, services and closes the configured
+   streams. Graphs with no SDS nodes start immediately. Hardware is
+   uninitialized when the runner returns. [Application entry](../app_main.cpp)
 
 ## What happens every 8 ms
 
@@ -101,25 +101,29 @@ instance that needs them.
    [Parameter defaults and setter](../generated/app_params.c)
 3. `hardware_params.h` defines the application-owned `HardwareParams`
    structure. `hardware_params.cpp` supplies pointers to the shared
-   `StreamStats` and LCD wrapper at startup and adds the speaker wrapper
-   when playback is requested. [Hardware parameters](../hardware_params.h) ·
+   `StreamStats` plus the LCD and speaker wrappers at startup.
+   [Hardware parameters](../hardware_params.h) ·
    [Hardware setup](../hardware_params.cpp)
-4. When it creates the graph for the first clip, `stream_init.cpp` calls
-   `app_params_set_hardware(&hardware)` to copy those pointers into the four
-   generated `hw_` fields. It then calls
+4. `app_main()` calls `app_params_set_hardware(&hardware)` to populate the
+   generated hardware fields. At graph creation the runner calls
    `init_scheduler_app(eventQueue, &appParams)`. The generated scheduler
    passes each block to the matching C++ constructor, for example
    `params->stage1` to the first `DtlnMethod` instance. Both method nodes
    update the shared statistics through `hw_.stats` and select their own
    ExecuTorch method through `stage`. The speaker and LCD nodes take
    their device pointers from the same hardware configuration.
-   [Graph startup](../stream_init.cpp) · [Node construction](../generated/scheduler_app.cpp)
+   [Graph startup](../../../common/stream/stream_init.cpp) · [Node construction](../generated/scheduler_app.cpp)
 
-SDS stream handles follow the lifetime of a clip. `demo.cpp` stores them in
-`dtlnReplayParams` and `dtlnRecordParams`. The generated scheduler uses
-those parameters when constructing the endpoints, and `stream_init.cpp`
-rebinds the endpoints for each clip. [SDS controller](../demo.cpp) ·
-[Endpoint binding](../stream_init.cpp)
+SDS stream handles follow the lifetime of a clip. `hardware_params_sds.cpp`
+initializes the USB transport and supplies a shared `SdsSession` through
+`HardwareParams`. The generated scheduler gives that session to the source
+and recorder. The SDS controller opens and closes their streams for each clip.
+[SDS hardware service](../hardware_params_sds.cpp)
+
+The controller copies host playback flags into `DtlnPlaybackMetadata` after
+each SDS exchange. The waveform node reads that atomic snapshot to label the
+display. The common run state measures completed hops and excludes the time
+the SDS source spent waiting for the next release tick.
 
 ## How the graph moves between clips
 
@@ -127,7 +131,7 @@ rebinds the endpoints for each clip. [SDS controller](../demo.cpp) ·
 and starts the dataflow and event workers for the first clip. On clean
 end-of-file, it gives the final LCD snapshot and queued speaker audio
 time to finish, then waits for the runtime to pause the graph. For the
-next clip it reuses the workers and nodes, rebinds the SDS endpoints,
-resets the node state and FIFOs, and resumes processing. This lets one
+next clip it reuses the workers and nodes, resets the node state and FIFOs,
+and resumes after the SDS controller has opened the next pattern. This lets one
 USB session replay several independent test clips.
-[Stream lifecycle code](../stream_init.cpp) · [SDS replay and reset details](SDS_TESTS.md)
+[Stream lifecycle code](../../../common/stream/stream_init.cpp) · [SDS replay and reset details](SDS_TESTS.md)

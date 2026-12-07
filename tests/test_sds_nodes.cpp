@@ -37,6 +37,20 @@ struct TestStream {
     }
 };
 
+static std::vector<sdsId_t> closeOrder;
+static sdsId_t closeFailure;
+
+extern "C" sdsId_t sdsOpen(const char*, sdsMode_t, void* buffer, uint32_t) {
+    return buffer;
+}
+
+extern "C" int32_t sdsClose(sdsId_t id) {
+    closeOrder.push_back(id);
+    if (closeFailure != id) return SDS_OK;
+    closeFailure = nullptr;
+    return SDS_ERROR_TIMEOUT;
+}
+
 extern "C" int32_t sdsRead(sdsId_t id, uint32_t* timeslot, void* buffer, uint32_t size) {
     auto& stream = *static_cast<TestStream*>(id);
     ++stream.readCalls;
@@ -401,10 +415,51 @@ static void exerciseSink() {
     assert(std::memcmp(data.data(), capture.records.front().payload.data(), sizeof(data)) == 0);
 }
 
+static void exerciseSharedSession() {
+    TestStream playback, captureA, captureB;
+    SdsSession::Endpoint replay{"Read", &playback, 1};
+    SdsSession::Endpoint recorders[]{{"First", &captureA, 1}, {"Second", &captureB, 1}};
+    StreamRunState run;
+    SdsSession session(&replay, recorders, 2, run);
+    int16_t sourceStorage[4]{}, sinkStorage[4]{};
+    FIFO<int16_t, 4> sourceFifo(sourceStorage), sinkFifo(sinkStorage);
+    SdsSource<int16_t, 2> source(sourceFifo, &session, 250, 2);
+    SdsSink<int16_t, 2> sinkA(sourceFifo, &session, 0, 0);
+    SdsSink<int16_t, 2> sinkB(sinkFifo, &session, 1, 0);
+    assert(source.init() == CG_SUCCESS && sinkA.init() == CG_SUCCESS && sinkB.init() == CG_SUCCESS);
+    assert(session.open() == SDS_OK);
+    const std::array<int16_t, 2> data{12, 34};
+    playback.add(24, data);
+    assert(source.run() == CG_SUCCESS);
+    std::copy(data.begin(), data.end(), sinkFifo.getWriteBuffer(2));
+    assert(sinkA.run() == CG_SUCCESS && sinkB.run() == CG_SUCCESS);
+    assert(captureA.records.front().timeslot == 24 && captureB.records.front().timeslot == 24);
+    assert(source.run() == CG_STOP_SCHEDULER && run.endOfInput && sourceFifo.nbSamplesInFIFO() == 0);
+    closeFailure = &captureA;
+    assert(session.close() == SDS_ERROR_TIMEOUT);
+    assert(session.recorderStream(0) == &captureA && !session.recorderStream(1));
+    assert(session.playbackStream() == &playback && session.open() == SDS_ERROR);
+    assert(session.close() == SDS_OK);
+    assert((closeOrder == std::vector<sdsId_t>{&captureA, &captureB, &captureA, &playback}));
+
+    SdsSession recordOnly(nullptr, recorders, 1, run);
+    SdsSink<int16_t, 2> recorder(sinkFifo, &recordOnly, 0, 8);
+    assert(recorder.init() == CG_SUCCESS && recordOnly.open() == SDS_OK);
+    for (uint32_t timeslot : {0U, 8U}) {
+        std::copy(data.begin(), data.end(), sinkFifo.getWriteBuffer(2));
+        assert(recorder.run() == CG_SUCCESS && captureA.records.back().timeslot == timeslot);
+    }
+    assert(recordOnly.close() == SDS_OK && recordOnly.open() == SDS_OK);
+    std::copy(data.begin(), data.end(), sinkFifo.getWriteBuffer(2));
+    assert(recorder.run() == CG_SUCCESS && captureA.records.back().timeslot == 0);
+    assert(recordOnly.close() == SDS_OK);
+}
+
 int main() {
     exerciseScheduler();
     exercisePictureOverflow();
     exerciseSource();
     exerciseSink();
+    exerciseSharedSession();
     std::puts("SDS audio scheduling and picture event transfers with pool-backed buffers passed");
 }

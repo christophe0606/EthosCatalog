@@ -66,21 +66,28 @@ The network node has:
 
 ## Graph integration constraint
 
-Hardware initializations (like micro, speaker, lcd etc ...) are done
-in file hardware_params.c and with API in hardware_params.h of the project.
+Initialize peripherals in the project's hardware_params.c or hardware_params.cpp.
+Expose setup and teardown through hardware_params.h.
 Each project may need a different set of hardware peripheral.
 
 The hardware_params.h struct generally contains the data and pointers
 required to interact with the peripherals. Those
-peripherals have been initialized in hardware_params.c and
+peripherals have been initialized by hardware setup and
 are ready to use in the CMSIS Stream node that needs them.
 
 hardware_params is for lifecycle management of peripherals but not
 to implement the features which are implemented in the CMSIS Stream 
 nodes.
 
-The CMSIS Stream graph skills explain how to create and use
-hardware_params.
+Avoid function-pointer callbacks in HardwareParams. If one is required, explain
+and document the need. A hardware service can be supplied as a typed object.
+
+In app_main, initialize the hardware, set generated app parameters, and bind the
+generated scheduler API through a StreamApplication descriptor. Call the common
+stream_run_app, then uninitialize hardware after it returns. Keep device setup
+and typed scheduler bindings in the project. Keep worker and graph lifecycle
+in the shared runtime. The runner can start a graph immediately when the
+hardware setup supplies no service.
 
 ## Organization constraints for the CMSIS Stream demo
 
@@ -198,38 +205,41 @@ descriptions and C++ wrapper will be required.
   nodes need a detailed explanation of their architecture, memory 
   management, state macine, multi-threading etc ...
 
-## SDS integration constraint 
-When transitionning between two test patterns we need
-to reset memories of the CMSIS Stream graph and event queue.
-We should not destroy and recreate the graph.
-Instead we must rely on the pause / resume functions from the
-CMSIS Stream pack (for instance stream_pause_current_scheduler, 
-stream_resume_scheduler).
-When the graph is paused, we can :
-* flush all events in the event queue before restarting.
-* Check all nodes for an implementation of the StateResetInterface
-  and if it is implemented call its reset function.
+## SDS integration
 
-Graph switch between pause / resume will flush the content of the
-dataflow FIFOs and call the ContextSwitchInterface on nodes that
-implement it.
+Keep SDS audio nodes reusable. The source owns record reads, pacing and EOF
+detection. The sink owns record writes. SdsSession owns the endpoint handles
+and shared timing. Hardware setup initializes the transport, configures one
+optional playback endpoint and the recorder table, and supplies an optional
+StreamRunService for host polling and playlist control. A live-peripheral graph
+can omit the SDS service when it has no SDS endpoints. Give each recorder its
+own index and a buffer large enough for a record and its header. For a
+recorder-only graph, set each sink's period_ms to its block duration.
 
-For hardware, the context switch interface should already been handling
-the pause / resume of hardware peripheral (like pausing / resuming
-audio generation).
+Enable run control and share the same StreamRunState between the session,
+generated app parameters and application descriptor. At SDS_EOS the source
+marks end of input and returns CG_STOP_SCHEDULER before publishing another
+FIFO block. The generated scheduler exits before the next node. The common
+runner invokes the two-phase drain interface for clean completion so pending
+speaker audio and final display events can finish while event dispatch is
+active. The RTOS then parks the workers. A separate pause request in this EOF
+path can wait for an acknowledgement the runtime has already consumed.
 
-The user may want to use two versions of a graph : with a SDS
-source or with a real peripheral (microphone for instance)
-but the use of a SDS source requires some SDS state management.
-This SDS state management should be done in the SDS source node
-so that we can easily replace a SDS node by something else.
-There is the need to resume / reset the graph in a SDS flow
-when we switch from one pattern to another. This can't be 
-done by the SDS node since in this case the graph is paused.
-It could be done by the application handler. The SDS source
-should inform the application handler that a SDS_EOS has been
-received before pausing the graph.
+Between successful patterns, keep the graph and workers allocated. Wait for
+the park acknowledgement and clear stale events. The hardware service closes
+recorders before playback and acknowledges the pattern after close succeeds.
+Open the next pattern while parked, reset identified nodes that implement
+ResettableStreamState, and let the SDK reset FIFOs and call context-switch
+resume hooks. A service that needs to abort a run can request a node-boundary
+pause through the common runner. On unrecoverable failure or termination,
+release workers and graph resources before hardware teardown.
 
+Verify that the selected schedule delivers all required output before EOF
+ends the schedule. Account for reblocking and algorithmic delay in fixture
+length or padding. For a playlist, verify multiple patterns and an empty
+pattern, worker reuse, clean state and complete captures. Exercise the path
+without an SDS service when supporting a live-peripheral build. Distinguish
+a successful on-target USB playlist from host fixture replay and USB startup.
 
 ## Validation constraints
 

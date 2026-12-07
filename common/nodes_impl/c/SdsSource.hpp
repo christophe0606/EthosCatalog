@@ -3,7 +3,7 @@
 #pragma once
 
 #include "NodeSupport.hpp"
-#include "SdsEndpoint.hpp"
+#include "SdsSession.hpp"
 
 template<typename OUT, int outputSamples>
 class SdsSource : public GenericSource<OUT, outputSamples> {
@@ -11,8 +11,14 @@ public:
     SdsSource(FIFOBase<OUT>& out, const SdsSourceParams& params)
         : GenericSource<OUT, outputSamples>(out), params_(params) {}
 
+    SdsSource(FIFOBase<OUT>& out, SdsSession* session, uint32_t sampleRate, uint32_t framesPerRecord)
+        : GenericSource<OUT, outputSamples>(out),
+          params_{nullptr, session ? &session->timing() : nullptr, sampleRate, framesPerRecord},
+          session_(session) {}
+
     cg_status init() final {
-        if (!params_.stream || !params_.timing || !params_.sampleRate ||
+        if (!(session_ ? session_->hasPlayback() : params_.stream != nullptr) ||
+            !params_.timing || !params_.sampleRate ||
             !params_.framesPerRecord || outputSamples % params_.framesPerRecord != 0) {
             return CG_INIT_FAILURE;
         }
@@ -30,6 +36,8 @@ public:
     }
 
     int run() final {
+        const auto stream = session_ ? session_->playbackStream() : params_.stream;
+        if (!stream) return CG_BUFFER_ERROR;
         auto& timing = *params_.timing;
         timing.pacingTimerCounts = 0;
         const uint32_t deadline = timing.started ? timing.nextReleaseTick
@@ -38,9 +46,12 @@ public:
         OUT* out = this->getWriteBuffer(0);
         uint32_t timeslot = 0;
         for (;;) {
-            lastStatus_ = sdsRead(params_.stream, &timeslot, out, bytes_);
+            lastStatus_ = sdsRead(stream, &timeslot, out, bytes_);
             if (lastStatus_ == bytes_) break;
-            if (lastStatus_ == SDS_EOS) return CG_STOP_SCHEDULER;
+            if (lastStatus_ == SDS_EOS) {
+                if (session_) session_->endOfInput();
+                return CG_STOP_SCHEDULER;
+            }
             const auto status = sds_node_detail::waitToRetry(
                 lastStatus_, SDS_NO_DATA, CG_BUFFER_UNDERFLOW, deadline);
             if (status != CG_SUCCESS) return status;
@@ -54,6 +65,7 @@ public:
                     return CG_OS_ERROR;
                 }
                 timing.pacingTimerCounts = osKernelGetSysTimerCount() - start;
+                if (session_) session_->excludePlaybackWait(timing.pacingTimerCounts);
             }
         }
 
@@ -77,6 +89,7 @@ public:
 private:
     static constexpr int32_t bytes_ = sds_node_detail::recordBytes<OUT, outputSamples>();
     SdsSourceParams params_;
+    SdsSession* session_ = nullptr;
     uint32_t periodTicks_ = 0;
     uint32_t periodMs_ = 0;
     int32_t lastStatus_ = SDS_OK;

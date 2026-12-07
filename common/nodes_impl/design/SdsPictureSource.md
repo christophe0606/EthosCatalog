@@ -1,5 +1,8 @@
 # SdsPictureSource design
 
+See [SDS integration](SdsIntegration.md) for how the picture endpoints fit
+into the shared Stream lifecycle.
+
 `SdsPictureSource(name, params, identified=False)` reads one fixed-size SDS
 picture per request. The Python `params` argument is a C++ expression for the
 application's `SdsPictureSourceParams`. Declare the parameter object in

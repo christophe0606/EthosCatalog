@@ -1,0 +1,4 @@
+If:
+  PathMatch: 'stream_init\.(cpp|hpp)'
+CompileFlags:
+  Add: [-include, clangd_arm_libcxx.h]

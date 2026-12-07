@@ -22,12 +22,19 @@ typedef struct {
 
 typedef struct {
     HardwareParams hw_;
+} WaveformCaptureParams;
+
+typedef struct {
+    HardwareParams hw_;
 } WaveformDisplayParams;
 
 typedef struct {
+    HardwareParams hardware;
+    struct StreamRunState *run;
     SpeakerOutputParams speaker;
     DtlnMethodParams stage1;
     DtlnMethodParams stage2;
+    WaveformCaptureParams waveform;
     WaveformDisplayParams lcd;
 } AppParams;
 extern AppParams appParams;

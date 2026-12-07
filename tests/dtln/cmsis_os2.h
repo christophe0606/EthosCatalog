@@ -9,9 +9,11 @@ class stream_event_flags;
 using osEventFlagsId_t = stream_event_flags;
 inline constexpr uint32_t osFlagsWaitAny = 0;
 inline constexpr uint32_t osFlagsError = 0x80000000U;
+inline constexpr uint32_t osWaitForever = UINT32_MAX;
 
 uint32_t osEventFlagsWait(osEventFlagsId_t& event, uint32_t mask, uint32_t options,
                           uint32_t timeout);
+uint32_t osEventFlagsSet(osEventFlagsId_t& event, uint32_t mask);
 inline osStatus_t osEventFlagsDelete(void*) { return osOK; }
 
 namespace test_rtos {

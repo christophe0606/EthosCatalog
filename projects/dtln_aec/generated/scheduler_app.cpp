@@ -11,7 +11,7 @@ The support classes and code are covered by CMSIS-Stream license.
 
 
 #include <cstdint>
-#include "dtln_app_config.hpp"
+#include "app_config.hpp"
 #include "stream_platform_config.hpp"
 #include "cg_enums.h"
 #include "StreamNode.hpp"
@@ -126,8 +126,8 @@ Internal ID identification for the nodes
 
 /* Initialize the selectors global IDs in each class */
 template<>
-std::array<uint16_t,1> WaveformCapture<float,128,float,128>::selectors = {SEL_WAVEFORM_ID};
-std::array<uint16_t,1> WaveformDisplay::selectors = {SEL_WAVEFORM_ID};
+std::array<uint16_t,2> WaveformCapture<float,128,float,128>::selectors = {SEL_WAVEFORM_ID, SEL_FINALWAVEFORM_ID};
+std::array<uint16_t,2> WaveformDisplay::selectors = {SEL_WAVEFORM_ID, SEL_FINALWAVEFORM_ID};
 
 
 /***********
@@ -455,21 +455,17 @@ int init_scheduler_app(void *evtQueue_,AppParams *params)
     identifiedNodes[STREAM_APP_REFERENCE_WINDOW_ID]=createStreamNode(*nodes.reference_window);
     nodes.reference_window->setID(STREAM_APP_REFERENCE_WINDOW_ID);
 
-    nodes.sds_sink = new (std::nothrow) SdsSink<float,128>(*(fifos.fifo19),dtlnRecordParams);
+    nodes.sds_sink = new (std::nothrow) SdsSink<float,128>(*(fifos.fifo19),params->hardware.sds,0,8);
     if (nodes.sds_sink==NULL)
     {
         return(CG_MEMORY_ALLOCATION_FAILURE);
     }
-    identifiedNodes[STREAM_APP_SDS_SINK_ID]=createStreamNode(*nodes.sds_sink);
-    nodes.sds_sink->setID(STREAM_APP_SDS_SINK_ID);
 
-    nodes.sds_source = new (std::nothrow) SdsSource<float,256>(*(fifos.fifo0),dtlnReplayParams);
+    nodes.sds_source = new (std::nothrow) SdsSource<float,256>(*(fifos.fifo0),params->hardware.sds,16000,128);
     if (nodes.sds_source==NULL)
     {
         return(CG_MEMORY_ALLOCATION_FAILURE);
     }
-    identifiedNodes[STREAM_APP_SDS_SOURCE_ID]=createStreamNode(*nodes.sds_source);
-    nodes.sds_source->setID(STREAM_APP_SDS_SOURCE_ID);
 
     nodes.speaker = new (std::nothrow) SpeakerOutput<float,128>(*(fifos.fifo21),params->speaker);
     if (nodes.speaker==NULL)
@@ -501,7 +497,7 @@ int init_scheduler_app(void *evtQueue_,AppParams *params)
     identifiedNodes[STREAM_APP_STAGE2_ID]=createStreamNode(*nodes.stage2);
     nodes.stage2->setID(STREAM_APP_STAGE2_ID);
 
-    nodes.waveform = new (std::nothrow) WaveformCapture<float,128,float,128>(*(fifos.fifo11),*(fifos.fifo20),evtQueue);
+    nodes.waveform = new (std::nothrow) WaveformCapture<float,128,float,128>(*(fifos.fifo11),*(fifos.fifo20),evtQueue,params->waveform);
     if (nodes.waveform==NULL)
     {
         return(CG_MEMORY_ALLOCATION_FAILURE);
@@ -614,171 +610,213 @@ void free_scheduler_app()
     if (fifos.fifo0!=NULL)
     {
        delete fifos.fifo0;
+       fifos.fifo0 = nullptr;
     }
     if (fifos.fifo1!=NULL)
     {
        delete fifos.fifo1;
+       fifos.fifo1 = nullptr;
     }
     if (fifos.fifo2!=NULL)
     {
        delete fifos.fifo2;
+       fifos.fifo2 = nullptr;
     }
     if (fifos.fifo3!=NULL)
     {
        delete fifos.fifo3;
+       fifos.fifo3 = nullptr;
     }
     if (fifos.fifo4!=NULL)
     {
        delete fifos.fifo4;
+       fifos.fifo4 = nullptr;
     }
     if (fifos.fifo5!=NULL)
     {
        delete fifos.fifo5;
+       fifos.fifo5 = nullptr;
     }
     if (fifos.fifo6!=NULL)
     {
        delete fifos.fifo6;
+       fifos.fifo6 = nullptr;
     }
     if (fifos.fifo7!=NULL)
     {
        delete fifos.fifo7;
+       fifos.fifo7 = nullptr;
     }
     if (fifos.fifo8!=NULL)
     {
        delete fifos.fifo8;
+       fifos.fifo8 = nullptr;
     }
     if (fifos.fifo9!=NULL)
     {
        delete fifos.fifo9;
+       fifos.fifo9 = nullptr;
     }
     if (fifos.fifo10!=NULL)
     {
        delete fifos.fifo10;
+       fifos.fifo10 = nullptr;
     }
     if (fifos.fifo11!=NULL)
     {
        delete fifos.fifo11;
+       fifos.fifo11 = nullptr;
     }
     if (fifos.fifo12!=NULL)
     {
        delete fifos.fifo12;
+       fifos.fifo12 = nullptr;
     }
     if (fifos.fifo13!=NULL)
     {
        delete fifos.fifo13;
+       fifos.fifo13 = nullptr;
     }
     if (fifos.fifo14!=NULL)
     {
        delete fifos.fifo14;
+       fifos.fifo14 = nullptr;
     }
     if (fifos.fifo15!=NULL)
     {
        delete fifos.fifo15;
+       fifos.fifo15 = nullptr;
     }
     if (fifos.fifo16!=NULL)
     {
        delete fifos.fifo16;
+       fifos.fifo16 = nullptr;
     }
     if (fifos.fifo17!=NULL)
     {
        delete fifos.fifo17;
+       fifos.fifo17 = nullptr;
     }
     if (fifos.fifo18!=NULL)
     {
        delete fifos.fifo18;
+       fifos.fifo18 = nullptr;
     }
     if (fifos.fifo19!=NULL)
     {
        delete fifos.fifo19;
+       fifos.fifo19 = nullptr;
     }
     if (fifos.fifo20!=NULL)
     {
        delete fifos.fifo20;
+       fifos.fifo20 = nullptr;
     }
     if (fifos.fifo21!=NULL)
     {
        delete fifos.fifo21;
+       fifos.fifo21 = nullptr;
     }
 
     if (nodes.dup0!=NULL)
     {
         delete nodes.dup0;
+        nodes.dup0 = nullptr;
     }
     if (nodes.dup1!=NULL)
     {
         delete nodes.dup1;
+        nodes.dup1 = nullptr;
     }
     if (nodes.dup2!=NULL)
     {
         delete nodes.dup2;
+        nodes.dup2 = nullptr;
     }
     if (nodes.dup3!=NULL)
     {
         delete nodes.dup3;
+        nodes.dup3 = nullptr;
     }
     if (nodes.mask_inverse!=NULL)
     {
         delete nodes.mask_inverse;
+        nodes.mask_inverse = nullptr;
     }
     if (nodes.mic_fft!=NULL)
     {
         delete nodes.mic_fft;
+        nodes.mic_fft = nullptr;
     }
     if (nodes.mic_magnitude!=NULL)
     {
         delete nodes.mic_magnitude;
+        nodes.mic_magnitude = nullptr;
     }
     if (nodes.mic_window!=NULL)
     {
         delete nodes.mic_window;
+        nodes.mic_window = nullptr;
     }
     if (nodes.overlap_add!=NULL)
     {
         delete nodes.overlap_add;
+        nodes.overlap_add = nullptr;
     }
     if (nodes.reference_fft!=NULL)
     {
         delete nodes.reference_fft;
+        nodes.reference_fft = nullptr;
     }
     if (nodes.reference_magnitude!=NULL)
     {
         delete nodes.reference_magnitude;
+        nodes.reference_magnitude = nullptr;
     }
     if (nodes.reference_window!=NULL)
     {
         delete nodes.reference_window;
+        nodes.reference_window = nullptr;
     }
     if (nodes.sds_sink!=NULL)
     {
         delete nodes.sds_sink;
+        nodes.sds_sink = nullptr;
     }
     if (nodes.sds_source!=NULL)
     {
         delete nodes.sds_source;
+        nodes.sds_source = nullptr;
     }
     if (nodes.speaker!=NULL)
     {
         delete nodes.speaker;
+        nodes.speaker = nullptr;
     }
     if (nodes.split_input!=NULL)
     {
         delete nodes.split_input;
+        nodes.split_input = nullptr;
     }
     if (nodes.stage1!=NULL)
     {
         delete nodes.stage1;
+        nodes.stage1 = nullptr;
     }
     if (nodes.stage2!=NULL)
     {
         delete nodes.stage2;
+        nodes.stage2 = nullptr;
     }
     if (nodes.waveform!=NULL)
     {
         delete nodes.waveform;
+        nodes.waveform = nullptr;
     }
     if (nodes.lcd!=NULL)
     {
         delete nodes.lcd;
+        nodes.lcd = nullptr;
     }
 }
 

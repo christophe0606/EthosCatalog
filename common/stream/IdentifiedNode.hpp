@@ -38,6 +38,15 @@ public:
     virtual void resetState() = 0;
 };
 
+class DrainableStreamOutput
+{
+public:
+    virtual ~DrainableStreamOutput() = default;
+    virtual int beginDrain() = 0;
+    // Bound the wait. Called even when another node failed to begin draining.
+    virtual int waitForDrain() = 0;
+};
+
 /**
  * @brief Create a CStreamNode handle for an identified C++ node.
  *
@@ -55,6 +64,7 @@ CStreamNode createStreamNode(T &obj)
     const StreamNodeInterface *stream_intf_current = nullptr;
     const ContextSwitchInterface *context_switch_intf_current = nullptr;
     const StateResetInterface *state_reset_intf_current = nullptr;
+    const DrainInterface *drain_intf_current = nullptr;
     if constexpr (std::is_base_of<arm_cmsis_stream::StreamNode, T>::value)
     {
         static const StreamNodeInterface stream_intf = {
@@ -98,7 +108,16 @@ CStreamNode createStreamNode(T &obj)
         state_reset_intf_current = &state_reset_intf;
     }
 
-    return CStreamNode {&obj,stream_intf_current,context_switch_intf_current,state_reset_intf_current};
+    if constexpr (std::is_base_of<DrainableStreamOutput, T>::value)
+    {
+        static const DrainInterface drain_intf = {
+            [](void *self) -> int { return static_cast<T *>(self)->beginDrain(); },
+            [](void *self) -> int { return static_cast<T *>(self)->waitForDrain(); }
+        };
+        drain_intf_current = &drain_intf;
+    }
+
+    return CStreamNode {&obj,stream_intf_current,context_switch_intf_current,state_reset_intf_current,drain_intf_current};
 
 };
 

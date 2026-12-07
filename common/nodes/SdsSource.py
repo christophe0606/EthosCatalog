@@ -7,10 +7,20 @@ from ._base import ProjectNode, sample_count
 class SdsSource(ProjectNode, GenericSource):
     """Play one SDS record per firing as `samples` values of `the_type`.
 
-    `params` is a C++ expression for the application's SdsSourceParams.
+    The shared form takes the sample rate and frames per record and uses
+    `HardwareParams.sds`. An explicit `params` expression selects the
+    caller-supplied SdsSourceParams constructor.
     """
 
-    def __init__(self, name, the_type, samples, params, *, identified=False):
+    def __init__(self, name, the_type, samples, params=None, *, sample_rate=None,
+                 frames_per_record=None, identified=False):
         super().__init__(name, identified=identified)
         self.addOutput("o", the_type, sample_count(samples))
-        self.addVariableArg(params)
+        if params is None:
+            self.needsSharedHardware = True
+            self.usesSdsPlayback = True
+            self.addVariableArg("params->hardware.sds")
+            self.addLiteralArg(sample_count(sample_rate))
+            self.addLiteralArg(sample_count(frames_per_record))
+        else:
+            self.addVariableArg(params)

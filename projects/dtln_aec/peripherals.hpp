@@ -3,6 +3,7 @@
 #pragma once
 #include "../../board/DevKit-E8/audio_output.h"
 #include "../../board/DevKit-E8/board_nodes.h"
+#include "cmsis_os2.h"
 
 struct DtlnLcd {
     static constexpr unsigned width = 800, height = 480;
@@ -11,6 +12,7 @@ struct DtlnLcd {
     uint16_t* frames[2];
     unsigned front = 0;
     int status = 0;
+    osSemaphoreId_t drained = nullptr;
 
     int present(unsigned index) {
         status = lcd_present(frames[index]);

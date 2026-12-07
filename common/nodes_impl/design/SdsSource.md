@@ -1,25 +1,24 @@
 # SdsSource design
 
+See [SDS integration](SdsIntegration.md) for hardware setup, graph wiring, and
+the pattern lifecycle.
+
 `SdsSource<OUT, outputSamples>` transfers one complete SDS record into its graph
-output per firing. The application supplies an open SDS read handle, a pointer
-to shared `SdsPlaybackTiming`, the sample rate, and `framesPerRecord` in
-`SdsSourceParams`. A frame is one sample per channel, so `framesPerRecord`
+output per firing. The constructor accepts a shared `SdsSession`, sample rate,
+and `framesPerRecord`. A frame is one sample per channel, so `framesPerRecord`
 must divide `outputSamples`. At initialization the source checks that the
 record period is a whole number of SDS milliseconds and a positive whole
 number of RTOS ticks within the signed deadline range. It then clears the
 shared timing. The payload contains `outputSamples * sizeof(OUT)` bytes.
 [Source](../c/SdsSource.hpp) ·
-[Shared parameters and timing](../c/SdsEndpoint.hpp)
+[Shared session](../c/SdsSession.hpp)
 
-The application owns stream open and close. The source copies
-`SdsSourceParams` at construction. After initialization, the application can
-call `bindStream(sdsId_t)` with another open read handle while the scheduler
-is stopped or paused. The source updates its copy of the handle, resets
-`lastSdsStatus()` to `SDS_OK`, and clears the shared timing so the new pattern
-starts with its own first timeslot and release deadline. The record format
-and rate come from the initialized node. For the DTLN playlist, the
-controller reopens both streams and rebinds the nodes while paused, then
-resets graph state before the next pattern fires.
+The session opens a new read handle and clears the shared timing between
+patterns while the graph is paused. The node looks up the current handle
+when it fires. On `SDS_EOS`, it marks end of input in the shared run state
+before returning `CG_STOP_SCHEDULER`. Callers using the explicit
+`SdsSourceParams` constructor provide the initial read handle and timing.
+They can replace that handle and clear timing with `bindStream()` while paused.
 [DTLN pattern transition](../../../projects/dtln_aec/documentation/SDS_TESTS.md#reset-state-and-resume)
 
 The source gives the first read one record period and starts the playback clock

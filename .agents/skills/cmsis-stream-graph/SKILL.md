@@ -20,62 +20,33 @@ On the other hand, if the schedule length computed by CMSIS Stream is very big i
 
 ## Generated C++ Source Files and Headers
 
-C++ and C files rely on the files provided by the CMSIS Stream pack.
-The CMSIS Stream pack provides the runtime for CMSIS RTOS and some files, in RTE folder for the project, that must be customized by an application developer to fit the specific needs of their project.
-
-Each project, will include those customizable files in the RTE folder for the project.
-
-If all the projects of a solution share the same CMSIS Stream pack, the customizable files in the RTE folder should be consistent across all projects to ensure proper integration and functionality.
-In that case, RTE CMSIS Stream files should include files defined in a common folder and shared by all project to ensure consistency.
-
-Each project would still provide the required customization but
-not in the RTE folder but in the project-specific configuration files or directories.
-
-There is a lot of flexibility in how CMSIS Stream can be configured so in general some guidelines and constraint are to be defined by the user.
-
-This skill is defining reasonable constraints and organization that will apply to all projects of the solution.
+Build the generated files against the project's CMSIS Stream pack and RTOS
+runtime. Keep RTE configuration files as thin includes of shared configuration
+where the projects use the same runtime. Put generated graph bindings and
+peripheral selection in the owning project.
 
 ## Python description
 
-The python description is a file in the project folder.
-It may be called either from the project folder or the root folder.
-It may references python packages defined in common/nodes
-
-The CMSIS Stream configuration in the file must be:
-
-```python
-conf = Configuration()
-    conf.CMSISDSP = False
-    conf.asynchronous = False
-    conf.horizontal = True
-    conf.nodeIdentification = True
-    conf.schedName = "scheduler_app"
-    conf.schedulerCFileName = "scheduler_app"
-    conf.memoryOptimization = True
-    conf.appConfigCName = "app_config.hpp"
-    conf.appNodesCName = "AppNodes.hpp"
-    conf.cOptionalInitArgs = [f"AppParams *params"]
-    conf.prefix = "stream_app_"
-```
-Since it is common to all project, this part could be factored in a common python package and the project would just define the
-project specific parts.
-
-The graph creation part could pack all of the creation in an `mp_app` python function that could also take as additional argument global defines for the project:
+Keep the graph description in the project directory, runnable from both that
+directory and the repository root. In EthosCatalog, use the shared
+`configuration()` and `mk_app()` helpers from `common.stream_graph`. They set
+synchronous scheduling, node identification, FIFO memory optimization, and
+the repository naming conventions for `scheduler_app` and `AppParams`.
 
 ```python
 mk_app(
-    the_graph,
-    globals={
-        "MIC_BLOCK_SIZE": NB_AUDIO_SAMPLES * Q15_SCALAR.bytes * mic_channels,
-        "MIC_SAMPLE_RATE": mic_sample_rate,
-        "MIC_CHANNELS": mic_channels,
-        "MIC_FRAMES_PER_BUFFER": mic_frames_per_buffer,
-        "MIC_SAMPLE_SIZE" :  Q15_SCALAR.bytes * 8,
-        "CONFIG_NB_BINS" : 80,
-    },
-    config=config
+    graph,
+    PROJECT / "generated",
+    globals={"AUDIO_SAMPLE_RATE": sample_rate},
+    runtime={"CMSISSTREAM_EVENT_QUEUE_LENGTH": queue_length},
+    config=configuration(),
+    run_control=True,
 )
 ```
+
+Enable `run_control` for a graph that supports external node-boundary pause,
+graceful finish at an iteration boundary, or per-iteration timing. Set
+`appParams.run` and `StreamApplication::run` to the same `StreamRunState`.
 
 ## AppNodes.hpp
 
@@ -87,217 +58,28 @@ CMSIS Stream node and does not need to be included in `AppNodes.h`
 
 ## app_config.hpp
 
-Defines some customizations of the generated stream scheduler. It is included by the generated C++ scheduler.
+Generated schedulers include the shared scheduler configuration. Preserve
+the RTOS pause and stop checks in `CG_BEFORE_NODE_EXECUTION` and the FIFO
+buffer alignment required by memory optimization. Use the shared
+`CG_APPLICATION_BEFORE_NODE_EXECUTION` extension point when an application
+needs a node-boundary check. The common run-control hooks already process
+pause and finish requests and can record completed-iteration timing.
 
-If you want to redefine the macro, the new version must include the original code and add to it.
+Keep scheduler settings in generated configuration. Put runtime pool sizes,
+queue sizes, and priorities in the generated `stream_settings.h` as consumed
+by `stream_runtime_config.hpp`.
 
-The event management in CG_BEFORE_NODE_EXECUTION is used by the
-CMSIS Stream runtime to handle the stop message, context switches etc ...
-So it must be kept.
+## Generated application parameters
 
-This is not a configuration of the project but of the stream scheduler.
-Configuration of the project should be kept in the generated `app_params.h` file
-and controlled by the Python describing the graph.
+The graph generator writes `app_params.h` and `app_params.c`. A node that
+declares `params` gets a parameter structure. A node that declares
+`needsHardware` gets a `HardwareParams hw_` member in that structure. A shared
+peripheral can use `AppParams.hardware` through the generator's shared-hardware
+option. The SDS audio nodes use this path for `params->hardware.sds`.
+`app_params_set_hardware()` populates both kinds of hardware bindings before
+scheduler initialization. With run control enabled, set `appParams.run`
+separately. Graph constants and feature flags are generated in `app_sizes.h`.
 
-It defines the buffer alignment required by FIFO in memory optimization mode
-
-```c
-#define CG_BEFORE_BUFFER __ALIGNED(16) __attribute__((section(".bss.stream_fifo")))
-
-```
-
-It is MANDATORY to align when memory optimization has been activated in python when generatign the graph.
-
-The file also defines events and a way to catch in the scheduler pause / stop events:
-
-```c
-#pragma once 
-
-/*
- * Application configuration for a CMSIS-Stream scheduler.
- *
- * Generated schedulers include this copied configuration header before
- * stream_platform_config.hpp. Use it for scheduler-specific application hooks.
- * Put shared CMSIS-Stream runtime overrides in stream_runtime_config.hpp; those
- * overrides are included by stream_platform_config.hpp.
- *
- * CG_BEFORE_BUFFER is used when the generated scheduler uses memory optimization
- * settings with memory sharing between different FIFOs. In this case, the buffers 
- * must be aligned.
- *
- * CG_BEFORE_NODE_EXECUTION is called by the generated scheduler before each
- * node execution. The default hook connects the scheduler to the CMSIS-RTOS
- * runtime so pause and stop requests can interrupt the graph cleanly. The hook
- * can also be extended with application tracing or diagnostics.
- */
-
-extern "C"
-{
-#include "RTE_Components.h"
-#include CMSIS_device_header
-
-#include "cmsis_os2.h" /* CMSIS-RTOS2 API */
-
-
-}
-
-#include "cg_enums.h"
-#include "stream_rtos_events.h"
-
-#include "arm_math_types.h"
-
-extern "C"
-{
-    #include "datatypes.h"
-    #include "app_params.h"
-}
-
-extern osEventFlagsId_t cg_streamEvent;
-
-// FIFO buffers are placed in a dedicated section so the linker can apply the
-// memory layout selected for the generated graph. 
-// When memory optimization setting is used in the Python generator, the memory
-// for FIFOs is shared and the buffers must be aligned to avoid unaligned accesses.
-#define CG_BEFORE_BUFFER __ALIGNED(16) __attribute__((section(".bss.stream_fifo")))
-
-#define CG_BEFORE_NODE_EXECUTION(id)                                                 \
-    {                                                                                \
-        uint32_t res =                                                               \
-            osEventFlagsWait(cg_streamEvent, STREAM_PAUSE_EVENT | STREAM_DONE_EVENT, \
-                             osFlagsWaitAny, 0);                                     \
-        if (!(res & 0x80000000))                                                     \
-        {                                                                            \
-            if ((res & STREAM_DONE_EVENT) != 0)                                      \
-            {                                                                        \
-                cgStaticError = CG_STOP_SCHEDULER;                                   \
-                goto errorHandling;                                                  \
-            }                                                                        \
-            if ((res & STREAM_PAUSE_EVENT) != 0)                                     \
-            {                                                                        \
-                cgStaticError = CG_PAUSED_SCHEDULER;                                 \
-                goto errorHandling;                                                  \
-            }                                                                        \
-        }                                                                            \
-    }                                                                                \
-
-```
-
-## app_params.h
-
-The `app_params.h` must define the application-specific configuration parameters and settings required by the CMSIS Stream application. 
-
-It is generally automatically generated when the CMSIS Stream graph is processed in python.The creation script must create this file so that it is always consistent with the network.
-
-We assume that each python node defines in the constructor something like
-
-```python
-self.params = {"gain": float(gain)}
-```
-
-Then a corresponding C struct is generated in `app_params.h`
-
-```c
-typedef struct {
-    float gain;
-} GainParams;
-```
-
-If the python nodes has a needs hardware property:
-
-```python
-@property
-    def needsHardware(self):
-        return True
-```
-
-Then the struct would include a field indicating the hardware requirement, for example:
-
-```c
-typedef struct {
-    HardwareParams hw_;
-    int32_t num_channels;
-} MicrophoneSourceParams;
-```
-
-The hardware param field is always named `hw_`
-
-So, an example could be:
-
-```c
-// This file is automatically generated by app.py. Do not edit it manually.
-#ifndef APP_PARAMS_H
-#define APP_PARAMS_H
-
-#include <stdint.h>
-#include "hardware_params.h"
-
-#define MIC_BLOCK_SIZE 1280
-#define MIC_SAMPLE_RATE 16000
-#define MIC_CHANNELS 2
-#define MIC_FRAMES_PER_BUFFER 0
-#define MIC_SAMPLE_SIZE 16
-#define CONFIG_NB_BINS 80
-
-typedef struct {
-    float gain;
-} GainParams;
-
-typedef struct {
-    HardwareParams hw_;
-    int32_t num_channels;
-} MicrophoneSourceParams;
-
-typedef struct {
-    GainParams gain;
-    MicrophoneSourceParams src;
-} AppParams;
-
-extern AppParams appParams;
-void app_params_set_hardware(const HardwareParams *params);
-
-#endif
-
-```
-
-Hardware includes peripheral like micro, LCD, speaker etc ...
-But also contains executorch modules since a module can contain several
-networks and be used by several nodes.
-So this structure should contain a pointer to the embedded module
-and the graph node should only use this embedded module.
-
-## app_params.c
-
-This files is also automatically generated in general from the python script used to
-describe the graph. It contains default initialization data and
-an API to copy hardware initializations into each node where it is needed.
-
-```c
-#include "app_params.h"
-AppParams appParams = {
-    .speaker = {
-        .hw_ = {0},
-    },
-    .stage1 = {
-        .hw_ = {0},
-        .stage = 1,
-    },
-    .stage2 = {
-        .hw_ = {0},
-        .stage = 2,
-    },
-    .lcd = {
-        .hw_ = {0},
-    },
-};
-void app_params_set_hardware(const HardwareParams *params)
-{
-    if (!params) return;
-    appParams.speaker.hw_ = *params;
-    appParams.stage1.hw_ = *params;
-    appParams.stage2.hw_ = *params;
-    appParams.lcd.hw_ = *params;
-}
-```
 ## hardware_params.h
 
 Define the interface to initialize the hardware on a platform.
@@ -342,14 +124,15 @@ The API to init and uninit are always present.
 
 Other API may be node specific. For instance, with an audio node implementing the context swwitch protocol to switch between two graph, there may be the need to pause / resume the audio.
 
-Hardware initializations (like micro, speaker, lcd, AI network etc ...) are done
-in file hardware_params.c and with API in hardware_params.h of the project.
+Initialize peripherals in the project's `hardware_params.c` or
+`hardware_params.cpp` and expose the setup and teardown API through
+`hardware_params.h`.
 Each project may need a different set of hardware peripheral.
 
 The hardware_params.h struct generally contains the data and pointers
 required to interact with the peripherals. Those
-peripherals have been initialized in hardware_params.c and
-are ready to use in the CMSIS Stream node that needs them.
+peripherals are initialized by hardware setup before the CMSIS Stream nodes
+use them.
 
 Important:
 hardware_params is for init / uninit / reset / pause / resume / enable / disable of peripherals but not
@@ -374,62 +157,58 @@ Those files are
 This can be copied from the RTE. It contain configuration values (pool size, priorities etc ...)
 Default values are generally ok.
 
-## cstream_node.h
+## Identified node interfaces
 
-Interface provided by the node to the external world.
-RTE default is generally ok and can be copied as it is.
-It provides `StreamNodeInterface`,  `ContextSwitchInterface`
-and `StateResetInterface`.
+Use the shared `cstream_node.h` and `IdentifiedNode.hpp` when the project uses
+the common runner. Mark nodes with `identified=True` when the runtime needs to
+look them up for lifecycle operations. `createStreamNode()` exposes the
+optional C tables for C++ nodes implementing `ContextSwitch`,
+`ResettableStreamState`, or `DrainableStreamOutput`. The tables expose
+pause and resume, reset of private state, and bounded output drain.
 
-```c
-struct CStreamNode
-{
-    void *obj;
-    const struct StreamNodeInterface *stream_intf;
-    const struct ContextSwitchInterface *context_switch_intf;
-};
+## Application lifecycle
 
-Note that if a project needs more API, then the project will need a custom implementation.
-We want to share this file as much as possible between all projects to avoid duplicating when implementation is the same but for some project we may need new API.
+In `app_main()`, initialize hardware, populate generated parameters, bind
+the generated scheduler functions in a `StreamApplication` descriptor, call
+`stream_run_app()`, and uninitialize the hardware after it returns. Keep the
+typed adapters for scheduler initialization and node lookup with those
+bindings. In EthosCatalog, `common/stream/stream_init.cpp` implements the
+runner and uses the SDK's `stream_runtime_init.hpp` lifecycle API for
+runtime memory, worker startup and teardown, and resume. A graph without
+a hardware service starts immediately. A configured service can prepare,
+poll, and finish successive runs on the application thread.
 
-Note that StreamNodeInterface is always available in all nodes that expose an API to outside world.
-```
+For a pattern transition, wait for the workers to park before closing
+endpoints, clearing stale events, or resetting private node state. Resume
+through the SDK so it resets FIFOs and invokes the node resume hooks. The
+generated initializer establishes the initial FIFO state.
 
-## IdentifiedNode.hpp
+## SDS audio integration
 
-It implements the interfaces defined in `cstream_node.h`
+Use the shared-session constructors for `SdsSource` and `SdsSink` when using the
+common runner. Configure an optional named playback stream and the named
+recorders in hardware setup. Give each recorder a distinct zero-based index
+and a buffer that holds at least one complete record plus its header. For
+recording without playback, set a positive `period_ms` matching each
+recorder's block duration. The graph generator exposes feature flags
+`STREAM_APP_USES_SDS_SESSION`, `STREAM_APP_USES_SDS_PLAYBACK`, and
+`STREAM_APP_USES_SDS_RECORDER` for optional hardware setup.
 
-## stream_init.hpp
+Use one `StreamRunState` for the session, app parameters, and runner. With a
+shared session, the source marks end of input on `SDS_EOS` and returns
+`CG_STOP_SCHEDULER` before committing another block. The runner can drain
+already-produced output while the event worker is active. The RTOS then
+parks both workers. The hardware service waits for the runner's park
+acknowledgement before closing recorders and playback, and opens the next
+pattern while the graph remains allocated. An extra external pause during
+that stop sequence can wait for an acknowledgement the runtime has consumed.
 
-Provides API to initialize the stream runtime and set up the necessary resources for the CMSIS Stream graph.
-
-It must uses `stream_runtime_init.hpp` API for the CMSIS Stream graph lifecyle:
-* starting the threads
-* creating the memory
-* flushing the memory
-* stopping the threads
-* pausing / resuming the graph execution
-
-etc ...
-
-`stream_init.cpp` must not reimplement or bypass the graph lifecycle
-logic provided by `stream_runtime_init.hpp`
-
-## stream_init.cpp
-
-Implement the stream runtime initialization.
-This generally requires customizations because:
-* It implements the pause_scheduler_app and resume_scheduler_app that rely on the CStreamNode class that can be redefined in different projects.
-* It initializes the stream_execution_context_t that contain pointer to the scheduler API and this API may change between different project
-* It needs to cast some function pointers to match the expected types in the stream_execution_context_t structure and this is project dependent
-
-To summarize, the main issue is that some API of the generated scheduler and some datatype are project specific. So the initialization code cannot be generic because it must works with different type because the API is strongly typed.
-
-If the API of CMSIS Stream had been based on void and void*, the file could have been genereic.
-
-The CMSIS scheduler receives the pointer to a nested struct to configure all settings of the node so they have different type in different project so they need a different stream_init.cpp implementation.
-
-Don't hardcode values that are defined as macros in `stream_settings.h` 
+The source owns dataflow I/O and pacing. The session owns stream handles.
+Hardware setup initializes the transport and its service owns host polling
+and pattern policy.
+A graph without shared SDS endpoints can skip SDS hardware setup and run with
+a null service. Picture endpoints use event-driven requests and explicit SDS
+parameters, with their event controller managing the stream and pool lifetime.
 
 # Styling
 

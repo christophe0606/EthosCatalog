@@ -1,10 +1,10 @@
 {
     "activeSolution": "../EthosCatalog.csolution.yml",
-    "activeTarget": "DevKit-E8@SPAN_Demo",
+    "activeTarget": "DevKit-E8@DTLN_AEC_ReleaseSRAM",
     "targetSet": {
         "EthosCatalog": {
             "activeTargetType": "DevKit-E8",
-            "DevKit-E8": 42
+            "DevKit-E8": 35
         },
         "board/flash/loader/FlashLoader": {
             "activeTargetType": "DevKit-E8"

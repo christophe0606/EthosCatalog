@@ -71,6 +71,13 @@ struct StateResetInterface
     void (*reset)(void *self);
 };
 
+/** Optional completion of already-produced output while event dispatch is active. */
+struct DrainInterface
+{
+    int (*begin)(void *self);
+    int (*wait)(void *self);
+};
+
 /**
  * @brief Opaque handle for an identified C++ stream node.
  *
@@ -92,6 +99,7 @@ struct CStreamNode
     const struct StreamNodeInterface *stream_intf;
     const struct ContextSwitchInterface *context_switch_intf;
     const struct StateResetInterface *state_reset_intf;
+    const struct DrainInterface *drain_intf;
 };
 
 #ifdef   __cplusplus

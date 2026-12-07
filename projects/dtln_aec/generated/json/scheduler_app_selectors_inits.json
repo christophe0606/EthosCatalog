@@ -58,13 +58,15 @@
   "WaveformCapture<float,128,float,128>": {
     "isTemplate": true,
     "selectors": [
-      "SEL_WAVEFORM_ID"
+      "SEL_WAVEFORM_ID",
+      "SEL_FINALWAVEFORM_ID"
     ]
   },
   "WaveformDisplay": {
     "isTemplate": false,
     "selectors": [
-      "SEL_WAVEFORM_ID"
+      "SEL_WAVEFORM_ID",
+      "SEL_FINALWAVEFORM_ID"
     ]
   }
 }

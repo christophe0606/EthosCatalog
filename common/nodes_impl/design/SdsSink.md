@@ -1,9 +1,13 @@
 # SdsSink design
 
+See [SDS integration](SdsIntegration.md) for hardware setup, graph wiring, and
+the pattern lifecycle.
+
 `SdsSink<IN, inputSamples>` transfers one graph block to an open SDS write
-stream per firing. The application supplies the open handle and a pointer to the
-source's `SdsPlaybackTiming` in `SdsSinkParams`. The sink copies those
-parameters at construction and requires both fields during initialization.
+stream per firing. The shared constructor takes a `SdsSession` and recorder
+index. In a session with playback, the sink reads the source's timing from
+the session. In a recorder-only session, a configured `period_ms` determines
+the per-record timeslot increment and the retry deadline.
 Each record contains `inputSamples * sizeof(IN)` bytes. The sink uses the
 most recently published source timeslot for its record and the next source
 release tick for its retry deadline. In the host reblocking test, each
@@ -12,7 +16,7 @@ output combines two source blocks and uses the second block's timeslot.
 [Source timing](SdsSource.md)
 
 The generated synchronous schedule provides a full input block at each
-firing. The source must publish timing before the first write. If
+firing. In a playback session, the source must publish timing before the first write. If
 `timing.started` is false, `run()` returns `CG_BUFFER_ERROR`. The sink
 keeps the block queued until `sdsWrite()` accepts the full payload.
 For `SDS_NO_SPACE` or `SDS_ERROR` from a busy stream lock, it sleeps one tick
@@ -27,11 +31,10 @@ FIFO. The SDS worker can send the buffered record to the host later. The
 application closes the write handle after the graph finishes producing the
 expected output so SDS can flush the capture.
 
-To reuse the sink, call `bindStream(sdsId_t)` with the open handle for the
-next capture while the scheduler is stopped or paused. This replaces the
-handle and resets `lastSdsStatus()` to `SDS_OK`. The source's
-`bindStream()` clears the shared timing, and the next source record
-initializes it for the new pattern.
+The session replaces its handles while the graph is paused. Each sink uses
+the current handle on its next firing. With the explicit `SdsSinkParams`
+constructor, the caller supplies the handle and timing and uses
+`bindStream(sdsId_t)` to replace the handle while paused.
 [DTLN pattern transition](../../../projects/dtln_aec/documentation/SDS_TESTS.md#reset-state-and-resume)
 
 In DTLN the input is one mono hop of 128 floats. The graph also connects the

@@ -4,23 +4,36 @@
 #include "../../../common/nodes_impl/c/NodeSupport.hpp"
 #include "EventQueue.hpp"
 #include "IdentifiedNode.hpp"
-#include "sds.h"
+#include "peripherals.hpp"
 #include "waveform_display.hpp"
 
 template<typename MIC, int nm, typename OUT, int no>
-class WaveformCapture : public GenericSink<MIC, nm>, public ResettableStreamState, public ContextSwitch {
+class WaveformCapture : public GenericSink<MIC, nm>, public ResettableStreamState, public ContextSwitch,
+                        public DrainableStreamOutput {
 public:
-    enum Selector { waveform };
-    static std::array<uint16_t, 1> selectors;
+    enum Selector { waveform, finalWaveform };
+    static std::array<uint16_t, 2> selectors;
 
-    WaveformCapture(FIFOBase<MIC>& microphone, FIFOBase<OUT>& output, EventQueue* queue)
-        : GenericSink<MIC, nm>(microphone), output_(output), events_(queue) {
+    WaveformCapture(FIFOBase<MIC>& microphone, FIFOBase<OUT>& output, EventQueue* queue,
+                    const WaveformCaptureParams& params)
+        : GenericSink<MIC, nm>(microphone), output_(output), events_(queue),
+          playback_(params.hw_.playback), lcd_(params.hw_.lcd) {
         static_assert(nm == DTLN_AUDIO_HOP_SAMPLES && no == nm);
     }
 
+    ~WaveformCapture() override {
+        if (completion_) {
+            lcd_->drained = nullptr;
+            osSemaphoreDelete(completion_);
+        }
+    }
+
     cg_status init() final {
+        if (!lcd_ || lcd_->drained) return CG_INIT_FAILURE;
         snapshot_ = wrap(snapshotStorage_);
-        if (!snapshot_) return CG_MEMORY_ALLOCATION_FAILURE;
+        completion_ = osSemaphoreNew(1, 0, nullptr);
+        if (!snapshot_ || !completion_) return CG_MEMORY_ALLOCATION_FAILURE;
+        lcd_->drained = completion_;
         offerPeriod_ = (osKernelGetTickFreq() + displayFps - 1) / displayFps;
         return CG_SUCCESS;
     }
@@ -51,8 +64,7 @@ public:
         bool lockError = false;
         const bool copied = snapshot_.lock(lockError, [&](bool shared, RawBuffer& buffer) {
             if (shared) return false;
-            // SDS sends the step flags asynchronously after opening the stream.
-            history_.playbackFlags = sdsFlags;
+            history_.playbackFlags = playback_ ? playback_->flags.load() : 0;
             std::memcpy(buffer.buffer(), &history_, sizeof(history_));
             return true;
         });
@@ -63,11 +75,19 @@ public:
         return CG_SUCCESS;
     }
 
-    bool finish() {
+    int beginDrain() final {
         // The dataflow is finished. Move the final history into an event without copying its bytes.
-        history_.playbackFlags = sdsFlags;
+        history_.playbackFlags = playback_ ? playback_->flags.load() : 0;
         auto final = wrap(history_);
-        return final && events_.sendAsync(kLowPriority, selectors[waveform], std::move(final));
+        drainPending_ = final && events_.sendAsync(kLowPriority, selectors[finalWaveform], std::move(final));
+        return drainPending_ ? CG_SUCCESS : CG_OS_ERROR;
+    }
+
+    int waitForDrain() final {
+        if (!drainPending_) return CG_SUCCESS;
+        drainPending_ = false;
+        const auto timeout = (uint64_t{550} * osKernelGetTickFreq() + 999) / 1000;
+        return osSemaphoreAcquire(completion_, timeout) == osOK ? CG_SUCCESS : CG_OS_ERROR;
     }
 
 private:
@@ -81,12 +101,16 @@ private:
     inline static dtln::waveform::History history_{}, snapshotStorage_{};
 
     FIFOBase<OUT>& output_;
+    const DtlnPlaybackMetadata* playback_;
+    DtlnLcd* const lcd_;
     EventOutput events_;
     BufferPtr snapshot_;
+    osSemaphoreId_t completion_ = nullptr;
+    bool drainPending_ = false;
     uint32_t offerPeriod_ = 0;
     uint32_t lastOfferTick_ = 0;
 };
 
 // The generated scheduler defines and initializes the selector table.
 template<>
-std::array<uint16_t, 1> WaveformCapture<float, DTLN_AUDIO_HOP_SAMPLES, float, DTLN_AUDIO_HOP_SAMPLES>::selectors;
+std::array<uint16_t, 2> WaveformCapture<float, DTLN_AUDIO_HOP_SAMPLES, float, DTLN_AUDIO_HOP_SAMPLES>::selectors;

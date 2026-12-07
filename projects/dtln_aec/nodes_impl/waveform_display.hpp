@@ -3,7 +3,12 @@
 #pragma once
 
 #include <array>
+#include <atomic>
 #include <cstdint>
+
+struct DtlnPlaybackMetadata {
+    std::atomic<uint32_t> flags{0};
+};
 
 namespace dtln::waveform {
 constexpr unsigned historyBins = 512;

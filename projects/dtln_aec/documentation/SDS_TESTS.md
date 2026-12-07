@@ -68,11 +68,11 @@ Label `1` uses the same stream names with files `Dtln_In.1.sds` and
 
 An SDSIO ID identifies one open instance of a named stream. The server
 assigns it in the `OPEN` response, and subsequent `READ`, `WRITE`, and
-`CLOSE` messages use that ID. The board passes the `sdsId_t` handles
-returned by `sdsOpen()` to `bindStream()` on the existing source and sink.
-A board-side handle may reuse the same address after a close. The nodes
-are rebound before the scheduler starts or resumes. [DTLN SDS controller](../demo.cpp#L22) ·
-[Node binding](../stream_init.cpp#L84) · [SDS pack version](../dtln_aec.cproject.yml#L7)
+`CLOSE` messages use that ID. Hardware setup supplies a shared `SdsSession`
+to the source and recorder. The session opens fresh handles while the workers
+are paused, and the existing nodes use those handles on their next firing.
+[SDS hardware service](../hardware_params_sds.cpp) ·
+[SDS pack version](../dtln_aec.cproject.yml#L7)
 
 SDSIO can also play multiple labels in a single step, with one open input
 stream and EOF after the last label. Testing each label independently
@@ -95,9 +95,9 @@ sequenceDiagram
     end
     Flow->>SDS: sdsRead() after buffered input is consumed
     SDS-->>Flow: SDS_EOS
-    Flow->>Events: Final LCD snapshot, then marker at same priority
+    Flow->>Events: Final LCD snapshot
     Flow->>Flow: Drain speaker output
-    Events-->>Flow: Marker handled after the snapshot
+    Events-->>Flow: Final snapshot processed
     Flow->>Flow: Return CG_STOP_SCHEDULER
     Flow->>Events: Runtime pauses the event queue
     Flow->>Flow: Call pause hooks and mute the speaker codec
@@ -125,7 +125,7 @@ sequenceDiagram
     SDS->>Host: OPEN (Dtln_Out, write)
     Host-->>SDS: OPEN response (B output ID)
     SDS-->>Demo: Dtln_Out handle
-    Demo->>Demo: bindStream() for both handles and reset private node state
+    Demo->>Demo: Reset private node state
     Demo->>Flow: stream_resume_scheduler()
     Flow->>Flow: Reset FIFOs, call resume hooks and unmute the codec
     Flow-->>Demo: STREAM_RESUMED_EVENT
@@ -136,11 +136,11 @@ sequenceDiagram
 
 ### Finish the clip and pause
 
-1. Before returning `CG_STOP_SCHEDULER` to CMSIS Stream, DTLN posts the
-   final LCD snapshot and a completion marker at the same event priority.
-   It also sends any partial speaker block and drains the speaker. The LCD
-   handler can still be running after the queue empties, so DTLN waits for
-   the event thread to acknowledge the marker after that handler returns.
+1. Before returning `CG_STOP_SCHEDULER` to CMSIS Stream, the common runner
+   starts and waits for the drain interfaces. The capture node posts the
+   final snapshot and the display acknowledges it after rendering and
+   presentation. While the display processes it, the speaker submits any
+   partial block padded with silence and waits for playback to drain.
 2. `CG_STOP_SCHEDULER` triggers the runtime's pause path. The runtime
    pauses event dispatch and calls `pause_scheduler_app()`, which invokes
    `ContextSwitchInterface::pause` on each identified node that implements
@@ -156,14 +156,14 @@ sequenceDiagram
    completion through the [SDSIO handshake](#sdsio-handshake). Once the
    output stream closes successfully, the capture is ready to compare.
 
-[DTLN clip completion](../stream_init.cpp#L112) · [Runtime EOF pause](../../../thirdparty/CMSIS-Stream/platform/cmsis_rtos_runtime/stream_runtime_init.cpp#L185) · [SDS close handshake](../demo.cpp#L62)
+[Common runner](../../../common/stream/stream_init.cpp) · [Runtime EOF pause](../../../thirdparty/CMSIS-Stream/platform/cmsis_rtos_runtime/stream_runtime_init.cpp#L185) · [SDS close handshake](../hardware_params_sds.cpp)
 
 ### Reset state and resume
 
-1. While both workers are paused, the controller reopens `Dtln_In` and
-   `Dtln_Out` and clears playback timing and clip statistics. It calls
-   `bindStream()` on the existing source and sink with the handles returned
-   by `sdsOpen()`. The codec and I²S driver stay initialized between clips.
+1. While both workers are paused, the controller clears clip statistics and
+   starts a new `SdsSession` pattern. The session clears playback timing and
+   reopens `Dtln_In` and `Dtln_Out`. The existing nodes keep their session
+   reference. The codec and I²S driver stay initialized between clips.
 2. The controller calls `state_reset_intf->reset(node->obj)` on each
    identified node that exposes it. This clears recurrent state for both
    model stages, the microphone and reference sliding windows, overlap-add
@@ -186,7 +186,7 @@ exposes the C reset interface for C++ nodes that implement
 nodes that implement `ContextSwitch`. Reset hooks clear private node
 memory. Resume hooks run with event posting enabled, so they can publish
 events before execution starts. On the first clip, DTLN allocates the
-runtime and constructs the graph, resets node and FIFO state, and invokes
+runtime and constructs the FIFOs and graph, resets node state, and invokes
 the resume hooks before calling `stream_start_threads()`. Each node can
 track its own first activation if it needs to distinguish it from resume.
 [C interfaces](../../../common/stream/cstream_node.h) · [C++ adapter](../../../common/stream/IdentifiedNode.hpp) · [Runtime resume](../../../thirdparty/CMSIS-Stream/platform/cmsis_rtos_runtime/stream_runtime_init.cpp#L352)
@@ -201,16 +201,16 @@ and FIFO and processing state are reset at the clip boundary.
 At SDS session termination, cancellation, or a failed transition, DTLN
 uses `stream_stop_threads()` to join both workers before freeing the
 scheduler, event queue, and runtime memory. On this path the speaker is
-muted and any queued samples drain under mute. If the final LCD snapshot or
-marker fails to queue, or the marker times out, DTLN records an LCD error
-and takes this teardown path. The sink has already handed the last audio
-record to SDS in that case. [DTLN lifecycle](../stream_init.cpp#L211)
+muted and any queued samples drain under mute. If the final LCD snapshot
+fails to queue or its acknowledgement times out, the runner reports a drain
+error and releases the workers. The sink has already handed the last audio
+record to SDS in that case. [Common runner](../../../common/stream/stream_init.cpp)
 
 For an independent test that needs a fresh boot, use `T` or `t` in SDSIO
 Server to set `SDS_FLAG_RESET`. Request it after both streams close and
 `START` clears, then wait for the board to reconnect. A reset requested
 during playback aborts the scheduler at a node boundary and can leave a
-short capture. [Reset handling](../demo.cpp#L113)
+short capture. [Reset handling](../hardware_params_sds.cpp)
 
 ## Adapting this test to another graph
 

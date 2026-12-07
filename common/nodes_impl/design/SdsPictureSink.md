@@ -1,5 +1,8 @@
 # SdsPictureSink design
 
+See [SDS integration](SdsIntegration.md) for how the picture endpoints fit
+into the shared Stream lifecycle.
+
 `SdsPictureSink(name, params, identified=False)` accepts
 `picture(uint32_t timeslot, BufferPtr pixels)` on `iev0` and writes one SDS
 record per event. Its Python `params` argument is a C++ expression for the

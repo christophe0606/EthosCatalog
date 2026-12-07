@@ -7,7 +7,8 @@
 #include "peripherals.hpp"
 
 template<typename IN, int n>
-class SpeakerOutput : public GenericSink<IN, n>, public ResettableStreamState, public ContextSwitch {
+class SpeakerOutput : public GenericSink<IN, n>, public ResettableStreamState, public ContextSwitch,
+                      public DrainableStreamOutput {
 public:
     SpeakerOutput(FIFOBase<IN>& input, const SpeakerOutputParams& params)
         : GenericSink<IN, n>(input), speaker_(params.hw_.speaker), stats_(params.hw_.stats) {
@@ -17,6 +18,7 @@ public:
 
     void resetState() final {
         pending_ = 0;
+        drained_ = false;
         stats_->speaker_error = speaker_->initStatus;
     }
 
@@ -29,6 +31,8 @@ public:
             const int error = speaker_->setMuted(true);
             if (!stats_->speaker_error) stats_->speaker_error = error;
         }
+        // An interrupted run may still have audio queued in the hardware.
+        if (!drained_ && !stats_->speaker_error) stats_->speaker_error = speaker_->drain(200);
         return CG_SUCCESS;
     }
 
@@ -53,20 +57,20 @@ public:
         return CG_SUCCESS;
     }
 
-    void finish() {
-        if (stats_->speaker_error) return;
-        if (pending_) {
+    int beginDrain() final {
+        if (!stats_->speaker_error && pending_) {
             std::fill(block_ + pending_, block_ + DtlnSpeaker::blockFrames, int16_t{0});
-            writeBlock();
         }
-        // Allow the speaker queue and hardware FIFO to drain at clip end.
-        if (!stats_->speaker_error) stats_->speaker_error = speaker_->drain(200);
+        return CG_SUCCESS;
     }
 
-    void stop() {
-        pause();
-        // Retire previously queued blocks under mute before starting another graph.
+    int waitForDrain() final {
+        // Queue admission may block, so submit only after all output nodes
+        // have begun draining and the display can render in parallel.
+        if (!stats_->speaker_error && pending_) writeBlock();
         if (!stats_->speaker_error) stats_->speaker_error = speaker_->drain(200);
+        drained_ = true;
+        return CG_SUCCESS;
     }
 
 private:
@@ -79,4 +83,5 @@ private:
     StreamStats* const stats_;
     int16_t block_[DtlnSpeaker::blockFrames];
     unsigned pending_ = 0;
+    bool drained_ = false;
 };

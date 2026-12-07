@@ -12,7 +12,7 @@
 #include "sdsio_client_usb_mdk_config.h"
 
 static uint8_t tx_buffer[SDS_BUF_SIZE]
-    __attribute__((aligned(32), section(".bss.dtln_usb_tx")));
+    __attribute__((aligned(32), section(".bss.sds_usb_tx")));
 
 extern int32_t $Super$$sdsioClientSend(const uint8_t *buf, uint32_t size);
 

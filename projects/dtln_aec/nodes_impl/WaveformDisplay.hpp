@@ -8,8 +8,8 @@
 
 class WaveformDisplay : public StreamNode, public ResettableStreamState {
 public:
-    enum Selector { waveform };
-    static std::array<uint16_t, 1> selectors;
+    enum Selector { waveform, finalWaveform };
+    static std::array<uint16_t, 2> selectors;
 
     explicit WaveformDisplay(const WaveformDisplayParams& params)
         : lcd_(params.hw_.lcd), stats_(params.hw_.stats) {}
@@ -21,12 +21,19 @@ public:
     void resetState() final { stats_->lcd_error = lcd_->status; }
 
     cg_status processEvent(int port, Event&& event) final {
-        if (port != 0 || event.event_id != selectors[waveform] || !event.wellFormed<BufferPtr>()) {
+        const bool final = event.event_id == selectors[finalWaveform];
+        if (port != 0 || !(final || event.event_id == selectors[waveform]) || !event.wellFormed<BufferPtr>()) {
             return CG_BUFFER_ERROR;
         }
+        const auto status = present(event.get<BufferPtr>());
+        if (final && lcd_->drained) osSemaphoreRelease(lcd_->drained);
+        return status;
+    }
+
+private:
+    cg_status present(BufferPtr payload) {
         if (stats_->lcd_error) return CG_SUCCESS;
 
-        auto payload = event.get<BufferPtr>();
         if (!payload) return CG_BUFFER_ERROR;
         const unsigned back = lcd_->front ^ 1U;
         bool lockError = false;
@@ -47,7 +54,6 @@ public:
         return CG_SUCCESS;
     }
 
-private:
     DtlnLcd* const lcd_;
     StreamStats* const stats_;
 };

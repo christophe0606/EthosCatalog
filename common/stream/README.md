@@ -90,7 +90,9 @@ reference before drawing. Its spectrum buffer and peak frequency are node
 state, allocated during initialization rather than supplied by `HardwareParams`.
 The renderer receives the magnitude array explicitly for each call.
 
-Projects provide `datatypes.h`, `hardware_params.h/.cpp` and `stream_init.cpp`.
+Projects provide `datatypes.h` and `hardware_params.h/.cpp`. Applications can
+use the common `stream_init` runner by supplying their generated scheduler
+entry points and hardware configuration.
 The hardware block includes only the required peripherals, model and renderer
 callbacks. Each template's `EthosGain`, `SendToLCD` and `LCD` descriptions live
 in its own `nodes/` folder, with their C++ wrappers and the gain's
@@ -137,8 +139,10 @@ and the original DSP/renderer cases. Generator rate-balancing checks run with
 
 ## SDS playback and recording
 
-`SdsSource(name, the_type, samples, params)` and `SdsSink(name, the_type,
-samples, params)` take a CMSIS Stream type such as `CType(SINT16)` and a
+See [SDS integration](../nodes_impl/design/SdsIntegration.md) for the hardware
+service, pattern transitions, and shared runner.
+
+`SdsSource` and `SdsSink` take a CMSIS Stream type such as `CType(SINT16)` and a
 positive sample count. They expose the dataflow ports `o` and `i`, respectively.
 Each firing transfers one SDS record of `samples * sizeof(T)` bytes. Choose
 trivially copyable sample types with a byte layout that matches the SDS file
@@ -146,16 +150,34 @@ metadata. Interleaved channels can share one record by including all channel
 values in the count. CMSIS Stream can also reblock between different source
 and sink rates.
 
-`params` is a C++ constructor argument expression. For example, pass
-`"replayParams"` or `"recordParams"` in Python and declare those variables as
-`SdsSourceParams` and `SdsSinkParams` in the application's `app_config.hpp`
-after including `SdsEndpoint.hpp`. The nodes use the ARM SDS 3.x Stream API.
-The application chooses the SDSIO transport, initializes SDS and opens each
-stream with `sdsModeRead` or `sdsModeWrite` before initializing the graph. Use
-one node per handle and size the SDS stream buffer for at least a full record
-including its SDS header. Keep the handles open until scheduling finishes,
-then close them through SDS to flush pending capture data. A new set of stream
-handles can be supplied when the application initializes the graph again.
+```python
+source = SdsSource("replay", audio, 256, sample_rate=16000, frames_per_record=128)
+monitor = SdsSink("monitor", audio, 128, recorder=0)
+processed = SdsSink("processed", audio, 128, recorder=1)
+```
+
+Hardware setup initializes the selected SDSIO transport and provides a
+`SdsSession* sds` in `HardwareParams`. Configure one endpoint per stream with
+its SDS host name and a buffer large enough for at least one record and its
+header. The session supports one optional playback endpoint and any configured
+number of recorders. When recording without playback, set each sink's
+`period_ms` to the duration represented by a firing. Each sink then numbers its
+records from timeslot zero for each new session.
+
+Open the session before starting or resuming scheduling. After the graph
+pauses, close the session to flush all recorders before closing playback.
+`startPattern()` and `finishPattern()` also update the SDS host state for
+playlist playback. Existing graphs can still supply an explicit C++ `params`
+expression of type `SdsSourceParams` or `SdsSinkParams` when they manage the
+stream handles themselves.
+
+The session reports EOF through its `StreamRunState`. Use
+`mk_app(..., run_control=True)` and give the scheduler the same state through
+`appParams.run`. Setting `stopRequested` makes the scheduler exit at the next
+node boundary with `CG_STOP_SCHEDULER`, so the RTOS runtime can acknowledge
+both workers are parked. A nonzero `timing.budgetTicks` enables per-iteration
+timing, with SDS playback waits excluded. Reset run state while the workers
+are paused. The run-control state has no dependency on SDS.
 [ARM SDS stream lifecycle](https://arm-software.github.io/SDS-Framework/main/theory.html)
 
 The source calculates its release period from the number of frames per record
@@ -172,6 +194,25 @@ one tick between SDS transfer attempts while time remains.
 If the SDS retry deadline expires, `SDS_NO_DATA` maps to `CG_BUFFER_UNDERFLOW` and
 `SDS_NO_SPACE` maps to `CG_BUFFER_OVERFLOW`. Other transfer failures return
 `CG_BUFFER_ERROR`. End of stream returns `CG_STOP_SCHEDULER`.
+
+### Application runner
+
+`stream_run_app()` follows the CMSIS-RTOS template sequence for memory, event
+queues, scheduler initialization, context binding, resume hooks, and worker
+startup. It supervises completion and errors on the application thread so
+the caller can uninitialize hardware after the workers and graph are released.
+One application runs at a time. Hardware setup can supply a `StreamRunService`
+to prepare input, poll the hardware, and finish or repeat runs while the
+workers are parked. Without a service the graph starts immediately.
+
+`stream_request_pause()` stops at the next node boundary for a later
+`stream_reset_and_resume()`. `stream_request_finish()` uses the next iteration
+boundary on a graph with run control. A clean finish or source EOF invokes the
+two phases of `DrainableStreamOutput` on identified nodes before the SDK pauses
+its event worker. Each node prepares final output in `beginDrain()` and uses
+a bounded `waitForDrain()` to complete it. The runner holds dataflow at resume
+until both workers acknowledge the SDK handshake, which also permits an
+immediate EOF on the first firing.
 
 ### Picture playback and recording
 

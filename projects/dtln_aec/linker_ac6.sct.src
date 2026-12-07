@@ -69,7 +69,7 @@ LR_ROM __ROM_BASE NOCOMPRESS __ROM_SIZE  {    ; load region size_region
     ; The SDS USB layer leaves these DMA buffers in ordinary BSS.
     * (.bss.usbd0_ep0_buf)
     * (.bss.bulkOutBuffer)
-    * (.bss.dtln_usb_tx)
+    * (.bss.sds_usb_tx)
   }
 
   NS_REGION_0_PAD  (AlignExpr(ImageLimit(NS_REGION_0), TGU_BLOCK_SIZE)) { ; Non secure region 0 Padding

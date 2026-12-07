@@ -25,7 +25,8 @@ NOTICE = (
 def make_graph():
     graph = Graph()
     audio = CType(F32)
-    source = SdsSource("sds_source", audio, 2 * HOP_SAMPLES, "dtlnReplayParams", identified=True)
+    source = SdsSource("sds_source", audio, 2 * HOP_SAMPLES,
+                       sample_rate=SAMPLE_RATE, frames_per_record=HOP_SAMPLES)
     split = DtlnSplitInput("split_input", HOP_SAMPLES)
     mic_window = SlidingBuffer("mic_window", HOP_SAMPLES, 512, identified=True)
     ref_window = SlidingBuffer("reference_window", HOP_SAMPLES, 512, identified=True)
@@ -37,7 +38,7 @@ def make_graph():
     inverse = RFFTMaskInverse("mask_inverse", 512)
     stage2 = DtlnMethod("stage2", 2)
     synthesis = OverlapAdd("overlap_add", 512, HOP_SAMPLES, identified=True)
-    sink = SdsSink("sds_sink", audio, HOP_SAMPLES, "dtlnRecordParams", identified=True)
+    sink = SdsSink("sds_sink", audio, HOP_SAMPLES, period_ms=1000 * HOP_SAMPLES // SAMPLE_RATE)
     waveform = WaveformCapture("waveform", HOP_SAMPLES)
     lcd = WaveformDisplay("lcd")
     speaker = SpeakerOutput("speaker", HOP_SAMPLES)
@@ -66,7 +67,6 @@ def make_graph():
 def generate(graph_only=False):
     style = GraphStyle({"stage1": "#7B1FA2", "stage2": "#7B1FA2"})
     config = configuration()
-    config.appConfigCName = "dtln_app_config.hpp"
     return mk_app(
         make_graph(),
         PROJECT / "generated",
@@ -83,6 +83,7 @@ def generate(graph_only=False):
         style=style,
         source_notice=NOTICE,
         graph_only=graph_only,
+        run_control=True,
     )
 
 

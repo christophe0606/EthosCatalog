@@ -30,7 +30,7 @@ def main():
         "thirdparty/CMSIS-Stream/platform", "thirdparty/CMSIS-Stream/platform/posix_runtime")]]
     sources = [ROOT / path for path in (
         "tests/test_dtln_stream.cpp", "projects/dtln_aec/generated/scheduler_app.cpp",
-        "projects/dtln_aec/generated/app_params.c", "projects/dtln_aec/stream_init.cpp",
+        "projects/dtln_aec/generated/app_params.c", "common/stream/stream_init.cpp",
         "projects/dtln_aec/nodes_impl/waveform_display.cpp",
         "thirdparty/CMSIS-Stream/platform/posix_runtime/stream_event_queue.cpp",
         "thirdparty/CMSIS-Stream/platform/posix_runtime/stream_runtime_init.cpp")]

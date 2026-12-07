@@ -80,7 +80,7 @@ project:
         - file: demo_main.cpp
           add-path:
             - $Pack(ARM::SDS)$/sds/sdsio/client
-        - file: sds_usb_tx.c
+        - file: ../../board/DevKit-E8/sds_usb_tx.c
           for-compiler: AC6
           add-path:
             - $Pack(ARM::SDS)$/sds/sdsio/client

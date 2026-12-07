@@ -5,7 +5,8 @@
 #include "stream_runtime_init.hpp"
 #include "DtlnMethod.hpp"
 #include "peripherals.hpp"
-#include "sds.h"
+#include "scheduler_app.h"
+#include "SdsSession.hpp"
 #include "stream_init.hpp"
 #include "waveform_display.hpp"
 #include <array>
@@ -20,6 +21,11 @@
 uint32_t osEventFlagsWait(osEventFlagsId_t& event, uint32_t mask, uint32_t, uint32_t timeout) {
     const auto flags = event.wait(mask, true, timeout);
     return flags ? flags : osFlagsError;
+}
+
+uint32_t osEventFlagsSet(osEventFlagsId_t& event, uint32_t mask) {
+    event.post(mask);
+    return mask;
 }
 
 // Independent radix-two host FFT checks production packing/masking/inverse
@@ -85,9 +91,8 @@ static std::vector<MonoHop> outputRecords;
 using SpeakerBlock = std::array<int16_t, DtlnSpeaker::blockFrames>;
 static std::vector<SpeakerBlock> speakerRecords;
 static size_t nextRecord;
-static SdsPlaybackTiming playback;
-SdsSourceParams dtlnReplayParams;
-SdsSinkParams dtlnRecordParams;
+static StreamRunState run;
+static DtlnPlaybackMetadata playback;
 static uint16_t lcdFrames[2][LCD_PIXELS];
 static DtlnLcd lcd{{lcdFrames[0], lcdFrames[1]}};
 static DtlnSpeaker speaker{};
@@ -104,15 +109,36 @@ static const std::array fifoStorage{stream_app_buf0, stream_app_buf1, stream_app
                                     stream_app_buf3, stream_app_buf4, stream_app_buf5};
 static uint32_t runtimeEventsOnFirstRead;
 static bool sdsStopOnFirstRead;
+static bool finishOnFirstRead;
+static unsigned eofReads;
 static sdsId_t replayHandle;
 static sdsId_t recordHandle;
+static unsigned opened, closed;
 static unsigned expectedClipsOnThread;
+static unsigned expectedClipsOnEventThread;
 static unsigned clipsOnThread;
 static unsigned clipsOnEventThread;
 volatile uint32_t sdsFlags;
+volatile uint32_t sdsState;
 
-bool dtlnPlaybackStopping() { return sdsStopOnFirstRead && nextRecord != 0; }
-void dtlnRecordHopTicks(uint32_t) {}
+extern "C" void sdsFlagsModify(uint32_t set, uint32_t clear) {
+    sdsFlags = (sdsFlags | set) & ~clear;
+}
+
+extern "C" sdsId_t sdsOpen(const char* name, sdsMode_t mode, void*, uint32_t) {
+    if (opened++ == 0) {
+        assert(mode == sdsModeRead && std::strcmp(name, "Dtln_In") == 0);
+        return replayHandle;
+    }
+    assert(opened == 2 && mode == sdsModeWrite && std::strcmp(name, "Dtln_Out") == 0);
+    return recordHandle;
+}
+
+extern "C" int32_t sdsClose(sdsId_t id) {
+    assert(closed < 2 && id == (closed == 0 ? recordHandle : replayHandle));
+    ++closed;
+    return SDS_OK;
+}
 
 extern "C" int32_t sdsRead(sdsId_t id, uint32_t* slot, void* output, uint32_t bytes) {
     assert(id == replayHandle && bytes == sizeof(StereoHop));
@@ -122,12 +148,22 @@ extern "C" int32_t sdsRead(sdsId_t id, uint32_t* slot, void* output, uint32_t by
         clipsOnThread = ++clips;
         dataflowThread = std::this_thread::get_id();
         cg_streamEvent.post(runtimeEventsOnFirstRead);
-        for (const auto* buffer : fifoStorage) assert(buffer[0] == 0);
+        if (expectedClipsOnThread) {
+            for (const auto* buffer : fifoStorage) assert(buffer[0] == 0);
+        }
     }
-    if (nextRecord == 1) sdsFlags = sdsFlags | replayFlags; // Step flags arrive after the first hop.
-    if (nextRecord == inputRecords.size()) return SDS_EOS;
+    if (nextRecord == 1) {
+        sdsFlags = sdsFlags | replayFlags; // Step flags arrive after the first hop.
+        playback.flags.store(sdsFlags);
+    }
+    if (nextRecord == inputRecords.size()) {
+        ++eofReads;
+        return SDS_EOS;
+    }
     *slot = uint32_t(nextRecord * 8);
     std::memcpy(output, inputRecords[nextRecord++].data(), bytes);
+    if (sdsStopOnFirstRead) stream_request_pause();
+    if (finishOnFirstRead) assert(stream_request_finish());
     return int32_t(bytes);
 }
 
@@ -137,6 +173,7 @@ extern "C" int32_t sdsWrite(sdsId_t id, uint32_t slot, const void* input, uint32
     assert(osKernelGetTickCount() == outputRecords.size() * 8);
     outputRecords.emplace_back();
     std::memcpy(outputRecords.back().data(), input, bytes);
+    test_rtos::tick += 2; // Processing time independent of source pacing.
     return int32_t(bytes);
 }
 
@@ -205,7 +242,7 @@ extern "C" int dtln_forward(unsigned stage, const float* signal, const float* st
     return 0;
 }
 static void runGraph(uint32_t runtimeEvents = 0, bool sdsStop = false,
-                     uint32_t flags = 0, unsigned expectedCaptionWidth = 0) {
+                     uint32_t flags = 0, unsigned expectedCaptionWidth = 0, bool finishEarly = false) {
     calls[0] = calls[1] = 0;
     nextRecord = 0;
     // POSIX retains the event objects across runs. RTX allocates fresh flags on startup.
@@ -213,10 +250,16 @@ static void runGraph(uint32_t runtimeEvents = 0, bool sdsStop = false,
         cg_streamEvent.clear(UINT32_MAX);
         cg_streamReplyEvent.clear(UINT32_MAX);
     }
-    for (auto* buffer : fifoStorage) buffer[0] = 0xa5;
+    if (expectedClipsOnThread) {
+        for (auto* buffer : fifoStorage) buffer[0] = 0xa5;
+    }
     runtimeEventsOnFirstRead = runtimeEvents;
     sdsStopOnFirstRead = sdsStop;
+    finishOnFirstRead = finishEarly;
+    eofReads = 0;
     sdsFlags = SDS_FLAG_START | SDS_FLAG_PLAYBACK;
+    playback.flags.store(sdsFlags);
+    run.timing.budgetTicks = 8;
     replayFlags = flags;
     test_rtos::tick = 0;
     outputRecords.clear();
@@ -228,28 +271,44 @@ static void runGraph(uint32_t runtimeEvents = 0, bool sdsStop = false,
     const size_t handleIndex = (expectedClipsOnThread % 2) * 2;
     replayHandle = &handles[handleIndex];
     recordHandle = &handles[handleIndex + 1];
-    dtlnReplayParams = {replayHandle, &playback, DTLN_AUDIO_SAMPLE_RATE, DTLN_AUDIO_HOP_SAMPLES};
-    dtlnRecordParams = {recordHandle, &playback};
+    opened = closed = 0;
+    static std::array<char, 2> buffers;
+    static SdsSession::Endpoint replay{"Dtln_In", &buffers[0], 1};
+    static SdsSession::Endpoint recorder{"Dtln_Out", &buffers[1], 1};
+    static SdsSession session(&replay, &recorder, 1, run);
+    assert(session.startPattern() == SDS_OK && opened == 2 && sdsState == SDS_STATE_ACTIVE);
     static StreamStats stats;
     stats = {};
-    static const HardwareParams hardware{&stats, &lcd, &speaker};
+    static const HardwareParams hardware{&stats, &lcd, &speaker, &session, &run, &playback, nullptr};
+    static const StreamApplication app{
+        [](void* queue) { return init_scheduler_app(queue, &appParams); },
+        free_scheduler_app, scheduler_app, reset_fifos_scheduler_app,
+        [](int32_t id) -> void* { return get_scheduler_app_node(id); },
+        STREAM_APP_NB_IDENTIFIED_NODES, STREAM_APP_SCHED_LEN, &run
+    };
+    app_params_set_hardware(&hardware);
+    appParams.run = &run;
     const auto expected = (runtimeEvents & STREAM_PAUSE_EVENT) && !(runtimeEvents & STREAM_DONE_EVENT)
         ? CG_PAUSED_SCHEDULER : CG_STOP_SCHEDULER;
-    assert(dtln_stream_start(hardware) == CG_SUCCESS);
-    while (!dtln_stream_finished()) std::this_thread::yield();
-    assert(dtln_stream_finish() == expected);
+    assert((expectedClipsOnThread ? stream_reset_and_resume() : stream_configure_and_start(app)) == CG_SUCCESS);
+    assert(stream_wait_for_app() == expected);
+    if (runtimeEvents) stream_free_all();
+    assert(session.finishPattern() == SDS_OK && closed == 2 && sdsState == SDS_STATE_STOP_DONE);
     assert(speakerMuted);
     assert(clipsOnThread == expectedClipsOnThread + 1);
     if (runtimeEvents || sdsStop) {
         assert(nextRecord == 1 && calls[0] == 0 && calls[1] == 0);
         assert(outputRecords.empty());
         assert(audibleSpeakerDrains == 0);
+        if (!runtimeEvents) ++expectedClipsOnThread;
         return;
     }
     ++expectedClipsOnThread;
-    assert(clipsOnEventThread == expectedClipsOnThread);
+    assert(eofReads == (finishEarly ? 0 : 1));
+    assert(clipsOnEventThread == ++expectedClipsOnEventThread);
     assert(speakerDrains == 1 && audibleSpeakerDrains == 1);
     assert(outputRecords.size() == inputRecords.size());
+    assert(run.timing.maxTicks == (outputRecords.empty() ? 0 : 2) && run.timing.deadlineMisses == 0);
     assert(!stats.lcd_error && stats.lcd_frames == lcdPresents && lcdPresents >= (inputRecords.empty() ? 1 : 2));
     assert(firstCaptionWidth == 0 && lastCaptionWidth == expectedCaptionWidth);
     assert(stats.stage1_calls == inputRecords.size() && stats.stage2_calls == inputRecords.size());
@@ -284,6 +343,60 @@ static void loadReplay(const char* name) {
     assert(!inputRecords.empty());
 }
 
+static void exerciseCommonRunner()
+{
+    static unsigned initialized, released, fifoResets;
+    static std::thread::id worker;
+    const StreamApplication app{
+        [](void*) -> int { ++initialized; return CG_SUCCESS; },
+        [] { ++released; },
+        [](int* error) -> uint32_t {
+            if (worker != std::thread::id{}) assert(worker == std::this_thread::get_id());
+            worker = std::this_thread::get_id();
+            *error = CG_STOP_SCHEDULER;
+            return 0;
+        },
+        [](int all) { assert(all == 1); ++fifoResets; }, nullptr, 0, 1
+    };
+    cg_streamEvent.clear(UINT32_MAX);
+    cg_streamReplyEvent.clear(UINT32_MAX);
+    assert(stream_run_app(app) == CG_SUCCESS && initialized == 1 && released == 1 && fifoResets == 0);
+
+    class TwoRuns final : public StreamRunService {
+    public:
+        int prepareRun() override { return completed < 2 ? CG_SUCCESS : CG_STOP_SCHEDULER; }
+        int poll() override { return CG_SUCCESS; }
+        int finishRun(int result) override {
+            assert(result == CG_STOP_SCHEDULER);
+            ++completed;
+            return CG_SUCCESS;
+        }
+        unsigned completed = 0;
+    } service;
+    worker = {};
+    cg_streamEvent.clear(UINT32_MAX);
+    cg_streamReplyEvent.clear(UINT32_MAX);
+    assert(stream_run_app(app, &service) == CG_SUCCESS);
+    assert(service.completed == 2 && initialized == 2 && released == 2 && fifoResets == 1);
+
+    class StopEventGraph final : public StreamRunService {
+    public:
+        int prepareRun() override { return CG_SUCCESS; }
+        int poll() override { return CG_STOP_SCHEDULER; }
+        int finishRun(int result) override {
+            assert(result == CG_STOP_SCHEDULER);
+            return CG_STOP_SCHEDULER;
+        }
+    } stopEventGraph;
+    auto eventApp = app;
+    eventApp.scheduleLength = 0;
+    worker = {};
+    cg_streamEvent.clear(UINT32_MAX);
+    cg_streamReplyEvent.clear(UINT32_MAX);
+    assert(stream_run_app(eventApp, &stopEventGraph) == CG_SUCCESS);
+    assert(initialized == 3 && released == 3);
+}
+
 int main(int argc, char** argv) {
     inputRecords.resize(13);
     for (size_t frame = 0; frame < inputRecords.size(); ++frame) {
@@ -307,14 +420,18 @@ int main(int argc, char** argv) {
         runGraph();
         printf("Verified %s, %zu SDS hops\n", argv[i], outputRecords.size());
     }
+    inputRecords.resize(1);
+    runGraph(0, false, 0, 0, true);
     // An immediate EOS must not pause dataflow ahead of the event thread's resume acknowledgement.
     inputRecords.clear();
     runGraph();
-    dtln_stream_shutdown();
+    stream_free_all();
+    free_scheduler_app(); // The previous graph's allocations are already cleared.
+    exerciseCommonRunner();
     // Fast-math-safe finite guard must reject a bad model before the DSP.
     calls[0] = 0;
     StreamStats stats{};
-    HardwareParams hardware{&stats, &lcd, &speaker};
+    HardwareParams hardware{&stats, &lcd, &speaker, nullptr, nullptr, nullptr, nullptr};
     float a[257]{}, b[257]{}, result[257]{};
     arm_cmsis_stream::FIFO<float,257,1,0> fa(a), fb(b), fo(result);
     DtlnMethod<float,257,float,257,float,257> method(fa, fb, fo, {hardware, 1});

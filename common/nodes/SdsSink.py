@@ -7,10 +7,25 @@ from ._base import ProjectNode, sample_count
 class SdsSink(ProjectNode, GenericSink):
     """Record `samples` values of `the_type` as one SDS record per firing.
 
-    `params` is a C++ expression for the application's SdsSinkParams.
+    `recorder` selects an endpoint from `HardwareParams.sds`. With playback,
+    it uses the source's timeslot. For recording without playback, configure
+    `period_ms` to match this node's block period. An explicit `params`
+    expression selects the caller-supplied SdsSinkParams constructor.
     """
 
-    def __init__(self, name, the_type, samples, params, *, identified=False):
+    def __init__(self, name, the_type, samples, params=None, *, recorder=0,
+                 period_ms=0, identified=False):
         super().__init__(name, identified=identified)
         self.addInput("i", the_type, sample_count(samples))
-        self.addVariableArg(params)
+        if params is None:
+            if type(recorder) is not int or recorder < 0:
+                raise ValueError('Recorder index must be a non-negative integer')
+            if type(period_ms) is not int or period_ms < 0:
+                raise ValueError('Recorder period must be a non-negative integer in milliseconds')
+            self.needsSharedHardware = True
+            self.usesSdsRecorder = True
+            self.addVariableArg("params->hardware.sds")
+            self.addLiteralArg(recorder)
+            self.addLiteralArg(period_ms)
+        else:
+            self.addVariableArg(params)
