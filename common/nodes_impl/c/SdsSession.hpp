@@ -76,7 +76,6 @@ public:
     SdsPlaybackTiming& timing() { return timing_; }
     const SdsPlaybackTiming& timing() const { return timing_; }
     void endOfInput() { run_.endOfInput = true; }
-    void excludePlaybackWait(uint32_t ticks) { run_.timing.excludedTicks += ticks; }
     uint32_t recordingSequence() const { return recordingSequence_; }
 
 private:

@@ -43,8 +43,6 @@ public:
                         const int result = session.startPattern();
                         if (result == SDS_OK) {
                             *hardware_->stats = {};
-                            hardware_->run->timing.budgetTicks = uint64_t{osKernelGetSysTimerFreq()} *
-                                DTLN_AUDIO_HOP_SAMPLES / DTLN_AUDIO_SAMPLE_RATE;
                             return CG_SUCCESS;
                         }
                         const int close = session.finishPattern(dtln::waveform::talkFlags);
@@ -69,14 +67,12 @@ public:
     int finishRun(int result) override {
         const int close = session.finishPattern(dtln::waveform::talkFlags);
         const auto& stats = *hardware_->stats;
-        const auto& timing = hardware_->run->timing;
         printf("DTLN SDS playback result=%d close=%d hops=%lu last_timeslot=%lu\n",
                result == CG_STOP_SCHEDULER ? CG_SUCCESS : result, close,
                static_cast<unsigned long>(stats.stage2_calls),
                static_cast<unsigned long>(session.timing().timeslot));
-        printf("DTLN SDS timing max_hop_ticks=%lu budget_ticks=%lu deadline_misses=%lu lcd_frames=%lu lcd_error=%ld\n",
-               static_cast<unsigned long>(timing.maxTicks), static_cast<unsigned long>(timing.budgetTicks),
-               static_cast<unsigned long>(timing.deadlineMisses), static_cast<unsigned long>(stats.lcd_frames),
+        printf("DTLN SDS display lcd_frames=%lu lcd_error=%ld\n",
+               static_cast<unsigned long>(stats.lcd_frames),
                static_cast<long>(stats.lcd_error));
         if (stats.speaker_error) {
             printf("DTLN speaker error=%ld\n", static_cast<long>(stats.speaker_error));

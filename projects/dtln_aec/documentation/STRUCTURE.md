@@ -122,8 +122,7 @@ and recorder. The SDS controller opens and closes their streams for each clip.
 
 The controller copies host playback flags into `DtlnPlaybackMetadata` after
 each SDS exchange. The waveform node reads that atomic snapshot to label the
-display. The common run state measures completed hops and excludes the time
-the SDS source spent waiting for the next release tick.
+display.
 
 ## How the graph moves between clips
 

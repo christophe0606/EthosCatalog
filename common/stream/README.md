@@ -175,9 +175,8 @@ The session reports EOF through its `StreamRunState`. Use
 `mk_app(..., run_control=True)` and give the scheduler the same state through
 `appParams.run`. Setting `stopRequested` makes the scheduler exit at the next
 node boundary with `CG_STOP_SCHEDULER`, so the RTOS runtime can acknowledge
-both workers are parked. A nonzero `timing.budgetTicks` enables per-iteration
-timing, with SDS playback waits excluded. Reset run state while the workers
-are paused. The run-control state has no dependency on SDS.
+both workers are parked. Reset run state while the workers are paused. The
+run-control state has no dependency on SDS.
 [ARM SDS stream lifecycle](https://arm-software.github.io/SDS-Framework/main/theory.html)
 
 The source calculates its release period from the number of frames per record

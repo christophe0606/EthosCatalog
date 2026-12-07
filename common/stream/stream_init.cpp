@@ -146,7 +146,6 @@ void resetApplication()
         run->stopRequested.store(false);
         run->finishRequested.store(false);
         run->endOfInput = false;
-        run->timing = {run->timing.budgetTicks};
     }
     forEachNode(&context, [](const CStreamNode& node) {
         if (node.state_reset_intf) node.state_reset_intf->reset(node.obj);

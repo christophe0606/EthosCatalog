@@ -259,7 +259,6 @@ static void runGraph(uint32_t runtimeEvents = 0, bool sdsStop = false,
     eofReads = 0;
     sdsFlags = SDS_FLAG_START | SDS_FLAG_PLAYBACK;
     playback.flags.store(sdsFlags);
-    run.timing.budgetTicks = 8;
     replayFlags = flags;
     test_rtos::tick = 0;
     outputRecords.clear();
@@ -308,7 +307,6 @@ static void runGraph(uint32_t runtimeEvents = 0, bool sdsStop = false,
     assert(clipsOnEventThread == ++expectedClipsOnEventThread);
     assert(speakerDrains == 1 && audibleSpeakerDrains == 1);
     assert(outputRecords.size() == inputRecords.size());
-    assert(run.timing.maxTicks == (outputRecords.empty() ? 0 : 2) && run.timing.deadlineMisses == 0);
     assert(!stats.lcd_error && stats.lcd_frames == lcdPresents && lcdPresents >= (inputRecords.empty() ? 1 : 2));
     assert(firstCaptionWidth == 0 && lastCaptionWidth == expectedCaptionWidth);
     assert(stats.stage1_calls == inputRecords.size() && stats.stage2_calls == inputRecords.size());

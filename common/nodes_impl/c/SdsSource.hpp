@@ -65,7 +65,6 @@ public:
                     return CG_OS_ERROR;
                 }
                 timing.pacingTimerCounts = osKernelGetSysTimerCount() - start;
-                if (session_) session_->excludePlaybackWait(timing.pacingTimerCounts);
             }
         }
 

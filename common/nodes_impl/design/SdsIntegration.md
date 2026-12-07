@@ -74,7 +74,6 @@ It defaults to `False`. With `run_control=True`, the generator adds the
 | --- | --- |
 | `stream_request_pause()` | With shared run state, stop before the next node fires. The RTOS parks the workers so the controller can reset and resume the graph. |
 | `stream_request_finish()` | Stop at the next iteration boundary and mark the run as gracefully complete. The common runner can then drain pending output before the RTOS parks the event worker. |
-| Iteration timing | A nonzero `timing.budgetTicks` enables timing for completed iterations. The state records the maximum and the number of deadline misses. The shared SDS source excludes time spent waiting for its scheduled release. |
 
 Point `appParams.run` and `StreamApplication::run` at the **same**
 `StreamRunState` before starting the graph. If it uses `SdsSession`, give

@@ -44,8 +44,8 @@ mk_app(
 )
 ```
 
-Enable `run_control` for a graph that supports external node-boundary pause,
-graceful finish at an iteration boundary, or per-iteration timing. Set
+Enable `run_control` for a graph that supports external node-boundary pause
+or graceful finish at an iteration boundary. Set
 `appParams.run` and `StreamApplication::run` to the same `StreamRunState`.
 
 ## AppNodes.hpp
@@ -63,7 +63,7 @@ the RTOS pause and stop checks in `CG_BEFORE_NODE_EXECUTION` and the FIFO
 buffer alignment required by memory optimization. Use the shared
 `CG_APPLICATION_BEFORE_NODE_EXECUTION` extension point when an application
 needs a node-boundary check. The common run-control hooks already process
-pause and finish requests and can record completed-iteration timing.
+pause and finish requests.
 
 Keep scheduler settings in generated configuration. Put runtime pool sizes,
 queue sizes, and priorities in the generated `stream_settings.h` as consumed
