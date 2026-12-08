@@ -1,2 +1,2 @@
-// Project-specific scheduler integration.
-#include "../../stream_init.cpp"
+// Shared solution customization.
+#include "../../../../common/stream/stream_init.cpp"

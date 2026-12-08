@@ -22,9 +22,11 @@ The microphone and LCD nodes call the board drivers directly to capture, read
 touch and present frames. `spectrum_ui.c` provides the spectrum drawing and touch
 functions, and the LCD node retains its magnitudes and peak frequency.
 
-`stream_init.cpp` uses the CMSIS Stream runtime to allocate memory, start the
-graph threads, and join them on graph stop or error. The application thread
-releases the graph and stops microphone capture after both threads exit.
+`app_main.cpp` passes the scheduler bindings to the shared runner. The CMSIS
+pack's `RTE/CMSIS` configuration shims include the shared files. The runner
+starts and joins the graph threads and releases the graph on stop or error.
+The application thread then stops microphone capture.
+[Shared Stream runner](../../common/stream/stream_init.cpp)
 
 The model is the same signed elementwise `x * 2.0` demonstration as MRAM, with
 int16 activations and multiply constant, no convolution, and float boundaries.
@@ -120,9 +122,9 @@ The normal path initializes XIP and sets the CPU's OSPI1 region non-cacheable
 before accessing the programmed model. `model_verified == 1` records a
 matching full-PTE CRC32. `gain_test_passed == 1` records the signed gain
 self-test. Inspect `stream_stats` for advancing `audio_blocks`,
-`spectrum_frames`, `frames_presented`, and LCD event counts, with `error == 0`
-and `pipeline_error == 0`. Also check its audio/LCD deadline and dropped-event
-counters plus `microphone_drops` and `microphone_overflows`.
+`spectrum_frames`, `frames_presented`, and LCD event counts. Check
+`pipeline_error == 0`, the audio/LCD deadline and dropped-event counters, and
+`microphone_drops` and `microphone_overflows`.
 
 ## Validation
 

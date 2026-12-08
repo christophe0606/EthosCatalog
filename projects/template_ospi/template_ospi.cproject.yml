@@ -65,6 +65,8 @@ project:
         - .Release
       files:
         - file: app_main.cpp
+        - file: gain_self_test.cpp
+        - file: gain_self_test.hpp
         - file: model/model_test_data.h
         - file: spectrum.h
         - file: spectrum_ui.c

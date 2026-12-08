@@ -63,3 +63,8 @@ restriction must be clearly documented in the project. When there is a license r
 to change something in this folder you need to explain to
 the user why it is needed, what is the change you want to do
 and wait for an authorization from the user
+
+* Don't change template_mram and template_ospi. If you need
+to change something in those projects, you need to explain to
+the user why it is needed, what is the change you want to do
+and wait for an authorization from the user
