@@ -1,0 +1,139 @@
+project:
+  device: :M55_HP
+  packs:
+    - pack: ARM::CMSIS-RTX@^5.9.0
+    - pack: ARM::SDS@3.1.0
+      for-context: [.ReleaseDemo]
+    - pack: Keil::MDK-Middleware@^8.0.0
+      for-context: [.ReleaseDemo]
+  add-path:
+    - .
+    - ../../common
+    - ../../common/stream
+    - ../../common/nodes_impl/c
+    - ../../board/DevKit-E8/RTE/Device/AE822FA0E5597LS0_M55_HP
+    - ../../board/DevKit-E8/RTE/BSP/AE822FA0E5597LS0_M55_HP
+  define:
+    - NPU_QCONFIG: 2
+    - NPU_REGIONCFG_0: 3
+    - NPU_REGIONCFG_1: 0
+    - NPU_MEM_ATTR_2: 0x24
+    - NPU_MEM_ATTR_3: 0x24
+    - APP_MODEL_OSPI
+    - APP_METHOD_POOL_SIZE: 524288
+    - APP_INPUT_POOL_SIZE: 1179648
+    - APP_PLAN_POOL_SIZE: 1572864
+    - APP_TEMP_POOL_SIZE: 1048576
+  setups:
+    - setup: Benchmark delegate memory profiling
+      for-context: [.Release]
+      define:
+        - ETHOSU_DELEGATE_PROFILING
+    - setup: SDS playback and display workers
+      for-context: [.ReleaseDemo]
+      add-path:
+        - generated
+      define:
+        - OS_THREAD_NUM: 7
+        - OS_DYNAMIC_MEM_SIZE: 65536
+        - OS_STACK_WATERMARK: 1
+      misc:
+        - for-compiler: CLANG
+          Link:
+            - -Wl,--wrap=sdsioClientSend
+    - setup: Live microphone and display workers
+      for-context: [.ReleaseZipformerMicro]
+      add-path:
+        - generated_mic
+      define:
+        - OS_THREAD_NUM: 6
+        - OS_DYNAMIC_MEM_SIZE: 65536
+        - OS_STACK_WATERMARK: 1
+  components:
+    - component: BSP:OSPI FLASH XIP:core
+    - component: CMSIS:RTOS2:Keil RTX5&Source
+    - component: CMSIS:OS Tick:SysTick
+    - component: CMSIS:STREAM&Source
+      for-context: [.ReleaseDemo, .ReleaseZipformerMicro]
+    - component: CMSIS:DSP&Source
+      for-context: [.ReleaseDemo, .ReleaseZipformerMicro]
+      optimize: speed
+    - component: Device:SOC Peripherals:PDM
+      for-context: [.ReleaseZipformerMicro]
+    - component: BSP:External peripherals:GT911 Touch Controller
+      for-context: [.ReleaseDemo, .ReleaseZipformerMicro]
+  connections:
+    - connect: Zipformer-small application
+      provides:
+        - CMSIS-RTOS2
+  linker:
+    - script: linker_ac6.sct.src
+      for-compiler: AC6
+    - script: linker_clang.ld.src
+      for-compiler: CLANG
+    - regions: ../../board/DevKit-E8/RTE/Device/AE822FA0E5597LS0_M55_HP/app_mem_regions.h
+  misc:
+    - for-compiler: AC6
+      C: [-ffunction-sections, -fdata-sections]
+      CPP: [-ffunction-sections, -fdata-sections]
+      Link: [--remove]
+    - CPP: [-std=gnu++17, -Wno-deprecated-declarations, -fno-color-diagnostics]
+  groups:
+    - group: OSPI startup and programming preparation
+      files:
+        - file: ospi_startup.c
+        - file: ../../board/DevKit-E8/model_storage.c
+        - file: ../../board/DevKit-E8/e8_issi_flash.c
+    - group: Streaming transducer benchmark
+      for-context: [.Release]
+      files:
+        - file: benchmark_main.cpp
+        - file: model/model_test_data.hpp
+    - group: Streaming recognition and scrolling LCD
+      for-context: [.ReleaseDemo, .ReleaseZipformerMicro]
+      files:
+        - file: app_main.cpp
+        - file: hardware_params.cpp
+        - file: fbank.cpp
+        - file: transcript.cpp
+        - file: ../../common/nodes_impl/alif_e8/lcd.c
+    - group: SDS playback graph
+      for-context: [.ReleaseDemo]
+      files:
+        - file: generated/scheduler_app.cpp
+        - file: generated/app_params.c
+        - file: hardware_params_sds.cpp
+          add-path:
+            - $Pack(ARM::SDS)$/sds/sdsio/client
+        - file: ../../board/DevKit-E8/sds_usb_tx.c
+          for-compiler: AC6
+          add-path:
+            - $Pack(ARM::SDS)$/sds/sdsio/client
+        - file: sds_usb_tx_clang.c
+          for-compiler: CLANG
+          add-path:
+            - $Pack(ARM::SDS)$/sds/sdsio/client
+    - group: Microphone capture graph
+      for-context: [.ReleaseZipformerMicro]
+      files:
+        - file: generated_mic/scheduler_app.cpp
+        - file: generated_mic/app_params.c
+        - file: ../../common/nodes_impl/alif_e8/microphone.c
+    - group: Embedded transducer runtime
+      for-context: [.Release, .ReleaseDemo, .ReleaseZipformerMicro]
+      files:
+        - file: network.cpp
+        - file: network.hpp
+        - file: ../../common/arm_embedded_module.cpp
+        - file: ../../common/nodes_impl/c/embedded_runtime.cpp
+  layers:
+    - layer: $Board-Layer$
+      type: Board
+    - layer: $Zipformer-SDS-Layer$
+      type: SDSIO
+      for-context: [.ReleaseDemo]
+    - layer: ai_layer/ai_layer.clayer.yml
+      type: AI
+      for-context: [.Release, .ReleaseDemo, .ReleaseZipformerMicro]
+  output:
+    type: [elf, bin, hex, map]

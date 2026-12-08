@@ -1,0 +1,6 @@
+sds:
+  name: Zipformer speech input
+  sample-frequency: 16000
+  content:
+    - value: pcm
+      type: int16_t

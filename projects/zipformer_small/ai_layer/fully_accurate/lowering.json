@@ -1,0 +1,70 @@
+{
+  "variant": "fully_accurate",
+  "time_major": false,
+  "size_bytes": 21239936,
+  "pte_sha256": "53371da9413b19064a26ec85062ecd2d537bce183bc99a0da700defd053f462e",
+  "method_caches": {
+    "encoder": {
+      "graph_sha256": "245ab060a7d23d94006478f32d8d35c489d47f8de3c10c55a7f579693be54d00",
+      "safetensors_sha256": "dbd040ce4f69aedaf4ae78f428b047fbd0f8b6ef2b352e3c7adfd6b63e5460b6"
+    },
+    "predictor": {
+      "graph_sha256": "f7c3072fbcdb31409bb7efb3b0b341e931165b1ed18db8a3bf90575e943b383f",
+      "safetensors_sha256": "a14b1490820cc61aab8f90501d4615b692368cc9623461f03e3533605997e71d"
+    },
+    "joiner": {
+      "graph_sha256": "2f9d5f0cb24e680d99ab3b294e75d348936dab463d0429c8e4154cf71c30bd68",
+      "safetensors_sha256": "120a68e81e89904ba46d85d1589510ea1d052528b689cb1ddf48ec7b97420d91"
+    }
+  },
+  "methods": {
+    "encoder": {
+      "arena_bytes": [
+        1361792
+      ],
+      "delegates": 21,
+      "cpu_operators": [
+        "quantized_decomposed::quantize_per_tensor.out",
+        "dim_order_ops::_to_dim_order_copy.out",
+        "quantized_decomposed::dequantize_per_tensor.out",
+        "aten::reciprocal.out",
+        "aten::mul.out",
+        "aten::cumsum.out",
+        "aten::as_strided_copy.out"
+      ]
+    },
+    "joiner": {
+      "arena_bytes": [
+        4592
+      ],
+      "delegates": 1,
+      "cpu_operators": [
+        "quantized_decomposed::quantize_per_tensor.out",
+        "quantized_decomposed::dequantize_per_tensor.out"
+      ]
+    },
+    "predictor": {
+      "arena_bytes": [
+        8208
+      ],
+      "delegates": 2,
+      "cpu_operators": [
+        "aten::index_select.out",
+        "dim_order_ops::_to_dim_order_copy.out",
+        "aten::mul.out",
+        "quantized_decomposed::quantize_per_tensor.out",
+        "quantized_decomposed::dequantize_per_tensor.out"
+      ]
+    }
+  },
+  "pack_operators": [
+    "Portable as_strided_copy",
+    "Portable cumsum",
+    "Portable index_select",
+    "Portable mul",
+    "Portable reciprocal",
+    "Portable to_dim_order_copy",
+    "Quantized dequantize",
+    "Quantized quantize"
+  ]
+}

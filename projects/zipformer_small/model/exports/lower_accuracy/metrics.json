@@ -1,0 +1,50 @@
+{
+  "variant": "lower_accuracy",
+  "calibration": {
+    "utterances": [
+      "1089-134686-0001",
+      "1221-135766-0002"
+    ],
+    "gains": [
+      1.0,
+      0.5
+    ],
+    "chunks": 72
+  },
+  "holdout": {
+    "reference_words": 48,
+    "word_errors": 2,
+    "reference_word_errors": 1,
+    "word_error_rate": 0.041666666666666664,
+    "reference_word_error_rate": 0.020833333333333332,
+    "word_edits_vs_reference": 1,
+    "word_error_rate_vs_reference": 0.020833333333333332,
+    "same_input_tensor_errors": {
+      "predictor": {
+        "max_absolute": 0.22352957725524902,
+        "rmse": 0.002605359462943884
+      },
+      "encoder": {
+        "max_absolute": 0.04772786796092987,
+        "rmse": 0.00556767486044742
+      },
+      "encoder_cache": {
+        "max_absolute": 28.069904327392578,
+        "rmse": 0.16061283820158592
+      },
+      "joiner": {
+        "max_absolute": 1.6611826419830322,
+        "rmse": 0.1321188963689342
+      }
+    },
+    "utterances": {
+      "1221-135766-0001": {
+        "chunks": 52,
+        "truth": "GOD AS A DIRECT CONSEQUENCE OF THE SIN WHICH MAN THUS PUNISHED HAD GIVEN HER A LOVELY CHILD WHOSE PLACE WAS ON THAT SAME DISHONOURED BOSOM TO CONNECT HER PARENT FOR EVER WITH THE RACE AND DESCENT OF MORTALS AND TO BE FINALLY A BLESSED SOUL IN HEAVEN",
+        "reference": "GOD AS A DIRECT CONSEQUENCE OF THE SIN WHICH MAN THUS PUNISHED HAD GIVEN HER A LOVELY CHILD WHOSE PLACE WAS ON THAT SAME DISHONORED BOSOM TO CONNECT HER PARENT FOR EVER WITH THE RACE AND DESCENT OF MORTALS AND TO BE FINALLY A BLESSED SOUL IN HEAVEN",
+        "candidate": "GOD AS A DIRECT CONSEQUENCE OF THE SIN WHICH MAN THUS PUNISHED HAD GIVEN HER A LOVELY CHILD WHOSE PLACE WAS ON THAT SAME DISHONORED BOSOM TO CONNECT HER PARENT FOR EVER WITH THE RACE AND DESCENT OF MORTALS AND TO BE FINALLY OF BLESSED SOUL IN HEAVEN",
+        "token_match": false
+      }
+    }
+  }
+}

@@ -1,0 +1,1186 @@
+benchmarks:
+  networks:
+  - network:
+      name: Zipformer-small A8 encoder
+      variant: fully_quantized
+      operation: Encode one feature window and return 35 streaming caches
+      pte: ai_layer/model.pte
+      method: encoder
+      float_boundary: true
+      input_shapes:
+      - - 1
+        - 39
+        - 80
+      - - 2
+        - 1
+      - - 2
+        - 1
+      - - 2
+        - 1
+      - - 2
+        - 1
+      - - 2
+        - 1
+      - - 2
+        - 1
+        - 256
+      - - 2
+        - 1
+        - 256
+      - - 2
+        - 1
+        - 256
+      - - 2
+        - 1
+        - 256
+      - - 2
+        - 1
+        - 256
+      - - 2
+        - 64
+        - 1
+        - 192
+      - - 2
+        - 32
+        - 1
+        - 192
+      - - 2
+        - 16
+        - 1
+        - 192
+      - - 2
+        - 8
+        - 1
+        - 192
+      - - 2
+        - 32
+        - 1
+        - 192
+      - - 2
+        - 64
+        - 1
+        - 96
+      - - 2
+        - 32
+        - 1
+        - 96
+      - - 2
+        - 16
+        - 1
+        - 96
+      - - 2
+        - 8
+        - 1
+        - 96
+      - - 2
+        - 32
+        - 1
+        - 96
+      - - 2
+        - 64
+        - 1
+        - 96
+      - - 2
+        - 32
+        - 1
+        - 96
+      - - 2
+        - 16
+        - 1
+        - 96
+      - - 2
+        - 8
+        - 1
+        - 96
+      - - 2
+        - 32
+        - 1
+        - 96
+      - - 2
+        - 1
+        - 256
+        - 30
+      - - 2
+        - 1
+        - 256
+        - 30
+      - - 2
+        - 1
+        - 256
+        - 30
+      - - 2
+        - 1
+        - 256
+        - 30
+      - - 2
+        - 1
+        - 256
+        - 30
+      - - 2
+        - 1
+        - 256
+        - 30
+      - - 2
+        - 1
+        - 256
+        - 30
+      - - 2
+        - 1
+        - 256
+        - 30
+      - - 2
+        - 1
+        - 256
+        - 30
+      - - 2
+        - 1
+        - 256
+        - 30
+      output_shapes:
+      - - 1
+        - 8
+        - 256
+      - - 2
+        - 1
+      - - 2
+        - 1
+      - - 2
+        - 1
+      - - 2
+        - 1
+      - - 2
+        - 1
+      - - 2
+        - 1
+        - 256
+      - - 2
+        - 1
+        - 256
+      - - 2
+        - 1
+        - 256
+      - - 2
+        - 1
+        - 256
+      - - 2
+        - 1
+        - 256
+      - - 2
+        - 64
+        - 1
+        - 192
+      - - 2
+        - 32
+        - 1
+        - 192
+      - - 2
+        - 16
+        - 1
+        - 192
+      - - 2
+        - 8
+        - 1
+        - 192
+      - - 2
+        - 32
+        - 1
+        - 192
+      - - 2
+        - 64
+        - 1
+        - 96
+      - - 2
+        - 32
+        - 1
+        - 96
+      - - 2
+        - 16
+        - 1
+        - 96
+      - - 2
+        - 8
+        - 1
+        - 96
+      - - 2
+        - 32
+        - 1
+        - 96
+      - - 2
+        - 64
+        - 1
+        - 96
+      - - 2
+        - 32
+        - 1
+        - 96
+      - - 2
+        - 16
+        - 1
+        - 96
+      - - 2
+        - 8
+        - 1
+        - 96
+      - - 2
+        - 32
+        - 1
+        - 96
+      - - 2
+        - 1
+        - 256
+        - 30
+      - - 2
+        - 1
+        - 256
+        - 30
+      - - 2
+        - 1
+        - 256
+        - 30
+      - - 2
+        - 1
+        - 256
+        - 30
+      - - 2
+        - 1
+        - 256
+        - 30
+      - - 2
+        - 1
+        - 256
+        - 30
+      - - 2
+        - 1
+        - 256
+        - 30
+      - - 2
+        - 1
+        - 256
+        - 30
+      - - 2
+        - 1
+        - 256
+        - 30
+      - - 2
+        - 1
+        - 256
+        - 30
+    benchmark:
+    - platform:
+        os: RTX5
+        cpu: Cortex-M55
+        memory:
+          weights:
+            type: OSPI1
+            clock_mhz: 100
+            clock_source: e8_flash_set_read_clock return and divider readback
+          activations:
+            type: SRAM0
+      measurements:
+        memory:
+          model_bytes: 21032832
+          ethos:
+            weights_region_bytes: 1854848
+            arena_region_bytes: 411616
+          input_tensor_bytes: 1104144
+        time:
+          ms: 178.3178475
+          cycles: 71327139
+          statistic: median
+          min_cycles: 71326917
+          max_cycles: 71327483
+          mean_cycles: 71327197
+          cycles_samples:
+          - 71327309
+          - 71327137
+          - 71327483
+          - 71326917
+          - 71327139
+          forward_ms: 242.134925
+          forward_timer_hz: 400000000
+          forward_ticks_samples:
+          - 96855767
+          - 96852380
+          - 96856586
+          - 96851042
+          - 96853970
+      run:
+        recorded_at: '2026-12-08T10:08:30.069Z'
+        context: zipformer_small.Release+DevKit-E8
+        target: DevKit-E8@ZipformerSmall_Benchmark
+        device: AE822FA0E5597LS0
+        core: M55_HP
+        npu: Ethos-U85
+        macs: 256
+        packs:
+          board: AlifSemiconductor::Ensemble@2.2.1
+          runtime: PyTorch::ExecuTorch@1.4.1
+          driver: ARM::ethos-u-core-driver@1.26.5
+        compiler: AC6@6.24.0
+        optimize: -O3 -ffast-math
+        build_job: b-25
+        execution_job: d-26
+        cpu_clock_mhz: 400.0
+        npu_clock_mhz: 400
+        warmup: 1
+        samples: 5
+        pmu_cross_check: PMCCNTR and PMEVCNTR0 agree for every sample
+        pmu_overflow: 0
+        npu_invocations_per_forward: 12
+        test_result: PASS
+        model_sha256: 22efb6e2fdeb44c9d496c93e7cb62cf351fee0345b1ce898665da60124e43ada
+        firmware_sha256: ba8f894b82e15cf246abd067f1994af5f0855ab34f01f61b30ad841a69893c8f
+        input: Second consecutive 39x80 feature window of LibriSpeech 1089-134686-0001
+          with all caches fed back from the first window. Each pair starts at zero
+          state.
+        timing_scope: One EmbeddedModule::execute invocation to return, including
+          CPU operators, delegate calls, and runtime overhead. Excludes caller-side
+          input preparation, output copies, cache feedback, and comparison. Ethos
+          time sums PMU cycles across all delegates within the same invocation.
+        measurement_source: benchmark_a8_baseline.json, encoder. Ethos memory figures
+          are the largest driver-reported regions in the measured invocations.
+        max_absolute_error: 0
+  - network:
+      name: Zipformer-small A8 predictor
+      variant: fully_quantized
+      operation: Embed the two-token stateless context
+      pte: ai_layer/model.pte
+      method: predictor
+      float_boundary: true
+      input_shape:
+      - 1
+      - 2
+      output_shape:
+      - 1
+      - 512
+    benchmark:
+    - platform:
+        os: RTX5
+        cpu: Cortex-M55
+        memory:
+          weights:
+            type: OSPI1
+            clock_mhz: 100
+            clock_source: e8_flash_set_read_clock return and divider readback
+          activations:
+            type: SRAM0
+      measurements:
+        memory:
+          model_bytes: 21032832
+          ethos:
+            weights_region_bytes: 32736
+            arena_region_bytes: 2048
+          input_tensor_bytes: 8
+        time:
+          ms: 0.6833725
+          cycles: 273349
+          statistic: median
+          min_cycles: 273345
+          max_cycles: 273362
+          mean_cycles: 273353
+          cycles_samples:
+          - 273362
+          - 273345
+          - 273349
+          - 273360
+          - 273349
+          forward_ms: 12.429945
+          forward_timer_hz: 400000000
+          forward_ticks_samples:
+          - 4972531
+          - 4972740
+          - 4971978
+          - 4970964
+          - 4971618
+      run:
+        recorded_at: '2026-12-08T10:08:30.069Z'
+        context: zipformer_small.Release+DevKit-E8
+        target: DevKit-E8@ZipformerSmall_Benchmark
+        device: AE822FA0E5597LS0
+        core: M55_HP
+        npu: Ethos-U85
+        macs: 256
+        packs:
+          board: AlifSemiconductor::Ensemble@2.2.1
+          runtime: PyTorch::ExecuTorch@1.4.1
+          driver: ARM::ethos-u-core-driver@1.26.5
+        compiler: AC6@6.24.0
+        optimize: -O3 -ffast-math
+        build_job: b-25
+        execution_job: d-26
+        cpu_clock_mhz: 400.0
+        npu_clock_mhz: 400
+        warmup: 1
+        samples: 5
+        pmu_cross_check: PMCCNTR and PMEVCNTR0 agree for every sample
+        pmu_overflow: 0
+        npu_invocations_per_forward: 2
+        test_result: PASS
+        model_sha256: 22efb6e2fdeb44c9d496c93e7cb62cf351fee0345b1ce898665da60124e43ada
+        firmware_sha256: ba8f894b82e15cf246abd067f1994af5f0855ab34f01f61b30ad841a69893c8f
+        input: Prepared two-token context [0, 266] from the same recording.
+        timing_scope: One EmbeddedModule::execute invocation to return, including
+          CPU operators, delegate calls, and runtime overhead. Excludes caller-side
+          input preparation, output copies, cache feedback, and comparison. Ethos
+          time sums PMU cycles across all delegates within the same invocation.
+        measurement_source: benchmark_a8_baseline.json, predictor. Ethos memory figures
+          are the largest driver-reported regions in the measured invocations.
+        max_absolute_error: 0
+  - network:
+      name: Zipformer-small A8 joiner
+      variant: fully_quantized
+      operation: Score a single encoder frame and predictor embedding
+      pte: ai_layer/model.pte
+      method: joiner
+      float_boundary: true
+      input_shapes:
+      - - 1
+        - 256
+      - - 1
+        - 512
+      output_shape:
+      - 1
+      - 500
+    benchmark:
+    - platform:
+        os: RTX5
+        cpu: Cortex-M55
+        memory:
+          weights:
+            type: OSPI1
+            clock_mhz: 100
+            clock_source: e8_flash_set_read_clock return and divider readback
+          activations:
+            type: SRAM0
+      measurements:
+        memory:
+          model_bytes: 21032832
+          ethos:
+            weights_region_bytes: 607568
+            arena_region_bytes: 1280
+          input_tensor_bytes: 3072
+        time:
+          ms: 5.515675
+          cycles: 2206270
+          statistic: median
+          min_cycles: 2206268
+          max_cycles: 2206270
+          mean_cycles: 2206269.6
+          cycles_samples:
+          - 2206270
+          - 2206270
+          - 2206270
+          - 2206270
+          - 2206268
+          forward_ms: 5.81532
+          forward_timer_hz: 400000000
+          forward_ticks_samples:
+          - 2326704
+          - 2326902
+          - 2326086
+          - 2326128
+          - 2325858
+      run:
+        recorded_at: '2026-12-08T10:08:30.069Z'
+        context: zipformer_small.Release+DevKit-E8
+        target: DevKit-E8@ZipformerSmall_Benchmark
+        device: AE822FA0E5597LS0
+        core: M55_HP
+        npu: Ethos-U85
+        macs: 256
+        packs:
+          board: AlifSemiconductor::Ensemble@2.2.1
+          runtime: PyTorch::ExecuTorch@1.4.1
+          driver: ARM::ethos-u-core-driver@1.26.5
+        compiler: AC6@6.24.0
+        optimize: -O3 -ffast-math
+        build_job: b-25
+        execution_job: d-26
+        cpu_clock_mhz: 400.0
+        npu_clock_mhz: 400
+        warmup: 1
+        samples: 5
+        pmu_cross_check: PMCCNTR and PMEVCNTR0 agree for every sample
+        pmu_overflow: 0
+        npu_invocations_per_forward: 1
+        test_result: PASS
+        model_sha256: 22efb6e2fdeb44c9d496c93e7cb62cf351fee0345b1ce898665da60124e43ada
+        firmware_sha256: ba8f894b82e15cf246abd067f1994af5f0855ab34f01f61b30ad841a69893c8f
+        input: Precomputed acoustic frame and predictor embedding from the same recording.
+        timing_scope: One EmbeddedModule::execute invocation to return, including
+          CPU operators, delegate calls, and runtime overhead. Excludes caller-side
+          input preparation, output copies, cache feedback, and comparison. Ethos
+          time sums PMU cycles across all delegates within the same invocation.
+        measurement_source: benchmark_a8_baseline.json, joiner. Ethos memory figures
+          are the largest driver-reported regions in the measured invocations.
+        max_absolute_error: 0
+  - network:
+      name: Zipformer-small A8 baseline greedy speech replay
+      variant: fully_quantized
+      operation: Greedy transducer replay from precomputed acoustic windows
+      input_shape:
+      - 4
+      - 39
+      - 80
+      output_shape:
+      - 32
+    benchmark:
+    - platform:
+        os: RTX5
+        cpu: Cortex-M55
+        memory:
+          weights:
+            type: OSPI1
+            clock_mhz: 100
+            clock_source: e8_flash_set_read_clock return and divider readback
+          activations:
+            type: SRAM0
+      measurements:
+        memory:
+          model_bytes: 21032832
+          ethos:
+            weights_region_bytes: 1854848
+            arena_region_bytes: 411616
+          executorch:
+            method_pool_peak_bytes: 50632
+            temp_pool_peak_bytes: 411616
+        time:
+          ms: 893.1902625
+          cycles: 357276105
+          statistic: median
+          min_cycles: 357276105
+          max_cycles: 357276105
+          mean_cycles: 357276105
+          cycles_samples:
+          - 357276105
+          forward_ms: 1225.593265
+          forward_timer_hz: 400000000
+          forward_ticks_samples:
+          - 490237306
+      run:
+        recorded_at: '2026-12-08T10:08:30.069Z'
+        context: zipformer_small.Release+DevKit-E8
+        target: DevKit-E8@ZipformerSmall_Benchmark
+        device: AE822FA0E5597LS0
+        core: M55_HP
+        npu: Ethos-U85
+        macs: 256
+        packs:
+          board: AlifSemiconductor::Ensemble@2.2.1
+          runtime: PyTorch::ExecuTorch@1.4.1
+          driver: ARM::ethos-u-core-driver@1.26.5
+        compiler: AC6@6.24.0
+        optimize: -O3 -ffast-math
+        build_job: b-25
+        execution_job: d-26
+        cpu_clock_mhz: 400.0
+        npu_clock_mhz: 400
+        warmup: 0
+        samples: 1
+        pmu_cross_check: PMCCNTR and PMEVCNTR0 agree for every sample
+        pmu_overflow: 0
+        npu_invocations_per_forward: 90
+        test_result: PASS
+        model_sha256: 22efb6e2fdeb44c9d496c93e7cb62cf351fee0345b1ce898665da60124e43ada
+        firmware_sha256: ba8f894b82e15cf246abd067f1994af5f0855ab34f01f61b30ad841a69893c8f
+        input: Four consecutive 320 ms hops of LibriSpeech 1089-134686-0001, with
+          state feedback and predictor cache updates on emitted tokens.
+        timing_scope: One four-window replay with a single predictor initialization,
+          test-input copies, encoder state feedback, joiner calls, token selection,
+          and predictor updates. Excludes microphone capture, feature extraction,
+          LCD, output comparison, and startup. Ethos time sums all delegate calls
+          in the replay.
+        measurement_source: benchmark_a8_baseline.json, replay. Ethos memory figures
+          are the largest driver-reported regions in the measured invocations.
+  - network:
+      name: Zipformer-small fully accurate A16 portable encoder
+      variant: fully_accurate
+      operation: Encode one feature window and return 35 streaming caches
+      pte: ai_layer/fully_accurate/model.pte
+      method: encoder
+      float_boundary: true
+      input_shapes:
+      - - 1
+        - 39
+        - 80
+      - - 2
+        - 1
+      - - 2
+        - 1
+      - - 2
+        - 1
+      - - 2
+        - 1
+      - - 2
+        - 1
+      - - 2
+        - 1
+        - 256
+      - - 2
+        - 1
+        - 256
+      - - 2
+        - 1
+        - 256
+      - - 2
+        - 1
+        - 256
+      - - 2
+        - 1
+        - 256
+      - - 2
+        - 64
+        - 1
+        - 192
+      - - 2
+        - 32
+        - 1
+        - 192
+      - - 2
+        - 16
+        - 1
+        - 192
+      - - 2
+        - 8
+        - 1
+        - 192
+      - - 2
+        - 32
+        - 1
+        - 192
+      - - 2
+        - 64
+        - 1
+        - 96
+      - - 2
+        - 32
+        - 1
+        - 96
+      - - 2
+        - 16
+        - 1
+        - 96
+      - - 2
+        - 8
+        - 1
+        - 96
+      - - 2
+        - 32
+        - 1
+        - 96
+      - - 2
+        - 64
+        - 1
+        - 96
+      - - 2
+        - 32
+        - 1
+        - 96
+      - - 2
+        - 16
+        - 1
+        - 96
+      - - 2
+        - 8
+        - 1
+        - 96
+      - - 2
+        - 32
+        - 1
+        - 96
+      - - 2
+        - 1
+        - 256
+        - 30
+      - - 2
+        - 1
+        - 256
+        - 30
+      - - 2
+        - 1
+        - 256
+        - 30
+      - - 2
+        - 1
+        - 256
+        - 30
+      - - 2
+        - 1
+        - 256
+        - 30
+      - - 2
+        - 1
+        - 256
+        - 30
+      - - 2
+        - 1
+        - 256
+        - 30
+      - - 2
+        - 1
+        - 256
+        - 30
+      - - 2
+        - 1
+        - 256
+        - 30
+      - - 2
+        - 1
+        - 256
+        - 30
+      output_shapes:
+      - - 1
+        - 8
+        - 256
+      - - 2
+        - 1
+      - - 2
+        - 1
+      - - 2
+        - 1
+      - - 2
+        - 1
+      - - 2
+        - 1
+      - - 2
+        - 1
+        - 256
+      - - 2
+        - 1
+        - 256
+      - - 2
+        - 1
+        - 256
+      - - 2
+        - 1
+        - 256
+      - - 2
+        - 1
+        - 256
+      - - 2
+        - 64
+        - 1
+        - 192
+      - - 2
+        - 32
+        - 1
+        - 192
+      - - 2
+        - 16
+        - 1
+        - 192
+      - - 2
+        - 8
+        - 1
+        - 192
+      - - 2
+        - 32
+        - 1
+        - 192
+      - - 2
+        - 64
+        - 1
+        - 96
+      - - 2
+        - 32
+        - 1
+        - 96
+      - - 2
+        - 16
+        - 1
+        - 96
+      - - 2
+        - 8
+        - 1
+        - 96
+      - - 2
+        - 32
+        - 1
+        - 96
+      - - 2
+        - 64
+        - 1
+        - 96
+      - - 2
+        - 32
+        - 1
+        - 96
+      - - 2
+        - 16
+        - 1
+        - 96
+      - - 2
+        - 8
+        - 1
+        - 96
+      - - 2
+        - 32
+        - 1
+        - 96
+      - - 2
+        - 1
+        - 256
+        - 30
+      - - 2
+        - 1
+        - 256
+        - 30
+      - - 2
+        - 1
+        - 256
+        - 30
+      - - 2
+        - 1
+        - 256
+        - 30
+      - - 2
+        - 1
+        - 256
+        - 30
+      - - 2
+        - 1
+        - 256
+        - 30
+      - - 2
+        - 1
+        - 256
+        - 30
+      - - 2
+        - 1
+        - 256
+        - 30
+      - - 2
+        - 1
+        - 256
+        - 30
+      - - 2
+        - 1
+        - 256
+        - 30
+    benchmark:
+    - platform:
+        os: RTX5
+        cpu: Cortex-M55
+        memory:
+          weights:
+            type: OSPI1
+            clock_mhz: 100
+            clock_source: e8_flash_set_read_clock return and divider readback
+          activations:
+            type: SRAM0
+      measurements:
+        memory:
+          model_bytes: 21239936
+          ethos:
+            weights_region_bytes: 1664160
+            arena_region_bytes: 819872
+          input_tensor_bytes: 1104144
+        time:
+          ms: 182.219375
+          cycles: 72887750
+          statistic: median
+          min_cycles: 72887572
+          max_cycles: 72887825
+          mean_cycles: 72887724.8
+          cycles_samples:
+          - 72887750
+          - 72887791
+          - 72887686
+          - 72887572
+          - 72887825
+          forward_ms: 251.91321
+          forward_timer_hz: 400000000
+          forward_ticks_samples:
+          - 100764984
+          - 100769160
+          - 100762549
+          - 100765284
+          - 100774488
+      run:
+        recorded_at: '2026-12-08T11:56:35.096Z'
+        context: zipformer_small.Release+DevKit-E8
+        target: DevKit-E8@ZipformerSmall_Benchmark
+        device: AE822FA0E5597LS0
+        core: M55_HP
+        npu: Ethos-U85
+        macs: 256
+        packs:
+          board: AlifSemiconductor::Ensemble@2.2.1
+          runtime: PyTorch::ExecuTorch@1.4.1
+          driver: ARM::ethos-u-core-driver@1.26.5
+        compiler: AC6@6.24.0
+        optimize: -O3 -ffast-math
+        build_job: b-70
+        execution_job: d-71
+        cpu_clock_mhz: 400.0
+        npu_clock_mhz: 400
+        warmup: 1
+        samples: 5
+        pmu_cross_check: PMCCNTR and PMEVCNTR0 agree for every sample
+        pmu_overflow: 0
+        npu_invocations_per_forward: 21
+        test_result: PASS
+        model_sha256: 53371da9413b19064a26ec85062ecd2d537bce183bc99a0da700defd053f462e
+        firmware_sha256: 721cb7a135d0c9a681e216e10278cab6e3e3ddbc5094dbde18bb7ab997b7beb6
+        input: Second consecutive 39x80 feature window of LibriSpeech 1089-134686-0001
+          with all caches fed back from the first window. Each pair starts at zero
+          state.
+        timing_scope: One EmbeddedModule::execute invocation to return, including
+          CPU operators, delegate calls, and runtime overhead. Excludes caller-side
+          input preparation, output copies, cache feedback, and comparison. Ethos
+          time sums PMU cycles across all delegates within the same invocation.
+        measurement_source: benchmark_fully_accurate_portable.json, encoder. Ethos
+          memory figures are the largest driver-reported regions in the measured invocations.
+        max_absolute_error: 0.220485955
+  - network:
+      name: Zipformer-small fully accurate A16 portable predictor
+      variant: fully_accurate
+      operation: Embed the two-token stateless context
+      pte: ai_layer/fully_accurate/model.pte
+      method: predictor
+      float_boundary: true
+      input_shape:
+      - 1
+      - 2
+      output_shape:
+      - 1
+      - 512
+    benchmark:
+    - platform:
+        os: RTX5
+        cpu: Cortex-M55
+        memory:
+          weights:
+            type: OSPI1
+            clock_mhz: 100
+            clock_source: e8_flash_set_read_clock return and divider readback
+          activations:
+            type: SRAM0
+      measurements:
+        memory:
+          model_bytes: 21239936
+          ethos:
+            weights_region_bytes: 38896
+            arena_region_bytes: 4096
+          input_tensor_bytes: 8
+        time:
+          ms: 0.740755
+          cycles: 296302
+          statistic: median
+          min_cycles: 296286
+          max_cycles: 296323
+          mean_cycles: 296300
+          cycles_samples:
+          - 296303
+          - 296323
+          - 296302
+          - 296286
+          - 296286
+          forward_ms: 12.47028
+          forward_timer_hz: 400000000
+          forward_ticks_samples:
+          - 4989427
+          - 4988076
+          - 4988504
+          - 4988112
+          - 4987399
+      run:
+        recorded_at: '2026-12-08T11:56:35.096Z'
+        context: zipformer_small.Release+DevKit-E8
+        target: DevKit-E8@ZipformerSmall_Benchmark
+        device: AE822FA0E5597LS0
+        core: M55_HP
+        npu: Ethos-U85
+        macs: 256
+        packs:
+          board: AlifSemiconductor::Ensemble@2.2.1
+          runtime: PyTorch::ExecuTorch@1.4.1
+          driver: ARM::ethos-u-core-driver@1.26.5
+        compiler: AC6@6.24.0
+        optimize: -O3 -ffast-math
+        build_job: b-70
+        execution_job: d-71
+        cpu_clock_mhz: 400.0
+        npu_clock_mhz: 400
+        warmup: 1
+        samples: 5
+        pmu_cross_check: PMCCNTR and PMEVCNTR0 agree for every sample
+        pmu_overflow: 0
+        npu_invocations_per_forward: 2
+        test_result: PASS
+        model_sha256: 53371da9413b19064a26ec85062ecd2d537bce183bc99a0da700defd053f462e
+        firmware_sha256: 721cb7a135d0c9a681e216e10278cab6e3e3ddbc5094dbde18bb7ab997b7beb6
+        input: Prepared two-token context [0, 266] from the same recording.
+        timing_scope: One EmbeddedModule::execute invocation to return, including
+          CPU operators, delegate calls, and runtime overhead. Excludes caller-side
+          input preparation, output copies, cache feedback, and comparison. Ethos
+          time sums PMU cycles across all delegates within the same invocation.
+        measurement_source: benchmark_fully_accurate_portable.json, predictor. Ethos
+          memory figures are the largest driver-reported regions in the measured invocations.
+        max_absolute_error: 5.91427088e-05
+  - network:
+      name: Zipformer-small fully accurate A16 portable joiner
+      variant: fully_accurate
+      operation: Score a single encoder frame and predictor embedding
+      pte: ai_layer/fully_accurate/model.pte
+      method: joiner
+      float_boundary: true
+      input_shapes:
+      - - 1
+        - 256
+      - - 1
+        - 512
+      output_shape:
+      - 1
+      - 500
+    benchmark:
+    - platform:
+        os: RTX5
+        cpu: Cortex-M55
+        memory:
+          weights:
+            type: OSPI1
+            clock_mhz: 100
+            clock_source: e8_flash_set_read_clock return and divider readback
+          activations:
+            type: SRAM0
+      measurements:
+        memory:
+          model_bytes: 21239936
+          ethos:
+            weights_region_bytes: 610800
+            arena_region_bytes: 2560
+          input_tensor_bytes: 3072
+        time:
+          ms: 5.54411
+          cycles: 2217644
+          statistic: median
+          min_cycles: 2217642
+          max_cycles: 2217646
+          mean_cycles: 2217643.6
+          cycles_samples:
+          - 2217642
+          - 2217644
+          - 2217644
+          - 2217646
+          - 2217642
+          forward_ms: 5.834075
+          forward_timer_hz: 400000000
+          forward_ticks_samples:
+          - 2333947
+          - 2333630
+          - 2333509
+          - 2333330
+          - 2333689
+      run:
+        recorded_at: '2026-12-08T11:56:35.096Z'
+        context: zipformer_small.Release+DevKit-E8
+        target: DevKit-E8@ZipformerSmall_Benchmark
+        device: AE822FA0E5597LS0
+        core: M55_HP
+        npu: Ethos-U85
+        macs: 256
+        packs:
+          board: AlifSemiconductor::Ensemble@2.2.1
+          runtime: PyTorch::ExecuTorch@1.4.1
+          driver: ARM::ethos-u-core-driver@1.26.5
+        compiler: AC6@6.24.0
+        optimize: -O3 -ffast-math
+        build_job: b-70
+        execution_job: d-71
+        cpu_clock_mhz: 400.0
+        npu_clock_mhz: 400
+        warmup: 1
+        samples: 5
+        pmu_cross_check: PMCCNTR and PMEVCNTR0 agree for every sample
+        pmu_overflow: 0
+        npu_invocations_per_forward: 1
+        test_result: PASS
+        model_sha256: 53371da9413b19064a26ec85062ecd2d537bce183bc99a0da700defd053f462e
+        firmware_sha256: 721cb7a135d0c9a681e216e10278cab6e3e3ddbc5094dbde18bb7ab997b7beb6
+        input: Precomputed acoustic frame and predictor embedding from the same recording.
+        timing_scope: One EmbeddedModule::execute invocation to return, including
+          CPU operators, delegate calls, and runtime overhead. Excludes caller-side
+          input preparation, output copies, cache feedback, and comparison. Ethos
+          time sums PMU cycles across all delegates within the same invocation.
+        measurement_source: benchmark_fully_accurate_portable.json, joiner. Ethos
+          memory figures are the largest driver-reported regions in the measured invocations.
+        max_absolute_error: 0.00174713135
+  - network:
+      name: Zipformer-small fully accurate A16 portable greedy speech replay
+      variant: fully_accurate
+      operation: Greedy transducer replay from precomputed acoustic windows
+      input_shape:
+      - 4
+      - 39
+      - 80
+      output_shape:
+      - 32
+    benchmark:
+    - platform:
+        os: RTX5
+        cpu: Cortex-M55
+        memory:
+          weights:
+            type: OSPI1
+            clock_mhz: 100
+            clock_source: e8_flash_set_read_clock return and divider readback
+          activations:
+            type: SRAM0
+      measurements:
+        memory:
+          model_bytes: 21239936
+          ethos:
+            weights_region_bytes: 1664160
+            arena_region_bytes: 819872
+          executorch:
+            method_pool_peak_bytes: 57560
+            temp_pool_peak_bytes: 819872
+        time:
+          ms: 907.77113
+          cycles: 363108452
+          statistic: median
+          min_cycles: 363108452
+          max_cycles: 363108452
+          mean_cycles: 363108452
+          cycles_samples:
+          - 363108452
+          forward_ms: 1229.1369925
+          forward_timer_hz: 400000000
+          forward_ticks_samples:
+          - 491654797
+      run:
+        recorded_at: '2026-12-08T11:56:35.096Z'
+        context: zipformer_small.Release+DevKit-E8
+        target: DevKit-E8@ZipformerSmall_Benchmark
+        device: AE822FA0E5597LS0
+        core: M55_HP
+        npu: Ethos-U85
+        macs: 256
+        packs:
+          board: AlifSemiconductor::Ensemble@2.2.1
+          runtime: PyTorch::ExecuTorch@1.4.1
+          driver: ARM::ethos-u-core-driver@1.26.5
+        compiler: AC6@6.24.0
+        optimize: -O3 -ffast-math
+        build_job: b-70
+        execution_job: d-71
+        cpu_clock_mhz: 400.0
+        npu_clock_mhz: 400
+        warmup: 0
+        samples: 1
+        pmu_cross_check: PMCCNTR and PMEVCNTR0 agree for every sample
+        pmu_overflow: 0
+        npu_invocations_per_forward: 126
+        test_result: FAIL
+        model_sha256: 53371da9413b19064a26ec85062ecd2d537bce183bc99a0da700defd053f462e
+        firmware_sha256: 721cb7a135d0c9a681e216e10278cab6e3e3ddbc5094dbde18bb7ab997b7beb6
+        input: Four consecutive 320 ms hops of LibriSpeech 1089-134686-0001, with
+          state feedback and predictor cache updates on emitted tokens.
+        timing_scope: One four-window replay with a single predictor initialization,
+          test-input copies, encoder state feedback, joiner calls, token selection,
+          and predictor updates. Excludes microphone capture, feature extraction,
+          LCD, output comparison, and startup. Ethos time sums all delegate calls
+          in the replay.
+        measurement_source: benchmark_fully_accurate_portable.json, replay. Ethos
+          memory figures are the largest driver-reported regions in the measured invocations.

@@ -1,0 +1,34 @@
+network:
+  name: Zipformer-small streaming English transducer
+  variant: fully_quantized
+  model: model/model.py
+  quantize: model/quantize.py
+  quantization:
+    type: post_training_quantization
+    quantization: partial
+    error:
+      report: model/exports/fully_quantized/metrics.json
+      metric_scope: pre-Vela greedy decoding of the 48-word holdout
+      reference_word_errors: 1
+      quantized_word_errors: 1
+      identical_greedy_tokens: true
+      encoder_embedding_rmse: 0.0055333119
+  methods:
+    encoder:
+      graph: model/exports/fully_quantized/encoder.pt2
+      safetensors: model/exports/fully_quantized/encoder.safetensors
+    predictor:
+      graph: model/exports/fully_quantized/predictor.pt2
+      safetensors: model/exports/fully_quantized/predictor.safetensors
+    joiner:
+      graph: model/exports/fully_quantized/joiner.pt2
+      safetensors: model/exports/fully_quantized/joiner.safetensors
+  flash_ospi: true
+  ospi:
+    address: 0xC0000000
+    size: 0x02000000
+    pname: M55_HP
+  vela:
+    ini: ../../.cmsis/ensemble_vela.ini
+    system_config: Ethos_U85_SRAM_OSPI
+    memory_mode: Shared_Sram

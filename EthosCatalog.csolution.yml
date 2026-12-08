@@ -35,6 +35,7 @@ solution:
         - DTLN-SDS-Layer: ${CMSIS_PACK_ROOT}/ARM/SDS/3.1.0/layer/sdsio/usb/sdsio_usb.clayer.yml
         - EnCodec-SDS-Layer: ${CMSIS_PACK_ROOT}/ARM/SDS/3.1.0/layer/sdsio/usb/sdsio_usb.clayer.yml
         - Span-SDS-Layer: ${CMSIS_PACK_ROOT}/ARM/SDS/3.1.0/layer/sdsio/usb/sdsio_usb.clayer.yml
+        - Zipformer-SDS-Layer: ${CMSIS_PACK_ROOT}/ARM/SDS/3.1.0/layer/sdsio/usb/sdsio_usb.clayer.yml
       target-set:
         - set: Debug
           images:
@@ -340,6 +341,34 @@ solution:
             name: ULINKplus@pyOCD
             clock: 10000000
             protocol: swd
+        - set: ZipformerSmall_ProgramModel
+          images:
+            - project-context: zipformer_small.ProgramModel
+          debugger:
+            name: ULINKplus@pyOCD
+            clock: 10000000
+            protocol: swd
+        - set: ZipformerSmall_Benchmark
+          images:
+            - project-context: zipformer_small.Release
+          debugger:
+            name: ULINKplus@pyOCD
+            clock: 10000000
+            protocol: swd
+        - set: ZipformerSmall_Demo
+          images:
+            - project-context: zipformer_small.ReleaseDemo
+          debugger:
+            name: ULINKplus@pyOCD
+            clock: 10000000
+            protocol: swd
+        - set: ZipformerSmall_Micro
+          images:
+            - project-context: zipformer_small.ReleaseZipformerMicro
+          debugger:
+            name: ULINKplus@pyOCD
+            clock: 10000000
+            protocol: swd
   build-types:
     - type: FlashLoader
       debug: on
@@ -369,6 +398,14 @@ solution:
             - -O3
             - -ffast-math
     - type: ReleaseDemo
+      debug: on
+      optimize: speed
+      misc:
+        - for-compiler: AC6
+          C-CPP:
+            - -O3
+            - -ffast-math
+    - type: ReleaseZipformerMicro
       debug: on
       optimize: speed
       misc:
@@ -419,6 +456,12 @@ solution:
         - .Debug
         - .Release
     - project: projects/yamnet/yamnet.cproject.yml
+    - project: projects/zipformer_small/zipformer_small.cproject.yml
+      for-context:
+        - .ProgramModel
+        - .Release
+        - .ReleaseDemo
+        - .ReleaseZipformerMicro
     - project: projects/midi_ddsp/midi_ddsp.cproject.yml
     - project: projects/dtln_aec/dtln_aec.cproject.yml
       for-context:

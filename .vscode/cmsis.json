@@ -1,10 +1,10 @@
 {
     "activeSolution": "../EthosCatalog.csolution.yml",
-    "activeTarget": "DevKit-E8@DTLN_AEC_ReleaseSRAM",
+    "activeTarget": "DevKit-E8@ZipformerSmall_Demo",
     "targetSet": {
         "EthosCatalog": {
             "activeTargetType": "DevKit-E8",
-            "DevKit-E8": 35
+            "DevKit-E8": 46
         },
         "board/flash/loader/FlashLoader": {
             "activeTargetType": "DevKit-E8"

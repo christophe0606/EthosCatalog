@@ -1,0 +1,8 @@
+{
+  "log_mel": 0,
+  "encoder": 1,
+  "greedy_decode": 2,
+  "joiner": 3,
+  "lcd": 4,
+  "predictor": 5
+}

@@ -1,0 +1,68 @@
+{
+  "variant": "lower_accuracy",
+  "time_major": false,
+  "size_bytes": 21078144,
+  "pte_sha256": "180323c74b8177eb9f3cf02af63e794bceaff5d1d3cee1c601066c29dda25ed5",
+  "method_caches": {
+    "encoder": {
+      "graph_sha256": "64ee1ab9e4bc00d4cba36c72d37f302e76cae220f38e2abdff4a51823591e85a",
+      "safetensors_sha256": "4162c8592bb77069ca88512685ab21d134745b7417a92dd1685d0c4ee9bded8c"
+    },
+    "predictor": {
+      "graph_sha256": "1cee0ac90f6c43ea134a374fd015d254b94885e29103b1c76718797fbd678d5d",
+      "safetensors_sha256": "4f718d2b21c337738abd553dfe2d2ff3b792caaca965903619d7168510634f9f"
+    },
+    "joiner": {
+      "graph_sha256": "8d3d9c51b17ec01792161f2c7952add368428bb4c1285879cea97ee033477b23",
+      "safetensors_sha256": "e5228c56ff616819fdb7b4e81afbaa2d58f22685fe9b3dd809995744715042c1"
+    }
+  },
+  "methods": {
+    "encoder": {
+      "arena_bytes": [
+        1123968
+      ],
+      "delegates": 12,
+      "cpu_operators": [
+        "quantized_decomposed::quantize_per_tensor.out",
+        "dim_order_ops::_to_dim_order_copy.out",
+        "quantized_decomposed::dequantize_per_tensor.out",
+        "aten::reciprocal.out",
+        "aten::mul.out",
+        "aten::as_strided_copy.out"
+      ]
+    },
+    "joiner": {
+      "arena_bytes": [
+        3328
+      ],
+      "delegates": 1,
+      "cpu_operators": [
+        "quantized_decomposed::quantize_per_tensor.out",
+        "quantized_decomposed::dequantize_per_tensor.out"
+      ]
+    },
+    "predictor": {
+      "arena_bytes": [
+        8208
+      ],
+      "delegates": 2,
+      "cpu_operators": [
+        "aten::index_select.out",
+        "dim_order_ops::_to_dim_order_copy.out",
+        "aten::mul.out",
+        "quantized_decomposed::quantize_per_tensor.out",
+        "quantized_decomposed::dequantize_per_tensor.out"
+      ]
+    }
+  },
+  "pack_operators": [
+    "Portable as_strided_copy",
+    "Portable index_select",
+    "Portable mul",
+    "Portable reciprocal",
+    "Portable to_dim_order_copy",
+    "Quantized dequantize",
+    "Quantized quantize"
+  ]
+}

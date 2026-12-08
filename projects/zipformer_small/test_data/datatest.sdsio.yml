@@ -1,0 +1,20 @@
+sdsio:
+  interface:
+    usb:
+  workdir: ./sds_run
+  metadir: .
+  streams:
+    - name: Zipformer_In
+      view: signal
+  flag-info:
+    - 0: short speech
+    - 1: continuous speech
+  play:
+    - step: short speech
+      labels: [0]
+      setflags: 0x01
+      clearflags: 0x02
+    - step: continuous speech for LCD scrolling
+      labels: [1]
+      setflags: 0x02
+      clearflags: 0x01

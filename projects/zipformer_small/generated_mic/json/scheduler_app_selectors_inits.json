@@ -1,0 +1,78 @@
+{
+  "FeatureSender<int16_t,160>": {
+    "isTemplate": true,
+    "selectors": [
+      "SEL_ASR_WINDOW_ID",
+      "SEL_ASR_ENCODED_ID",
+      "SEL_ASR_TOKENS_ID",
+      "SEL_ASR_COMPLETE_ID",
+      "SEL_ASR_PREDICT_ID",
+      "SEL_ASR_JOIN_ID",
+      "SEL_ASR_DRAIN_ID"
+    ]
+  },
+  "Capture<int16_t,160>": {
+    "isTemplate": true,
+    "selectors": []
+  },
+  "StreamingEncoder": {
+    "isTemplate": false,
+    "selectors": [
+      "SEL_ASR_WINDOW_ID",
+      "SEL_ASR_ENCODED_ID",
+      "SEL_ASR_TOKENS_ID",
+      "SEL_ASR_COMPLETE_ID",
+      "SEL_ASR_PREDICT_ID",
+      "SEL_ASR_JOIN_ID",
+      "SEL_ASR_DRAIN_ID"
+    ]
+  },
+  "TransducerDecoder": {
+    "isTemplate": false,
+    "selectors": [
+      "SEL_ASR_WINDOW_ID",
+      "SEL_ASR_ENCODED_ID",
+      "SEL_ASR_TOKENS_ID",
+      "SEL_ASR_COMPLETE_ID",
+      "SEL_ASR_PREDICT_ID",
+      "SEL_ASR_JOIN_ID",
+      "SEL_ASR_DRAIN_ID"
+    ]
+  },
+  "TransducerJoiner": {
+    "isTemplate": false,
+    "selectors": [
+      "SEL_ASR_WINDOW_ID",
+      "SEL_ASR_ENCODED_ID",
+      "SEL_ASR_TOKENS_ID",
+      "SEL_ASR_COMPLETE_ID",
+      "SEL_ASR_PREDICT_ID",
+      "SEL_ASR_JOIN_ID",
+      "SEL_ASR_DRAIN_ID"
+    ]
+  },
+  "TranscriptLCD": {
+    "isTemplate": false,
+    "selectors": [
+      "SEL_ASR_WINDOW_ID",
+      "SEL_ASR_ENCODED_ID",
+      "SEL_ASR_TOKENS_ID",
+      "SEL_ASR_COMPLETE_ID",
+      "SEL_ASR_PREDICT_ID",
+      "SEL_ASR_JOIN_ID",
+      "SEL_ASR_DRAIN_ID"
+    ]
+  },
+  "StatelessPredictor": {
+    "isTemplate": false,
+    "selectors": [
+      "SEL_ASR_WINDOW_ID",
+      "SEL_ASR_ENCODED_ID",
+      "SEL_ASR_TOKENS_ID",
+      "SEL_ASR_COMPLETE_ID",
+      "SEL_ASR_PREDICT_ID",
+      "SEL_ASR_JOIN_ID",
+      "SEL_ASR_DRAIN_ID"
+    ]
+  }
+}

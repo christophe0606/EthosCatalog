@@ -1,0 +1,38 @@
+{
+  "project": "projects/zipformer_small/zipformer_small.cproject.yml",
+  "config_sha256": "3353395e3871128faf3fcdce66cc07c268636cc8daa35896cd0601acf23ea91a",
+  "pte_sha256": "180323c74b8177eb9f3cf02af63e794bceaff5d1d3cee1c601066c29dda25ed5",
+  "method_caches": {
+    "encoder": {
+      "graph_sha256": "64ee1ab9e4bc00d4cba36c72d37f302e76cae220f38e2abdff4a51823591e85a",
+      "safetensors_sha256": "4162c8592bb77069ca88512685ab21d134745b7417a92dd1685d0c4ee9bded8c"
+    },
+    "predictor": {
+      "graph_sha256": "1cee0ac90f6c43ea134a374fd015d254b94885e29103b1c76718797fbd678d5d",
+      "safetensors_sha256": "4f718d2b21c337738abd553dfe2d2ff3b792caaca965903619d7168510634f9f"
+    },
+    "joiner": {
+      "graph_sha256": "8d3d9c51b17ec01792161f2c7952add368428bb4c1285879cea97ee033477b23",
+      "safetensors_sha256": "e5228c56ff616819fdb7b4e81afbaa2d58f22685fe9b3dd809995744715042c1"
+    }
+  },
+  "assets": {},
+  "flash_ospi": true,
+  "vela": {
+    "ini": "../../.cmsis/ensemble_vela.ini",
+    "system_config": "Ethos_U85_SRAM_OSPI",
+    "memory_mode": "Shared_Sram"
+  },
+  "extract_delegate_segments": false,
+  "delegates": 15,
+  "operators": [
+    "Portable as_strided_copy",
+    "Portable index_select",
+    "Portable mul",
+    "Portable reciprocal",
+    "Portable to_dim_order_copy",
+    "Quantized dequantize",
+    "Quantized quantize"
+  ],
+  "pte_bytes": 21078144
+}
