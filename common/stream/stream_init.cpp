@@ -230,6 +230,16 @@ int stream_wait_for_app()
         if (osSemaphoreAcquire(runChanged, osWaitForever) != osOK) return CG_OS_ERROR;
     }
     if (const int error = runtimeError.load(); error != CG_SUCCESS) return error;
+
+    // An event failure pauses the queue before requesting a dataflow pause.
+    // The event worker reports the error after the dataflow worker acknowledges
+    // that pause, then acknowledges its own pause.
+    if (schedulerResult == CG_PAUSED_SCHEDULER && context.evtQueue->mustPause()) {
+        const uint32_t flags = osEventFlagsWait(cg_streamReplyEvent, EVENT_PAUSED_EVENT,
+                                                osFlagsWaitAny, timeoutTicks(1000));
+        if (const int error = runtimeError.load(); error != CG_SUCCESS) return error;
+        if ((flags & osFlagsError) || !(flags & EVENT_PAUSED_EVENT)) return CG_OS_ERROR;
+    }
     if (schedulerResult != CG_STOP_SCHEDULER) return schedulerResult;
     if (parked) return drainResult == CG_SUCCESS ? schedulerResult : drainResult;
 

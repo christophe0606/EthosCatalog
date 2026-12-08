@@ -188,7 +188,7 @@ class CIProjects(unittest.TestCase):
     def test_reports_independent_validation_errors_together(self):
         directory = self.project()
         (directory / "nodes").rmdir()
-        (directory / "stream_init.cpp").unlink()
+        (directory / "RTE/CMSIS/stream_init.cpp").unlink()
         (directory / "hardware_params.h").unlink()
         (directory / "README.md").write_text("# No YAML header\n")
         (directory / "app.py").write_text('# import cmsis_stream\nx = "import cmsis_stream"\n')
@@ -198,7 +198,7 @@ class CIProjects(unittest.TestCase):
         (directory / "linker.sct.src").unlink()
         ci.check_project(self.root, "demo", self.config, self.report)
         errors = self.errors()
-        for text in ("nodes/", "stream_init.cpp", "hardware_params.h", "YAML header", "import cmsis_stream",
+        for text in ("nodes/", "RTE/CMSIS/stream_init.cpp", "hardware_params.h", "YAML header", "import cmsis_stream",
                      "graph.pt2", "weights.safetensors", "$.benchmarks", "linker.sct.src"):
             self.assertIn(text, errors)
         output, failed = self.report.markdown()

@@ -11,6 +11,7 @@
 #include "waveform_display.hpp"
 #include <array>
 #include <cassert>
+#include <chrono>
 #include <complex>
 #include <cstdio>
 #include <fstream>
@@ -395,6 +396,58 @@ static void exerciseCommonRunner()
     assert(initialized == 3 && released == 3);
 }
 
+static void exerciseRunnerErrors()
+{
+    using namespace arm_cmsis_stream;
+
+    static class FailingNode final : public NodeBase, public ContextSwitch {
+    public:
+        int run() override { return CG_BUFFER_UNDERFLOW; }
+        cg_status processEvent(int, Event&&) override { return CG_BUFFER_ERROR; }
+        int pause() override {
+            // Delay the acknowledgement so the supervisor sees the scheduler
+            // pause before the event worker is able to publish the error.
+            std::this_thread::sleep_for(std::chrono::milliseconds(50));
+            return CG_SUCCESS;
+        }
+        int resume() override { return CG_SUCCESS; }
+    } node;
+    static auto identified = createStreamNode(node);
+
+    StreamApplication app{
+        [](void*) -> int { return CG_SUCCESS; },
+        [] {},
+        [](int* error) -> uint32_t { *error = node.run(); return 0; },
+        [](int) {}, nullptr, 0, 1
+    };
+    cg_streamEvent.clear(UINT32_MAX);
+    cg_streamReplyEvent.clear(UINT32_MAX);
+    assert(stream_run_app(app) == CG_BUFFER_UNDERFLOW);
+
+    app.init = [](void* queue) -> int {
+        auto& events = *static_cast<EventQueue*>(queue);
+        return events.push(LocalDestination{&node, 0}, Event(kDo, kNormalPriority))
+            ? CG_SUCCESS : CG_EVENT_QUEUE_FULL;
+    };
+    app.scheduler = [](int* error) -> uint32_t {
+        const auto flags = osEventFlagsWait(cg_streamEvent, STREAM_PAUSE_EVENT,
+                                            osFlagsWaitAny, 1000);
+        *error = flags == STREAM_PAUSE_EVENT ? CG_PAUSED_SCHEDULER : CG_OS_ERROR;
+        return 0;
+    };
+    app.getNode = [](int32_t) -> void* { return &identified; };
+    app.identifiedNodes = 1;
+    cg_streamEvent.clear(UINT32_MAX);
+    cg_streamReplyEvent.clear(UINT32_MAX);
+    assert(stream_run_app(app) == CG_BUFFER_ERROR);
+
+    app.scheduler = [](int* error) -> uint32_t { *error = CG_STOP_SCHEDULER; return 0; };
+    app.scheduleLength = 0;
+    cg_streamEvent.clear(UINT32_MAX);
+    cg_streamReplyEvent.clear(UINT32_MAX);
+    assert(stream_run_app(app) == CG_BUFFER_ERROR);
+}
+
 int main(int argc, char** argv) {
     inputRecords.resize(13);
     for (size_t frame = 0; frame < inputRecords.size(); ++frame) {
@@ -426,6 +479,7 @@ int main(int argc, char** argv) {
     stream_free_all();
     free_scheduler_app(); // The previous graph's allocations are already cleared.
     exerciseCommonRunner();
+    exerciseRunnerErrors();
     // Fast-math-safe finite guard must reject a bad model before the DSP.
     calls[0] = 0;
     StreamStats stats{};

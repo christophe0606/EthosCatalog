@@ -30,7 +30,8 @@ its configurations in `benchmarks.networks` in the project's `model/benchmark.ym
 Benchmark again what was changed by the conversion step.
 * Give the coding agent the inference times for each PTE and method. Include
 any measured end-to-end timing and its scope so the agent can plan scheduling.
-The coding agent may have to change the demo if benchmarking has strongly changed. Other reasons for reworking the demo : integration rules for CMSIS Stream graph have changed (for instance related to peripheral lifecycle management), rule for CMSIS Stream nodes have changed, new constraint for memory buffers with CMSIS Stream, new SDS integration rules etc ...
+The coding agent may have to change the demo if benchmarking has strongly changed. Other reasons for reworking the demo : integration rules for CMSIS Stream graph have changed (for instance related to peripheral lifecycle management), rule for CMSIS Stream nodes have changed, new constraint for memory buffers with CMSIS Stream, new SDS integration rules, stream_init is now common to all 
+projects and defined in common\stream etc ...
 * Launch the review agent with the last checkpoint file.
 When updating a project, the review should check if the
 implementation and networks are following the rules defined in the agents and the skills to detect anything that needs to be updated.

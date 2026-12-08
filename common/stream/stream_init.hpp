@@ -105,6 +105,8 @@ bool stream_app_finished();
  * @brief Wait for a started run to complete, fail, or reach a requested pause.
  * @return CG_STOP_SCHEDULER when the graph is parked and can resume. Otherwise
  * returns the scheduler or runtime status, including output drain errors.
+ * @details For a dataflow pause with the event queue paused, wait for the
+ * event worker to report any pending error and acknowledge its pause.
  * @note Call on the application thread. Use stream_free_all() on failure
  * before releasing any hardware endpoints still referenced by workers.
  */
