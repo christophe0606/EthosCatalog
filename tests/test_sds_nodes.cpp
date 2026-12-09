@@ -4,9 +4,11 @@
 #include "IdentifiedNode.hpp"
 #include "SdsPictureSink.hpp"
 #include "SdsPictureSource.hpp"
+#include "SdsRunService.hpp"
 #include "SdsSink.hpp"
 #include "SdsSource.hpp"
 #include "scheduler_app.h"
+#include "sdsio_client.h"
 
 #include <algorithm>
 #include <array>
@@ -39,8 +41,43 @@ struct TestStream {
 
 static std::vector<sdsId_t> closeOrder;
 static sdsId_t closeFailure;
+static sdsId_t openFailure;
+static std::deque<int32_t> initResults;
+static std::deque<uint32_t> hostFlags;
+static int32_t exchangeResult = SDS_OK;
+static unsigned transportStops, clientStops;
+
+extern "C" {
+volatile uint32_t sdsState = SDS_STATE_INACTIVE;
+volatile uint32_t sdsFlags;
+
+int32_t sdsInit(sdsEvent_t) {
+    assert(!initResults.empty());
+    const auto result = initResults.front();
+    initResults.pop_front();
+    return result;
+}
+
+int32_t sdsUninit() { ++transportStops; return SDS_OK; }
+int32_t sdsioClientUninit() { ++clientStops; return SDS_OK; }
+
+int32_t sdsExchange() {
+    assert(!hostFlags.empty());
+    sdsFlags = hostFlags.front();
+    hostFlags.pop_front();
+    return exchangeResult;
+}
+
+void sdsFlagsModify(uint32_t set, uint32_t clear) {
+    sdsFlags = (sdsFlags | set) & ~clear;
+}
+}
 
 extern "C" sdsId_t sdsOpen(const char*, sdsMode_t, void* buffer, uint32_t) {
+    if (buffer == openFailure) {
+        openFailure = nullptr;
+        return nullptr;
+    }
     return buffer;
 }
 
@@ -338,6 +375,50 @@ static void exercisePictureOverflow() {
     EventQueue::setHandler(nullptr, nullptr);
 }
 
+static void exercisePictureReplayLifecycle() {
+    TestStream first, second;
+    TestPicturePool pool;
+    TestPictureQueue queue;
+    PictureNotices notices;
+    const std::array<uint16_t, 4> pixels{{1, 2, 3, 4}};
+    first.add(100, pixels);
+    second.add(0, pixels);
+    sdsId_t handle = &first;
+    std::atomic<bool> stopping{false};
+    SdsPictureSourceParams params{};
+    params.pool = &pool;
+    params.pictureBytes = pictureBytes;
+    params.streamHandle = &handle;
+    params.stopRequested = &stopping;
+    params.statusHandlesErrors = true;
+    SdsPictureSource source(&queue, params);
+    source.subscribe(0, notices, 0);
+    source.subscribe(1, notices, 0);
+    const auto request = [&] { return source.processEvent(0, Event(kDo, kNormalPriority)); };
+
+    assert(source.init() == CG_SUCCESS);
+    assert(request() == CG_SUCCESS && first.readCalls == 1 && pool.inUse);
+    retainPicture(queue.messages.front().event, 100).reset();
+    queue.clear();
+    assert(!pool.inUse);
+
+    stopping.store(true);
+    assert(request() == CG_SUCCESS && first.readCalls == 1 && queue.isEmpty());
+    handle = &second;
+    source.resetState();
+    stopping.store(false);
+    assert(request() == CG_SUCCESS && second.readCalls == 1 && pool.inUse);
+    retainPicture(queue.messages.front().event, 0).reset();
+    queue.clear();
+    assert(!pool.inUse);
+
+    second.errors = {SDS_NO_DATA};
+    assert(request() == CG_SUCCESS && source.lastSdsStatus() == SDS_NO_DATA && !pool.inUse);
+    assert(notices.notices.size() == 1);
+    assert(notices.notices.front() == PictureNotice(
+        SdsPictureSource::selectors[SdsPictureSource::pictureError], CG_BUFFER_UNDERFLOW));
+}
+
 static void exerciseSource() {
     TestStream replay;
     float storage[4]{};
@@ -455,11 +536,90 @@ static void exerciseSharedSession() {
     assert(recordOnly.close() == SDS_OK);
 }
 
+class TestRunService : public SdsRunService {
+public:
+    using SdsRunService::SdsRunService;
+    std::vector<uint32_t> observedFlags;
+    unsigned resets = 0;
+    unsigned starts = 0;
+    int finalResult = CG_INIT_FAILURE;
+    int closeStatus = SDS_ERROR;
+
+private:
+    void onHostFlags(uint32_t flags) override { observedFlags.push_back(flags); }
+    void onResetRequested() override { ++resets; }
+    void onRunStarted() override { ++starts; }
+    void onRunFinished(int result, int close) override {
+        finalResult = result;
+        closeStatus = close;
+    }
+};
+
+static void exerciseRunService() {
+    TestStream playback, output;
+    SdsSession::Endpoint replay{"Read", &playback, 1};
+    SdsSession::Endpoint recorder{"Record", &output, 1};
+    StreamRunState run;
+    constexpr uint32_t recording = SDS_FLAG_ALIVE | SDS_FLAG_START;
+    constexpr uint32_t playing = recording | SDS_FLAG_PLAYBACK;
+    constexpr uint32_t metadata = 1;
+    test_rtos::tick = 0;
+    sdsState = SDS_STATE_INACTIVE;
+
+    TestRunService replayService(&replay, &recorder, 1, {50, metadata, false, true});
+    initResults = {SDS_ERROR_IO, SDS_OK};
+    assert(replayService.init(nullptr) == SDS_ERROR_PARAMETER);
+    assert(replayService.init(&run) == SDS_OK && clientStops == 1 && test_rtos::tick == 250);
+    hostFlags = {recording, playing | SDS_FLAG_RESET, playing | metadata};
+    assert(replayService.prepareRun() == CG_SUCCESS && sdsState == SDS_STATE_ACTIVE);
+    assert(replayService.starts == 1 && replayService.resets == 1 && test_rtos::tick == 350);
+    assert((replayService.observedFlags == std::vector<uint32_t>{recording, playing | SDS_FLAG_RESET,
+                                                                 playing | metadata}));
+    hostFlags = {playing, recording};
+    assert(replayService.poll() == CG_SUCCESS && replayService.poll() == CG_STOP_SCHEDULER);
+    hostFlags = {playing};
+    exchangeResult = SDS_ERROR_IO;
+    assert(replayService.poll() == CG_BUFFER_ERROR);
+    exchangeResult = SDS_OK;
+    closeOrder.clear();
+    sdsFlags |= metadata;
+    assert(replayService.finishRun(CG_STOP_SCHEDULER) == CG_SUCCESS);
+    assert(sdsState == SDS_STATE_STOP_DONE && !(sdsFlags & (SDS_FLAG_START | metadata)));
+    assert(replayService.finalResult == CG_SUCCESS && replayService.closeStatus == SDS_OK);
+    assert((closeOrder == std::vector<sdsId_t>{&output, &playback}));
+    hostFlags = {playing | SDS_FLAG_TERMINATE, SDS_FLAG_ALIVE};
+    assert(replayService.prepareRun() == CG_STOP_SCHEDULER && hostFlags.empty());
+    replayService.uninit();
+    assert(transportStops == 1 && !replay.stream && !recorder.stream);
+
+    TestRunService recordService(nullptr, &recorder, 1, {});
+    initResults = {SDS_OK, SDS_OK};
+    assert(recordService.init(&run) == SDS_OK);
+    openFailure = &output;
+    sdsState = SDS_STATE_INACTIVE;
+    hostFlags = {recording, SDS_FLAG_ALIVE, recording};
+    assert(recordService.prepareRun() == CG_SUCCESS && recordService.starts == 1);
+    assert(recordService.session().recordingSequence() == 1);
+    hostFlags = {playing};
+    assert(recordService.poll() == CG_SUCCESS);
+    closeFailure = &output;
+    assert(recordService.finishRun(CG_SUCCESS) == SDS_ERROR_TIMEOUT);
+    assert(recordService.closeStatus == SDS_ERROR_TIMEOUT && recorder.stream == &output);
+    closeFailure = &output;
+    recordService.uninit();
+    assert(!recorder.stream && transportStops == 2);
+    assert(recordService.init(&run) == SDS_OK);
+    recordService.uninit();
+    assert(transportStops == 3);
+}
+
 int main() {
     exerciseScheduler();
     exercisePictureOverflow();
+    exercisePictureReplayLifecycle();
     exerciseSource();
     exerciseSink();
     exerciseSharedSession();
-    std::puts("SDS audio scheduling and picture event transfers with pool-backed buffers passed");
+    exerciseRunService();
+    std::puts("SDS audio scheduling, picture event transfers and host lifecycle passed");
 }

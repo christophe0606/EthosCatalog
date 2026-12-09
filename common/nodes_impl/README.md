@@ -80,3 +80,19 @@ SRAM. `lcd_present()` cleans the submitted buffer and waits for two scanline
 events before the old front buffer can be reused. Only the LCD thread presents
 and polls touch. `lcd_init()` runs before audio starts, serializing enclave
 services and peripheral setup.
+
+`CameraCapture` publishes an `Rgb565Image` backed by one caller-owned DMA
+buffer. The DevKit-E8 `CameraCaptureSession` lends that buffer to the graph
+until a downstream node calls `release()`. Object Detection releases it
+after LCD presentation and takes the next snapshot on demand. RetinaFace
+releases it after copying the letterbox preview and enables prefetch so the
+next snapshot can overlap inference. The session owns capture timeouts and
+the optional worker. Each project records its own pipeline counters.
+
+`SdsRunService` runs the host handshake and owns transport setup, pattern
+open and close, and stop and terminate handling. Use it with `SdsSession`
+endpoints and the graph's `StreamRunState`. A project supplies its stream
+names and ring buffers, and overrides hooks for reset, per-pattern state,
+diagnostics, or recovery. DTLN AEC uses the hooks for talk flags and speaker
+recovery. RetinaFace configures the full-frame ring and picture pool and
+retains its per-pattern statistics.

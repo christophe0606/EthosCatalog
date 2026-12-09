@@ -11,11 +11,24 @@ digraph structs {
     edge [arrowsize="0.5",color="black",fontcolor="black",fontname="Times-Roman"]
 
 
+
 capture [label=<
 <TABLE color="#8B4513" bgcolor="white" BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="4">
   <TR>
-    <TD ALIGN="CENTER" PORT="i"><FONT COLOR="#8B4513" POINT-SIZE="14.0">capture<BR/>(Capture)</FONT></TD>
+    <TD PORT="iev0"><FONT POINT-SIZE="12.0" COLOR="black">iev0</FONT></TD>
+    <TD ALIGN="CENTER" ROWSPAN="3"><FONT COLOR="#8B4513" POINT-SIZE="14.0">capture<BR/>(SdsPictureToDataflow)</FONT></TD>
+    <TD PORT="o"><FONT POINT-SIZE="12.0" COLOR="black">o</FONT></TD>
   </TR>
+<TR>
+<TD PORT="iev1"><FONT POINT-SIZE="12.0" COLOR="black">iev1</FONT></TD>
+
+<TD PORT="oev0"><FONT POINT-SIZE="12.0" COLOR="black">oev0</FONT></TD>
+</TR><TR>
+
+<TD></TD>
+
+<TD></TD></TR>
+
 </TABLE>>];
 
 decode [label=<
@@ -47,8 +60,24 @@ preprocess [label=<
 </TABLE>>];
 
 
+sds [label=<
+<TABLE color="#8B4513" bgcolor="white" BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="4">
+  <TR>
+    <TD PORT="iev0"><FONT POINT-SIZE="12.0" COLOR="black">iev0</FONT></TD>
+    <TD ALIGN="CENTER" ROWSPAN="2"><FONT COLOR="#8B4513" POINT-SIZE="14.0">sds<BR/>(SdsPictureSource)</FONT></TD>
+    <TD PORT="oev0"><FONT POINT-SIZE="12.0" COLOR="black">oev0</FONT></TD>
+  </TR>
+<TR>
 
-capture:i -> preprocess:i [style="solid",color="black",fontsize="12.0",fontcolor="black",label=<RetinaFaceFrame>
+<TD></TD>
+<TD PORT="oev1"><FONT POINT-SIZE="12.0" COLOR="black">oev1</FONT></TD>
+</TR>
+
+</TABLE>>];
+
+
+
+capture:o -> preprocess:i [style="solid",color="black",fontsize="12.0",fontcolor="black",label=<RetinaFaceFrame>
 
 ]
 
@@ -66,5 +95,14 @@ decode:i -> display:i [style="solid",color="black",fontsize="12.0",fontcolor="bl
 
 
 
+capture:oev0 -> sds:iev0 [style="dashed",color="black",fontsize="12.0",fontcolor="black",label=<>
+
+]
+sds:oev0 -> capture:iev0 [style="dashed",color="black",fontsize="12.0",fontcolor="black",label=<>
+
+]
+sds:oev1 -> capture:iev1 [style="dashed",color="black",fontsize="12.0",fontcolor="black",label=<>
+
+]
 
 }

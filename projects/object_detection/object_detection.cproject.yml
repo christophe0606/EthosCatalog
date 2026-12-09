@@ -68,7 +68,6 @@ project:
     - file: generated/app_params.c
   - group: Object detection processing
     files:
-    - file: nodes_impl/CameraCapture.hpp
     - file: nodes_impl/FaceInference.hpp
     - file: nodes_impl/FaceDecode.hpp
     - file: nodes_impl/face_decode.c
@@ -86,6 +85,8 @@ project:
     - file: ../../common/nodes_impl/c/non_maximum_suppression.c
   - group: Alif E8 camera and display
     files:
+    - file: ../../common/nodes_impl/c/CameraCapture.hpp
+    - file: ../../common/nodes_impl/alif_e8/CameraCaptureSession.cpp
     - file: ../../common/nodes_impl/alif_e8/camera.c
     - file: ../../common/nodes_impl/alif_e8/lcd.c
   layers:

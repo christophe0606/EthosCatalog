@@ -6,6 +6,7 @@
 #include "stream_runtime_init.hpp"
 #include "stream_init.hpp"
 #include "main.h"
+#include "../../common/nodes_impl/c/CameraCaptureSession.hpp"
 using namespace arm_cmsis_stream;
 extern "C" volatile int32_t pipeline_error;
 extern "C" StreamStats stream_stats;
@@ -16,6 +17,8 @@ bool application_handler(int, void*, Event&& event)
 {
     if (event.event_id == kError && event.wellFormed<int32_t,int32_t,int32_t>()) {
         event.apply<int32_t,int32_t,int32_t>([](int32_t, int32_t error, int32_t) {
+            record_camera_capture_stats();
+            if (error == CameraCaptureSession::ownership_error) ++stream_stats.ownership_errors;
             stream_stats.error = error;
             pipeline_error = error;
             app_result = error;

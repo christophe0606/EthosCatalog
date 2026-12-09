@@ -3,6 +3,7 @@
 #pragma once
 
 #include "SdsEndpoint.hpp"
+#include <atomic>
 
 enum class SdsPictureOverflowPolicy { Fail, Skip };
 
@@ -18,6 +19,11 @@ struct SdsPictureSourceParams {
     uint32_t timeoutTicks = 0;
     uint32_t framesPerSecond = 0;  // Zero checks timestamp order without enforcing an interval.
     SdsPictureOverflowPolicy overflowPolicy = SdsPictureOverflowPolicy::Fail;
+    // Optional application-owned stream slot. Change it only with the graph parked.
+    const sdsId_t* streamHandle = nullptr;
+    const std::atomic<bool>* stopRequested = nullptr;
+    // A status consumer on another worker owns handling the read failure.
+    bool statusHandlesErrors = false;
 };
 
 struct SdsPictureSinkParams {

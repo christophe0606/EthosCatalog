@@ -11,7 +11,7 @@ The support classes and code are covered by CMSIS-Stream license.
 
 
 #include <cstdint>
-#include "app_config.hpp"
+#include "retinaface_sds_config.hpp"
 #include "stream_platform_config.hpp"
 #include "cg_enums.h"
 #include "StreamNode.hpp"
@@ -108,7 +108,10 @@ Internal ID identification for the nodes
 #define DISPLAY_INTERNAL_ID 2
 #define INFERENCE_INTERNAL_ID 3
 #define PREPROCESS_INTERNAL_ID 4
+#define SDS_INTERNAL_ID 5
 
+/* Initialize the selectors global IDs in each class */
+std::array<uint16_t,4> SdsPictureSource::selectors = {SEL_PICTURE_ID, SEL_PICTUREEND_ID, SEL_PICTUREERROR_ID, SEL_PICTUREDROPPED_ID};
 
 
 /***********
@@ -146,11 +149,12 @@ FIFO<RetinaFaceDetection,FIFOSIZE3,1,0> *fifo3;
 } fifos_t;
 
 typedef struct {
-    Capture<RetinaFaceFrame,1> *capture;
+    SdsPictureToDataflow<RetinaFaceFrame,1> *capture;
     Decode<RetinaFacePrediction,1,RetinaFaceDetection,1> *decode;
     Display<RetinaFaceDetection,1> *display;
     Inference<RetinaFaceFrame,1,RetinaFacePrediction,1> *inference;
     Preprocess<RetinaFaceFrame,1,RetinaFaceFrame,1> *preprocess;
+    SdsPictureSource *sds;
 } nodes_t;
 
 
@@ -201,7 +205,7 @@ int init_scheduler_app(void *evtQueue_,AppParams *params)
     CG_BEFORE_NODE_INIT;
     cg_status initError;
 
-    nodes.capture = new (std::nothrow) Capture<RetinaFaceFrame,1>(*(fifos.fifo0),params->capture);
+    nodes.capture = new (std::nothrow) SdsPictureToDataflow<RetinaFaceFrame,1>(*(fifos.fifo0),evtQueue,params->capture);
     if (nodes.capture==NULL)
     {
         return(CG_MEMORY_ALLOCATION_FAILURE);
@@ -241,8 +245,19 @@ int init_scheduler_app(void *evtQueue_,AppParams *params)
     identifiedNodes[STREAM_APP_PREPROCESS_ID]=createStreamNode(*nodes.preprocess);
     nodes.preprocess->setID(STREAM_APP_PREPROCESS_ID);
 
+    nodes.sds = new (std::nothrow) SdsPictureSource(evtQueue,retinafaceReplayParams);
+    if (nodes.sds==NULL)
+    {
+        return(CG_MEMORY_ALLOCATION_FAILURE);
+    }
+    identifiedNodes[STREAM_APP_SDS_ID]=createStreamNode(*nodes.sds);
+    nodes.sds->setID(STREAM_APP_SDS_ID);
+
 
 /* Subscribe nodes for the event system*/
+    nodes.capture->subscribe(0,*nodes.sds,0);
+    nodes.sds->subscribe(0,*nodes.capture,0);
+    nodes.sds->subscribe(1,*nodes.capture,1);
 
     initError = CG_SUCCESS;
     initError = nodes.capture->init();
@@ -262,6 +277,10 @@ int init_scheduler_app(void *evtQueue_,AppParams *params)
         return(initError);
 
     initError = nodes.preprocess->init();
+    if (initError != CG_SUCCESS)
+        return(initError);
+
+    initError = nodes.sds->init();
     if (initError != CG_SUCCESS)
         return(initError);
 
@@ -319,6 +338,11 @@ void free_scheduler_app()
     {
         delete nodes.preprocess;
         nodes.preprocess = nullptr;
+    }
+    if (nodes.sds!=NULL)
+    {
+        delete nodes.sds;
+        nodes.sds = nullptr;
     }
 }
 

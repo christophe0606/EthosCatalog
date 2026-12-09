@@ -74,6 +74,12 @@ half-range rule, or interval below the minimum returns `CG_BUFFER_ERROR`
 under either overflow policy. An otherwise valid forward step above the
 maximum is a timestamp gap and uses the overflow policy.
 
+A graph that reuses the source across playback sessions can supply
+`streamHandle`, an application-owned slot containing the current open
+stream. Rebind it while the graph is parked and reset the source so the
+next recording starts with a fresh timestamp baseline. If supplied,
+`stopRequested` cancels an outstanding request before the next SDS read.
+
 ## Pool ownership
 
 The application supplies a CMSIS-RTOS2 memory pool. Each block must hold at
@@ -122,7 +128,10 @@ full. Register the application callback with `EventQueue::setHandler()`.
 The callback receives the source's node ID when identified.
 Keep callbacks short and have them signal the controller for teardown. The
 CMSIS Stream runtime can also report its standard `kError` after a fatal
-return. Initialization failures are returned by graph initialization.
+return. Set `statusHandlesErrors` when a status subscriber owns the failure
+and will propagate it from another worker. The source then reports the
+error through the same synchronous notification and returns `CG_SUCCESS`.
+Initialization failures are returned by graph initialization.
 
 Host tests cover wraparound, fractional millisecond intervals, pool and
 queue overflow, recovery after a timestamp gap, and notification delivery

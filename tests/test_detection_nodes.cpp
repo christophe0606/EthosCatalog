@@ -20,8 +20,28 @@ static int capture_error,inference_error,display_error;
 static unsigned present_ms=50;
 static void *expected_module=(void*)0x1234;
 static uint16_t *previous_buffer;
+static bool camera_initialized;
+static CameraCaptureSession camera;
+static StreamStats stats;
+extern "C" int camera_init(void)
+{
+    assert(!camera_initialized);
+    camera_initialized=true;
+    return 0;
+}
+extern "C" void camera_uninit(void)
+{
+    assert(camera_initialized);
+    camera_initialized=false;
+}
+extern "C" void record_camera_capture_stats(void)
+{
+    stats.captured=camera.progress().frames;
+    stats.frame_started=camera.progress().started;
+}
 extern "C" int camera_capture(uint16_t *p,uint32_t)
 {
+    assert(camera_initialized);
     assert(captures==presents); // DMA cannot overwrite an unpresented frame.
     if(capture_error) return capture_error;
     ++captures; ++camera_frames; test_tick+=20;
@@ -88,8 +108,10 @@ int main()
     FIFO<GrayInt8Image,1,1,0> fg(g); FIFO<InferredFrame,1,1,0> fc(c);
     FIFO<ScoredBoxList,1,1,0> fd(d),fe(e); FIFO<PreparedFrame,1,1,0> ff(f);
     static uint16_t raw[640*480],lcd0[480*800],lcd1[480*800];
-    static int8_t input[192*192]; StreamStats stats{};
-    HardwareParams hw{expected_module,input,raw,{lcd0,lcd1},&stats};
+    static int8_t input[192*192];
+    assert(camera.init(raw,500,1000)==-412 && !camera_initialized);
+    assert(camera.init(raw,2000)==0);
+    HardwareParams hw{expected_module,input,&camera,{lcd0,lcd1},&stats};
     CameraCapture<Rgb565Image,1> source(fa,{hw});
     Rgb565CenterCrop<Rgb565Image,1,Rgb888Image,1> crop(fa,fb,{192,192});
     Duplicate<Rgb888Image,1,Rgb888Image,1> duplicate(fb,{&fr1,&fr2});
@@ -98,7 +120,7 @@ int main()
     FaceDecode<InferredFrame,1,ScoredBoxList,1,PreparedFrame,1> decoder(fc,fd,ff,{hw});
     NonMaximumSuppression<ScoredBoxList,1,ScoredBoxList,1> nms(fd,fe,{540,.45f});
     FaceDisplay<ScoredBoxList,1,PreparedFrame,1> display(fe,ff,{hw,200});
-    assert(crop.init()==0 && gray.init()==0 && network.init()==0 && nms.init()==0);
+    assert(source.init()==0 && crop.init()==0 && gray.init()==0 && network.init()==0 && nms.init()==0);
     auto preprocess=[&] { assert(crop.run()==0 && duplicate.run()==0 && gray.run()==0); };
     auto postprocess=[&] { assert(decoder.run()==0 && nms.run()==0); };
     for(unsigned i=0;i<100;++i) {
@@ -110,11 +132,13 @@ int main()
     assert(stats.frame_deadline_misses==0 && stats.frame_ticks_max==73000);
     capture_error=-99; assert(source.run()==-99); assert(stats.captured==100); capture_error=0;
     assert(source.run()==0);
-    assert(source.run()==-820 && stats.ownership_errors==1); // Deliberate double capture rejected.
+    assert(source.run()==CameraCaptureSession::ownership_error && captures==101);
     preprocess(); inference_error=-98; assert(network.run()==-98); inference_error=0;
     assert(network.run()==0); postprocess();
     display_error=-97; assert(display.run()==-97 && stats.frames_presented==100); display_error=0;
     present_ms=250; assert(display.run()==0 && stats.frame_deadline_misses==1);
-    assert(display.run()==-821 && stats.ownership_errors==2); // Stale publication rejected.
+    assert(display.run()==-821 && stats.ownership_errors==1); // Stale publication rejected.
+    camera.uninit();
+    assert(source.run()==-811 && !camera_initialized);
     std::puts("PASS: reusable node geometries/thresholds, 100 production frames, branch lifetimes, DMA/LCD ownership and deadlines");
 }

@@ -9,6 +9,7 @@ void face_render(uint16_t *lcd,const uint8_t *rgb,const FaceBox *boxes,uint32_t 
 #ifdef __cplusplus
 }
 #ifndef DETECTION_HOST_TEST
+#include "../../../common/nodes_impl/c/CameraCaptureSession.hpp"
 #include "../../../common/nodes_impl/c/NodeSupport.hpp"
 #include "board_nodes.h"
 template<typename IN,int ni,typename FRAME,int nf>
@@ -31,6 +32,8 @@ public:
         // lcd_present waits for the new address to latch and previous scanout
         // to finish before that previous buffer may be reused.
         next_^=1; ++stats.frames_presented;
+        error=hw_.camera->release();
+        if(error) return error;
         uint32_t elapsed=osKernelGetSysTimerCount()-frame.started;
         uint32_t period=(uint64_t(osKernelGetSysTimerFreq())*period_ms_)/1000;
         stats.last_frame_ticks=elapsed;

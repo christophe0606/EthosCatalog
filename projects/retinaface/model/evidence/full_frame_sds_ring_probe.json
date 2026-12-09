@@ -1,0 +1,38 @@
+{
+  "recorded_at": "2026-12-09T14:16:55Z",
+  "compiler": "AC6@6.24.0",
+  "build_job": "b-66",
+  "execution_job": "d-68",
+  "host_exit_code": 0,
+  "sds_ring_bytes": 32768,
+  "sds_record_bytes": 204800,
+  "setup": "Loaded the same firmware as the full-frame benchmark; changed only the application SDS endpoint ring capacity in RAM before playback.",
+  "ring_after_timeout": {
+    "capacity": 32768,
+    "record_payload_bytes": 204800,
+    "bytes_written": 32768,
+    "bytes_consumed": 8,
+    "payload_bytes_waiting": 32760
+  },
+  "stats": {
+    "timer_hz": 400000000,
+    "tick_hz": 1000,
+    "captured": 0,
+    "inferred": 0,
+    "presented": 0,
+    "last_faces": 0,
+    "max_faces": 0,
+    "last_timeslot": 0,
+    "first_capture_tick": 0,
+    "last_present_tick": 0,
+    "max_frame_ticks": 0,
+    "max_inference_ticks": 0,
+    "over_budget": 0,
+    "dropped": 0,
+    "source_status": -1,
+    "pipeline_status": -1
+  },
+  "model_crc32": 507515835,
+  "model_verified": 1,
+  "ospi_hz": 100000000
+}

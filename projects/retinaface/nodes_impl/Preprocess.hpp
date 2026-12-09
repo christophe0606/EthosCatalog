@@ -4,6 +4,9 @@
 
 #include "NodeSupport.hpp"
 #include "retinaface_model.hpp"
+#ifndef RETINAFACE_SDS
+#include "CameraCaptureSession.hpp"
+#endif
 
 template <typename IN, int inputs, typename OUT, int outputs>
 class Preprocess : public GenericNode<IN, inputs, OUT, outputs> {
@@ -14,17 +17,20 @@ public:
     }
 
     int run() final {
+#ifdef RETINAFACE_SDS
         auto frame = *this->getReadBuffer();
-        if (!hardware_.sds) {
-            retinaface_camera_letterbox(frame.pixels, hardware_.preview_pixels);
-            frame.pixels = hardware_.preview_pixels;
-#ifndef RETINAFACE_SDS
-            // Inference and LCD now use the letterbox copy. The camera can
-            // refill its sole DMA buffer while those stages run.
-            const int result = retinaface_camera_request();
-            if (result) return result;
+#else
+        const auto image = *this->getReadBuffer();
+        auto& stats = *hardware_.stats;
+        stats.first_capture_tick = hardware_.camera->progress().first_tick;
+        stats.captured = image.sequence;
+        stats.source_status = 0;
+        retinaface_camera_letterbox(image.pixels, hardware_.preview_pixels);
+        const RetinaFaceFrame frame{hardware_.preview_pixels, image.started, 0};
+        // Inference and LCD use the letterbox copy while DMA refills its buffer.
+        const int result = hardware_.camera->release();
+        if (result) return result;
 #endif
-        }
         retinaface_prepare_input(hardware_.model, frame.pixels, hardware_.input);
         *this->getWriteBuffer() = frame;
         return CG_SUCCESS;

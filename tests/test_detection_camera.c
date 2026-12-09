@@ -8,9 +8,11 @@ extern volatile uint32_t camera_frames,camera_errors,camera_timeouts;
 static void (*notify)(uint32_t);
 static unsigned configured,enabled,dma,stops,cleaned,invalidated,flags,failure;
 static int initialize(void (*cb)(uint32_t)) { notify=cb; return 0; }
+static int uninitialize(void) { assert(!dma); notify=NULL; return 0; }
 static int power(int p) {
-    assert(p==ARM_POWER_FULL);
-    notify(ARM_CPI_EVENT_MIPI_CSI2_ERROR); return 0;
+    assert(p==ARM_POWER_FULL || p==ARM_POWER_OFF);
+    if(p==ARM_POWER_FULL) notify(ARM_CPI_EVENT_MIPI_CSI2_ERROR);
+    return 0;
 }
 static int control(uint32_t command,uint32_t value) {
     (void)value; assert(!dma);
@@ -26,8 +28,9 @@ static int capture(uint8_t *p) {
 static int stop(void) {
     assert(dma); dma=0; configured=enabled=0; ++stops; return failure==4?-92:0;
 }
-ARM_DRIVER_CPI Driver_CPI={initialize,power,control,capture,stop};
+ARM_DRIVER_CPI Driver_CPI={initialize,uninitialize,power,control,capture,stop};
 osEventFlagsId_t osEventFlagsNew(const void *p) { (void)p; return (void*)1; }
+int osEventFlagsDelete(osEventFlagsId_t p) { assert(p && !notify); flags=0; return 0; }
 uint32_t osEventFlagsSet(osEventFlagsId_t p,uint32_t n) { assert(p); return flags|=n; }
 uint32_t osEventFlagsClear(osEventFlagsId_t p,uint32_t n) { assert(p); return flags&=~n; }
 uint32_t osEventFlagsWait(osEventFlagsId_t p,uint32_t n,uint32_t mode,uint32_t ticks) {
@@ -57,6 +60,10 @@ int main(void) {
     assert(camera_diagnostics.error_mask[CAMERA_INITIALIZING]==ARM_CPI_EVENT_MIPI_CSI2_ERROR);
     assert(camera_diagnostics.error_count[CAMERA_CAPTURING]==1);
     assert(camera_diagnostics.phase==CAMERA_IDLE);
+    camera_uninit();
+    assert(camera_capture(frame,2000)==-811);
+    assert(camera_init()==0 && camera_capture(frame,2000)==0);
+    camera_uninit();
     puts("PASS: production camera adapter rearms after Stop, exclusive DMA/cache ownership and errors");
     return 0;
 }

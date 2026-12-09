@@ -4,9 +4,10 @@
 
 #include "NodeSupport.hpp"
 #include "EventQueue.hpp"
+#include "IdentifiedNode.hpp"
 #include "SdsPictureEndpoint.hpp"
 
-class SdsPictureSource : public StreamNode {
+class SdsPictureSource : public StreamNode, public ResettableStreamState {
 public:
     enum Selector { picture, pictureEnd, pictureError, pictureDropped };
     static std::array<uint16_t, 4> selectors;
@@ -15,7 +16,7 @@ public:
         : queue_(queue), pictures_(queue), status_(queue), params_(params) {}
 
     cg_status init() final {
-        if (!queue_ || !params_.stream || !params_.pool || !params_.pictureBytes ||
+        if (!queue_ || !stream() || !params_.pool || !params_.pictureBytes ||
             params_.pictureBytes > INT32_MAX || params_.timeoutTicks > INT32_MAX ||
             params_.framesPerSecond > 1000 ||
             osMemoryPoolGetBlockSize(params_.pool) < params_.poolBlockBytes(params_.pictureBytes)) {
@@ -26,9 +27,13 @@ public:
             discardPixels_ = allocatePixels();
             if (!discardPixels_) return CG_MEMORY_ALLOCATION_FAILURE;
         }
+        resetState();
+        return CG_SUCCESS;
+    }
+
+    void resetState() final {
         hasTimeslot_ = false;
         lastStatus_ = SDS_OK;
-        return CG_SUCCESS;
     }
 
     void subscribe(int port, StreamNode& dst, int dstPort) final {
@@ -39,6 +44,9 @@ public:
     cg_status processEvent(int port, Event&& event) final {
         lastStatus_ = SDS_OK;
         if (port != 0 || event.event_id != kDo) return reportError(CG_BUFFER_ERROR);
+        const auto handle = stream();
+        if (stopping()) return CG_SUCCESS;
+        if (!handle) return reportError(CG_BUFFER_ERROR);
 
         auto pixels = allocatePixels();
         const bool poolExhausted = !pixels;
@@ -48,7 +56,8 @@ public:
         const auto deadline = osKernelGetTickCount() + params_.timeoutTicks;
         uint32_t timeslot = 0;
         for (;;) {
-            lastStatus_ = sdsRead(params_.stream, &timeslot, data, params_.pictureBytes);
+            if (stopping()) return CG_SUCCESS;
+            lastStatus_ = sdsRead(handle, &timeslot, data, params_.pictureBytes);
             if (lastStatus_ == static_cast<int32_t>(params_.pictureBytes)) break;
             if (lastStatus_ == SDS_EOS) {
                 if (status_.sendAsync(kNormalPriority, selectors[pictureEnd])) return CG_SUCCESS;
@@ -78,6 +87,8 @@ public:
     int32_t lastSdsStatus() const { return lastStatus_; }
 
 private:
+    sdsId_t stream() const { return params_.streamHandle ? *params_.streamHandle : params_.stream; }
+    bool stopping() const { return params_.stopRequested && params_.stopRequested->load(); }
     bool skipOnOverflow() const { return params_.overflowPolicy == SdsPictureOverflowPolicy::Skip; }
 
     UniquePtr<std::byte> allocatePixels() const {
@@ -112,7 +123,7 @@ private:
         // Direct delivery works when the picture queue is full and before a fatal return pauses it.
         status_.sendSync(kHighPriority, selector, status);
         EventQueue::callSyncHandler(nodeID(), Event(selector, kHighPriority, status));
-        return skipped ? CG_SUCCESS : error;
+        return skipped || params_.statusHandlesErrors ? CG_SUCCESS : error;
     }
 
     static void releaseBlock(void* data) {

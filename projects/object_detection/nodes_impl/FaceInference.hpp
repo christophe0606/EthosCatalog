@@ -10,6 +10,7 @@ public:
         : GenericNode21<IN,ni,RGB,nr,OUT,no>(in,rgb,out),hw_(p.hw_) { static_assert(ni==1 && nr==1 && no==1); }
     cg_status init() final { return hw_.module && hw_.inference_input ? CG_SUCCESS : CG_INIT_FAILURE; }
     int run() final {
+        record_camera_capture_stats();
         const auto gray=*this->getReadBuffer1(); const auto rgb=*this->getReadBuffer2(); uint32_t ticks;
         if(gray.width!=192 || gray.height!=192 || gray.stride!=192 || rgb.width!=192 ||
            rgb.height!=192 || rgb.stride!=192*3 || gray.sequence!=rgb.sequence || gray.started!=rgb.started)

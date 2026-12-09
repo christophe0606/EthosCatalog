@@ -15,7 +15,9 @@ available for noncommercial research. [Model provenance and license](model/NOTIC
 
 Build and load using CMSIS Developer Assistant. Select
 `DevKit-E8@RetinaFace_Demo` for the default SDS playback or
-`DevKit-E8@RetinaFace_Camera` for the MT9M114 camera. Program the selected PTE
+`DevKit-E8@RetinaFace_Camera` for the MT9M114 camera. Before switching modes,
+[regenerate the graph](#regenerate-the-graph) for the target you want to build.
+Program the selected PTE
 to OSPI before loading either mode. Both modes run the same model directly
 from OSPI and validate its full CRC on startup. The programming handoff uses
 `DevKit-E8@RetinaFace_ProgramModel`. [OSPI programming procedure](../../documentation/alif-e8-flashing.md#program-an-ospi-model)
@@ -42,10 +44,18 @@ float-input A8W4 baseline, then rebuild and program the selected PTE.
 Camera mode downsamples the full 640×480 RGB565 sensor view to 320×240 and
 letterboxes it in the square model input. The display shows the same view
 used for inference. The 320-pixel image is centered on the 800×480 landscape
-canvas. The camera worker starts the next snapshot after the graph has
-copied the current raw image into its letterbox buffer. A single DMA buffer
-bounds acquisition to one frame ahead of inference and LCD updates. SDS
-uses a 256 KiB receive ring so USB can prefetch a full frame during inference.
+canvas. The shared `CameraCapture` node publishes an `Rgb565Image`. When
+preprocessing finishes copying it into the letterbox buffer, it releases the
+DMA buffer and the shared camera worker starts the next snapshot. The single
+DMA buffer limits prefetch to one frame ahead of inference and LCD updates.
+
+SDS stores one complete image per record. The common `SdsPictureSource`
+reads it and publishes a pool-backed `BufferPtr` event. `SdsPictureToDataflow`
+passes the frame to preprocessing through a FIFO. It holds the buffer through
+LCD release and requests the next picture on the following scheduler iteration.
+The separate 256 KiB SDS receive ring can prefetch a complete record while
+inference runs.
+[SDS transport validation](LIVE_VALIDATION.md#full-frame-sds)
 
 ## Timing and memory
 
@@ -64,16 +74,17 @@ and the lowest matched IoU on that frame. The A16W8 export requires about
 
 | Mode | PTE input | Completed frames | Elapsed time | Mean time per displayed frame | End-to-end FPS |
 | --- | --- | ---: | ---: | ---: | ---: |
-| SDS (default) | INT8 | 120 | 29.268 s | 243.90 ms | **4.10** |
-| Camera | INT8 | 129 | 37.803 s | 293.05 ms | **3.41** |
-| SDS baseline | FP32 | 120 | 33.303 s | 277.53 ms | 3.60 |
+| SDS (default, full-frame records) | INT8 | 120 | 29.275 s | 243.96 ms | **4.10** |
+| Camera | INT8 | 114 | 33.426 s | 293.21 ms | **3.41** |
+| SDS strip-record baseline | FP32 | 120 | 33.303 s | 277.53 ms | 3.60 |
 | Camera baseline | FP32 | 117 | 38.102 s | 325.66 ms | 3.07 |
 
 The INT8 SDS run completed all 120 frame timestamps with zero drops. The
 final image had 15 detected faces and the peak was 16. A framebuffer read
 verified the image and a red pixel at the transformed corner of a detected
-box. The highest measured forward time fell from 244.81 ms to 212.55 ms.
-[INT8 SDS evidence](model/evidence/board_lower_accuracy_int8_sds.json)
+box. The highest measured forward time fell from 244.81 ms to 212.52 ms.
+[Full-frame INT8 SDS evidence](model/evidence/board_lower_accuracy_int8_sds_full_frame.json)
+· [INT8 strip-record baseline](model/evidence/board_lower_accuracy_int8_sds.json)
 · [Float-input SDS baseline](model/evidence/board_lower_accuracy_sds.json)
 
 The INT8 camera run reported zero capture errors and timeouts. The live
@@ -95,10 +106,10 @@ per forward while preserving the delegate and its timing.
 | --- | ---: | ---: |
 | Ethos delegate, measured in the isolated forward | 211.43 ms (87%) | 211.43 ms (72%) |
 | Rest of the isolated forward | 1.00 ms | 1.00 ms |
-| Frame interval left after subtracting the isolated forward | 31.47 ms (13%) | 80.62 ms (28%) |
+| Frame interval left after subtracting the isolated forward | 31.53 ms (13%) | 80.78 ms (28%) |
 
 The table uses the isolated median as a proxy for per-frame inference. The
-longest observed forward in the demos was 212.55 ms in SDS and 212.47 ms
+longest observed forward in the demos was 212.52 ms in SDS and 212.47 ms
 in camera mode. The residual includes exposed input waits, RGB conversion
 and camera letterboxing, box decoding, and LCD rendering and release.
 Acquisition overlaps inference. Individual capture and LCD timings would
@@ -140,8 +151,17 @@ Convert maximum durations to seconds using `timer_hz`. A displayed frame
 counts after the LCD release fence. SDS counts missing timestamps
 separately from frames over the 100 ms threshold.
 
-Regenerate the graph after changing the node interfaces or topology.
+## Regenerate the graph
+
+The project builds the graph in `generated/`. Run the command for your
+target when switching input modes or changing node interfaces or topology.
+Each command replaces the graph in that directory. The repository ships
+with the SDS graph selected.
 
 ```powershell
-.venv/Scripts/python.exe projects/retinaface/app.py
+# DevKit-E8@RetinaFace_Demo (SDS playback)
+.venv/Scripts/python.exe projects/retinaface/app.py --mode sds
+
+# DevKit-E8@RetinaFace_Camera (live camera)
+.venv/Scripts/python.exe projects/retinaface/app.py --mode camera
 ```

@@ -28,12 +28,13 @@ def run_test(args, sds_include):
     schedule = mk_app(graph, output, {}, {})
     assert schedule.scheduleLength == 3
 
-    includes = [sds_include, output, *[ROOT / path for path in (
+    includes = [sds_include, sds_include.parent / "sdsio/client", output, *[ROOT / path for path in (
         "tests/sds", "tests/stream", "tests/rtos", "common/stream", "common/nodes_impl/c",
         "thirdparty/CMSIS-Stream/platform", "thirdparty/CMSIS-Stream/platform/posix_runtime",
     )]]
     binary = output / ("test_sds_nodes.exe" if os.name == "nt" else "test_sds_nodes")
-    sources = [ROOT / "tests/test_sds_nodes.cpp", output / "scheduler_app.cpp"]
+    sources = [ROOT / "tests/test_sds_nodes.cpp", ROOT / "common/nodes_impl/c/SdsRunService.cpp",
+               output / "scheduler_app.cpp"]
     if args.vcvars:
         batch = output / "compile.cmd"
         batch.write_text(

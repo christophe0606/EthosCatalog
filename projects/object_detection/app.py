@@ -7,8 +7,8 @@ ROOT=Path(__file__).resolve().parents[2]
 sys.path.insert(0,str(ROOT))
 from cmsis_stream.cg.scheduler import Graph
 from common.stream_graph import DRIVER_COLOR, GraphStyle, graph_only_requested, mk_app
-from projects.object_detection.nodes import CameraCapture, FaceInference, FaceDecode, FaceDisplay
-from common.nodes import Rgb565CenterCrop, Rgb888ToGrayInt8, NonMaximumSuppression
+from projects.object_detection.nodes import FaceInference, FaceDecode, FaceDisplay
+from common.nodes import CameraCapture, Rgb565CenterCrop, Rgb888ToGrayInt8, NonMaximumSuppression
 
 # Fixed color for this project's ai_layer/model.pte; all its methods share it.
 # Keep this assignment stable and distinct from the other projects' PTE colors.

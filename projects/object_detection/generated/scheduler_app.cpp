@@ -338,71 +338,88 @@ void free_scheduler_app()
     if (fifos.fifo0!=NULL)
     {
        delete fifos.fifo0;
+       fifos.fifo0 = nullptr;
     }
     if (fifos.fifo1!=NULL)
     {
        delete fifos.fifo1;
+       fifos.fifo1 = nullptr;
     }
     if (fifos.fifo2!=NULL)
     {
        delete fifos.fifo2;
+       fifos.fifo2 = nullptr;
     }
     if (fifos.fifo3!=NULL)
     {
        delete fifos.fifo3;
+       fifos.fifo3 = nullptr;
     }
     if (fifos.fifo4!=NULL)
     {
        delete fifos.fifo4;
+       fifos.fifo4 = nullptr;
     }
     if (fifos.fifo5!=NULL)
     {
        delete fifos.fifo5;
+       fifos.fifo5 = nullptr;
     }
     if (fifos.fifo6!=NULL)
     {
        delete fifos.fifo6;
+       fifos.fifo6 = nullptr;
     }
     if (fifos.fifo7!=NULL)
     {
        delete fifos.fifo7;
+       fifos.fifo7 = nullptr;
     }
     if (fifos.fifo8!=NULL)
     {
        delete fifos.fifo8;
+       fifos.fifo8 = nullptr;
     }
 
     if (nodes.camera!=NULL)
     {
         delete nodes.camera;
+        nodes.camera = nullptr;
     }
     if (nodes.crop!=NULL)
     {
         delete nodes.crop;
+        nodes.crop = nullptr;
     }
     if (nodes.decode!=NULL)
     {
         delete nodes.decode;
+        nodes.decode = nullptr;
     }
     if (nodes.display!=NULL)
     {
         delete nodes.display;
+        nodes.display = nullptr;
     }
     if (nodes.dup0!=NULL)
     {
         delete nodes.dup0;
+        nodes.dup0 = nullptr;
     }
     if (nodes.gray!=NULL)
     {
         delete nodes.gray;
+        nodes.gray = nullptr;
     }
     if (nodes.network!=NULL)
     {
         delete nodes.network;
+        nodes.network = nullptr;
     }
     if (nodes.nms!=NULL)
     {
         delete nodes.nms;
+        nodes.nms = nullptr;
     }
 }
 

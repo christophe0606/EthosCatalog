@@ -440,10 +440,10 @@ benchmarks:
             type: SRAM0 and SRAM1
       measurements:
         time:
-          ms: 293.04651162790697
+          ms: 293.2105263157895
           statistic: mean
       run:
-        recorded_at: '2026-12-09T12:08:14Z'
+        recorded_at: '2026-12-09T14:26:54Z'
         context: retinaface.ReleaseRetinaFaceCamera+DevKit-E8
         target: DevKit-E8@RetinaFace_Camera
         device: AE822FA0E5597LS0
@@ -452,11 +452,11 @@ benchmarks:
         macs: 256
         compiler: AC6@6.24.0
         optimize: -O3 -ffast-math
-        build_job: b-55
-        execution_job: d-56
-        samples: 129
+        build_job: b-69
+        execution_job: d-70
+        samples: 114
         test_result: PASS
-        firmware_sha256: 423489c96e25642f8ddf3423564f9146ced01e0c9b01a142c08e6b63f1dce595
+        firmware_sha256: 58ba5d035b059d70b8053e777f006ae6692d3cb9f378b46dc11c90f1ed30d4f8
         model_sha256: 31d9081669d417d62d995d8488bc95b4faeb4e49f2266935ddb9f079125ee136
         input: Live 640×480 RGB565 sensor, letterboxed to 320×320
         timing_scope: From the first camera capture request through the last completed
@@ -598,3 +598,53 @@ benchmarks:
               total_bytes_per_inference: 10650896
               average_bytes_per_second: 47671057.45069739
               design_peak_bytes_per_second: 332800000.0
+  - network:
+      name: RetinaFace SDS INT8 input full-frame records LCD end-to-end
+      variant: lower_accuracy
+      operation: Capture, detect faces and display the picture and rectangles on the
+        LCD
+      input_shape:
+      - 320
+      - 320
+      output_shape:
+      - 480
+      - 800
+      quantization: A8W4 per channel INT8 input
+    benchmark:
+    - platform:
+        os: RTX5
+        os_version: 5.9.1
+        cpu: Cortex-M55
+        memory:
+          weights:
+            type: OSPI1
+            clock_mhz: 100.0
+          activations:
+            type: SRAM0 and SRAM1
+      measurements:
+        time:
+          ms: 243.95833333333334
+          statistic: mean
+      run:
+        recorded_at: '2026-12-09T14:12:55Z'
+        context: retinaface.ReleaseDemo+DevKit-E8
+        target: DevKit-E8@RetinaFace_Demo
+        device: AE822FA0E5597LS0
+        core: M55_HP
+        npu: Ethos-U85
+        macs: 256
+        compiler: AC6@6.24.0
+        optimize: -O3 -ffast-math
+        build_job: b-66
+        execution_job: d-67
+        samples: 120
+        test_result: PASS
+        firmware_sha256: 8f261302744371cf7722858ba236a7b5774d881e166d1ca10e670317dc213551
+        model_sha256: 31d9081669d417d62d995d8488bc95b4faeb4e49f2266935ddb9f079125ee136
+        input: 320×320 RGB565 SDS dense portrait sequence, one full image per SDS
+          record
+        timing_scope: From the first SDS capture request through the last completed
+          LCD frame release. Includes input wait and capture, RGB conversion, inference,
+          box decoding, LCD rendering and release. Excludes model load and firmware
+          startup. Reports session duration divided by presented frames.
+        measurement_source: evidence/board_lower_accuracy_int8_sds_full_frame.json

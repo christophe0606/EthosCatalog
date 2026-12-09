@@ -75,3 +75,5 @@ rerun the benchmarks if the changes requested may impact the
 performances (for instance the user may have asked to optimize some 
 part of the demo). Use guidance from the planner skill to know
 what to redo
+
+* Document the code with Doxygen comments and C/C++ comments. Explain what the code does and why.

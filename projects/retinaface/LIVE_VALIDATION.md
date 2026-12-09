@@ -22,9 +22,9 @@ With that placement, the host connected and opened the stream. A8W8 demo
 build `b-10`, loaded in job `d-11`, still timed out on the first complete
 200 KiB record. SDS 3.1 reads the stream into its ring in 8 KiB transfers.
 After a refill stalls, consuming a complete record re-arms the read worker.
-The fixture now splits each image into 32 records of 6,400 bytes so the
-application can consume and replenish the ring as strips arrive. The frame
-goes to inference only after all strip timestamps and sizes pass validation.
+The initial workaround split each image into 32 records of 6,400 bytes so
+the application could consume and replenish the ring as strips arrived.
+The [full-frame SDS replay](#full-frame-sds) below supersedes that workaround.
 
 During the segmented test, the debugger found the expected host data in the
 USB staging block. The ring contents in SRAM1 were zero. Moving the
@@ -77,6 +77,11 @@ framebuffer held the expected fixture corner `0x2145` and box corner
 Both float-input runs verified the deployed A8W4 model CRC `0x1BC9E5D5` at
 100 MHz OSPI.
 
+The shared `CameraCapture` node with the INT8-input model (build `b-76`, run
+`d-77`) completed 208 LCD releases over 60.911 seconds (**3.41 FPS**). The
+board reported zero capture timeouts, zero errors during capture, and zero
+dropped frames. It reported two camera error notifications during initialization.
+
 ## INT8-input runs
 
 Both INT8 workloads verified the inline A8W4 PTE CRC `0x1E4013BB` at
@@ -94,7 +99,7 @@ warm-up. Median wall time was 212.43 ms and Ethos time was 211.43 ms. All
 five samples matched the 16 reference faces at minimum IoU 0.906, with
 zero PMU overflows. [Isolated INT8 samples](model/evidence/board_lower_accuracy_int8.json)
 
-SDS Release build `b-53`, execution `r-62`, displayed 120 of 120 frames
+The strip-record SDS Release build `b-53`, execution `r-62`, displayed 120 of 120 frames
 in 29.268 seconds (4.10 FPS). The final frame had 15 faces and the peak
 was 16. The active framebuffer contained the expected `0x2145` image
 pixel and `0xf800` at the same box corner as the float-input run. The
@@ -102,10 +107,50 @@ debugger attached before this playback and the target ran uninterrupted
 through the measured interval.
 [INT8 SDS timing and framebuffer samples](model/evidence/board_lower_accuracy_int8_sds.json)
 
-Camera Release build `b-55`, execution `d-56`, completed 129 LCD
-releases in 37.803 seconds (3.41 FPS), with zero capture errors and
-timeouts. The timing run counted zero faces in the live scene. The
+Camera Release build `b-69`, execution `d-70`, completed 114 LCD
+releases in 33.426 seconds (3.41 FPS), with zero capture errors and
+timeouts. This verified the separate camera graph after the full-frame
+SDS update. The timing run counted zero faces in the live scene. The
 longest measured forward was 212.47 ms.
 [INT8 camera timing](model/evidence/board_lower_accuracy_int8_camera.json)
+
+## Full-frame SDS
+
+Each 320×320 RGB565 picture is one SDS record with a 204,800-byte
+payload and an 8-byte header. The SDS 3.1 USB read worker requests up to
+8 KiB at a time and accumulates the transfers in the stream ring.
+`sdsRead()` waits for the entire payload in that ring. A ring smaller
+than the payload causes `SDS_NO_DATA` even when every USB transfer
+succeeds. Once the ring fills, the worker waits for another refill
+signal and the consumer waits for a complete record.
+
+A host probe of the stock SDS 3.1 stream and ring implementation reproduced
+this with a simulated SDSIO transport. The 32 KiB ring received four
+successful transfers and contained 32,760 payload bytes after the header
+was consumed. Five reads returned `SDS_NO_DATA` without signaling a refill.
+The 256 KiB ring consumed all 120 full records through the same APIs. This
+reproduces the insufficient-capacity failure mode. The first trigger of the
+historical `b-10` refill stall was never isolated.
+
+Release `b-66`, execution `d-67`, played the actual recording over USB
+with the 256 KiB ring in DTCM. The common `SdsPictureSource` delivered each
+complete image as a picture event. The demo verified its selected model CRC,
+released all 120 LCD frames in 29.275 seconds (4.10 FPS), and reported zero
+drops or pipeline errors. The final frame had 15 detections, the peak was 16,
+and the LCD framebuffer held the expected image and red box corner pixels.
+[Full-frame timing and framebuffer evidence](model/evidence/board_lower_accuracy_int8_sds_full_frame.json)
+
+With the shared `SdsRunService` (build `b-83`, run `d-84`), the same USB
+recording produced all 120 LCD releases in 29.290 seconds (**4.10 FPS**).
+Playback reached end of input with zero drops and zero pipeline errors.
+
+To reproduce the capacity failure on the board, execution `d-68` used the
+same firmware and changed only the endpoint's ring capacity to 32 KiB in RAM.
+The SDS ring received exactly 32,768 bytes. The consumer read the 8-byte
+header, which declared a 204,800-byte payload, and the remaining 32,760 bytes
+stayed buffered. The scheduler returned `CG_BUFFER_UNDERFLOW` before the
+first picture. The host closed the stream and exited successfully, so the
+board counters were needed to distinguish this run from successful playback.
+[Board ring probe](model/evidence/full_frame_sds_ring_probe.json)
 
 [Frame-rate bottlenecks](README.md#frame-rate-bottlenecks)

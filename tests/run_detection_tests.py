@@ -177,11 +177,13 @@ def main():
         ROOT/'board/DevKit-E8',ROOT/'thirdparty/CMSIS-Stream/platform',
         ROOT/'thirdparty/CMSIS-Stream/platform/posix_runtime',common]
     exe=out/('nodes.exe' if os.name=='nt' else 'nodes')
+    session=ROOT/'common/nodes_impl/alif_e8/CameraCaptureSession.cpp'
     if args.vcvars:
         batch.write_text('@echo off\ncall "'+str(args.vcvars.resolve())+'" >nul\n'
             +'cl /nologo /EHsc /std:c++17 /O2 '
             +' '.join('/I"'+str(p)+'"' for p in includes)
-            +' "'+str(ROOT/'tests/test_detection_nodes.cpp')+'" '+' '.join(s.stem+'.obj' for s in sources)+' '
+            +' "'+str(ROOT/'tests/test_detection_nodes.cpp')+'" "'+str(session)+'" '
+            +' '.join(s.stem+'.obj' for s in sources)+' '
             +'/Fe:"'+str(exe)+'"\n')
         subprocess.run(['cmd','/d','/c',str(batch)],cwd=out,check=True)
     else:
@@ -190,7 +192,7 @@ def main():
             obj=out/(source.stem+'.o'); objects.append(obj)
             subprocess.run([args.cc,'-O3','-ffast-math','-I'+str(project),'-c',str(source),'-o',str(obj)],check=True)
         subprocess.run([args.cc+'++','-std=c++17','-O2',*['-I'+str(p) for p in includes],
-            str(ROOT/'tests/test_detection_nodes.cpp'),*map(str,objects),'-o',str(exe)],check=True)
+            str(ROOT/'tests/test_detection_nodes.cpp'),str(session),*map(str,objects),'-o',str(exe)],check=True)
     subprocess.run([str(exe)],check=True)
     # Exercise the actual hardware adapter with a pack-driver contract double:
     # Stop erases CPI configuration/interrupt enables on Ensemble 2.2.1.
@@ -214,7 +216,7 @@ def main():
             subprocess.run([args.cc,'-fsyntax-only','-I'+str(rte),*defines,str(profile)],check=True)
     subprocess.run([str(camera_exe)],check=True)
     # Existing spectrum projects retain the full LCD+touch initializer.
-    assert 'return lcd_init(framebuffers[0]);' in (ROOT/'projects/template_mram/hardware_params.cpp').read_text()
+    assert 'return lcd_init(initial_frame);' in (ROOT/'projects/template_mram/hardware_params.cpp').read_text()
     lcd=(ROOT/'common/nodes_impl/alif_e8/lcd.c').read_text()
     assert 'CHECK(lcd_init_display(initial_frame));' in lcd and 'CHECK(GT911.Initialize());' in lcd
     print(f'PASS: all RGB colors, multiple crop/stride/NMS configurations, {tested} reference fixtures, decoder/NMS, landscape clipping, seven application nodes plus view duplicate')

@@ -2,103 +2,89 @@
 // SPDX-License-Identifier: Apache-2.0
 #include "hardware_params.h"
 
-#include "SdsSession.hpp"
+#include "SdsRunService.hpp"
 #include "cmsis_os2.h"
 #include "nodes_impl/retinaface_image.h"
-#include "sdsio_client.h"
-#include "stream_init.hpp"
+#include "retinaface_sds_config.hpp"
 #include <cstring>
 
 extern "C" {
 RetinaFaceStats retinaface_last_playback_stats;
 }
 
-namespace {
-constexpr uint32_t playback = SDS_FLAG_START | SDS_FLAG_PLAYBACK;
-constexpr uint32_t ready = playback | SDS_FLAG_ALIVE;
-constexpr uint32_t stopping = SDS_FLAG_RESET | SDS_FLAG_TERMINATE;
+SdsPictureSourceParams retinafaceReplayParams;
 
-// Queue at least one complete 200 KiB image and its strip headers while the
-// graph runs inference. USB DMA still uses the separate endpoint buffers.
+namespace {
+// SDS reassembles USB transfers into one complete record within the ring.
+// The picture pool is separate so the ring can refill during inference.
+constexpr uint32_t pictureBytes = RETINAFACE_PIXELS * sizeof(uint16_t);
+constexpr uint32_t poolBytes = SdsPictureSourceParams::poolBlockBytes(pictureBytes);
 alignas(32) uint8_t replay_buffer[256 * 1024];
+alignas(32) uint8_t picture_pool[poolBytes] __attribute__((section(".bss.ai_pool")));
+static_assert(sizeof(replay_buffer) >= pictureBytes + 2 * sizeof(uint32_t));
 SdsSession::Endpoint replay{"RetinaFace_In", replay_buffer, sizeof(replay_buffer)};
 
-class PlaybackService final : public StreamRunService {
+class PlaybackService final : public SdsRunService {
 public:
-    explicit PlaybackService(HardwareParams& hardware)
-        : session(&replay, nullptr, 0, *hardware.run), stats_(*hardware.stats) {}
+    PlaybackService() : SdsRunService(&replay, nullptr, 0,
+        Config{50, 0, /* retryOpenFailure */ false, /* checkPlaybackDuringRun */ true}) {}
 
-    int prepareRun() override {
-        for (;;) {
-            sdsExchange();
-            const auto flags = sdsFlags;
-            if (flags & SDS_FLAG_TERMINATE) return terminate();
-            if (flags & SDS_FLAG_RESET) sdsFlagsModify(0, SDS_FLAG_RESET | SDS_FLAG_START);
-            if (sdsState == SDS_STATE_STOP_DONE || !(flags & SDS_FLAG_ALIVE)) {
-                sdsState = SDS_STATE_INACTIVE;
-            } else {
-                sdsState = SDS_STATE_CONNECTED;
-                if ((flags & ready) == ready && !(flags & stopping)) {
-                    const int status = session.startPattern();
-                    if (status != SDS_OK) return status;
-                    stats_.captured = stats_.inferred = stats_.presented = 0;
-                    stats_.first_capture_tick = stats_.last_present_tick = stats_.last_timeslot = 0;
-                    stats_.last_faces = stats_.max_faces = stats_.dropped = stats_.over_budget = 0;
-                    stats_.max_frame_ticks = stats_.max_inference_ticks = 0;
-                    stats_.source_status = stats_.pipeline_status = 0;
-                    return CG_SUCCESS;
-                }
-                if (flags & SDS_FLAG_START) sdsFlagsModify(0, SDS_FLAG_START);
-            }
-            osDelay((osKernelGetTickFreq() + 19) / 20);
-        }
-    }
-
-    int poll() override {
-        if (sdsExchange() == SDS_ERROR_IO) return CG_BUFFER_ERROR;
-        const auto flags = sdsFlags;
-        return (flags & ready) != ready || (flags & stopping) ? CG_STOP_SCHEDULER : CG_SUCCESS;
-    }
-
-    int finishRun(int result) override {
-        stats_.pipeline_status = result == CG_STOP_SCHEDULER ? CG_SUCCESS : result;
-        // The graph workers are parked. Keep the most recent nonempty result
-        // available after the host closes the stream.
-        if (stats_.captured || !retinaface_last_playback_stats.captured) {
-            std::memcpy(&retinaface_last_playback_stats,
-                const_cast<const RetinaFaceStats*>(&stats_), sizeof(retinaface_last_playback_stats));
-        }
-        const int status = session.finishPattern();
-        if (status != SDS_OK) return status;
-        if (sdsFlags & SDS_FLAG_TERMINATE) return terminate();
-        return result == CG_BUFFER_UNDERFLOW ? CG_SUCCESS : stats_.pipeline_status;
-    }
-
-    SdsSession session;
+    void bind(volatile RetinaFaceStats& stats) { stats_ = &stats; }
 
 private:
-    static int terminate() {
-        sdsFlagsModify(0, SDS_FLAG_TERMINATE | SDS_FLAG_START);
-        sdsExchange();
-        return CG_STOP_SCHEDULER;
+    void onRunStarted() override {
+        auto& stats = *stats_;
+        stats.captured = stats.inferred = stats.presented = 0;
+        stats.first_capture_tick = stats.last_present_tick = stats.last_timeslot = 0;
+        stats.last_faces = stats.max_faces = stats.dropped = stats.over_budget = 0;
+        stats.max_frame_ticks = stats.max_inference_ticks = 0;
+        stats.source_status = stats.pipeline_status = 0;
     }
 
-    volatile RetinaFaceStats& stats_;
+    void onRunFinished(int result, int) override {
+        auto& stats = *stats_;
+        stats.pipeline_status = result;
+        // The graph workers are parked. Retain a read failure even if it
+        // prevented the first frame from reaching the graph.
+        if (stats.captured || result != CG_SUCCESS ||
+            !retinaface_last_playback_stats.captured) {
+            std::memcpy(&retinaface_last_playback_stats,
+                const_cast<const RetinaFaceStats*>(&stats), sizeof(retinaface_last_playback_stats));
+        }
+    }
+
+    int runResult(int result) override {
+        return result == CG_BUFFER_UNDERFLOW ? CG_SUCCESS : result;
+    }
+
+    volatile RetinaFaceStats* stats_ = nullptr;
 };
 }
 
 int retinaface_sds_init(HardwareParams& hardware)
 {
-    int status;
-    while ((status = sdsInit(nullptr)) == SDS_ERROR_IO) {
-        // SDS 3.1 can leave an open USB client after an enumeration timeout.
-        status = sdsioClientUninit();
-        if (status != SDS_OK) return status;
-        osDelay((osKernelGetTickFreq() + 3) / 4);
-    }
+    if (hardware.sds) return SDS_OK;
+    static PlaybackService service;
+    const int status = service.init(hardware.run);
     if (status != SDS_OK) return status;
-    static PlaybackService service(hardware);
-    hardware.sds = &service.session;
+    osMemoryPoolAttr_t poolAttributes{};
+    poolAttributes.name = "RetinaFace picture";
+    poolAttributes.mp_mem = picture_pool;
+    poolAttributes.mp_size = sizeof(picture_pool);
+    auto* const pool = osMemoryPoolNew(1, poolBytes, &poolAttributes);
+    if (!pool) {
+        service.uninit();
+        return CG_MEMORY_ALLOCATION_FAILURE;
+    }
+    retinafaceReplayParams = {};
+    retinafaceReplayParams.pool = pool;
+    retinafaceReplayParams.pictureBytes = pictureBytes;
+    retinafaceReplayParams.timeoutTicks = retinaface_sds_timeout_seconds * osKernelGetTickFreq();
+    retinafaceReplayParams.streamHandle = &replay.stream;
+    retinafaceReplayParams.stopRequested = &hardware.run->stopRequested;
+    retinafaceReplayParams.statusHandlesErrors = true;
+    service.bind(*hardware.stats);
+    hardware.sds = &service.session();
     hardware.service = &service;
     return 0;
 }
@@ -106,6 +92,9 @@ int retinaface_sds_init(HardwareParams& hardware)
 void retinaface_sds_uninit(HardwareParams& hardware)
 {
     if (!hardware.sds) return;
-    hardware.sds->close();
-    sdsUninit();
+    static_cast<SdsRunService*>(hardware.service)->uninit();
+    osMemoryPoolDelete(retinafaceReplayParams.pool);
+    retinafaceReplayParams = {};
+    hardware.sds = nullptr;
+    hardware.service = nullptr;
 }

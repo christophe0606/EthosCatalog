@@ -13,7 +13,7 @@ extern "C" {
 #include "hardware_params.h"
 typedef struct {
     HardwareParams hw_;
-} CaptureParams;
+} SdsPictureToDataflowParams;
 
 typedef struct {
     HardwareParams hw_;
@@ -29,7 +29,7 @@ typedef struct {
 
 typedef struct {
     struct StreamRunState *run;
-    CaptureParams capture;
+    SdsPictureToDataflowParams capture;
     DisplayParams display;
     InferenceParams inference;
     PreprocessParams preprocess;

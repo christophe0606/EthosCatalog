@@ -38,14 +38,29 @@ static void camera_callback(uint32_t event)
 }
 int camera_init(void)
 {
+    if (events) return -810;
     events = osEventFlagsNew(NULL);
     if (!events) return -810;
     int error = Driver_CPI.Initialize(camera_callback);
-    if (!error) error = Driver_CPI.PowerControl(ARM_POWER_FULL);
+    if (error) {
+        osEventFlagsDelete(events);
+        events = NULL;
+        return error;
+    }
+    error = Driver_CPI.PowerControl(ARM_POWER_FULL);
     if (!error) error = Driver_CPI.Control(CPI_CAMERA_SENSOR_CONFIGURE, 0);
     if (!error) error = configure_capture();
     camera_diagnostics.phase = CAMERA_IDLE;
+    if (error) camera_uninit();
     return error;
+}
+void camera_uninit(void)
+{
+    if (!events) return;
+    Driver_CPI.PowerControl(ARM_POWER_OFF);
+    Driver_CPI.Uninitialize();
+    osEventFlagsDelete(events);
+    events = NULL;
 }
 int camera_capture(uint16_t *frame, uint32_t timeout_ticks)
 {

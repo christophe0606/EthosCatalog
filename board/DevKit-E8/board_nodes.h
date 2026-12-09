@@ -17,6 +17,7 @@ extern volatile uint32_t board_uart_rx_drops, board_uart_rx_errors;
 #define BOARD_CAMERA_BYTES (BOARD_CAMERA_WIDTH * BOARD_CAMERA_HEIGHT * 2U)
 // Single-shot RGB565. The caller retains the buffer until the next capture.
 int camera_init(void);
+void camera_uninit(void);
 int camera_capture(uint16_t *frame, uint32_t timeout_ticks);
 extern volatile uint32_t camera_frames, camera_errors, camera_timeouts;
 // Preserve every error notification, including before a capture is requested.

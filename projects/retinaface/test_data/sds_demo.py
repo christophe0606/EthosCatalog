@@ -14,9 +14,7 @@ EDGE = 320
 PERIOD_MS = 100
 HEADER = Struct("<II")
 STREAM_NAME = "RetinaFace_In.0.sds"
-STRIP_ROWS = 10
-STRIPS = EDGE // STRIP_ROWS
-RECORD_BYTES = EDGE * STRIP_ROWS * 2
+RECORD_BYTES = EDGE * EDGE * 2
 PORTRAIT = Path(__file__).with_name("astronaut.png")
 
 
@@ -47,10 +45,8 @@ def prepare(workdir, frame_count):
     with (workdir / STREAM_NAME).open("wb") as stream:
         for index in range(frame_count):
             picture = pictures[index % len(pictures)]
-            for strip in range(STRIPS):
-                stream.write(HEADER.pack(index * PERIOD_MS + strip, RECORD_BYTES))
-                start = strip * RECORD_BYTES
-                stream.write(picture[start:start + RECORD_BYTES])
+            stream.write(HEADER.pack(index * PERIOD_MS, RECORD_BYTES))
+            stream.write(picture)
 
 
 def verify(path):
@@ -59,15 +55,10 @@ def verify(path):
         count = 0
         while header := stream.read(HEADER.size):
             picture = pictures[count % len(pictures)]
-            for strip in range(STRIPS):
-                timeslot = count * PERIOD_MS + strip
-                if len(header) != HEADER.size or HEADER.unpack(header) != (timeslot, RECORD_BYTES):
-                    raise ValueError(f"Frame {count}, strip {strip} has an invalid header")
-                start = strip * RECORD_BYTES
-                if stream.read(RECORD_BYTES) != picture[start:start + RECORD_BYTES]:
-                    raise ValueError(f"Frame {count}, strip {strip} has a mismatched or truncated payload")
-                if strip + 1 < STRIPS:
-                    header = stream.read(HEADER.size)
+            if len(header) != HEADER.size or HEADER.unpack(header) != (count * PERIOD_MS, RECORD_BYTES):
+                raise ValueError(f"Frame {count} has an invalid header")
+            if stream.read(RECORD_BYTES) != picture:
+                raise ValueError(f"Frame {count} has a mismatched or truncated payload")
             count += 1
     if not count:
         raise ValueError("The SDS recording is empty")
@@ -80,7 +71,7 @@ def main():
     parser.add_argument("--workdir", type=Path, required=True)
     parser.add_argument("--frames", type=int, default=120)
     args = parser.parse_args()
-    if not 0 < args.frames <= (2**32 - STRIPS) // PERIOD_MS + 1:
+    if not 0 < args.frames <= (2**32 - 1) // PERIOD_MS + 1:
         parser.error("Frame count must fit in the SDS timeslot range")
     try:
         if args.action == "prepare":

@@ -5,11 +5,13 @@
 #include <stdint.h>
 
 #ifdef __cplusplus
+class CameraCaptureSession;
 class SdsSession;
 class StreamRunService;
 struct StreamRunState;
 struct RetinaFaceModel;
 #else
+typedef struct CameraCaptureSession CameraCaptureSession;
 typedef struct SdsSession SdsSession;
 typedef struct StreamRunService StreamRunService;
 typedef struct StreamRunState StreamRunState;
@@ -29,7 +31,7 @@ typedef struct {
 
 typedef struct {
     RetinaFaceModel *model;
-    uint16_t *source_pixels;
+    CameraCaptureSession *camera;
     uint16_t *preview_pixels;
     uint16_t *framebuffers[2];
     unsigned *back_buffer;
@@ -46,8 +48,6 @@ extern "C" {
 #endif
 int hardware_params_init(HardwareParams *hardware);
 void hardware_params_uninit(HardwareParams *hardware);
-int retinaface_camera_request(void);
-int retinaface_camera_take(uint32_t *start_tick, uint32_t *start_count);
 
 #ifdef __cplusplus
 }

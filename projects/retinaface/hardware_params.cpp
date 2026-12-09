@@ -15,6 +15,8 @@
 #ifdef RETINAFACE_SDS
 int retinaface_sds_init(HardwareParams& hardware);
 void retinaface_sds_uninit(HardwareParams& hardware);
+#else
+#include "CameraCaptureSession.hpp"
 #endif
 
 extern "C" {
@@ -27,67 +29,14 @@ StreamRunState run;
 unsigned back_buffer = 1;
 alignas(32) uint16_t framebuffers[2][LCD_PIXELS] __attribute__((section(".bss.retinaface_app")));
 alignas(32) RetinaFaceInput input __attribute__((section(".bss.retinaface_app")));
-#ifdef RETINAFACE_SDS
-alignas(32) uint16_t source[RETINAFACE_PIXELS] __attribute__((section(".bss.ai_pool")));
-#else
+#ifndef RETINAFACE_SDS
 static_assert(BOARD_CAMERA_WIDTH == 640 && BOARD_CAMERA_HEIGHT == 480);
-alignas(32) uint16_t source[BOARD_CAMERA_BYTES / sizeof(uint16_t)]
+alignas(32) uint16_t camera_buffer[BOARD_CAMERA_BYTES / sizeof(uint16_t)]
     __attribute__((section(".bss.retinaface_app")));
 alignas(32) uint16_t preview[RETINAFACE_PIXELS] __attribute__((section(".bss.ai_pool")));
-constexpr uint32_t capture_request = 1U;
-constexpr uint32_t capture_ready = 2U;
-constexpr uint32_t capture_stop = 4U;
-osEventFlagsId_t camera_events;
-osThreadId_t camera_thread;
-uint32_t camera_start_tick, camera_start_count;
-int camera_result;
-
-void camera_worker(void*)
-{
-    for (;;) {
-        const auto events = osEventFlagsWait(camera_events, capture_request | capture_stop,
-                                             osFlagsWaitAny, osWaitForever);
-        if (events & (osFlagsError | capture_stop)) return;
-        camera_start_tick = osKernelGetTickCount();
-        camera_start_count = osKernelGetSysTimerCount();
-        camera_result = camera_capture(source, osKernelGetTickFreq() / 2);
-        osEventFlagsSet(camera_events, capture_ready);
-    }
-}
-
-int start_camera_worker()
-{
-    const int result = camera_init();
-    if (result) return result;
-    camera_events = osEventFlagsNew(nullptr);
-    if (!camera_events) return -412;
-    osThreadAttr_t attributes{};
-    attributes.name = "RetinaFace camera";
-    attributes.attr_bits = osThreadJoinable;
-    attributes.priority = osPriorityAboveNormal;
-    attributes.stack_size = 4096;
-    camera_thread = osThreadNew(camera_worker, nullptr, &attributes);
-    return camera_thread ? 0 : -413;
-}
+CameraCaptureSession camera;
 #endif
 }
-
-#ifndef RETINAFACE_SDS
-extern "C" int retinaface_camera_request(void)
-{
-    return (osEventFlagsSet(camera_events, capture_request) & osFlagsError) ? -414 : 0;
-}
-
-extern "C" int retinaface_camera_take(uint32_t* start_tick, uint32_t* start_count)
-{
-    if (osEventFlagsWait(camera_events, capture_ready, osFlagsWaitAny, osKernelGetTickFreq()) & osFlagsError) {
-        return -415;
-    }
-    *start_tick = camera_start_tick;
-    *start_count = camera_start_count;
-    return camera_result;
-}
-#endif
 
 extern "C" int hardware_params_init(HardwareParams* hardware)
 {
@@ -112,12 +61,12 @@ extern "C" int hardware_params_init(HardwareParams* hardware)
     retinaface_stats.timer_hz = osKernelGetSysTimerFreq();
     retinaface_stats.tick_hz = osKernelGetTickFreq();
 #ifdef RETINAFACE_SDS
-    hardware->source_pixels = source;
     return retinaface_sds_init(*hardware);
 #else
-    hardware->source_pixels = source;
+    hardware->camera = &camera;
     hardware->preview_pixels = preview;
-    return start_camera_worker();
+    const uint32_t tick_hz = osKernelGetTickFreq();
+    return camera.init(camera_buffer, tick_hz / 2, tick_hz);
 #endif
 }
 
@@ -126,11 +75,8 @@ extern "C" void hardware_params_uninit(HardwareParams* hardware)
 #ifdef RETINAFACE_SDS
     retinaface_sds_uninit(*hardware);
 #else
-    if (camera_thread) {
-        osEventFlagsSet(camera_events, capture_stop);
-        osThreadJoin(camera_thread);
-    }
-    if (camera_events) osEventFlagsDelete(camera_events);
+    retinaface_stats.source_status = camera.progress().status;
+    camera.uninit();
 #endif
     *hardware = {};
 }

@@ -38,7 +38,8 @@ The complete deadline includes sensor start/stop, capture, cache maintenance,
 crop/grayscale, inference, decoding, rendering and the LCD release fence.
 This cadence samples the sensor; it does not process every native sensor frame.
 
-The E8 MT9M114 supplies 640x480 RGB565 using the project-gated camera profile.
+The shared `CameraCapture` node publishes a 640x480 `Rgb565Image` from the
+E8 MT9M114 using the project-gated camera profile.
 The central 192x192 crop is expanded to RGB888, converted using the original
 float32 `0.299 R + 0.587 G + 0.114 B`, truncated to uint8 then offset by -128.
 Explicit intermediates preserve truncation under Release fast math. The native
@@ -74,6 +75,10 @@ publish `pipeline_error`, `stream_stats.error` and `app_result`.
 Inspect `stream_stats` for stage progress, full-frame maximum, deadline misses,
 capture timeouts and dropped/ownership counters. `dropped_frames=0` means no
 requested capture was discarded. There is no queued inference event protocol.
+
+The shared camera node completed 131 LCD presentations on the DevKit-E8
+(build `b-78`, run `d-79`). The startup self-tests passed, and the run recorded
+zero missed frame deadlines, capture errors, timeouts, or ownership errors.
 
 ## Regenerate and check
 

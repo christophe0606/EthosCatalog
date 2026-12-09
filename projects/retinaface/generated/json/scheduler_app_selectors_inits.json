@@ -1,5 +1,5 @@
 {
-  "Capture<RetinaFaceFrame,1>": {
+  "SdsPictureToDataflow<RetinaFaceFrame,1>": {
     "isTemplate": true,
     "selectors": []
   },
@@ -18,5 +18,14 @@
   "Preprocess<RetinaFaceFrame,1,RetinaFaceFrame,1>": {
     "isTemplate": true,
     "selectors": []
+  },
+  "SdsPictureSource": {
+    "isTemplate": false,
+    "selectors": [
+      "SEL_PICTURE_ID",
+      "SEL_PICTUREEND_ID",
+      "SEL_PICTUREERROR_ID",
+      "SEL_PICTUREDROPPED_ID"
+    ]
   }
 }

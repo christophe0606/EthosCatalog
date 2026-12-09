@@ -26,7 +26,7 @@ project:
         - CPP: [-std=gnu++17]
     - setup: RetinaFace demo
       for-context: [.ReleaseDemo, .ReleaseRetinaFaceCamera]
-      add-path: [generated, ../../common/stream]
+      add-path: [../../common/stream, generated]
       define:
         - OBJECT_DETECTION_RGB565
         - OS_THREAD_NUM: 8
@@ -82,6 +82,7 @@ project:
       for-context: [.ReleaseDemo]
       files:
         - file: hardware_params_sds.cpp
+        - file: ../../common/nodes_impl/c/SdsRunService.cpp
           add-path: [$Pack(ARM::SDS)$/sds/sdsio/client]
         - file: ../../board/DevKit-E8/sds_usb_tx.c
           for-compiler: AC6
@@ -92,12 +93,17 @@ project:
     - group: RetinaFace camera and SDS demo
       for-context: [.ReleaseDemo, .ReleaseRetinaFaceCamera]
       files:
-        - file: app_main.cpp
-        - file: hardware_params.cpp
         - file: generated/scheduler_app.cpp
         - file: generated/app_params.c
-        - file: ../../common/nodes_impl/alif_e8/camera.c
+        - file: app_main.cpp
+        - file: hardware_params.cpp
         - file: ../../common/nodes_impl/alif_e8/lcd.c
+    - group: Camera input
+      for-context: [.ReleaseRetinaFaceCamera]
+      files:
+        - file: ../../common/nodes_impl/c/CameraCapture.hpp
+        - file: ../../common/nodes_impl/alif_e8/CameraCaptureSession.cpp
+        - file: ../../common/nodes_impl/alif_e8/camera.c
   layers:
     - layer: $Board-Layer$
       type: Board

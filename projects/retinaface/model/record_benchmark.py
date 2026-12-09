@@ -185,14 +185,19 @@ def record_demo(variant, workload, capture, firmware, *, int8_input=False):
             raise ValueError("Expected every SDS frame through the final fixture timeslot")
         if stats["last_faces"] < 15 or stats["max_faces"] != 16:
             raise ValueError("Expected the dense fixture's 15 to 16 detections on the final image")
+    full_frame = workload == "sds" and capture.get("sds_record_bytes") == 320 * 320 * 2
+    if full_frame:
+        input_description += ", one full image per SDS record"
     duration = elapsed_ticks / stats["tick_hz"]
     ms_per_frame = 1000 * duration / presented
     scope = (f"From the first {mode} capture request through the last completed LCD frame release. "
              "Includes input wait and capture, RGB conversion, inference, box decoding, LCD rendering and release. "
              "Excludes model load and firmware startup. Reports session duration divided by presented frames.")
     label = " INT8 input" if int8_input else ""
-    evidence_relative = f"evidence/board_{artifact}_{workload}.json"
-    network = {"name": f"RetinaFace {mode}{label} LCD end-to-end", "variant": variant,
+    suffix = "_full_frame" if full_frame else ""
+    evidence_relative = f"evidence/board_{artifact}_{workload}{suffix}.json"
+    input_label = " full-frame records" if full_frame else ""
+    network = {"name": f"RetinaFace {mode}{label}{input_label} LCD end-to-end", "variant": variant,
                "operation": "Capture, detect faces and display the picture and rectangles on the LCD",
                "input_shape": [320, 320] if workload == "sds" else [480, 640],
                "output_shape": [480, 800], "quantization": QUANTIZATION[variant] + label}

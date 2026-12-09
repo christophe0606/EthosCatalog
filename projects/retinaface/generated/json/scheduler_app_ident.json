@@ -3,5 +3,6 @@
   "decode": 1,
   "display": 2,
   "inference": 3,
-  "preprocess": 4
+  "preprocess": 4,
+  "sds": 5
 }
