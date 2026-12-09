@@ -80,6 +80,7 @@ project:
       files:
         - file: ../../common/embedded_runtime.hpp
         - file: ../../common/nodes_impl/c/embedded_runtime.cpp
+        - file: ../../common/nodes_impl/c/embedded_gain_forward.cpp
         - file: ../../common/nodes_impl/c/sliding_buffer.c
         - file: ../../common/nodes_impl/c/window.c
         - file: ../../common/nodes_impl/c/fft.c

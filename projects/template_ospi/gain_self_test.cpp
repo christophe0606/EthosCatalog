@@ -5,6 +5,7 @@
 #include <cstring>
 #include "app_sizes.h"
 #include "embedded_runtime.hpp"
+#include "nodes_impl/c/embedded_gain_forward.hpp"
 #include "board_nodes.h"
 #include "model/model_test_data.h"
 #include "cmsis_os2.h"
