@@ -1,0 +1,8 @@
+sdsio:
+  interface:
+    usb:
+  streams:
+    - name: RetinaFace_In
+  play:
+    - step: dense face detection
+      labels: [0]

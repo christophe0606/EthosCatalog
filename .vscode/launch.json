@@ -6,7 +6,7 @@
             "type": "gdbtarget",
             "request": "launch",
             "cwd": "${workspaceFolder}/",
-            "program": "out/zipformer_small/DevKit-E8/ReleaseDemo/zipformer_small.axf",
+            "program": "out/retinaface/DevKit-E8/ReleaseDemo/retinaface.axf",
             "gdb": "arm-none-eabi-gdb",
             "auxiliaryGdb": true,
             "preLaunchTask": "CMSIS Load",
@@ -47,7 +47,7 @@
             "type": "gdbtarget",
             "request": "attach",
             "cwd": "${workspaceFolder}/",
-            "program": "out/zipformer_small/DevKit-E8/ReleaseDemo/zipformer_small.axf",
+            "program": "out/retinaface/DevKit-E8/ReleaseDemo/retinaface.axf",
             "gdb": "arm-none-eabi-gdb",
             "auxiliaryGdb": true,
             "initCommands": [

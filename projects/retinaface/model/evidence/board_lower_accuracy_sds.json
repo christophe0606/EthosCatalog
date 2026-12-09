@@ -1,0 +1,51 @@
+{
+  "recorded_at": "2026-12-09T10:58:07Z",
+  "build_job": "b-36",
+  "execution_job": "d-37",
+  "compiler": "AC6@6.24.0",
+  "stats": {
+    "timer_hz": 400000000,
+    "tick_hz": 1000,
+    "captured": 120,
+    "inferred": 120,
+    "presented": 120,
+    "last_faces": 15,
+    "max_faces": 16,
+    "last_timeslot": 11900,
+    "first_capture_tick": 7612,
+    "last_present_tick": 40915,
+    "max_frame_ticks": 164404932,
+    "max_inference_ticks": 97924676,
+    "over_budget": 120,
+    "dropped": 0,
+    "source_status": -7,
+    "pipeline_status": 0
+  },
+  "model_crc32": 466216405,
+  "model_verified": 1,
+  "ospi_hz": 100000000,
+  "expected_frames": 120,
+  "fixture_timeslot_ms": 100,
+  "host_exit_code": 0,
+  "sds_ring_bytes": 262144,
+  "lcd_frame": {
+    "active_buffer": 0,
+    "preview_corner_rgb565": 8517,
+    "overlay_index": 201264,
+    "overlay_rgb565": 63488,
+    "box": {
+      "x0": 179.956314,
+      "y0": 255.404633,
+      "x1": 228.25087,
+      "y1": 316.612701,
+      "score": 0.997103274
+    }
+  },
+  "variant": "lower_accuracy",
+  "pte": "ai_layer/lower_accuracy/model.pte",
+  "pte_sha256": "02c18c0497ce106bc5bea1dc38bef7d62f0c940600e0bc62a64410787213b8cc",
+  "firmware_sha256": "153a18a3e3d55e1b6efa65d5c85325914fecd156e83e0c9a3b371aa9717d697e",
+  "scope": "From the first SDS capture request through the last completed LCD frame release. Includes input wait and capture, RGB conversion, inference, box decoding, LCD rendering and release. Excludes model load and firmware startup. Reports session duration divided by presented frames.",
+  "wall_ms_per_frame": 277.525,
+  "presented_fps": 3.603278983875327
+}

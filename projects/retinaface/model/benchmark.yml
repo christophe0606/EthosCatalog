@@ -1,0 +1,368 @@
+benchmarks:
+  networks:
+  - network:
+      name: RetinaFace A8W8 per channel forward
+      variant: fully_quantized
+      pte: ai_layer/fully_quantized/model.pte
+      method: forward
+      operation: Face logits and bounding-box deltas
+      input_shape:
+      - 1
+      - 320
+      - 320
+      - 3
+      output_shapes:
+      - - 1
+        - 10
+        - 10
+        - 4
+      - - 1
+        - 10
+        - 10
+        - 8
+      - - 1
+        - 20
+        - 20
+        - 4
+      - - 1
+        - 20
+        - 20
+        - 8
+      - - 1
+        - 40
+        - 40
+        - 4
+      - - 1
+        - 40
+        - 40
+        - 8
+      float_boundary: true
+      quantization: A8W8 per channel
+    benchmark:
+    - platform:
+        os: RTX5
+        os_version: 5.9.1
+        cpu: Cortex-M55
+        memory:
+          weights:
+            type: OSPI1
+            clock_mhz: 100.0
+          activations:
+            type: SRAM0 and SRAM1
+      measurements:
+        time:
+          ms: 336.330945
+          cycles: 134532378
+          statistic: median
+          min_cycles: 134532376
+          max_cycles: 134532383
+          mean_cycles: 134532378.8
+          forward_ms: 368.3020175
+          forward_timer_hz: 400000000
+          cycles_samples:
+          - 134532376
+          - 134532376
+          - 134532378
+          - 134532383
+          - 134532381
+          forward_ticks_samples:
+          - 147322334
+          - 147320963
+          - 147319661
+          - 147320807
+          - 147320627
+        memory:
+          model_bytes: 28475632
+          input_tensor_bytes: 1228800
+          ethos:
+            weights_region_bytes: 28396960
+            arena_region_bytes: 3739056
+          executorch:
+            method_pool_peak_bytes: 2060
+            temp_pool_peak_bytes: 3739056
+      run:
+        recorded_at: '2026-12-09T09:31:22.579Z'
+        target: DevKit-E8@RetinaFace_Benchmark
+        context: retinaface.Release+DevKit-E8
+        device: AE822FA0E5597LS0
+        core: M55_HP
+        npu: Ethos-U85
+        macs: 256
+        compiler: AC6@6.24.0
+        optimize: -O3 -ffast-math
+        build_job: rb-12
+        execution_job: d-14
+        cpu_clock_mhz: 400.0
+        npu_clock_mhz: 400.0
+        warmup: 1
+        samples: 5
+        pmu_cross_check: PMCCNTR equals PMEVCNTR0 (NPU_ACTIVE) on all five calls
+        pmu_overflow: 0
+        npu_invocations_per_forward: 1
+        test_result: PASS
+        firmware_sha256: d778264212314bb8bba0699ccfbb4c63812a73d720de0e53ed9fff292a21796c
+        model_sha256: 08c5b1acba924cdf82569ecbfff84ca3722f2f4aa1067fcb9ff2913767f7615a
+        input: Exact RGB565 SDS frame 0, a 320×320 image with 16 portrait tiles, expanded
+          to FP32 RGB.
+        timing_scope: One loaded ExecuTorch forward call through return. Includes
+          delegate and CPU operators. Excludes startup, input preparation, tensor
+          argument construction and output checks. Ethos PMU time is included in wall
+          time.
+        measurement_source: evidence/board_fully_quantized.json
+      estimates:
+        vela:
+          ini: ../../.cmsis/ensemble_vela.ini
+          system_config: Ethos_U85_SRAM_OSPI
+          memory_mode: Shared_Sram
+          version: 5.1.0
+          accelerator_config: Ethos_U85_256
+          model_sha256: 08c5b1acba924cdf82569ecbfff84ca3722f2f4aa1067fcb9ff2913767f7615a
+          ini_sha256: 987eae279faa938e560220621278a54af1f8581ae1c3b5f9cf4e9ae32e7083b2
+          summary: evidence/vela_fully_quantized.csv
+          cycles: 120273192
+          time_ms: 300.68298
+          bandwidth:
+            sram:
+              memory: SRAM0
+              vela_memory_area: sram
+              total_bytes_per_inference: 492268160
+              average_bytes_per_second: 1637166692.9734433
+              design_peak_bytes_per_second: 12800000000.0
+            weights:
+              memory: OSPI1
+              vela_memory_area: dram
+              total_bytes_per_inference: 28400464
+              average_bytes_per_second: 94453181.22096568
+              design_peak_bytes_per_second: 332800000.0
+  - network:
+      name: RetinaFace A8W4 per channel forward
+      variant: lower_accuracy
+      pte: ai_layer/lower_accuracy/model.pte
+      method: forward
+      operation: Face logits and bounding-box deltas
+      input_shape:
+      - 1
+      - 320
+      - 320
+      - 3
+      output_shapes:
+      - - 1
+        - 10
+        - 10
+        - 4
+      - - 1
+        - 10
+        - 10
+        - 8
+      - - 1
+        - 20
+        - 20
+        - 4
+      - - 1
+        - 20
+        - 20
+        - 8
+      - - 1
+        - 40
+        - 40
+        - 4
+      - - 1
+        - 40
+        - 40
+        - 8
+      float_boundary: true
+      quantization: A8W4 per channel
+    benchmark:
+    - platform:
+        os: RTX5
+        os_version: 5.9.1
+        cpu: Cortex-M55
+        memory:
+          weights:
+            type: OSPI1
+            clock_mhz: 100.0
+          activations:
+            type: SRAM0 and SRAM1
+      measurements:
+        time:
+          ms: 211.4307625
+          cycles: 84572305
+          statistic: median
+          min_cycles: 84572303
+          max_cycles: 84572310
+          mean_cycles: 84572306.2
+          forward_ms: 243.401895
+          forward_timer_hz: 400000000
+          cycles_samples:
+          - 84572310
+          - 84572303
+          - 84572303
+          - 84572310
+          - 84572305
+          forward_ticks_samples:
+          - 97368622
+          - 97361041
+          - 97360749
+          - 97360487
+          - 97360758
+        memory:
+          model_bytes: 10713232
+          input_tensor_bytes: 1228800
+          ethos:
+            weights_region_bytes: 10666368
+            arena_region_bytes: 3705216
+          executorch:
+            method_pool_peak_bytes: 2072
+            temp_pool_peak_bytes: 3705216
+      run:
+        recorded_at: '2026-12-09T09:38:32.689Z'
+        target: DevKit-E8@RetinaFace_Benchmark
+        context: retinaface.Release+DevKit-E8
+        device: AE822FA0E5597LS0
+        core: M55_HP
+        npu: Ethos-U85
+        macs: 256
+        compiler: AC6@6.24.0
+        optimize: -O3 -ffast-math
+        build_job: b-17
+        execution_job: d-18
+        cpu_clock_mhz: 400.0
+        npu_clock_mhz: 400.0
+        warmup: 1
+        samples: 5
+        pmu_cross_check: PMCCNTR equals PMEVCNTR0 (NPU_ACTIVE) on all five calls
+        pmu_overflow: 0
+        npu_invocations_per_forward: 1
+        test_result: PASS
+        firmware_sha256: 32d33fbe530f98b63bc203bfd89bed6538efc38c537387e78cfbcc0e3038ea5b
+        model_sha256: 02c18c0497ce106bc5bea1dc38bef7d62f0c940600e0bc62a64410787213b8cc
+        input: Exact RGB565 SDS frame 0, a 320×320 image with 16 portrait tiles, expanded
+          to FP32 RGB.
+        timing_scope: One loaded ExecuTorch forward call through return. Includes
+          delegate and CPU operators. Excludes startup, input preparation, tensor
+          argument construction and output checks. Ethos PMU time is included in wall
+          time.
+        measurement_source: evidence/board_lower_accuracy.json
+      estimates:
+        vela:
+          ini: ../../.cmsis/ensemble_vela.ini
+          system_config: Ethos_U85_SRAM_OSPI
+          memory_mode: Shared_Sram
+          version: 5.1.0
+          accelerator_config: Ethos_U85_256
+          model_sha256: 02c18c0497ce106bc5bea1dc38bef7d62f0c940600e0bc62a64410787213b8cc
+          ini_sha256: 987eae279faa938e560220621278a54af1f8581ae1c3b5f9cf4e9ae32e7083b2
+          summary: evidence/vela_lower_accuracy.csv
+          cycles: 89369916
+          time_ms: 223.42479
+          bandwidth:
+            sram:
+              memory: SRAM0
+              vela_memory_area: sram
+              total_bytes_per_inference: 370983312
+              average_bytes_per_second: 1660439345.1595054
+              design_peak_bytes_per_second: 12800000000.0
+            weights:
+              memory: OSPI1
+              vela_memory_area: dram
+              total_bytes_per_inference: 10650896
+              average_bytes_per_second: 47671057.45069739
+              design_peak_bytes_per_second: 332800000.0
+  - network:
+      name: RetinaFace camera LCD end-to-end
+      variant: lower_accuracy
+      operation: Capture, detect faces and display the picture and rectangles on the
+        LCD
+      input_shape:
+      - 480
+      - 640
+      output_shape:
+      - 480
+      - 800
+      quantization: A8W4 per channel
+    benchmark:
+    - platform:
+        os: RTX5
+        os_version: 5.9.1
+        cpu: Cortex-M55
+        memory:
+          weights:
+            type: OSPI1
+            clock_mhz: 100.0
+          activations:
+            type: SRAM0 and SRAM1
+      measurements:
+        time:
+          ms: 325.65811965811963
+          statistic: mean
+      run:
+        recorded_at: '2026-12-09T10:52:47Z'
+        context: retinaface.ReleaseRetinaFaceCamera+DevKit-E8
+        target: DevKit-E8@RetinaFace_Camera
+        device: AE822FA0E5597LS0
+        core: M55_HP
+        npu: Ethos-U85
+        macs: 256
+        compiler: AC6@6.24.0
+        optimize: -O3 -ffast-math
+        build_job: b-34
+        execution_job: d-35
+        samples: 117
+        test_result: PASS
+        firmware_sha256: 3a95a1675e73267b748caef9d19957f524468767801e820c49d7360b687914e3
+        model_sha256: 02c18c0497ce106bc5bea1dc38bef7d62f0c940600e0bc62a64410787213b8cc
+        input: Live 640×480 RGB565 sensor, letterboxed to 320×320
+        timing_scope: From the first camera capture request through the last completed
+          LCD frame release. Includes input wait and capture, RGB conversion, inference,
+          box decoding, LCD rendering and release. Excludes model load and firmware
+          startup. Reports session duration divided by presented frames.
+        measurement_source: evidence/board_lower_accuracy_camera.json
+  - network:
+      name: RetinaFace SDS LCD end-to-end
+      variant: lower_accuracy
+      operation: Capture, detect faces and display the picture and rectangles on the
+        LCD
+      input_shape:
+      - 320
+      - 320
+      output_shape:
+      - 480
+      - 800
+      quantization: A8W4 per channel
+    benchmark:
+    - platform:
+        os: RTX5
+        os_version: 5.9.1
+        cpu: Cortex-M55
+        memory:
+          weights:
+            type: OSPI1
+            clock_mhz: 100.0
+          activations:
+            type: SRAM0 and SRAM1
+      measurements:
+        time:
+          ms: 277.525
+          statistic: mean
+      run:
+        recorded_at: '2026-12-09T10:58:07Z'
+        context: retinaface.ReleaseDemo+DevKit-E8
+        target: DevKit-E8@RetinaFace_Demo
+        device: AE822FA0E5597LS0
+        core: M55_HP
+        npu: Ethos-U85
+        macs: 256
+        compiler: AC6@6.24.0
+        optimize: -O3 -ffast-math
+        build_job: b-36
+        execution_job: d-37
+        samples: 120
+        test_result: PASS
+        firmware_sha256: 153a18a3e3d55e1b6efa65d5c85325914fecd156e83e0c9a3b371aa9717d697e
+        model_sha256: 02c18c0497ce106bc5bea1dc38bef7d62f0c940600e0bc62a64410787213b8cc
+        input: 320×320 RGB565 SDS dense portrait sequence
+        timing_scope: From the first SDS capture request through the last completed
+          LCD frame release. Includes input wait and capture, RGB conversion, inference,
+          box decoding, LCD rendering and release. Excludes model load and firmware
+          startup. Reports session duration divided by presented frames.
+        measurement_source: evidence/board_lower_accuracy_sds.json

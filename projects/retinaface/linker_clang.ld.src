@@ -1,0 +1,22 @@
+/* Copyright 2026 Arm Limited and/or its affiliates.
+ * SPDX-License-Identifier: Apache-2.0
+ * RetinaFace delegate scratch in SRAM0, application buffers in SRAM1.
+ */
+#include "../../board/DevKit-E8/RTE/Device/AE822FA0E5597LS0_M55_HP/app_mem_regions.h"
+#undef APP_SRAM1_BASE
+#define APP_SRAM1_BASE (APP_SRAM0_BASE + APP_SRAM0_SIZE)
+#define APP_LINKER_SRAM1_SECTIONS *(.bss.retinaface_app)
+
+/* Place enumerator and SDS transport buffers in the USB DMA region. */
+OVERWRITE_SECTIONS
+{
+  .nonsecure0_region : ALIGN(TGU_BLOCK_SIZE)
+  {
+    __ns_region_0_start = .;
+    *(eth_buf usb_dma_buf sd_dma_buf .driver.usbd0)
+    *(.bss.usbd0_ep0_buf .bss.bulkOutBuffer .bss.sds_usb_tx)
+    . = ALIGN(4);
+  } > DTCM AT > MRAM
+}
+
+#include "../../board/DevKit-E8/RTE/Device/AE822FA0E5597LS0_M55_HP/linker_clang.ld.src"

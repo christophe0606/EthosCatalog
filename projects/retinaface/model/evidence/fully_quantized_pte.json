@@ -1,0 +1,127 @@
+{
+  "path": "projects/retinaface/ai_layer/model.pte",
+  "name": "forward",
+  "bytes": 28475632,
+  "pte_sha256": "08c5b1acba924cdf82569ecbfff84ca3722f2f4aa1067fcb9ff2913767f7615a",
+  "delegate_sha256": "92406e642dc26b0ede5c84431f4d60b19bb85a86294593deb3b2828ecd08703e",
+  "scratch_bytes": 3739056,
+  "activation_arena_bytes": [
+    332400
+  ],
+  "inputs": [
+    {
+      "shape": [
+        1,
+        320,
+        320,
+        3
+      ],
+      "dtype": "FLOAT",
+      "dim_order": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "allocated": false
+    }
+  ],
+  "outputs": [
+    {
+      "shape": [
+        1,
+        10,
+        10,
+        4
+      ],
+      "dtype": "FLOAT",
+      "dim_order": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "allocated": true
+    },
+    {
+      "shape": [
+        1,
+        10,
+        10,
+        8
+      ],
+      "dtype": "FLOAT",
+      "dim_order": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "allocated": true
+    },
+    {
+      "shape": [
+        1,
+        20,
+        20,
+        4
+      ],
+      "dtype": "FLOAT",
+      "dim_order": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "allocated": true
+    },
+    {
+      "shape": [
+        1,
+        20,
+        20,
+        8
+      ],
+      "dtype": "FLOAT",
+      "dim_order": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "allocated": true
+    },
+    {
+      "shape": [
+        1,
+        40,
+        40,
+        4
+      ],
+      "dtype": "FLOAT",
+      "dim_order": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "allocated": true
+    },
+    {
+      "shape": [
+        1,
+        40,
+        40,
+        8
+      ],
+      "dtype": "FLOAT",
+      "dim_order": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "allocated": true
+    }
+  ]
+}

@@ -1,0 +1,324 @@
+{
+  "variant": "fully_quantized",
+  "weights_sha256": "ecb2393a89da3dd3d6796ad86660e298f62a0c8ae7578d92eb6af14e0bb93adf",
+  "calibration": [
+    "img11",
+    "img3",
+    "img11_mirror",
+    "img3_mirror"
+  ],
+  "holdout": {
+    "couple": {
+      "32": {
+        "probability_max_abs_error": 0.0002587342751212418,
+        "probability_rmse": 6.276067142607644e-05,
+        "box_delta_max_abs_error": 0.054887667298316956,
+        "reference_foreground_anchors_at_0_9": 0,
+        "quantized_foreground_anchors_at_0_9": 0,
+        "foreground_box_delta_rmse": null
+      },
+      "16": {
+        "probability_max_abs_error": 0.10541027784347534,
+        "probability_rmse": 0.007095945067703724,
+        "box_delta_max_abs_error": 0.11951151490211487,
+        "reference_foreground_anchors_at_0_9": 32,
+        "quantized_foreground_anchors_at_0_9": 32,
+        "foreground_box_delta_rmse": 0.03597253933548927
+      },
+      "8": {
+        "probability_max_abs_error": 0.0004188534803688526,
+        "probability_rmse": 7.482989894924685e-05,
+        "box_delta_max_abs_error": 0.1915077418088913,
+        "reference_foreground_anchors_at_0_9": 0,
+        "quantized_foreground_anchors_at_0_9": 0,
+        "foreground_box_delta_rmse": null
+      },
+      "detections": {
+        "reference_boxes": 2,
+        "quantized_boxes": 2,
+        "matched_boxes_at_iou_0_5": 2,
+        "matched_min_iou": 0.9011143373616379,
+        "matched_mean_iou": 0.9134017706223673
+      }
+    },
+    "sds_0": {
+      "32": {
+        "probability_max_abs_error": 0.0002770050195977092,
+        "probability_rmse": 7.03599289408885e-05,
+        "box_delta_max_abs_error": 0.13538680970668793,
+        "reference_foreground_anchors_at_0_9": 0,
+        "quantized_foreground_anchors_at_0_9": 0,
+        "foreground_box_delta_rmse": null
+      },
+      "16": {
+        "probability_max_abs_error": 0.22998777031898499,
+        "probability_rmse": 0.020612932741642,
+        "box_delta_max_abs_error": 0.11811801791191101,
+        "reference_foreground_anchors_at_0_9": 63,
+        "quantized_foreground_anchors_at_0_9": 64,
+        "foreground_box_delta_rmse": 0.011022533290088177
+      },
+      "8": {
+        "probability_max_abs_error": 0.397299587726593,
+        "probability_rmse": 0.023253941908478737,
+        "box_delta_max_abs_error": 0.1323404312133789,
+        "reference_foreground_anchors_at_0_9": 0,
+        "quantized_foreground_anchors_at_0_9": 0,
+        "foreground_box_delta_rmse": null
+      },
+      "detections": {
+        "reference_boxes": 16,
+        "quantized_boxes": 16,
+        "matched_boxes_at_iou_0_5": 16,
+        "matched_min_iou": 0.9483982818161824,
+        "matched_mean_iou": 0.9716143960394226
+      }
+    },
+    "sds_1": {
+      "32": {
+        "probability_max_abs_error": 0.0002924939035438001,
+        "probability_rmse": 6.766505975974724e-05,
+        "box_delta_max_abs_error": 0.12476097792387009,
+        "reference_foreground_anchors_at_0_9": 0,
+        "quantized_foreground_anchors_at_0_9": 0,
+        "foreground_box_delta_rmse": null
+      },
+      "16": {
+        "probability_max_abs_error": 0.20929861068725586,
+        "probability_rmse": 0.021676868200302124,
+        "box_delta_max_abs_error": 0.11920884251594543,
+        "reference_foreground_anchors_at_0_9": 63,
+        "quantized_foreground_anchors_at_0_9": 64,
+        "foreground_box_delta_rmse": 0.009375795722007751
+      },
+      "8": {
+        "probability_max_abs_error": 0.28842395544052124,
+        "probability_rmse": 0.012930113822221756,
+        "box_delta_max_abs_error": 0.14088033139705658,
+        "reference_foreground_anchors_at_0_9": 0,
+        "quantized_foreground_anchors_at_0_9": 0,
+        "foreground_box_delta_rmse": null
+      },
+      "detections": {
+        "reference_boxes": 16,
+        "quantized_boxes": 16,
+        "matched_boxes_at_iou_0_5": 16,
+        "matched_min_iou": 0.9553850628492486,
+        "matched_mean_iou": 0.9731955040601795
+      }
+    },
+    "sds_2": {
+      "32": {
+        "probability_max_abs_error": 0.0002590299991425127,
+        "probability_rmse": 7.255615491885692e-05,
+        "box_delta_max_abs_error": 0.12977507710456848,
+        "reference_foreground_anchors_at_0_9": 0,
+        "quantized_foreground_anchors_at_0_9": 0,
+        "foreground_box_delta_rmse": null
+      },
+      "16": {
+        "probability_max_abs_error": 0.2410111278295517,
+        "probability_rmse": 0.01898033171892166,
+        "box_delta_max_abs_error": 0.12146958708763123,
+        "reference_foreground_anchors_at_0_9": 63,
+        "quantized_foreground_anchors_at_0_9": 64,
+        "foreground_box_delta_rmse": 0.01031876914203167
+      },
+      "8": {
+        "probability_max_abs_error": 0.40839993953704834,
+        "probability_rmse": 0.01979576237499714,
+        "box_delta_max_abs_error": 0.1311989724636078,
+        "reference_foreground_anchors_at_0_9": 0,
+        "quantized_foreground_anchors_at_0_9": 0,
+        "foreground_box_delta_rmse": null
+      },
+      "detections": {
+        "reference_boxes": 16,
+        "quantized_boxes": 16,
+        "matched_boxes_at_iou_0_5": 16,
+        "matched_min_iou": 0.9531769570869472,
+        "matched_mean_iou": 0.9711541420293588
+      }
+    },
+    "sds_3": {
+      "32": {
+        "probability_max_abs_error": 0.00016898481408134103,
+        "probability_rmse": 6.0829264839412645e-05,
+        "box_delta_max_abs_error": 0.08489717543125153,
+        "reference_foreground_anchors_at_0_9": 0,
+        "quantized_foreground_anchors_at_0_9": 0,
+        "foreground_box_delta_rmse": null
+      },
+      "16": {
+        "probability_max_abs_error": 0.15704050660133362,
+        "probability_rmse": 0.016956456005573273,
+        "box_delta_max_abs_error": 0.1203480064868927,
+        "reference_foreground_anchors_at_0_9": 63,
+        "quantized_foreground_anchors_at_0_9": 64,
+        "foreground_box_delta_rmse": 0.008113119751214981
+      },
+      "8": {
+        "probability_max_abs_error": 0.29342085123062134,
+        "probability_rmse": 0.013679975643754005,
+        "box_delta_max_abs_error": 0.13400518894195557,
+        "reference_foreground_anchors_at_0_9": 0,
+        "quantized_foreground_anchors_at_0_9": 0,
+        "foreground_box_delta_rmse": null
+      },
+      "detections": {
+        "reference_boxes": 16,
+        "quantized_boxes": 16,
+        "matched_boxes_at_iou_0_5": 16,
+        "matched_min_iou": 0.955983273128803,
+        "matched_mean_iou": 0.9767443898436181
+      }
+    },
+    "sds_4": {
+      "32": {
+        "probability_max_abs_error": 0.00028436677530407906,
+        "probability_rmse": 7.313339301617816e-05,
+        "box_delta_max_abs_error": 0.11494633555412292,
+        "reference_foreground_anchors_at_0_9": 0,
+        "quantized_foreground_anchors_at_0_9": 0,
+        "foreground_box_delta_rmse": null
+      },
+      "16": {
+        "probability_max_abs_error": 0.30561763048171997,
+        "probability_rmse": 0.02125820890069008,
+        "box_delta_max_abs_error": 0.11881688237190247,
+        "reference_foreground_anchors_at_0_9": 62,
+        "quantized_foreground_anchors_at_0_9": 64,
+        "foreground_box_delta_rmse": 0.009993987157940865
+      },
+      "8": {
+        "probability_max_abs_error": 0.39247459173202515,
+        "probability_rmse": 0.01985347829759121,
+        "box_delta_max_abs_error": 0.13527658581733704,
+        "reference_foreground_anchors_at_0_9": 0,
+        "quantized_foreground_anchors_at_0_9": 0,
+        "foreground_box_delta_rmse": null
+      },
+      "detections": {
+        "reference_boxes": 16,
+        "quantized_boxes": 16,
+        "matched_boxes_at_iou_0_5": 16,
+        "matched_min_iou": 0.9463069985034427,
+        "matched_mean_iou": 0.9745560398969968
+      }
+    },
+    "sds_5": {
+      "32": {
+        "probability_max_abs_error": 0.0002929511829279363,
+        "probability_rmse": 7.012075366219506e-05,
+        "box_delta_max_abs_error": 0.15067900717258453,
+        "reference_foreground_anchors_at_0_9": 0,
+        "quantized_foreground_anchors_at_0_9": 0,
+        "foreground_box_delta_rmse": null
+      },
+      "16": {
+        "probability_max_abs_error": 0.22597655653953552,
+        "probability_rmse": 0.021577956154942513,
+        "box_delta_max_abs_error": 0.11733964085578918,
+        "reference_foreground_anchors_at_0_9": 63,
+        "quantized_foreground_anchors_at_0_9": 64,
+        "foreground_box_delta_rmse": 0.01030740700662136
+      },
+      "8": {
+        "probability_max_abs_error": 0.28228023648262024,
+        "probability_rmse": 0.014834927394986153,
+        "box_delta_max_abs_error": 0.1232205405831337,
+        "reference_foreground_anchors_at_0_9": 0,
+        "quantized_foreground_anchors_at_0_9": 0,
+        "foreground_box_delta_rmse": null
+      },
+      "detections": {
+        "reference_boxes": 16,
+        "quantized_boxes": 16,
+        "matched_boxes_at_iou_0_5": 16,
+        "matched_min_iou": 0.9470274509685106,
+        "matched_mean_iou": 0.9725689364548139
+      }
+    },
+    "sds_6": {
+      "32": {
+        "probability_max_abs_error": 0.00034929209505207837,
+        "probability_rmse": 8.120332495309412e-05,
+        "box_delta_max_abs_error": 0.13974547386169434,
+        "reference_foreground_anchors_at_0_9": 0,
+        "quantized_foreground_anchors_at_0_9": 0,
+        "foreground_box_delta_rmse": null
+      },
+      "16": {
+        "probability_max_abs_error": 0.27291733026504517,
+        "probability_rmse": 0.02084575593471527,
+        "box_delta_max_abs_error": 0.12676677107810974,
+        "reference_foreground_anchors_at_0_9": 63,
+        "quantized_foreground_anchors_at_0_9": 64,
+        "foreground_box_delta_rmse": 0.011541170068085194
+      },
+      "8": {
+        "probability_max_abs_error": 0.37843820452690125,
+        "probability_rmse": 0.023320598527789116,
+        "box_delta_max_abs_error": 0.1265452802181244,
+        "reference_foreground_anchors_at_0_9": 0,
+        "quantized_foreground_anchors_at_0_9": 0,
+        "foreground_box_delta_rmse": null
+      },
+      "detections": {
+        "reference_boxes": 16,
+        "quantized_boxes": 16,
+        "matched_boxes_at_iou_0_5": 16,
+        "matched_min_iou": 0.9375503533043865,
+        "matched_mean_iou": 0.9667726466103997
+      }
+    },
+    "sds_7": {
+      "32": {
+        "probability_max_abs_error": 0.0002171948435716331,
+        "probability_rmse": 6.874699465697631e-05,
+        "box_delta_max_abs_error": 0.12680770456790924,
+        "reference_foreground_anchors_at_0_9": 0,
+        "quantized_foreground_anchors_at_0_9": 0,
+        "foreground_box_delta_rmse": null
+      },
+      "16": {
+        "probability_max_abs_error": 0.19235220551490784,
+        "probability_rmse": 0.01892092637717724,
+        "box_delta_max_abs_error": 0.1182117760181427,
+        "reference_foreground_anchors_at_0_9": 62,
+        "quantized_foreground_anchors_at_0_9": 64,
+        "foreground_box_delta_rmse": 0.007982015609741211
+      },
+      "8": {
+        "probability_max_abs_error": 0.2286267876625061,
+        "probability_rmse": 0.011323032900691032,
+        "box_delta_max_abs_error": 0.1153392642736435,
+        "reference_foreground_anchors_at_0_9": 0,
+        "quantized_foreground_anchors_at_0_9": 0,
+        "foreground_box_delta_rmse": null
+      },
+      "detections": {
+        "reference_boxes": 16,
+        "quantized_boxes": 16,
+        "matched_boxes_at_iou_0_5": 16,
+        "matched_min_iou": 0.9503056674056107,
+        "matched_mean_iou": 0.9757800330262909
+      }
+    }
+  },
+  "edge_calls": {
+    "<EdgeOpOverload: quantized_decomposed.quantize_per_tensor.default>: schema = quantized_decomposed::quantize_per_tensor(Tensor input, float scale, int zero_point, int quant_min, int quant_max, ScalarType dtype) -> Tensor": 1,
+    "executorch_call_delegate": 1,
+    "<built-in function getitem>": 6,
+    "<EdgeOpOverload: quantized_decomposed.dequantize_per_tensor.default>: schema = quantized_decomposed::dequantize_per_tensor(Tensor input, float scale, int zero_point, int quant_min, int quant_max, ScalarType dtype, *, ScalarType? out_dtype=None) -> Tensor": 6
+  },
+  "delegates": 1,
+  "activation_arenas_bytes": [
+    1536000
+  ],
+  "cpu_ops": [
+    "quantized_decomposed::quantize_per_tensor.out",
+    "quantized_decomposed::dequantize_per_tensor.out"
+  ],
+  "pte_bytes": 28475776
+}

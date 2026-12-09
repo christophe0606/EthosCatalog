@@ -9,6 +9,9 @@ You must benchmark the three variants for each network:
 * fully quantized
 * lower_accuracy
 
+If you can't benchmark one variant for a reason, you must document why.
+
+
 Use a Release build with -O3 -ffast-math. Benchmark each exported method
 independently with representative inputs on the target, using Ethos U85 for
 delegated methods. Record per-method timing, correctness, and available memory

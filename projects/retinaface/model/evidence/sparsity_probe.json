@@ -1,0 +1,183 @@
+{
+  "version": "Vela 5.1.0",
+  "accelerator": "ethos-u85-256",
+  "method": "Post-training magnitude 2:4 along input channels in each output channel and kernel position",
+  "candidate_score_threshold": 0.9,
+  "match_iou_threshold": 0.5,
+  "scope": "Host PyTorch holdout and compile-only inference estimates",
+  "results": {
+    "A8W4 2:4 OSPI": {
+      "compiler_system_config": "Ethos_U85_SRAM_OSPI",
+      "compiler_memory_mode": "Shared_Sram",
+      "clock_hz": 400000000,
+      "npu_cycles": 43871295,
+      "total_cycles": 65023840,
+      "milliseconds": 162.5596,
+      "compiler_macs": 6625126400,
+      "encoded_weight_bytes": 8887056,
+      "raw_weight_section_bytes": 9363360,
+      "scratch_bytes": 3703200,
+      "tosa_sha256": "f8a749a07a7adf15d4d8e987d8d3c25c9e4389d403a1042d571320a3ebd9b8f2",
+      "sparse_weight_format_changes": 17,
+      "pruned_convolution_tensors": 78,
+      "holdout": {
+        "couple": {
+          "reference_boxes": 2,
+          "quantized_boxes": 2,
+          "matched_boxes_at_iou_0_5": 2,
+          "matched_min_iou": 0.856245791528596,
+          "matched_mean_iou": 0.8884670425825023
+        },
+        "sds_0": {
+          "reference_boxes": 16,
+          "quantized_boxes": 0,
+          "matched_boxes_at_iou_0_5": 0,
+          "matched_min_iou": null,
+          "matched_mean_iou": null
+        },
+        "sds_1": {
+          "reference_boxes": 16,
+          "quantized_boxes": 0,
+          "matched_boxes_at_iou_0_5": 0,
+          "matched_min_iou": null,
+          "matched_mean_iou": null
+        },
+        "sds_2": {
+          "reference_boxes": 16,
+          "quantized_boxes": 0,
+          "matched_boxes_at_iou_0_5": 0,
+          "matched_min_iou": null,
+          "matched_mean_iou": null
+        },
+        "sds_3": {
+          "reference_boxes": 16,
+          "quantized_boxes": 0,
+          "matched_boxes_at_iou_0_5": 0,
+          "matched_min_iou": null,
+          "matched_mean_iou": null
+        },
+        "sds_4": {
+          "reference_boxes": 16,
+          "quantized_boxes": 0,
+          "matched_boxes_at_iou_0_5": 0,
+          "matched_min_iou": null,
+          "matched_mean_iou": null
+        },
+        "sds_5": {
+          "reference_boxes": 16,
+          "quantized_boxes": 0,
+          "matched_boxes_at_iou_0_5": 0,
+          "matched_min_iou": null,
+          "matched_mean_iou": null
+        },
+        "sds_6": {
+          "reference_boxes": 16,
+          "quantized_boxes": 1,
+          "matched_boxes_at_iou_0_5": 1,
+          "matched_min_iou": 0.8306513842988211,
+          "matched_mean_iou": 0.8306513842988211
+        },
+        "sds_7": {
+          "reference_boxes": 16,
+          "quantized_boxes": 0,
+          "matched_boxes_at_iou_0_5": 0,
+          "matched_min_iou": null,
+          "matched_mean_iou": null
+        }
+      }
+    },
+    "A8W8 2:4 OSPI": {
+      "compiler_system_config": "Ethos_U85_SRAM_OSPI",
+      "compiler_memory_mode": "Shared_Sram",
+      "clock_hz": 400000000,
+      "npu_cycles": 56544358,
+      "total_cycles": 82146849,
+      "milliseconds": 205.3671225,
+      "compiler_macs": 6625126400,
+      "encoded_weight_bytes": 17562880,
+      "raw_weight_section_bytes": 18018912,
+      "scratch_bytes": 3718768,
+      "tosa_sha256": "2c6e7c281f51e5f916499d7980411e5e34f1b14cbd81b9f0a71d8d5aecfb660e",
+      "sparse_weight_format_changes": 17,
+      "pruned_convolution_tensors": 78,
+      "holdout": {
+        "couple": {
+          "reference_boxes": 2,
+          "quantized_boxes": 2,
+          "matched_boxes_at_iou_0_5": 2,
+          "matched_min_iou": 0.8700230290677173,
+          "matched_mean_iou": 0.8930282417011138
+        },
+        "sds_0": {
+          "reference_boxes": 16,
+          "quantized_boxes": 16,
+          "matched_boxes_at_iou_0_5": 16,
+          "matched_min_iou": 0.8931924175627963,
+          "matched_mean_iou": 0.9196069889777757
+        },
+        "sds_1": {
+          "reference_boxes": 16,
+          "quantized_boxes": 15,
+          "matched_boxes_at_iou_0_5": 15,
+          "matched_min_iou": 0.8943827035806191,
+          "matched_mean_iou": 0.9257581824089753
+        },
+        "sds_2": {
+          "reference_boxes": 16,
+          "quantized_boxes": 15,
+          "matched_boxes_at_iou_0_5": 15,
+          "matched_min_iou": 0.8872225196914442,
+          "matched_mean_iou": 0.9148879727647498
+        },
+        "sds_3": {
+          "reference_boxes": 16,
+          "quantized_boxes": 16,
+          "matched_boxes_at_iou_0_5": 16,
+          "matched_min_iou": 0.8792735531523516,
+          "matched_mean_iou": 0.9260150832740208
+        },
+        "sds_4": {
+          "reference_boxes": 16,
+          "quantized_boxes": 15,
+          "matched_boxes_at_iou_0_5": 15,
+          "matched_min_iou": 0.876764208169536,
+          "matched_mean_iou": 0.9205279261291187
+        },
+        "sds_5": {
+          "reference_boxes": 16,
+          "quantized_boxes": 16,
+          "matched_boxes_at_iou_0_5": 16,
+          "matched_min_iou": 0.8937077941567375,
+          "matched_mean_iou": 0.9245776271596202
+        },
+        "sds_6": {
+          "reference_boxes": 16,
+          "quantized_boxes": 15,
+          "matched_boxes_at_iou_0_5": 15,
+          "matched_min_iou": 0.8852803824471115,
+          "matched_mean_iou": 0.9147045109208001
+        },
+        "sds_7": {
+          "reference_boxes": 16,
+          "quantized_boxes": 16,
+          "matched_boxes_at_iou_0_5": 16,
+          "matched_min_iou": 0.902699797052259,
+          "matched_mean_iou": 0.925248409697354
+        }
+      }
+    },
+    "A8W4 2:4 SRAM-only control": {
+      "compiler_system_config": "Ethos_U85_SRAM_Only",
+      "compiler_memory_mode": "Sram_Only",
+      "clock_hz": 400000000,
+      "npu_cycles": 38914703,
+      "total_cycles": 39283697,
+      "milliseconds": 98.2092425,
+      "compiler_macs": 6821734400,
+      "encoded_weight_bytes": 31056560,
+      "raw_weight_section_bytes": 31510800,
+      "scratch_bytes": 3686400,
+      "tosa_sha256": "f8a749a07a7adf15d4d8e987d8d3c25c9e4389d403a1042d571320a3ebd9b8f2"
+    }
+  }
+}

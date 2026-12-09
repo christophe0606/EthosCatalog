@@ -1,0 +1,28 @@
+{
+  "variant": "fully_accurate",
+  "optimise": "Size",
+  "edge_calls": {
+    "<EdgeOpOverload: quantized_decomposed.quantize_per_tensor.default>: schema = quantized_decomposed::quantize_per_tensor(Tensor input, float scale, int zero_point, int quant_min, int quant_max, ScalarType dtype) -> Tensor": 1,
+    "executorch_call_delegate": 1,
+    "<built-in function getitem>": 6,
+    "<EdgeOpOverload: quantized_decomposed.dequantize_per_tensor.default>: schema = quantized_decomposed::dequantize_per_tensor(Tensor input, float scale, int zero_point, int quant_min, int quant_max, ScalarType dtype, *, ScalarType? out_dtype=None) -> Tensor": 6
+  },
+  "delegates": 1,
+  "alloc_graph_input": false,
+  "activation_arenas_bytes": [
+    664800
+  ],
+  "cpu_ops": [
+    "quantized_decomposed::quantize_per_tensor.out",
+    "quantized_decomposed::dequantize_per_tensor.out"
+  ],
+  "pte_bytes": 28493952,
+  "vela_estimate": {
+    "macs": 12555212800,
+    "npu_cycles": 166489361,
+    "total_cycles": 213726057,
+    "milliseconds": 534.3151425,
+    "scratch_bytes": 13926400,
+    "weight_bytes": 28401248
+  }
+}

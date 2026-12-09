@@ -36,6 +36,7 @@ solution:
         - EnCodec-SDS-Layer: ${CMSIS_PACK_ROOT}/ARM/SDS/3.1.0/layer/sdsio/usb/sdsio_usb.clayer.yml
         - Span-SDS-Layer: ${CMSIS_PACK_ROOT}/ARM/SDS/3.1.0/layer/sdsio/usb/sdsio_usb.clayer.yml
         - Zipformer-SDS-Layer: ${CMSIS_PACK_ROOT}/ARM/SDS/3.1.0/layer/sdsio/usb/sdsio_usb.clayer.yml
+        - RetinaFace-SDS-Layer: ${CMSIS_PACK_ROOT}/ARM/SDS/3.1.0/layer/sdsio/usb/sdsio_usb.clayer.yml
       target-set:
         - set: Debug
           images:
@@ -362,6 +363,34 @@ solution:
             name: ULINKplus@pyOCD
             clock: 10000000
             protocol: swd
+        - set: RetinaFace_ProgramModel
+          images:
+            - project-context: retinaface.ProgramModel
+          debugger:
+            name: ULINKplus@pyOCD
+            clock: 10000000
+            protocol: swd
+        - set: RetinaFace_Demo
+          images:
+            - project-context: retinaface.ReleaseDemo
+          debugger:
+            name: ULINKplus@pyOCD
+            clock: 10000000
+            protocol: swd
+        - set: RetinaFace_Camera
+          images:
+            - project-context: retinaface.ReleaseRetinaFaceCamera
+          debugger:
+            name: ULINKplus@pyOCD
+            clock: 10000000
+            protocol: swd
+        - set: RetinaFace_Benchmark
+          images:
+            - project-context: retinaface.Release
+          debugger:
+            name: ULINKplus@pyOCD
+            clock: 10000000
+            protocol: swd
   build-types:
     - type: FlashLoader
       debug: on
@@ -407,6 +436,14 @@ solution:
             - -O3
             - -ffast-math
     - type: ReleaseSpanDemoX2
+      debug: on
+      optimize: speed
+      misc:
+        - for-compiler: AC6
+          C-CPP:
+            - -O3
+            - -ffast-math
+    - type: ReleaseRetinaFaceCamera
       debug: on
       optimize: speed
       misc:
@@ -465,6 +502,12 @@ solution:
         - .ReleaseSpanX2
         - .ReleaseDemo
         - .ReleaseSpanDemoX2
+    - project: projects/retinaface/retinaface.cproject.yml
+      for-context:
+        - .ProgramModel
+        - .Release
+        - .ReleaseDemo
+        - .ReleaseRetinaFaceCamera
     - project: board/flash/loader/FlashLoader.cproject.yml
       for-context:
         - .FlashLoader

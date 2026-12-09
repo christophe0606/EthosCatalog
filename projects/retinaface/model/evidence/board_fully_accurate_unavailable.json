@@ -1,0 +1,18 @@
+{
+  "variant": "fully_accurate",
+  "pte": "ai_layer/fully_accurate/model.pte",
+  "method": "forward",
+  "pte_sha256": "847f8ca7efc200159a691ea01b3d453f65f90692c80fcb6e50b898dd61400780",
+  "target": "Alif DevKit-E8 M55_HP and Ethos-U85-256",
+  "status": "not_run",
+  "reason": "Vela requires one contiguous delegate scratch allocation larger than both application SRAM banks combined.",
+  "maximum_combined_sram0_sram1_bytes": 8388608,
+  "performance_schedule_scratch_bytes": 13944144,
+  "size_schedule_scratch_bytes": 13926400,
+  "estimates": {
+    "performance_schedule_ms": 502.8122475,
+    "performance_schedule_csv": "vela_fully_accurate.csv",
+    "size_schedule_evidence": "fully_accurate_size.json"
+  },
+  "measurements": null
+}

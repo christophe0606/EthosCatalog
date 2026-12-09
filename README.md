@@ -59,6 +59,7 @@ so switching projects does not require regenerating the model.
 | Project name | Description | Application graph | Benchmark |
 | --- | --- | --- | --- |
 | [object_detection](projects/object_detection/README.md) | Live camera face detection on Ethos-U85 with CMSIS Stream, RGB565 preview and rotated LCD boxes. | [![object_detection graph](projects/object_detection/generated/app.png)](projects/object_detection/generated/app.pdf) | [benchmark.yml](projects/object_detection/model/benchmark.yml) |
+| [retinaface](projects/retinaface/README.md) | 320×320 RetinaFace ResNet-50 with SDS replay, live camera and LCD face boxes on DevKit-E8. [Noncommercial weight terms](projects/retinaface/model/NOTICE.md) | [![retinaface graph](projects/retinaface/generated/app.png)](projects/retinaface/generated/app.pdf) | [benchmark.yml](projects/retinaface/model/benchmark.yml) |
 
 ## speech
 

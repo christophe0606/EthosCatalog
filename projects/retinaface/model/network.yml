@@ -1,0 +1,24 @@
+network:
+  name: RetinaFace ResNet-50 (320 x 320)
+  variant: lower_accuracy
+  model: model/model.py
+  quantize: model/quantize.py
+  quantization:
+    type: post_training_quantization
+    quantization: partial
+    error:
+      reference: Serengil float RetinaFace at 320 x 320
+      evidence: model/evidence/lower_accuracy.json
+  graph: model/generated/lower_accuracy/model.pt2
+  safetensors: model/generated/lower_accuracy/model.safetensors
+  alloc_graph_input: false
+  flash_ospi: true
+  ospi:
+    address: 3221225472
+    size: 67108864
+    pname: M55_HP
+  vela:
+    ini: ../../.cmsis/ensemble_vela.ini
+    system_config: Ethos_U85_SRAM_OSPI
+    memory_mode: Shared_Sram
+  pte: ai_layer/lower_accuracy/model.pte

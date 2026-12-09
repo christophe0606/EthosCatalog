@@ -116,6 +116,12 @@ class ModelExport(unittest.TestCase):
                 legacy_plan = deserialize_pte_binary(legacy).program.execution_plan
                 self.assertEqual([plan.name for plan in legacy_plan], ["forward"])
                 self.assertEqual(legacy_delegates, 1)
+                external, external_delegates = export_model(quantized, spec, alloc_graph_input=False)
+                external_plan = deserialize_pte_binary(external).program.execution_plan[0]
+                self.assertEqual(external_delegates, 1)
+                self.assertIsNotNone(legacy_plan[0].values[legacy_plan[0].inputs[0]].val.allocation_info)
+                self.assertIsNone(external_plan.values[external_plan.inputs[0]].val.allocation_info)
+                self.assertIsNotNone(external_plan.values[external_plan.outputs[0]].val.allocation_info)
                 with self.assertRaisesRegex(ValueError, "Unknown CPU-only methods"):
                     export_model(programs, spec, cpu_methods=("typo",))
                 with self.assertRaisesRegex(ValueError, "text_embedding"):

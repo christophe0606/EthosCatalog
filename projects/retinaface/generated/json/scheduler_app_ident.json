@@ -1,0 +1,7 @@
+{
+  "capture": 0,
+  "decode": 1,
+  "display": 2,
+  "inference": 3,
+  "preprocess": 4
+}

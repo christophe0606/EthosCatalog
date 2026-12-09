@@ -1,0 +1,70 @@
+
+
+
+
+
+
+digraph structs {
+    bgcolor = "white"
+    node [shape=plaintext,color="black",fontcolor="black",fontname="Times-Roman"]
+    rankdir=LR
+    edge [arrowsize="0.5",color="black",fontcolor="black",fontname="Times-Roman"]
+
+
+capture [label=<
+<TABLE color="#8B4513" bgcolor="white" BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="4">
+  <TR>
+    <TD ALIGN="CENTER" PORT="i"><FONT COLOR="#8B4513" POINT-SIZE="14.0">capture<BR/>(Capture)</FONT></TD>
+  </TR>
+</TABLE>>];
+
+decode [label=<
+<TABLE color="black" bgcolor="white" BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="4">
+  <TR>
+    <TD ALIGN="CENTER" PORT="i"><FONT COLOR="black" POINT-SIZE="14.0">decode<BR/>(Decode)</FONT></TD>
+  </TR>
+</TABLE>>];
+
+display [label=<
+<TABLE color="#8B4513" bgcolor="white" BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="4">
+  <TR>
+    <TD ALIGN="CENTER" PORT="i"><FONT COLOR="#8B4513" POINT-SIZE="14.0">display<BR/>(Display)</FONT></TD>
+  </TR>
+</TABLE>>];
+
+inference [label=<
+<TABLE color="#7353A5" bgcolor="white" BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="4">
+  <TR>
+    <TD ALIGN="CENTER" PORT="i"><FONT COLOR="#7353A5" POINT-SIZE="14.0">inference<BR/>(Inference)</FONT></TD>
+  </TR>
+</TABLE>>];
+
+preprocess [label=<
+<TABLE color="black" bgcolor="white" BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="4">
+  <TR>
+    <TD ALIGN="CENTER" PORT="i"><FONT COLOR="black" POINT-SIZE="14.0">preprocess<BR/>(Preprocess)</FONT></TD>
+  </TR>
+</TABLE>>];
+
+
+
+capture:i -> preprocess:i [style="solid",color="black",fontsize="12.0",fontcolor="black",label=<RetinaFaceFrame>
+
+]
+
+preprocess:i -> inference:i [style="solid",color="black",fontsize="12.0",fontcolor="black",label=<RetinaFaceFrame>
+
+]
+
+inference:i -> decode:i [style="solid",color="black",fontsize="12.0",fontcolor="black",label=<RetinaFacePrediction>
+
+]
+
+decode:i -> display:i [style="solid",color="black",fontsize="12.0",fontcolor="black",label=<RetinaFaceDetection>
+
+]
+
+
+
+
+}

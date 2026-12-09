@@ -104,6 +104,10 @@ properties:
         type: boolean
         default: false
         description: Store delegate payloads as separately loadable segments within the same PTE file. Requires a suitable project DataLoader for staging; the default retains inline delegate data.
+      alloc_graph_input:
+        type: boolean
+        default: true
+        description: Reserve planned storage for graph inputs. False binds application-owned input tensors directly.
       assets:
         type: object
         minProperties: 1

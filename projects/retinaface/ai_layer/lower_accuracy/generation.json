@@ -1,0 +1,22 @@
+{
+  "project": "projects/retinaface/retinaface.cproject.yml",
+  "config_sha256": "c9724e2f25ba4afd0909a61519882617e22e98b616fd5bf0595d24daa65b54e5",
+  "pte_sha256": "02c18c0497ce106bc5bea1dc38bef7d62f0c940600e0bc62a64410787213b8cc",
+  "graph_sha256": "237f52cc549a531ece07ff7664277f4019eed04e67f6fe243050eaa542567983",
+  "safetensors_sha256": "e37781a1d12969b16c4d084ad7b8af8af2848834f78a7dc3d47a8903e5e2e494",
+  "assets": {},
+  "flash_ospi": true,
+  "vela": {
+    "ini": "../../.cmsis/ensemble_vela.ini",
+    "system_config": "Ethos_U85_SRAM_OSPI",
+    "memory_mode": "Shared_Sram"
+  },
+  "extract_delegate_segments": false,
+  "alloc_graph_input": false,
+  "delegates": 1,
+  "operators": [
+    "Quantized dequantize",
+    "Quantized quantize"
+  ],
+  "pte_bytes": 10713232
+}

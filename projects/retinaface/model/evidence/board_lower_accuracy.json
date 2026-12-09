@@ -1,0 +1,77 @@
+{
+  "recorded_at": "2026-12-09T09:38:32.689Z",
+  "build_job": "b-17",
+  "execution_job": "d-18",
+  "compiler": "AC6@6.24.0",
+  "samples": [
+    {
+      "cycles": 84572310,
+      "active_cycles": 84572310,
+      "ticks": 97368622,
+      "delegates": 1,
+      "overflow": 0,
+      "boxes": 16,
+      "min_iou": 0.905910909
+    },
+    {
+      "cycles": 84572303,
+      "active_cycles": 84572303,
+      "ticks": 97361041,
+      "delegates": 1,
+      "overflow": 0,
+      "boxes": 16,
+      "min_iou": 0.905910909
+    },
+    {
+      "cycles": 84572303,
+      "active_cycles": 84572303,
+      "ticks": 97360749,
+      "delegates": 1,
+      "overflow": 0,
+      "boxes": 16,
+      "min_iou": 0.905910909
+    },
+    {
+      "cycles": 84572310,
+      "active_cycles": 84572310,
+      "ticks": 97360487,
+      "delegates": 1,
+      "overflow": 0,
+      "boxes": 16,
+      "min_iou": 0.905910909
+    },
+    {
+      "cycles": 84572305,
+      "active_cycles": 84572305,
+      "ticks": 97360758,
+      "delegates": 1,
+      "overflow": 0,
+      "boxes": 16,
+      "min_iou": 0.905910909
+    }
+  ],
+  "status": 0,
+  "completed": 5,
+  "model_verified": 1,
+  "model_crc32": 466216405,
+  "timer_hz": 400000000,
+  "npu_hz": 400000000,
+  "cpu_hz": 400000000,
+  "ospi_hz": 100000000,
+  "weights_address": 3221267456,
+  "weights_bytes": 10666368,
+  "arena_address": 33554432,
+  "arena_bytes": 3705216,
+  "method_peak_bytes": 2072,
+  "temp_peak_bytes": 3705216,
+  "sample_size": 40,
+  "variant": "lower_accuracy",
+  "pte": "ai_layer/lower_accuracy/model.pte",
+  "method": "forward",
+  "pte_sha256": "02c18c0497ce106bc5bea1dc38bef7d62f0c940600e0bc62a64410787213b8cc",
+  "firmware_sha256": "32d33fbe530f98b63bc203bfd89bed6538efc38c537387e78cfbcc0e3038ea5b",
+  "fixture_sha256": "83bf2b6feb81bb1dbefb8f4ae83d8e91b7d8eac0d23a38a51b2ab1090f632ea7",
+  "scope": "One loaded ExecuTorch forward call through return. Includes delegate and CPU operators. Excludes startup, input preparation, tensor argument construction and output checks. Ethos PMU time is included in wall time.",
+  "minimum_matched_iou": 0.905910909,
+  "compiled_planned_tensor_bytes": 332400
+}
