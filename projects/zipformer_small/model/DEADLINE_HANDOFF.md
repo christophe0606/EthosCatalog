@@ -18,7 +18,7 @@ The conversion folds the predictor's broadcast validity mask and table quantizat
    ```
 
 3. Build and load `DevKit-E8@ZipformerSmall_ProgramModel` with CMSIS Developer Assistant. Stop at `model_programming_wait` and verify `model_programming_ready = 1`, `app_stage = 5`, `app_error = 0`, and `app_service_error = 0`. Stop the debug session to free the probe, then use the CMSIS `flash` tool with the model-only description. The 20 MB transfer took about two minutes on the office board. [Repository flash procedure](../../../documentation/alif-e8-flashing.md#program-an-ospi-model)
-4. Select `DevKit-E8@ZipformerSmall_Benchmark` for separate method timings, `DevKit-E8@ZipformerSmall_Demo` for SDS and LCD, or `DevKit-E8@ZipformerSmall_Micro` for microphone and LCD. Rebuild and load the desired target. Check that model verification reports CRC32 `0xb65b900d` before interpreting timings.
+4. Select `DevKit-E8@ZipformerSmall_Benchmark` for separate method timings or `DevKit-E8@ZipformerSmall_Demo` for speech recognition and LCD. Run `app.py` for SDS or `app.py --micro` for microphone input before building the demo. Both commands replace the graph in `generated/`. Build and load the selected target. Check that model verification reports CRC32 `0xb65b900d` before interpreting timings.
 
 ## Replay the test speech
 
@@ -38,7 +38,7 @@ The board has 23 and 216 encoder windows for those recordings. The baseline boar
 
 The stress firmware bypasses the application cache while retaining the miss path and renews the prediction after every encoder frame, including blank frames. This forces eight real predictor calls per window plus one initialization call in each pattern's first window. Expected counts are 185 and 1,729 real calls, with zero cache hits. The stress firmware reports the counters via UART4 only after replay ends. The normal demo uses its predictor cache and updates the prediction when it emits a token.
 
-The session's temporary stress changes are saved in [deadline_stress.patch](../test_data/deadline_stress.patch). From a normal application checkout, use `git apply projects/zipformer_small/test_data/deadline_stress.patch` before building the SDS target. Connect the USB virtual COM port to UART4 and open it through CMSIS Developer Assistant at 115,200 baud. After replay, collect the two `ZIP_RUN` lines and reverse the patch with `git apply -R projects/zipformer_small/test_data/deadline_stress.patch`.
+The session's temporary stress changes are saved in [deadline_stress.patch](../test_data/deadline_stress.patch). Generate the SDS graph with `app.py` and use `git apply projects/zipformer_small/test_data/deadline_stress.patch` before building the demo. Connect the USB virtual COM port to UART4 and open it through CMSIS Developer Assistant at 115,200 baud. After replay, collect the two `ZIP_RUN` lines and reverse the patch with `git apply -R projects/zipformer_small/test_data/deadline_stress.patch`.
 
 ## Measurement and next check
 

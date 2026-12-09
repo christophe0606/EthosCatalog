@@ -1,5 +1,8 @@
 // Copyright 2026 Arm Limited and/or its affiliates.
 // SPDX-License-Identifier: Apache-2.0
+#include "app_sizes.h"
+
+#if defined(STREAM_APP_USES_SDS_SESSION)
 #include "hardware_params.h"
 #include "RTE_Components.h"
 #include CMSIS_device_header
@@ -153,3 +156,4 @@ void hardware_params_uninit_sds(HardwareParams &params) {
     params.sds->close();
     sdsUninit();
 }
+#endif

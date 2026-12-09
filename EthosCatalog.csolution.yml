@@ -362,13 +362,6 @@ solution:
             name: ULINKplus@pyOCD
             clock: 10000000
             protocol: swd
-        - set: ZipformerSmall_Micro
-          images:
-            - project-context: zipformer_small.ReleaseZipformerMicro
-          debugger:
-            name: ULINKplus@pyOCD
-            clock: 10000000
-            protocol: swd
   build-types:
     - type: FlashLoader
       debug: on
@@ -398,14 +391,6 @@ solution:
             - -O3
             - -ffast-math
     - type: ReleaseDemo
-      debug: on
-      optimize: speed
-      misc:
-        - for-compiler: AC6
-          C-CPP:
-            - -O3
-            - -ffast-math
-    - type: ReleaseZipformerMicro
       debug: on
       optimize: speed
       misc:
@@ -461,7 +446,6 @@ solution:
         - .ProgramModel
         - .Release
         - .ReleaseDemo
-        - .ReleaseZipformerMicro
     - project: projects/midi_ddsp/midi_ddsp.cproject.yml
     - project: projects/dtln_aec/dtln_aec.cproject.yml
       for-context:

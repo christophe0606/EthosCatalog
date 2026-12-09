@@ -45,7 +45,7 @@ Each replay covers 1,280 ms of audio from precomputed log-mel windows. It includ
 
 The frontend accepts signed mono PCM at 16 kHz and computes 80 log-mel bands with a 25 ms Povey window and a 10 ms frame shift. Its first 39-frame encoder window requires 397.5 ms of capture. Subsequent windows reuse seven frames and advance by 320 ms. The host validation used the CMSIS-DSP RFFT and compared every band against Kaldi-native-fbank across 85 windows of the published recordings. Maximum absolute error was 0.000895.
 
-The microphone target applies 4× digital gain (+12.0 dB) with PCM16 saturation before feature extraction. The `ZIPFORMER_MIC_GAIN_SHIFT` setting in the microphone build selects the number of bits to shift. Use 0 for unity gain, 1 for 2× gain, or 2 for 4× gain. SDS replay retains the input levels in its recordings.
+The microphone graph applies 4× digital gain (+12.0 dB) with PCM16 saturation before feature extraction. The `ZIPFORMER_MIC_GAIN_SHIFT` setting in the demo build selects the number of bits to shift. Use 0 for unity gain, 1 for 2× gain, or 2 for 4× gain. SDS replay retains the input levels in its recordings.
 
 The application uses Helium for PCM conversion, pre-emphasis, windowing, and the decoder's search for the first highest-scoring token. It also keeps up to 128 predictor embeddings in a fixed 256 KiB SRAM1 cache, keyed by the two token IDs. A cache hit reuses the embedding and skips the predictor call. The embedding depends only on those two IDs, so reuse is valid across chunks and SDS patterns. [Frontend](fbank.cpp) · [Token search](kernels/best_token.hpp) · [Predictor cache](nodes_impl/StatelessPredictor.hpp)
 
@@ -53,14 +53,14 @@ The landscape RGB565 renderer wraps complete words and retains the latest 17 lin
 
 ## Run the demo
 
-Program the selected PTE with `DevKit-E8@ZipformerSmall_ProgramModel` before loading either application target. Select `DevKit-E8@ZipformerSmall_Demo` for SDS input or `DevKit-E8@ZipformerSmall_Micro` for the board microphone. Regenerate either graph from the repository root if you change it. [OSPI programming procedure](../../documentation/alif-e8-flashing.md#program-an-ospi-model)
+Program the selected PTE with `DevKit-E8@ZipformerSmall_ProgramModel` before loading the demo. From the repository root, run either command below to select the audio source. Both write to `projects/zipformer_small/generated/`. Build and load `DevKit-E8@ZipformerSmall_Demo` after each switch. [OSPI programming procedure](../../documentation/alif-e8-flashing.md#program-an-ospi-model)
 
 ```powershell
 .venv/Scripts/python.exe projects/zipformer_small/app.py
 .venv/Scripts/python.exe projects/zipformer_small/app.py --micro
 ```
 
-For SDS playback, connect the DevKit's MCU USB Device port and load and run the SDS target. The workspace SDS configuration points to the two-pattern playlist. The Python environment needs `pyserial`, `libusb1`, `ifaddr`, and `pyyaml` for the SDSIO Server. Point the replay command at the version 3.1.0 utility from the installed ARM SDS pack. The three commands below fetch the pinned model assets, generate and check the recordings, and play both recordings in sequence.
+The first command selects SDS playback and the second selects the board microphone. For SDS playback, connect the DevKit's MCU USB Device port and run the demo with the SDS graph. The workspace SDS configuration points to the two-pattern playlist. The Python environment needs `pyserial`, `libusb1`, `ifaddr`, and `pyyaml` for the SDSIO Server. Point the replay command at the version 3.1.0 utility from the installed ARM SDS pack. The three commands below fetch the pinned model assets, generate and check the recordings, and play both recordings in sequence.
 
 ```powershell
 .venv/Scripts/python.exe projects/zipformer_small/model/fetch_assets.py
@@ -75,7 +75,7 @@ For SDS playback, connect the DevKit's MCU USB Device port and load and run the 
 
 Both use the checkpoint's published PCM fixtures from LibriSpeech by Vassil Panayotov and contributors, licensed CC BY 4.0. The second pattern inserts 480 ms of silence between repetitions, and both patterns end with 960 ms of silence to flush the frontend. The generated `test_data/sds_run/speech_patterns.json` records the reference transcripts, sample durations, and fixture hashes. Run `sds_demo.py verify` to validate those files offline. [LibriSpeech corpus](https://www.openslr.org/12/) · [CC BY 4.0 license](https://creativecommons.org/licenses/by/4.0/) · [SDS playlist](test_data/datatest.sdsio.yml)
 
-After the replay command finishes, the LCD retains the last transcript frame. Restart the SDS target before running the command again.
+After the replay command finishes, the LCD retains the last transcript frame. Restart the demo before running the command again.
 
 ## On-board speech replay
 

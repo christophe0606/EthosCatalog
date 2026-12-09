@@ -1,9 +1,0 @@
-{
-  "log_mel": 0,
-  "microphone": 1,
-  "encoder": 2,
-  "greedy_decode": 3,
-  "joiner": 4,
-  "lcd": 5,
-  "predictor": 6
-}

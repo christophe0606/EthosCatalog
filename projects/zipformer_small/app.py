@@ -45,7 +45,7 @@ if __name__ == '__main__':
     parser.add_argument('--graph-only', action='store_true', help='draw the graph without generating C++')
     args = parser.parse_args()
     mk_app(
-        make_graph(args.micro), Path(__file__).resolve().parent / ('generated_mic' if args.micro else 'generated'),
+        make_graph(args.micro), Path(__file__).resolve().parent / 'generated',
         globals=dict(MIC_BLOCK_SAMPLES=SAMPLES),
         runtime=dict(
             CMSISSTREAM_EVENT_QUEUE_LENGTH=8,
