@@ -3,14 +3,15 @@
 #pragma once
 
 #include "SdsEndpoint.hpp"
+#include "ImageEvent.hpp"
 #include <atomic>
 
 enum class SdsPictureOverflowPolicy { Fail, Skip };
 
 struct SdsPictureSourceParams {
     // The application owns the pool and keeps it alive until all BufferPtrs are released.
-    static constexpr uint32_t poolBlockBytes(uint32_t pictureBytes) {
-        return pictureBytes + sizeof(osMemoryPoolId_t);
+    static constexpr uint32_t poolBlockBytes(uint32_t pictureBytes, ImageFormat format = IMAGE_FORMAT_UNSPECIFIED) {
+        return stream_buffer::blockBytes(pictureBytes + (format == IMAGE_FORMAT_UNSPECIFIED ? 0 : sizeof(image::Metadata)));
     }
 
     sdsId_t stream = nullptr;
@@ -24,6 +25,11 @@ struct SdsPictureSourceParams {
     const std::atomic<bool>* stopRequested = nullptr;
     // A status consumer on another worker owns handling the read failure.
     bool statusHandlesErrors = false;
+    // A specified format publishes image events. Legacy callers retain the
+    // picture(timeslot, BufferPtr) event and pixel-only buffer layout.
+    ImageFormat format = IMAGE_FORMAT_UNSPECIFIED;
+    uint32_t width = 0;
+    uint32_t height = 0;
 };
 
 struct SdsPictureSinkParams {

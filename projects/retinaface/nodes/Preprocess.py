@@ -1,15 +1,15 @@
 # SPDX-License-Identifier: Apache-2.0
-from cmsis_stream.cg.scheduler import CStructType, GenericNode
+from cmsis_stream.cg.scheduler import BaseNode
 from common.nodes._base import ProjectNode
 
 
-class Preprocess(ProjectNode, GenericNode):
+class Preprocess(ProjectNode, BaseNode):
     folder = "../nodes_impl"
     needsHardware = True
 
-    def __init__(self, name, camera=False):
-        GenericNode.__init__(self, name)
-        frame_type = CStructType("RetinaFaceFrame", 12)
-        self.addInput("i", CStructType("Rgb565Image", 24) if camera else frame_type, 1)
-        self.addOutput("o", frame_type, 1)
+    def __init__(self, name, pool, sds=False):
+        super().__init__(name, identified=False)
+        self.addEventInput(2 if sds else 1)
+        self.addEventOutput()
         self.parameters()
+        self.addVariableArg(pool)

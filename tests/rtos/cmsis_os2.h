@@ -11,6 +11,12 @@ inline uint32_t wakeLatency;
 enum osStatus_t { osOK, osError };
 
 using osMemoryPoolId_t = void*;
+struct osMemoryPoolAttr_t {
+    const char* name;
+    void* mp_mem;
+    uint32_t mp_size;
+};
+osMemoryPoolId_t osMemoryPoolNew(uint32_t count, uint32_t bytes, const osMemoryPoolAttr_t* attributes);
 uint32_t osMemoryPoolGetBlockSize(osMemoryPoolId_t pool);
 uint32_t osMemoryPoolGetCapacity(osMemoryPoolId_t pool);
 void* osMemoryPoolAlloc(osMemoryPoolId_t pool, uint32_t timeout);

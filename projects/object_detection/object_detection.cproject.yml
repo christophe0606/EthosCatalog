@@ -6,6 +6,7 @@ project:
   - .
   - ../../common
   - ../../common/stream
+  - ../../common/nodes_impl/c
   - generated
   - ../../board/DevKit-E8/RTE/Device/AE822FA0E5597LS0_M55_HP
   - ../../board/DevKit-E8/RTE/BSP/AE822FA0E5597LS0_M55_HP
@@ -75,7 +76,6 @@ project:
     - file: nodes_impl/face_display.c
   - group: Portable image and detection processing
     files:
-    - file: ../../common/nodes_impl/c/ImageTypes.h
     - file: ../../common/nodes_impl/c/DetectionTypes.h
     - file: ../../common/nodes_impl/c/Rgb565CenterCrop.hpp
     - file: ../../common/nodes_impl/c/rgb565_center_crop.c

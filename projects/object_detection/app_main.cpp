@@ -20,7 +20,6 @@ extern "C" {
 extern StreamStats stream_stats;
 volatile uint32_t detection_preprocess_passed,detection_decode_passed,detection_demo_started;
 void *detection_module(void) { return module; }
-int8_t *detection_input(void) { return inference_input; }
 int detection_forward(void *runtime,const int8_t *input,int8_t *head0,int8_t *head1,uint32_t *ticks)
 {
     if(input!=inference_input) std::memcpy(inference_input,input,sizeof(inference_input));

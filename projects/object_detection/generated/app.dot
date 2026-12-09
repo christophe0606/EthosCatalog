@@ -18,6 +18,13 @@ camera [label=<
   </TR>
 </TABLE>>];
 
+clock [label=<
+<TABLE color="black" bgcolor="white" BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="4">
+  <TR>
+    <TD ALIGN="CENTER" PORT="i"><FONT COLOR="black" POINT-SIZE="14.0">clock<BR/>(ImageFrameClock)</FONT></TD>
+  </TR>
+</TABLE>>];
+
 crop [label=<
 <TABLE color="black" bgcolor="white" BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="4">
   <TR>
@@ -25,39 +32,28 @@ crop [label=<
   </TR>
 </TABLE>>];
 
-
 decode [label=<
 <TABLE color="black" bgcolor="white" BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="4">
   <TR>
-    <TD PORT="i"><FONT POINT-SIZE="12.0" COLOR="black">i</FONT></TD>
-    <TD ALIGN="CENTER" ROWSPAN="2"><FONT COLOR="black" POINT-SIZE="14.0">decode<BR/>(FaceDecode)</FONT></TD>
-    <TD PORT="boxes"><FONT POINT-SIZE="12.0" COLOR="black">boxes</FONT></TD>
+    <TD ALIGN="CENTER" PORT="i"><FONT COLOR="black" POINT-SIZE="14.0">decode<BR/>(FaceDecode)</FONT></TD>
   </TR>
-<TR>
-
-<TD></TD>
-<TD PORT="frame"><FONT POINT-SIZE="12.0" COLOR="black">frame</FONT></TD>
-</TR>
-
 </TABLE>>];
 
 
 display [label=<
 <TABLE color="#8B4513" bgcolor="white" BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="4">
   <TR>
-    <TD PORT="boxes"><FONT POINT-SIZE="12.0" COLOR="black">boxes</FONT></TD>
+    <TD PORT="iev0"><FONT POINT-SIZE="12.0" COLOR="black">iev0</FONT></TD>
     <TD ALIGN="CENTER" ROWSPAN="2"><FONT COLOR="#8B4513" POINT-SIZE="14.0">display<BR/>(FaceDisplay)</FONT></TD>
-    <TD></TD>
+    <TD PORT="oev0"><FONT POINT-SIZE="12.0" COLOR="black">oev0</FONT></TD>
   </TR>
 <TR>
-<TD PORT="frame"><FONT POINT-SIZE="12.0" COLOR="black">frame</FONT></TD>
+<TD PORT="iev1"><FONT POINT-SIZE="12.0" COLOR="black">iev1</FONT></TD>
 
 
 <TD></TD></TR>
 
 </TABLE>>];
-
-dup0 [shape=point,label="dup0"]
 
 gray [label=<
 <TABLE color="black" bgcolor="white" BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="4">
@@ -66,20 +62,11 @@ gray [label=<
   </TR>
 </TABLE>>];
 
-
 network [label=<
 <TABLE color="#C62828" bgcolor="white" BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="4">
   <TR>
-    <TD PORT="i"><FONT POINT-SIZE="12.0" COLOR="black">i</FONT></TD>
-    <TD ALIGN="CENTER" ROWSPAN="2"><FONT COLOR="#C62828" POINT-SIZE="14.0">network<BR/>(FaceInference)</FONT></TD>
-    <TD PORT="o"><FONT POINT-SIZE="12.0" COLOR="black">o</FONT></TD>
+    <TD ALIGN="CENTER" PORT="i"><FONT COLOR="#C62828" POINT-SIZE="14.0">network<BR/>(FaceInference)</FONT></TD>
   </TR>
-<TR>
-<TD PORT="rgb"><FONT POINT-SIZE="12.0" COLOR="black">rgb</FONT></TD>
-
-
-<TD></TD></TR>
-
 </TABLE>>];
 
 nms [label=<
@@ -91,46 +78,34 @@ nms [label=<
 
 
 
-camera:i -> crop:i [style="solid",color="black",fontsize="12.0",fontcolor="black",label=<Rgb565Image>
+
+
+clock:i -> camera:i [style="dashed",color="black",fontsize="12.0",fontcolor="black",label=<>
 
 ]
-
-gray:i -> network:i [style="solid",color="black",fontsize="12.0",fontcolor="black",label=<GrayInt8Image>
-
-]
-
-network:o -> decode:i [style="solid",color="black",fontsize="12.0",fontcolor="black",label=<InferredFrame>
+camera:i -> crop:i [style="dashed",color="black",fontsize="12.0",fontcolor="black",label=<>
 
 ]
-
-decode:boxes -> nms:i [style="solid",color="black",fontsize="12.0",fontcolor="black",label=<ScoredBoxList>
-
-]
-
-decode:frame -> display:frame [style="solid",color="black",fontsize="12.0",fontcolor="black",label=<PreparedFrame>
+crop:i -> gray:i [style="dashed",color="black",fontsize="12.0",fontcolor="black",label=<>
 
 ]
-
-nms:i -> display:boxes [style="solid",color="black",fontsize="12.0",fontcolor="black",label=<ScoredBoxList>
-
-]
-
-crop:i ->
-dup0 [style="solid",color="black",fontsize="12.0",fontcolor="black",label=<Rgb888Image>
+crop:i -> display:iev0 [style="dashed",color="black",fontsize="12.0",fontcolor="black",label=<>
 
 ]
-
-
-dup0 -> gray:i [style="solid",color="black",fontsize="12.0",fontcolor="black",label=<Rgb888Image>
+gray:i -> network:i [style="dashed",color="black",fontsize="12.0",fontcolor="black",label=<>
 
 ]
-
-
-dup0 -> network:rgb [style="solid",color="black",fontsize="12.0",fontcolor="black",label=<Rgb888Image>
+network:i -> decode:i [style="dashed",color="black",fontsize="12.0",fontcolor="black",label=<>
 
 ]
+decode:i -> nms:i [style="dashed",color="black",fontsize="12.0",fontcolor="black",label=<>
 
+]
+nms:i -> display:iev1 [style="dashed",color="black",fontsize="12.0",fontcolor="black",label=<>
 
+]
+display:oev0 -> clock:i [style="dashed",color="black",fontsize="12.0",fontcolor="black",label=<>
 
+]
 
 }

@@ -44,17 +44,17 @@ float-input A8W4 baseline, then rebuild and program the selected PTE.
 Camera mode downsamples the full 640×480 RGB565 sensor view to 320×240 and
 letterboxes it in the square model input. The display shows the same view
 used for inference. The 320-pixel image is centered on the 800×480 landscape
-canvas. The shared `CameraCapture` node publishes an `Rgb565Image`. When
-preprocessing finishes copying it into the letterbox buffer, it releases the
-DMA buffer and the shared camera worker starts the next snapshot. The single
+canvas. The shared `CameraCapture` node publishes an RGB565 image event. When
+preprocessing finishes copying it into a pooled letterbox image, the raw
+buffer's deleter hands it back to the camera worker for the next snapshot. The single
 DMA buffer limits prefetch to one frame ahead of inference and LCD updates.
 
 SDS stores one complete image per record. The common `SdsPictureSource`
-reads it and publishes a pool-backed `BufferPtr` event. `SdsPictureToDataflow`
-passes the frame to preprocessing through a FIFO. It holds the buffer through
-LCD release and requests the next picture on the following scheduler iteration.
-The separate 256 KiB SDS receive ring can prefetch a complete record while
-inference runs.
+reads it directly into the picture pool and publishes a typed RGB565 event.
+The display retains a reference through LCD release and then requests the
+next picture. Both graph modes exchange pictures through events and reject
+unexpected formats. The separate 256 KiB SDS receive ring can prefetch a
+complete record while inference runs.
 [SDS transport validation](LIVE_VALIDATION.md#full-frame-sds)
 
 ## Timing and memory

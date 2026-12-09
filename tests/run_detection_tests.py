@@ -170,9 +170,10 @@ def main():
     assert (preview[0,:]==0xf800).all() and (preview[-1,:]==0xf800).all()
     assert (preview[:,0]==0xf800).all() and (preview[:,-1]==0xf800).all()
     sched=make_graph().computeSchedule(config=configuration())
-    names=[sched.allNodes[i].nodeName for i in sched.schedule]
-    assert names==['camera','crop','dup0','gray','network','decode','nms','display'],names
-    assert sched.scheduleLength==8 and sched.memory==72
+    assert sched.scheduleLength == 0 and sched.memory == 0
+    assert {node.nodeName for node in sched.allNodes} == {
+        'clock', 'camera', 'crop', 'gray', 'network', 'decode', 'nms', 'display',
+    }
     includes=[ROOT/'tests/detection',project,project/'generated',project/'nodes_impl',
         ROOT/'board/DevKit-E8',ROOT/'thirdparty/CMSIS-Stream/platform',
         ROOT/'thirdparty/CMSIS-Stream/platform/posix_runtime',common]
@@ -219,6 +220,6 @@ def main():
     assert 'return lcd_init(initial_frame);' in (ROOT/'projects/template_mram/hardware_params.cpp').read_text()
     lcd=(ROOT/'common/nodes_impl/alif_e8/lcd.c').read_text()
     assert 'CHECK(lcd_init_display(initial_frame));' in lcd and 'CHECK(GT911.Initialize());' in lcd
-    print(f'PASS: all RGB colors, multiple crop/stride/NMS configurations, {tested} reference fixtures, decoder/NMS, landscape clipping, seven application nodes plus view duplicate')
+    print(f'PASS: all RGB colors, multiple crop/stride/NMS configurations, {tested} reference fixtures, decoder/NMS, landscape clipping and event graph')
 
 if __name__=='__main__': main()

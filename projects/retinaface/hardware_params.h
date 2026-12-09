@@ -32,7 +32,6 @@ typedef struct {
 typedef struct {
     RetinaFaceModel *model;
     CameraCaptureSession *camera;
-    uint16_t *preview_pixels;
     uint16_t *framebuffers[2];
     unsigned *back_buffer;
     union RetinaFaceInput *input;

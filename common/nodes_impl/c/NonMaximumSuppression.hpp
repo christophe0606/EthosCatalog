@@ -15,32 +15,46 @@ int scored_box_nms(const ScoredBox *input,uint32_t count,float threshold,
 #ifdef __cplusplus
 }
 #ifndef CMSIS_STREAM_C_ONLY
-#include "NodeSupport.hpp"
-#include <new>
-template<typename IN,int ni,typename OUT,int no>
-class NonMaximumSuppression : public GenericNode<IN,ni,OUT,no> {
+#include "DetectionEvent.hpp"
+
+class NonMaximumSuppression : public StreamNode {
 public:
-    NonMaximumSuppression(FIFOBase<IN>& in,FIFOBase<OUT>& out,const NonMaximumSuppressionParams& p)
-        : GenericNode<IN,ni,OUT,no>(in,out),capacity_(p.max_boxes),threshold_(p.iou_threshold) {
-        static_assert(ni==1 && no==1 && std::is_same_v<IN,ScoredBoxList> && std::is_same_v<OUT,ScoredBoxList>);
-        if(capacity_>0) {
-            work_.reset(new(std::nothrow) ScoredBox[capacity_]);
-            output_.reset(new(std::nothrow) ScoredBox[capacity_]);
-        }
-    }
+    NonMaximumSuppression(EventQueue* queue, const NonMaximumSuppressionParams& params, osMemoryPoolId_t pool)
+        : output_(queue), pool_(pool), capacity_(params.max_boxes), threshold_(params.iou_threshold) {}
+
     cg_status init() final {
-        return work_ && output_ && threshold_>=0 && threshold_<=1 ? CG_SUCCESS : CG_INIT_FAILURE;
+        return pool_ && capacity_ > 0 && uint64_t(capacity_) * sizeof(ScoredBox) <= INT32_MAX &&
+            threshold_ >= 0 && threshold_ <= 1 ? CG_SUCCESS : CG_INIT_FAILURE;
     }
-    int run() final {
-        const auto frame=*this->getReadBuffer(); uint32_t count=0;
-        if(!work_ || !output_ || scored_box_nms(frame.boxes,frame.count,threshold_,work_.get(),output_.get(),capacity_,&count))
-            return CG_INIT_FAILURE;
-        *this->getWriteBuffer()={output_.get(),count,frame.sequence,frame.started};
-        return CG_SUCCESS;
+    void subscribe(int, StreamNode& dst, int port) final { output_.subscribe(dst, port); }
+
+    cg_status processEvent(int port, Event&& event) final {
+        if (port != 0) return CG_BUFFER_ERROR;
+        uint32_t count = 0, sequence = 0;
+        BufferPtr result;
+        const auto status = detection::receiveBoxes(std::move(event),
+            [&](uint32_t seq, uint32_t size, const ScoredBox* boxes) {
+                if (size > uint32_t(capacity_)) return CG_BUFFER_ERROR;
+                sequence = seq;
+                const uint32_t bytes = uint32_t(capacity_) * sizeof(ScoredBox);
+                auto work = stream_buffer::allocate(pool_, bytes);
+                result = stream_buffer::allocate(pool_, bytes);
+                if (!work || !result) return CG_MEMORY_ALLOCATION_FAILURE;
+                return image::writeBuffer(work, [&](std::byte* scratch, uint32_t) {
+                    return image::writeBuffer(result, [&](std::byte* output, uint32_t) {
+                        return scored_box_nms(boxes, size, threshold_, reinterpret_cast<ScoredBox*>(scratch),
+                            reinterpret_cast<ScoredBox*>(output), capacity_, &count) ? CG_BUFFER_ERROR : CG_SUCCESS;
+                    });
+                });
+            });
+        return status == CG_SUCCESS ? output_.post(kValue, sequence, count, std::move(result)) : status;
     }
+
 private:
-    int32_t capacity_; float threshold_;
-    std::unique_ptr<ScoredBox[]> work_,output_;
+    image::Output output_;
+    osMemoryPoolId_t pool_;
+    int32_t capacity_;
+    float threshold_;
 };
 #endif
 #endif

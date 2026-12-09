@@ -11,27 +11,26 @@ GENERATED = PROJECT / "generated"
 sys.path.insert(0, str(PROJECT.parents[1]))
 
 from cmsis_stream.cg.scheduler import Graph
-from common.nodes import CameraCapture, SdsPictureSource
+from common.nodes import CameraCapture, ImageFrameClock, SdsPictureSource
 from common.stream_graph import DRIVER_COLOR, GraphStyle, configuration, mk_app
-from projects.retinaface.nodes import Decode, Display, Inference, Preprocess, SdsPictureToDataflow
+from projects.retinaface.nodes import Display, Inference, Preprocess
 
 
 def make_graph(sds=True):
     graph = Graph()
-    capture = SdsPictureToDataflow("capture") if sds else CameraCapture("capture")
-    preprocess = Preprocess("preprocess", camera=not sds)
-    inference = Inference("inference")
-    decode = Decode("decode")
+    clock = ImageFrameClock("clock")
+    capture = SdsPictureSource("capture", "retinafaceReplayParams", identified=True) if sds else CameraCapture("capture")
+    preprocess = Preprocess("preprocess", "retinafacePicturePool", sds=sds)
+    inference = Inference("inference", "retinafaceBoxPool")
     display = Display("display")
+    graph.connect(clock["oev0"], capture["iev0"])
+    graph.connect(capture["oev0"], preprocess["iev0"])
     if sds:
-        source = SdsPictureSource("sds", "retinafaceReplayParams", identified=True)
-        graph.connect(capture["oev0"], source["iev0"])
-        graph.connect(source["oev0"], capture["iev0"])
-        graph.connect(source["oev1"], capture["iev1"])
-    graph.connect(capture.o, preprocess.i)
-    graph.connect(preprocess.o, inference.i)
-    graph.connect(inference.o, decode.i)
-    graph.connect(decode.o, display.i)
+        graph.connect(capture["oev1"], preprocess["iev1"])
+    graph.connect(preprocess["oev0"], inference["iev0"])
+    graph.connect(preprocess["oev0"], display["iev0"])
+    graph.connect(inference["oev0"], display["iev1"])
+    graph.connect(display["oev0"], clock["iev0"])
     return graph
 
 
@@ -59,18 +58,17 @@ def main():
 
     sds = mode == "sds"
     config = configuration()
-    if sds:
-        config.appConfigCName = "retinaface_sds_config.hpp"
+    config.appConfigCName = "retinaface_image_config.hpp"
     mk_app(make_graph(sds), GENERATED, globals={"RETINAFACE_GRAPH_USES_SDS": int(sds)}, runtime={
         "CMSISSTREAM_EVENT_QUEUE_LENGTH": 4,
-        "CMSISSTREAM_EVT_THREAD_STACK_SIZE": 4096,
-        "CMSISSTREAM_STREAM_THREAD_STACK_SIZE": 16384,
-        "CMSISSTREAM_STREAM_THREAD_PRIORITY": "osPriorityNormal",
+        "CMSISSTREAM_EVT_THREAD_STACK_SIZE": 16384,
+        "CMSISSTREAM_STREAM_THREAD_STACK_SIZE": 4096,
+        "CMSISSTREAM_EVT_NORMAL_PRIORITY": "osPriorityNormal",
     }, config=config,
         source_notice="// Copyright 2026 Arm Limited and/or its affiliates.\n"
                       "// SPDX-License-Identifier: Apache-2.0\n",
         style=GraphStyle({"capture": DRIVER_COLOR, "display": DRIVER_COLOR,
-                          "sds": DRIVER_COLOR, "inference": "#7353A5"}),
+                              "inference": "#7353A5"}),
         graph_only=args.graph_only, run_control=True)
 
 

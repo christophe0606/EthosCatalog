@@ -19,7 +19,8 @@ public:
         if (!queue_ || !stream() || !params_.pool || !params_.pictureBytes ||
             params_.pictureBytes > INT32_MAX || params_.timeoutTicks > INT32_MAX ||
             params_.framesPerSecond > 1000 ||
-            osMemoryPoolGetBlockSize(params_.pool) < params_.poolBlockBytes(params_.pictureBytes)) {
+            osMemoryPoolGetBlockSize(params_.pool) < params_.poolBlockBytes(params_.pictureBytes, params_.format) ||
+            (typed() && !image::valid(metadata(), params_.format, params_.pictureBytes))) {
             return CG_INIT_FAILURE;
         }
         if (skipOnOverflow() && !discardPixels_) {
@@ -34,6 +35,7 @@ public:
     void resetState() final {
         hasTimeslot_ = false;
         lastStatus_ = SDS_OK;
+        sequence_ = 0;
     }
 
     void subscribe(int port, StreamNode& dst, int dstPort) final {
@@ -51,16 +53,19 @@ public:
         auto pixels = allocatePixels();
         const bool poolExhausted = !pixels;
         if (poolExhausted && !discardPixels_) return reportError(CG_MEMORY_ALLOCATION_FAILURE);
-        auto* data = poolExhausted ? discardPixels_.get() : pixels.get();
+        auto* const storage = poolExhausted ? discardPixels_.get() : pixels.get();
+        auto* const data = storage + (typed() ? sizeof(image::Metadata) : 0);
 
-        const auto deadline = osKernelGetTickCount() + params_.timeoutTicks;
+        const auto captureTick = osKernelGetTickCount();
+        const auto started = osKernelGetSysTimerCount();
+        const auto deadline = captureTick + params_.timeoutTicks;
         uint32_t timeslot = 0;
         for (;;) {
             if (stopping()) return CG_SUCCESS;
             lastStatus_ = sdsRead(handle, &timeslot, data, params_.pictureBytes);
             if (lastStatus_ == static_cast<int32_t>(params_.pictureBytes)) break;
             if (lastStatus_ == SDS_EOS) {
-                if (status_.sendAsync(kNormalPriority, selectors[pictureEnd])) return CG_SUCCESS;
+                if (status_.sendAsync(kNormalPriority, selectors[pictureEnd]) || stopping()) return CG_SUCCESS;
                 return reportError(CG_EVENT_QUEUE_FULL);
             }
             const auto status = sds_node_detail::waitToRetry(
@@ -74,11 +79,17 @@ public:
         }
         if (poolExhausted) return reportError(CG_MEMORY_ALLOCATION_FAILURE, true);
 
-        auto buffer = BufferPtr::create_with(params_.pictureBytes, std::move(pixels));
+        if (typed()) {
+            const auto meta = metadata(++sequence_, timeslot, started, captureTick);
+            std::memcpy(storage, &meta, sizeof(meta));
+        }
+        const uint32_t bytes = params_.pictureBytes + (typed() ? sizeof(image::Metadata) : 0);
+        auto buffer = BufferPtr::create_with(bytes, std::move(pixels));
         if (!buffer) return reportError(CG_MEMORY_ALLOCATION_FAILURE);
-        Event output(selectors[picture], kNormalPriority, timeslot, std::move(buffer));
+        Event output(typed() ? kValue : selectors[picture], kNormalPriority,
+                     typed() ? static_cast<uint32_t>(params_.format) : timeslot, std::move(buffer));
         if (!output) return reportError(CG_MEMORY_ALLOCATION_FAILURE);
-        if (!pictures_.sendAsync(std::move(output))) {
+        if (!pictures_.sendAsync(std::move(output)) && !stopping()) {
             return reportError(CG_EVENT_QUEUE_FULL, skipOnOverflow());
         }
         return CG_SUCCESS;
@@ -88,15 +99,19 @@ public:
 
 private:
     sdsId_t stream() const { return params_.streamHandle ? *params_.streamHandle : params_.stream; }
-    bool stopping() const { return params_.stopRequested && params_.stopRequested->load(); }
+    bool stopping() const {
+        return queue_->mustPause() || (params_.stopRequested && params_.stopRequested->load());
+    }
     bool skipOnOverflow() const { return params_.overflowPolicy == SdsPictureOverflowPolicy::Skip; }
+    bool typed() const { return params_.format != IMAGE_FORMAT_UNSPECIFIED; }
+    image::Metadata metadata(uint32_t sequence = 0, uint32_t timeslot = 0,
+                             uint32_t started = 0, uint32_t captureTick = 0) const {
+        return {params_.width, params_.height, params_.width * image::bytesPerPixel(params_.format),
+                sequence, timeslot, started, captureTick, 0};
+    }
 
     UniquePtr<std::byte> allocatePixels() const {
-        auto* block = static_cast<std::byte*>(osMemoryPoolAlloc(params_.pool, 0));
-        if (!block) return {};
-        // The deleter gets only the pixel address and may run after the node is destroyed.
-        std::memcpy(block, &params_.pool, sizeof(params_.pool));
-        return UniquePtr<std::byte>(block + sizeof(params_.pool), releaseBlock);
+        return stream_buffer::lease(params_.pool);
     }
 
     cg_status checkTimeslot(uint32_t timeslot) {
@@ -126,19 +141,13 @@ private:
         return skipped || params_.statusHandlesErrors ? CG_SUCCESS : error;
     }
 
-    static void releaseBlock(void* data) {
-        auto* block = static_cast<std::byte*>(data) - sizeof(osMemoryPoolId_t);
-        osMemoryPoolId_t pool;
-        std::memcpy(&pool, block, sizeof(pool));
-        osMemoryPoolFree(pool, block);
-    }
-
     EventQueue* const queue_;
     EventOutput pictures_;
     EventOutput status_;
     const SdsPictureSourceParams params_;
     UniquePtr<std::byte> discardPixels_;
     uint32_t lastTimeslot_ = 0;
+    uint32_t sequence_ = 0;
     bool hasTimeslot_ = false;
     int32_t lastStatus_ = SDS_OK;
 };

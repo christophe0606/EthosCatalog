@@ -82,6 +82,11 @@ The shared `CameraCapture` node with the INT8-input model (build `b-76`, run
 board reported zero capture timeouts, zero errors during capture, and zero
 dropped frames. It reported two camera error notifications during initialization.
 
+The event-only camera graph (build `b-92`, run `d-95`) displayed 97 frames
+in 28.455 seconds (**3.41 FPS**). It reported zero camera errors, timeouts,
+drops or pipeline errors. The driver had completed 99 snapshots at inspection,
+with 98 acquired by the graph and 97 released by the LCD.
+
 ## INT8-input runs
 
 Both INT8 workloads verified the inline A8W4 PTE CRC `0x1E4013BB` at
@@ -143,6 +148,10 @@ and the LCD framebuffer held the expected image and red box corner pixels.
 With the shared `SdsRunService` (build `b-83`, run `d-84`), the same USB
 recording produced all 120 LCD releases in 29.290 seconds (**4.10 FPS**).
 Playback reached end of input with zero drops and zero pipeline errors.
+
+The event-only image graph (build `b-96`, run `d-98`) displayed all 120
+frames in 29.311 seconds (**4.09 FPS**). It reached end of input with zero
+drops or pipeline errors and found 15 faces in the final frame.
 
 To reproduce the capacity failure on the board, execution `d-68` used the
 same firmware and changed only the endpoint's ring capacity to 32 KiB in RAM.

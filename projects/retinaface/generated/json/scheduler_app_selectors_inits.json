@@ -1,24 +1,4 @@
 {
-  "SdsPictureToDataflow<RetinaFaceFrame,1>": {
-    "isTemplate": true,
-    "selectors": []
-  },
-  "Decode<RetinaFacePrediction,1,RetinaFaceDetection,1>": {
-    "isTemplate": true,
-    "selectors": []
-  },
-  "Display<RetinaFaceDetection,1>": {
-    "isTemplate": true,
-    "selectors": []
-  },
-  "Inference<RetinaFaceFrame,1,RetinaFacePrediction,1>": {
-    "isTemplate": true,
-    "selectors": []
-  },
-  "Preprocess<RetinaFaceFrame,1,RetinaFaceFrame,1>": {
-    "isTemplate": true,
-    "selectors": []
-  },
   "SdsPictureSource": {
     "isTemplate": false,
     "selectors": [
@@ -27,5 +7,21 @@
       "SEL_PICTUREERROR_ID",
       "SEL_PICTUREDROPPED_ID"
     ]
+  },
+  "ImageFrameClock": {
+    "isTemplate": false,
+    "selectors": []
+  },
+  "Display": {
+    "isTemplate": false,
+    "selectors": []
+  },
+  "Inference": {
+    "isTemplate": false,
+    "selectors": []
+  },
+  "Preprocess": {
+    "isTemplate": false,
+    "selectors": []
   }
 }

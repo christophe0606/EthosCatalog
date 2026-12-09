@@ -30,10 +30,6 @@ typedef struct {
 } FaceDisplayParams;
 
 typedef struct {
-    int32_t max_pixels;
-} Rgb888ToGrayInt8Params;
-
-typedef struct {
     HardwareParams hw_;
 } FaceInferenceParams;
 
@@ -47,7 +43,6 @@ typedef struct {
     Rgb565CenterCropParams crop;
     FaceDecodeParams decode;
     FaceDisplayParams display;
-    Rgb888ToGrayInt8Params gray;
     FaceInferenceParams network;
     NonMaximumSuppressionParams nms;
 } AppParams;

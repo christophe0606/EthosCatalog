@@ -9,6 +9,7 @@ from .FFT import FFT
 from .RFFTMagnitude import RFFTMagnitude
 from .MFCC import MFCC
 from .CameraCapture import CameraCapture
+from .ImageFrameClock import ImageFrameClock
 from .Rgb565CenterCrop import Rgb565CenterCrop
 from .Rgb888ToGrayInt8 import Rgb888ToGrayInt8
 from .NonMaximumSuppression import NonMaximumSuppression

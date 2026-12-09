@@ -38,7 +38,7 @@ The complete deadline includes sensor start/stop, capture, cache maintenance,
 crop/grayscale, inference, decoding, rendering and the LCD release fence.
 This cadence samples the sensor; it does not process every native sensor frame.
 
-The shared `CameraCapture` node publishes a 640x480 `Rgb565Image` from the
+The shared `CameraCapture` node publishes a 640x480 RGB565 image event from the
 E8 MT9M114 using the project-gated camera profile.
 The central 192x192 crop is expanded to RGB888, converted using the original
 float32 `0.299 R + 0.587 G + 0.114 B`, truncated to uint8 then offset by -128.
@@ -61,9 +61,10 @@ There is one requested capture in flight. Snapshot completion and `Stop()` fence
 DMA before CPU reads; the adapter rearms CPI configuration/interrupts for each
 new shot. The next capture waits until the previous frame passed the LCD fence.
 Two LCD buffers alternate after the prior scanout is released. Cache operations
-surround DMA/scanout ownership transfers. Crop/grayscale/head/box storage belongs to the
-processing nodes; `HardwareParams` carries the one initialized runtime and
-physical framebuffer/input storage. Startup and live inference share model pools.
+surround DMA/scanout ownership transfers. The last reference to a camera frame
+returns its DMA buffer through a custom deleter. Crop, grayscale, inference
+and decoding receive their output pools as node parameters. The decoder and
+NMS share the box pool. Startup and live inference share model pools.
 
 The camera and GT911 touch share I2C1. This demo uses `lcd_init_display()` so the
 sensor owns the I2C completion callback. Existing spectrum projects keep
@@ -74,11 +75,16 @@ publish `pipeline_error`, `stream_stats.error` and `app_result`.
 
 Inspect `stream_stats` for stage progress, full-frame maximum, deadline misses,
 capture timeouts and dropped/ownership counters. `dropped_frames=0` means no
-requested capture was discarded. There is no queued inference event protocol.
+requested capture was discarded. An image event with an unexpected format or
+an invalid buffer layout stops the graph with a buffer error.
 
 The shared camera node completed 131 LCD presentations on the DevKit-E8
 (build `b-78`, run `d-79`). The startup self-tests passed, and the run recorded
 zero missed frame deadlines, capture errors, timeouts, or ownership errors.
+
+The event-only graph (build `b-90`, run `d-91`) displayed 114 frames with
+zero missed 200 ms deadlines, capture timeouts, dropped events or ownership
+errors. Two camera error notifications occurred during initialization.
 
 ## Regenerate and check
 
@@ -88,12 +94,10 @@ cd projects/object_detection
 ../../.venv/Scripts/python.exe app.py
 ```
 
-Both working directories generate eight firings and 72 bytes of FIFO tokens:
-camera, crop, generated view Duplicate, grayscale, network, decoder, NMS, display.
-The Duplicate copies RGB view metadata for preprocessing and preview; it does
-not copy image pixels. The crop retains RGB until display consumes it; grayscale
-retains its int8 output, inference its heads, decoding its candidate array, and
-NMS its sorted workspace/output until the next sequential frame.
+Both working directories generate the event graph with zero dataflow FIFO
+storage. The RGB888 crop is shared by grayscale and display through `BufferPtr`
+references. Display requests the next frame after presentation. Inference
+heads and boxes also travel as pool-backed event buffers.
 
 Reusable `Rgb565CenterCrop`, `Rgb888ToGrayInt8`, and `NonMaximumSuppression`
 descriptions live in `common/nodes/`, with portable C/C++ implementations in

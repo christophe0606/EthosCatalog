@@ -7,6 +7,7 @@
 #include "stream_init.hpp"
 #include "main.h"
 #include "../../common/nodes_impl/c/CameraCaptureSession.hpp"
+#include "cstream_node.h"
 using namespace arm_cmsis_stream;
 extern "C" volatile int32_t pipeline_error;
 extern "C" StreamStats stream_stats;
@@ -37,6 +38,10 @@ int stream_configure_and_start(const HardwareParams *hardware)
     if (!queue) return CG_MEMORY_ALLOCATION_FAILURE;
     queue->setHandler(nullptr, application_handler);
     error = init_scheduler_app(queue, &appParams);
+    if (error != CG_SUCCESS) return error;
+    const auto* clock = get_scheduler_app_node(STREAM_APP_CLOCK_ID);
+    queue->resume();
+    error = clock->context_switch_intf->resume(clock->obj);
     if (error != CG_SUCCESS) return error;
     context = {scheduler_app, reset_fifos_scheduler_app, nullptr, nullptr, nullptr,
                queue, STREAM_APP_NB_IDENTIFIED_NODES, STREAM_APP_SCHED_LEN};

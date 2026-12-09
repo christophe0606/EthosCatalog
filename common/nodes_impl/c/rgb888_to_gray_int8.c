@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Arithmetic translated from MLEK ImageUtils.cc; see object_detection/model/NOTICE.md.
 #include "Rgb888ToGrayInt8.hpp"
+#include <stddef.h>
 int rgb888_to_gray_int8(const uint8_t *src,uint32_t width,uint32_t height,uint32_t stride,int8_t *out)
 {
     if(!src || !out || !width || !height || width>UINT32_MAX/3 || stride<width*3 ||

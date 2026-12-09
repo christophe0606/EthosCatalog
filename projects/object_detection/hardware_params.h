@@ -12,7 +12,6 @@ typedef struct CameraCaptureSession CameraCaptureSession;
 #endif
 typedef struct {
     void *module;
-    int8_t *inference_input;
     CameraCaptureSession *camera;
     uint16_t *framebuffers[2];
     StreamStats *stats;

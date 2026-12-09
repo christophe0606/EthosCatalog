@@ -1,7 +1,7 @@
 // Copyright 2026 Arm Limited and/or its affiliates.
 // SPDX-License-Identifier: Apache-2.0
 #pragma once
-#include "ImageTypes.h"
+#include <stdint.h>
 #ifdef __cplusplus
 extern "C" {
 #endif
@@ -12,28 +12,47 @@ int rgb565_center_crop(const uint16_t *src,uint32_t width,uint32_t height,uint32
 #ifdef __cplusplus
 }
 #ifndef CMSIS_STREAM_C_ONLY
-#include "NodeSupport.hpp"
-#include <new>
-template<typename IN,int ni,typename OUT,int no>
-class Rgb565CenterCrop : public GenericNode<IN,ni,OUT,no> {
+#include "ImageEvent.hpp"
+class Rgb565CenterCrop : public StreamNode {
 public:
-    Rgb565CenterCrop(FIFOBase<IN>& in,FIFOBase<OUT>& out,const Rgb565CenterCropParams& p)
-        : GenericNode<IN,ni,OUT,no>(in,out),width_(p.width),height_(p.height) {
-        static_assert(ni==1 && no==1 && std::is_same_v<IN,Rgb565Image> && std::is_same_v<OUT,Rgb888Image>);
-        if(width_>0 && height_>0 && uint64_t(width_)*height_<=UINT32_MAX/3)
-            pixels_.reset(new(std::nothrow) uint8_t[size_t(width_)*height_*3]);
+    Rgb565CenterCrop(EventQueue* queue, const Rgb565CenterCropParams& params, osMemoryPoolId_t pool)
+        : output_(queue), pool_(pool), width_(params.width), height_(params.height) {}
+
+    cg_status init() final {
+        return pool_ && width_ > 0 && height_ > 0 && uint64_t(width_) * height_ * 3 <= INT32_MAX
+            ? CG_SUCCESS : CG_INIT_FAILURE;
     }
-    cg_status init() final { return pixels_ ? CG_SUCCESS : CG_MEMORY_ALLOCATION_FAILURE; }
-    int run() final {
-        const auto frame=*this->getReadBuffer();
-        if(!pixels_ || rgb565_center_crop(frame.pixels,frame.width,frame.height,frame.stride,width_,height_,pixels_.get()))
-            return CG_INIT_FAILURE;
-        *this->getWriteBuffer()={pixels_.get(),uint32_t(width_),uint32_t(height_),uint32_t(width_)*3,frame.sequence,frame.started};
-        return CG_SUCCESS;
+    void subscribe(int, StreamNode& dst, int port) final { output_.subscribe(dst, port); }
+
+    cg_status processEvent(int port, Event&& event) final {
+        if (port != 0) return CG_BUFFER_ERROR;
+        return image::receive(std::move(event), IMAGE_FORMAT_RGB565,
+                              [&](BufferPtr input) { return crop(input); });
     }
+
 private:
-    int32_t width_,height_;
-    std::unique_ptr<uint8_t[]> pixels_;
+    cg_status crop(const BufferPtr& input) {
+        auto result = stream_buffer::allocate(pool_, sizeof(image::Metadata) + uint32_t(width_) * height_ * 3);
+        if (!result) return CG_MEMORY_ALLOCATION_FAILURE;
+        const auto status = image::read(input, IMAGE_FORMAT_RGB565, [&](image::Metadata meta, const std::byte* pixels) {
+            return image::writeBuffer(result, [&](std::byte* storage, uint32_t) {
+                const auto error = rgb565_center_crop(reinterpret_cast<const uint16_t*>(pixels),
+                    meta.width, meta.height, meta.stride / 2, width_, height_,
+                    reinterpret_cast<uint8_t*>(storage + sizeof(meta)));
+                if (error) return CG_BUFFER_ERROR;
+                meta.width = width_;
+                meta.height = height_;
+                meta.stride = width_ * 3;
+                std::memcpy(storage, &meta, sizeof(meta));
+                return CG_SUCCESS;
+            });
+        });
+        return status == CG_SUCCESS ? output_.picture(IMAGE_FORMAT_RGB888, std::move(result)) : status;
+    }
+
+    image::Output output_;
+    osMemoryPoolId_t pool_;
+    int32_t width_, height_;
 };
 #endif
 #endif

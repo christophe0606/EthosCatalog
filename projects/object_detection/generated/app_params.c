@@ -17,9 +17,6 @@ AppParams appParams = {
         .hw_ = {0},
         .period_ms = 200,
     },
-    .gray = {
-        .max_pixels = 36864,
-    },
     .network = {
         .hw_ = {0},
     },

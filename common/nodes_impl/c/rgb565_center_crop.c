@@ -1,6 +1,7 @@
 // Copyright 2026 Arm Limited and/or its affiliates.
 // SPDX-License-Identifier: Apache-2.0
 #include "Rgb565CenterCrop.hpp"
+#include <stddef.h>
 int rgb565_center_crop(const uint16_t *src,uint32_t width,uint32_t height,uint32_t stride,
                       uint32_t crop_width,uint32_t crop_height,uint8_t *out)
 {

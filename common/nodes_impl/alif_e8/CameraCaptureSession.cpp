@@ -9,16 +9,22 @@ constexpr uint32_t capture_ready = 2U;
 constexpr uint32_t capture_stop = 4U;
 }
 
-int CameraCaptureSession::init(uint16_t* pixels, uint32_t capture_timeout, uint32_t prefetch_wait)
+int CameraCaptureSession::init(std::byte* storage, uint32_t storageSize, uint32_t capture_timeout,
+                               uint32_t prefetch_wait)
 {
     if (pixels_) return ownership_error;
-    if (!pixels || !capture_timeout) return -811;
+    if (!storage || reinterpret_cast<uintptr_t>(storage) % 32 ||
+        storageSize < storageBytes(BOARD_CAMERA_BYTES) || !capture_timeout) return -811;
     const int status = camera_init();
     if (status) return status;
-    pixels_ = pixels;
+    auto* owner = this;
+    std::memcpy(storage, &owner, sizeof(owner));
+    image_ = storage + 32;
+    pixels_ = reinterpret_cast<uint16_t*>(image_ + sizeof(image::Metadata));
     capture_timeout_ = capture_timeout;
     prefetch_wait_ = prefetch_wait;
     progress_ = {};
+    prefetch_status_ = 0;
     if (!prefetch_wait_) return 0;
 
     events_ = osEventFlagsNew(nullptr);
@@ -50,6 +56,7 @@ void CameraCaptureSession::uninit()
     }
     if (pixels_) camera_uninit();
     pixels_ = nullptr;
+    image_ = nullptr;
     pending_ = false;
     held_ = false;
 }
@@ -80,10 +87,15 @@ int CameraCaptureSession::request()
     return 0;
 }
 
-int CameraCaptureSession::acquire(Rgb565Image& image)
+int CameraCaptureSession::acquire(BufferPtr& frame)
 {
     if (!pixels_) return progress_.status = -811;
-    if (held_) return progress_.status = ownership_error;
+    if (held_.load(std::memory_order_acquire)) return progress_.status = ownership_error;
+    if (prefetch_status_) {
+        progress_.status = prefetch_status_;
+        prefetch_status_ = 0;
+        return progress_.status;
+    }
     if (thread_) {
         if (!pending_) {
             const int status = request();
@@ -103,15 +115,20 @@ int CameraCaptureSession::acquire(Rgb565Image& image)
     progress_.status = capture_status_;
     if (capture_status_) return capture_status_;
     if (!progress_.frames) progress_.first_tick = capture_tick_;
-    held_ = true;
-    image = {pixels_, BOARD_CAMERA_WIDTH, BOARD_CAMERA_HEIGHT, BOARD_CAMERA_WIDTH,
-             ++progress_.frames, capture_started_};
+    const image::Metadata meta{BOARD_CAMERA_WIDTH, BOARD_CAMERA_HEIGHT, BOARD_CAMERA_WIDTH * 2,
+                               ++progress_.frames, 0, capture_started_, capture_tick_, 0};
+    std::memcpy(image_, &meta, sizeof(meta));
+    held_.store(true, std::memory_order_release);
+    frame = BufferPtr::create_with(uint32_t{sizeof(meta) + BOARD_CAMERA_BYTES},
+                                   UniquePtr<std::byte>(image_, recycle));
+    if (!frame) return progress_.status = CG_MEMORY_ALLOCATION_FAILURE;
     return 0;
 }
 
-int CameraCaptureSession::release()
+void CameraCaptureSession::recycle(void* data)
 {
-    if (!held_) return progress_.status = ownership_error;
-    held_ = false;
-    return progress_.status = thread_ ? request() : 0;
+    CameraCaptureSession* owner;
+    std::memcpy(&owner, static_cast<std::byte*>(data) - 32, sizeof(owner));
+    owner->prefetch_status_ = owner->thread_ ? owner->request() : 0;
+    owner->held_.store(false, std::memory_order_release);
 }

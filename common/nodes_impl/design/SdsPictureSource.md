@@ -14,9 +14,15 @@ application's `SdsPictureSourceParams`. Declare the parameter object in
 | Port | Event | Delivery |
 | --- | --- | --- |
 | `iev0` | `kDo` | Request one SDS record |
-| `oev0` | `picture(uint32_t timeslot, BufferPtr pixels)` | Queued after a complete read and timestamp validation |
+| `oev0` | `kValue(uint32_t format, BufferPtr image)` when configured with an image format | Queued after a complete read and timestamp validation |
+| `oev0` | `picture(uint32_t timeslot, BufferPtr pixels)` for the unspecified format | The pixel-only event used by existing graphs |
 | `oev1` | `pictureEnd` | Queued without a payload when SDS reports end of stream |
 | `oev1` | `pictureError(int32_t status)` or `pictureDropped(int32_t status)` | Delivered directly to graph subscribers and the configured application handler |
+
+For typed image events, also supply the width and height. The source fills
+the header from [ImageEvent.hpp](../c/ImageEvent.hpp) and reads SDS directly
+into the pixel area of the same pool block. The SDS record holds pixels as
+before. Allocate each block with `poolBlockBytes(pictureBytes, format)`.
 
 ## Playback clock
 

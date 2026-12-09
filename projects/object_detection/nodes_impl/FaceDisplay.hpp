@@ -9,45 +9,83 @@ void face_render(uint16_t *lcd,const uint8_t *rgb,const FaceBox *boxes,uint32_t 
 #ifdef __cplusplus
 }
 #ifndef DETECTION_HOST_TEST
-#include "../../../common/nodes_impl/c/CameraCaptureSession.hpp"
-#include "../../../common/nodes_impl/c/NodeSupport.hpp"
+#include "DetectionEvent.hpp"
 #include "board_nodes.h"
-template<typename IN,int ni,typename FRAME,int nf>
-class FaceDisplay : public NodeBase {
+
+class FaceDisplay : public StreamNode {
 public:
-    FaceDisplay(FIFOBase<IN>& in,FIFOBase<FRAME>& frame,const FaceDisplayParams& p)
-        : boxes_(in),frame_(frame),hw_(p.hw_),period_ms_(p.period_ms) { static_assert(ni==1 && nf==1); }
-    int run() final {
-        const auto boxes=*boxes_.getReadBuffer(ni); const auto frame=*frame_.getReadBuffer(nf); auto& stats=*hw_.stats;
-        if(frame.sequence!=stats.frames_presented+1 || boxes.sequence!=frame.sequence || boxes.started!=frame.started) {
-            ++stats.ownership_errors; return -821;
+    FaceDisplay(EventQueue* queue, const FaceDisplayParams& params)
+        : nextFrame_(queue), hardware_(params.hw_), periodMs_(params.period_ms) {}
+
+    void subscribe(int, StreamNode& dst, int port) final { nextFrame_.subscribe(dst, port); }
+
+    cg_status processEvent(int port, Event&& event) final {
+        if (port == 0) {
+            return image::receive(std::move(event), IMAGE_FORMAT_RGB888,
+                                  [&](BufferPtr frame) { return holdPreview(std::move(frame)); });
         }
-        ++stats.nms; stats.last_detections=boxes.count; stats.detections+=boxes.count;
-        uint16_t *buffer=hw_.framebuffers[next_];
-        face_render(buffer,frame.rgb,boxes.boxes,boxes.count);
-        uint32_t work=osKernelGetSysTimerCount()-frame.started;
-        if(work>stats.processing_ticks_max) stats.processing_ticks_max=work;
-        int error=lcd_present(buffer);
-        if(error) return error;
-        // lcd_present waits for the new address to latch and previous scanout
-        // to finish before that previous buffer may be reused.
-        next_^=1; ++stats.frames_presented;
-        error=hw_.camera->release();
-        if(error) return error;
-        uint32_t elapsed=osKernelGetSysTimerCount()-frame.started;
-        uint32_t period=(uint64_t(osKernelGetSysTimerFreq())*period_ms_)/1000;
-        stats.last_frame_ticks=elapsed;
-        if(elapsed>stats.frame_ticks_max) stats.frame_ticks_max=elapsed;
-        if(elapsed>period) ++stats.frame_deadline_misses;
+        if (port == 1) {
+            const auto status = detection::receiveBoxes(std::move(event),
+                [&](uint32_t sequence, uint32_t count, const ScoredBox* boxes) {
+                    return present(sequence, count, boxes);
+                });
+            preview_.reset();
+            return status == CG_SUCCESS ? nextFrame_.post(kDo) : status;
+        }
+        return CG_BUFFER_ERROR;
+    }
+
+private:
+    cg_status holdPreview(BufferPtr frame) {
+        if (preview_) return CG_BUFFER_ERROR;
+        const auto status = image::read(frame, IMAGE_FORMAT_RGB888, [](const image::Metadata& meta, const std::byte*) {
+            return meta.width == 192 && meta.height == 192 && meta.stride == 192 * 3 ? CG_SUCCESS : CG_BUFFER_ERROR;
+        });
+        if (status == CG_SUCCESS) preview_ = std::move(frame);
+        return status;
+    }
+
+    cg_status present(uint32_t sequence, uint32_t count, const ScoredBox* boxes) {
+        auto& stats = *hardware_.stats;
+        uint32_t started = 0;
+        auto* buffer = hardware_.framebuffers[next_];
+        const auto rendered = image::read(preview_, IMAGE_FORMAT_RGB888,
+            [&](const image::Metadata& meta, const std::byte* pixels) {
+                if (sequence != stats.frames_presented + 1 || meta.sequence != sequence) {
+                    ++stats.ownership_errors;
+                    return static_cast<cg_status>(-821);
+                }
+                started = meta.started;
+                face_render(buffer, reinterpret_cast<const uint8_t*>(pixels), boxes, count);
+                return CG_SUCCESS;
+            });
+        if (rendered != CG_SUCCESS) return rendered;
+        ++stats.nms;
+        stats.last_detections = count;
+        stats.detections += count;
+        const uint32_t work = osKernelGetSysTimerCount() - started;
+        if (work > stats.processing_ticks_max) stats.processing_ticks_max = work;
+        const int error = lcd_present(buffer);
+        if (error) return static_cast<cg_status>(error);
+        next_ ^= 1U;
+        ++stats.frames_presented;
+        const uint32_t elapsed = osKernelGetSysTimerCount() - started;
+        const uint32_t period = (uint64_t(osKernelGetSysTimerFreq()) * periodMs_) / 1000;
+        stats.last_frame_ticks = elapsed;
+        if (elapsed > stats.frame_ticks_max) stats.frame_ticks_max = elapsed;
+        if (elapsed > period) ++stats.frame_deadline_misses;
         else {
-            uint32_t delay=uint64_t(period-elapsed)*osKernelGetTickFreq()/osKernelGetSysTimerFreq();
-            if(delay) osDelay(delay);
+            const uint32_t delay = uint64_t(period - elapsed) * osKernelGetTickFreq() / osKernelGetSysTimerFreq();
+            if (delay) osDelay(delay);
         }
         return CG_SUCCESS;
     }
-private:
-    FIFOBase<IN>& boxes_; FIFOBase<FRAME>& frame_;
-    HardwareParams hw_; uint32_t period_ms_; unsigned next_=1;
+
+    image::Output nextFrame_;
+    HardwareParams hardware_;
+    uint32_t periodMs_;
+    unsigned next_ = 1;
+    BufferPtr preview_;
 };
 #endif
 #endif

@@ -5,6 +5,7 @@
 #include "SdsRunService.hpp"
 #include "cmsis_os2.h"
 #include "nodes_impl/retinaface_image.h"
+#include "retinaface_image_config.hpp"
 #include "retinaface_sds_config.hpp"
 #include <cstring>
 
@@ -18,9 +19,7 @@ namespace {
 // SDS reassembles USB transfers into one complete record within the ring.
 // The picture pool is separate so the ring can refill during inference.
 constexpr uint32_t pictureBytes = RETINAFACE_PIXELS * sizeof(uint16_t);
-constexpr uint32_t poolBytes = SdsPictureSourceParams::poolBlockBytes(pictureBytes);
 alignas(32) uint8_t replay_buffer[256 * 1024];
-alignas(32) uint8_t picture_pool[poolBytes] __attribute__((section(".bss.ai_pool")));
 static_assert(sizeof(replay_buffer) >= pictureBytes + 2 * sizeof(uint32_t));
 SdsSession::Endpoint replay{"RetinaFace_In", replay_buffer, sizeof(replay_buffer)};
 
@@ -67,22 +66,15 @@ int retinaface_sds_init(HardwareParams& hardware)
     static PlaybackService service;
     const int status = service.init(hardware.run);
     if (status != SDS_OK) return status;
-    osMemoryPoolAttr_t poolAttributes{};
-    poolAttributes.name = "RetinaFace picture";
-    poolAttributes.mp_mem = picture_pool;
-    poolAttributes.mp_size = sizeof(picture_pool);
-    auto* const pool = osMemoryPoolNew(1, poolBytes, &poolAttributes);
-    if (!pool) {
-        service.uninit();
-        return CG_MEMORY_ALLOCATION_FAILURE;
-    }
     retinafaceReplayParams = {};
-    retinafaceReplayParams.pool = pool;
+    retinafaceReplayParams.pool = retinafacePicturePool;
     retinafaceReplayParams.pictureBytes = pictureBytes;
     retinafaceReplayParams.timeoutTicks = retinaface_sds_timeout_seconds * osKernelGetTickFreq();
     retinafaceReplayParams.streamHandle = &replay.stream;
     retinafaceReplayParams.stopRequested = &hardware.run->stopRequested;
-    retinafaceReplayParams.statusHandlesErrors = true;
+    retinafaceReplayParams.format = IMAGE_FORMAT_RGB565;
+    retinafaceReplayParams.width = RETINAFACE_EDGE;
+    retinafaceReplayParams.height = RETINAFACE_EDGE;
     service.bind(*hardware.stats);
     hardware.sds = &service.session();
     hardware.service = &service;
@@ -93,7 +85,6 @@ void retinaface_sds_uninit(HardwareParams& hardware)
 {
     if (!hardware.sds) return;
     static_cast<SdsRunService*>(hardware.service)->uninit();
-    osMemoryPoolDelete(retinafaceReplayParams.pool);
     retinafaceReplayParams = {};
     hardware.sds = nullptr;
     hardware.service = nullptr;

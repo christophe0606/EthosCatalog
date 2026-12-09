@@ -5,24 +5,23 @@
 #include "CameraCaptureSession.hpp"
 #include "NodeSupport.hpp"
 
-template <typename OUT, int count>
-class CameraCapture : public GenericSource<OUT, count> {
+class CameraCapture : public StreamNode {
 public:
-    CameraCapture(FIFOBase<OUT>& output, const CameraCaptureParams& params)
-        : GenericSource<OUT, count>(output), camera_(params.hw_.camera) {
-        static_assert(count == 1 && std::is_same_v<OUT, Rgb565Image>);
-    }
+    CameraCapture(EventQueue* queue, const CameraCaptureParams& params)
+        : camera_(params.hw_.camera), frames_(queue) {}
 
     cg_status init() final { return camera_ ? CG_SUCCESS : CG_INIT_FAILURE; }
 
-    int run() final {
-        Rgb565Image image{};
-        const int status = camera_->acquire(image);
-        if (status) return status;
-        *this->getWriteBuffer() = image;
-        return CG_SUCCESS;
+    void subscribe(int, StreamNode& dst, int port) final { frames_.subscribe(dst, port); }
+
+    cg_status processEvent(int port, Event&& event) final {
+        if (port != 0 || event.event_id != kDo) return CG_BUFFER_ERROR;
+        BufferPtr frame;
+        const int status = camera_->acquire(frame);
+        return status ? static_cast<cg_status>(status) : frames_.picture(IMAGE_FORMAT_RGB565, std::move(frame));
     }
 
 private:
     CameraCaptureSession* const camera_;
+    image::Output frames_;
 };

@@ -16,55 +16,7 @@ capture [label=<
 <TABLE color="#8B4513" bgcolor="white" BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="4">
   <TR>
     <TD PORT="iev0"><FONT POINT-SIZE="12.0" COLOR="black">iev0</FONT></TD>
-    <TD ALIGN="CENTER" ROWSPAN="3"><FONT COLOR="#8B4513" POINT-SIZE="14.0">capture<BR/>(SdsPictureToDataflow)</FONT></TD>
-    <TD PORT="o"><FONT POINT-SIZE="12.0" COLOR="black">o</FONT></TD>
-  </TR>
-<TR>
-<TD PORT="iev1"><FONT POINT-SIZE="12.0" COLOR="black">iev1</FONT></TD>
-
-<TD PORT="oev0"><FONT POINT-SIZE="12.0" COLOR="black">oev0</FONT></TD>
-</TR><TR>
-
-<TD></TD>
-
-<TD></TD></TR>
-
-</TABLE>>];
-
-decode [label=<
-<TABLE color="black" bgcolor="white" BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="4">
-  <TR>
-    <TD ALIGN="CENTER" PORT="i"><FONT COLOR="black" POINT-SIZE="14.0">decode<BR/>(Decode)</FONT></TD>
-  </TR>
-</TABLE>>];
-
-display [label=<
-<TABLE color="#8B4513" bgcolor="white" BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="4">
-  <TR>
-    <TD ALIGN="CENTER" PORT="i"><FONT COLOR="#8B4513" POINT-SIZE="14.0">display<BR/>(Display)</FONT></TD>
-  </TR>
-</TABLE>>];
-
-inference [label=<
-<TABLE color="#7353A5" bgcolor="white" BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="4">
-  <TR>
-    <TD ALIGN="CENTER" PORT="i"><FONT COLOR="#7353A5" POINT-SIZE="14.0">inference<BR/>(Inference)</FONT></TD>
-  </TR>
-</TABLE>>];
-
-preprocess [label=<
-<TABLE color="black" bgcolor="white" BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="4">
-  <TR>
-    <TD ALIGN="CENTER" PORT="i"><FONT COLOR="black" POINT-SIZE="14.0">preprocess<BR/>(Preprocess)</FONT></TD>
-  </TR>
-</TABLE>>];
-
-
-sds [label=<
-<TABLE color="#8B4513" bgcolor="white" BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="4">
-  <TR>
-    <TD PORT="iev0"><FONT POINT-SIZE="12.0" COLOR="black">iev0</FONT></TD>
-    <TD ALIGN="CENTER" ROWSPAN="2"><FONT COLOR="#8B4513" POINT-SIZE="14.0">sds<BR/>(SdsPictureSource)</FONT></TD>
+    <TD ALIGN="CENTER" ROWSPAN="2"><FONT COLOR="#8B4513" POINT-SIZE="14.0">capture<BR/>(SdsPictureSource)</FONT></TD>
     <TD PORT="oev0"><FONT POINT-SIZE="12.0" COLOR="black">oev0</FONT></TD>
   </TR>
 <TR>
@@ -75,33 +27,75 @@ sds [label=<
 
 </TABLE>>];
 
+clock [label=<
+<TABLE color="black" bgcolor="white" BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="4">
+  <TR>
+    <TD ALIGN="CENTER" PORT="i"><FONT COLOR="black" POINT-SIZE="14.0">clock<BR/>(ImageFrameClock)</FONT></TD>
+  </TR>
+</TABLE>>];
 
 
-capture:o -> preprocess:i [style="solid",color="black",fontsize="12.0",fontcolor="black",label=<RetinaFaceFrame>
+display [label=<
+<TABLE color="#8B4513" bgcolor="white" BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="4">
+  <TR>
+    <TD PORT="iev0"><FONT POINT-SIZE="12.0" COLOR="black">iev0</FONT></TD>
+    <TD ALIGN="CENTER" ROWSPAN="2"><FONT COLOR="#8B4513" POINT-SIZE="14.0">display<BR/>(Display)</FONT></TD>
+    <TD PORT="oev0"><FONT POINT-SIZE="12.0" COLOR="black">oev0</FONT></TD>
+  </TR>
+<TR>
+<TD PORT="iev1"><FONT POINT-SIZE="12.0" COLOR="black">iev1</FONT></TD>
+
+
+<TD></TD></TR>
+
+</TABLE>>];
+
+inference [label=<
+<TABLE color="#7353A5" bgcolor="white" BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="4">
+  <TR>
+    <TD ALIGN="CENTER" PORT="i"><FONT COLOR="#7353A5" POINT-SIZE="14.0">inference<BR/>(Inference)</FONT></TD>
+  </TR>
+</TABLE>>];
+
+
+preprocess [label=<
+<TABLE color="black" bgcolor="white" BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="4">
+  <TR>
+    <TD PORT="iev0"><FONT POINT-SIZE="12.0" COLOR="black">iev0</FONT></TD>
+    <TD ALIGN="CENTER" ROWSPAN="2"><FONT COLOR="black" POINT-SIZE="14.0">preprocess<BR/>(Preprocess)</FONT></TD>
+    <TD PORT="oev0"><FONT POINT-SIZE="12.0" COLOR="black">oev0</FONT></TD>
+  </TR>
+<TR>
+<TD PORT="iev1"><FONT POINT-SIZE="12.0" COLOR="black">iev1</FONT></TD>
+
+
+<TD></TD></TR>
+
+</TABLE>>];
+
+
+
+
+
+clock:i -> capture:iev0 [style="dashed",color="black",fontsize="12.0",fontcolor="black",label=<>
 
 ]
-
-preprocess:i -> inference:i [style="solid",color="black",fontsize="12.0",fontcolor="black",label=<RetinaFaceFrame>
-
-]
-
-inference:i -> decode:i [style="solid",color="black",fontsize="12.0",fontcolor="black",label=<RetinaFacePrediction>
+capture:oev0 -> preprocess:iev0 [style="dashed",color="black",fontsize="12.0",fontcolor="black",label=<>
 
 ]
-
-decode:i -> display:i [style="solid",color="black",fontsize="12.0",fontcolor="black",label=<RetinaFaceDetection>
-
-]
-
-
-
-capture:oev0 -> sds:iev0 [style="dashed",color="black",fontsize="12.0",fontcolor="black",label=<>
+capture:oev1 -> preprocess:iev1 [style="dashed",color="black",fontsize="12.0",fontcolor="black",label=<>
 
 ]
-sds:oev0 -> capture:iev0 [style="dashed",color="black",fontsize="12.0",fontcolor="black",label=<>
+preprocess:oev0 -> inference:i [style="dashed",color="black",fontsize="12.0",fontcolor="black",label=<>
 
 ]
-sds:oev1 -> capture:iev1 [style="dashed",color="black",fontsize="12.0",fontcolor="black",label=<>
+preprocess:oev0 -> display:iev0 [style="dashed",color="black",fontsize="12.0",fontcolor="black",label=<>
+
+]
+inference:i -> display:iev1 [style="dashed",color="black",fontsize="12.0",fontcolor="black",label=<>
+
+]
+display:oev0 -> clock:i [style="dashed",color="black",fontsize="12.0",fontcolor="black",label=<>
 
 ]
 

@@ -2,40 +2,94 @@
 // SPDX-License-Identifier: Apache-2.0
 #pragma once
 
-#include "NodeSupport.hpp"
+#include "ImageEvent.hpp"
 #include "retinaface_model.hpp"
-#ifndef RETINAFACE_SDS
-#include "CameraCaptureSession.hpp"
-#endif
-
-template <typename IN, int inputs, typename OUT, int outputs>
-class Preprocess : public GenericNode<IN, inputs, OUT, outputs> {
-public:
-    Preprocess(FIFOBase<IN>& input, FIFOBase<OUT>& output, const PreprocessParams& params)
-        : GenericNode<IN, inputs, OUT, outputs>(input, output), hardware_(params.hw_) {
-        static_assert(inputs == 1 && outputs == 1);
-    }
-
-    int run() final {
 #ifdef RETINAFACE_SDS
-        auto frame = *this->getReadBuffer();
-#else
-        const auto image = *this->getReadBuffer();
-        auto& stats = *hardware_.stats;
-        stats.first_capture_tick = hardware_.camera->progress().first_tick;
-        stats.captured = image.sequence;
-        stats.source_status = 0;
-        retinaface_camera_letterbox(image.pixels, hardware_.preview_pixels);
-        const RetinaFaceFrame frame{hardware_.preview_pixels, image.started, 0};
-        // Inference and LCD use the letterbox copy while DMA refills its buffer.
-        const int result = hardware_.camera->release();
-        if (result) return result;
+#include "SdsPictureSource.hpp"
+#include "SdsSession.hpp"
 #endif
-        retinaface_prepare_input(hardware_.model, frame.pixels, hardware_.input);
-        *this->getWriteBuffer() = frame;
-        return CG_SUCCESS;
+
+class Preprocess : public StreamNode {
+public:
+    Preprocess(EventQueue* queue, const PreprocessParams& params, osMemoryPoolId_t pool)
+        : output_(queue), hardware_(params.hw_), pool_(pool) {}
+
+    cg_status init() final { return pool_ && hardware_.stats ? CG_SUCCESS : CG_INIT_FAILURE; }
+    void subscribe(int, StreamNode& dst, int port) final { output_.subscribe(dst, port); }
+
+    cg_status processEvent(int port, Event&& event) final {
+#ifdef RETINAFACE_SDS
+        if (port == 1) return onSdsStatus(std::move(event));
+#endif
+        if (port != 0) return CG_BUFFER_ERROR;
+        return image::receive(std::move(event), IMAGE_FORMAT_RGB565,
+                              [&](BufferPtr frame) { return handleFrame(std::move(frame)); });
     }
 
 private:
+#ifdef RETINAFACE_SDS
+    cg_status onSdsStatus(Event&& event) {
+        if (event.event_id == SdsPictureSource::selectors[SdsPictureSource::pictureEnd]) {
+            hardware_.sds->endOfInput();
+            hardware_.stats->source_status = SDS_EOS;
+            return EventQueue::callSyncHandler(nodeID(), Event(kStopGraph, kNormalPriority))
+                ? CG_SUCCESS : CG_BUFFER_ERROR;
+        }
+        if ((event.event_id == SdsPictureSource::selectors[SdsPictureSource::pictureError] ||
+             event.event_id == SdsPictureSource::selectors[SdsPictureSource::pictureDropped]) &&
+            event.wellFormed<int32_t>()) {
+            return event.apply<int32_t>([&](int32_t error) { hardware_.stats->source_status = error; });
+        }
+        return CG_BUFFER_ERROR;
+    }
+#endif
+
+    cg_status handleFrame(BufferPtr frame) {
+        BufferPtr preview;
+        const auto status = image::read(frame, IMAGE_FORMAT_RGB565,
+            [&](image::Metadata meta, const std::byte* pixels) {
+                auto& stats = *hardware_.stats;
+#ifdef RETINAFACE_SDS
+                (void)pixels;
+                if (meta.width != RETINAFACE_EDGE || meta.height != RETINAFACE_EDGE ||
+                    meta.stride != RETINAFACE_EDGE * 2) return CG_BUFFER_ERROR;
+                if (stats.captured) {
+                    constexpr uint32_t framePeriodMs = 100;
+                    const uint32_t interval = meta.timeslot - stats.last_timeslot;
+                    if (!interval || interval > INT32_MAX || interval % framePeriodMs) return CG_BUFFER_ERROR;
+                    stats.dropped += interval / framePeriodMs - 1;
+                }
+                stats.last_timeslot = meta.timeslot;
+                stats.source_status = RETINAFACE_PIXELS * sizeof(uint16_t);
+#else
+                if (meta.width != 640 || meta.height != 480 || meta.stride != 640 * 2) return CG_BUFFER_ERROR;
+                preview = stream_buffer::allocate(pool_, sizeof(meta) + RETINAFACE_PIXELS * sizeof(uint16_t));
+                if (!preview) return CG_MEMORY_ALLOCATION_FAILURE;
+                const auto converted = image::writeBuffer(preview, [&](std::byte* dest, uint32_t) {
+                    retinaface_camera_letterbox(reinterpret_cast<const uint16_t*>(pixels),
+                                               reinterpret_cast<uint16_t*>(dest + sizeof(meta)));
+                    meta.width = meta.height = RETINAFACE_EDGE;
+                    meta.stride = RETINAFACE_EDGE * 2;
+                    std::memcpy(dest, &meta, sizeof(meta));
+                    return CG_SUCCESS;
+                });
+                if (converted != CG_SUCCESS) return converted;
+                stats.source_status = 0;
+#endif
+                if (!stats.captured) stats.first_capture_tick = meta.captureTick;
+                ++stats.captured;
+                return CG_SUCCESS;
+            });
+        if (status != CG_SUCCESS) return status;
+#ifdef RETINAFACE_SDS
+        preview = std::move(frame);
+#else
+        frame.reset();  // Return the camera DMA buffer before invoking inference.
+#endif
+        return output_.picture(IMAGE_FORMAT_RGB565, std::move(preview));
+    }
+
+    image::Output output_;
     HardwareParams hardware_;
+    osMemoryPoolId_t pool_;
 };

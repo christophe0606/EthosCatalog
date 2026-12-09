@@ -1,29 +1,56 @@
 // Copyright 2026 Arm Limited and/or its affiliates.
 // SPDX-License-Identifier: Apache-2.0
 #pragma once
-#include "../../../common/nodes_impl/c/NodeSupport.hpp"
-extern "C" int detection_forward(void *runtime,const int8_t *input,int8_t *head0,int8_t *head1,uint32_t *ticks);
-template<typename IN,int ni,typename RGB,int nr,typename OUT,int no>
-class FaceInference : public GenericNode21<IN,ni,RGB,nr,OUT,no> {
+
+#include "DetectionEvent.hpp"
+
+extern "C" int detection_forward(void*, const int8_t*, int8_t*, int8_t*, uint32_t*);
+
+class FaceInference : public StreamNode {
 public:
-    FaceInference(FIFOBase<IN>& in,FIFOBase<RGB>& rgb,FIFOBase<OUT>& out,const FaceInferenceParams& p)
-        : GenericNode21<IN,ni,RGB,nr,OUT,no>(in,rgb,out),hw_(p.hw_) { static_assert(ni==1 && nr==1 && no==1); }
-    cg_status init() final { return hw_.module && hw_.inference_input ? CG_SUCCESS : CG_INIT_FAILURE; }
-    int run() final {
+    static constexpr uint32_t head0Bytes = 648;
+    static constexpr uint32_t head1Bytes = 2592;
+
+    FaceInference(EventQueue* queue, const FaceInferenceParams& params, osMemoryPoolId_t pool)
+        : output_(queue), hardware_(params.hw_), pool_(pool) {}
+
+    cg_status init() final { return hardware_.module && pool_ ? CG_SUCCESS : CG_INIT_FAILURE; }
+    void subscribe(int, StreamNode& dst, int port) final { output_.subscribe(dst, port); }
+
+    cg_status processEvent(int port, Event&& event) final {
+        if (port != 0) return CG_BUFFER_ERROR;
         record_camera_capture_stats();
-        const auto gray=*this->getReadBuffer1(); const auto rgb=*this->getReadBuffer2(); uint32_t ticks;
-        if(gray.width!=192 || gray.height!=192 || gray.stride!=192 || rgb.width!=192 ||
-           rgb.height!=192 || rgb.stride!=192*3 || gray.sequence!=rgb.sequence || gray.started!=rgb.started)
-            return -834;
-        ++hw_.stats->cropped; ++hw_.stats->grayscaled; ++hw_.stats->preprocessed;
-        int error=detection_forward(hw_.module,gray.pixels,head0_,head1_,&ticks);
-        if(error) return error;
-        ++hw_.stats->inferences;
-        if(ticks>hw_.stats->forward_ticks_max) hw_.stats->forward_ticks_max=ticks;
-        *this->getWriteBuffer()={{rgb.pixels,gray.pixels,gray.sequence,gray.started},head0_,head1_};
-        return CG_SUCCESS;
+        return image::receive(std::move(event), IMAGE_FORMAT_GRAY_INT8,
+                              [&](BufferPtr input) { return infer(input); });
     }
+
 private:
-    HardwareParams hw_;
-    int8_t head0_[648],head1_[2592];
+    cg_status infer(const BufferPtr& input) {
+        auto heads = stream_buffer::allocate(pool_, head0Bytes + head1Bytes);
+        if (!heads) return CG_MEMORY_ALLOCATION_FAILURE;
+        uint32_t sequence = 0;
+        const auto status = image::read(input, IMAGE_FORMAT_GRAY_INT8, [&](const image::Metadata& meta, const std::byte* pixels) {
+            if (meta.width != 192 || meta.height != 192 || meta.stride != 192) return CG_BUFFER_ERROR;
+            sequence = meta.sequence;
+            auto& stats = *hardware_.stats;
+            ++stats.cropped;
+            ++stats.grayscaled;
+            ++stats.preprocessed;
+            return image::writeBuffer(heads, [&](std::byte* bytes, uint32_t) {
+                uint32_t ticks;
+                auto* output = reinterpret_cast<int8_t*>(bytes);
+                const int error = detection_forward(hardware_.module, reinterpret_cast<const int8_t*>(pixels),
+                                                    output, output + head0Bytes, &ticks);
+                if (error) return static_cast<cg_status>(error);
+                ++stats.inferences;
+                if (ticks > stats.forward_ticks_max) stats.forward_ticks_max = ticks;
+                return CG_SUCCESS;
+            });
+        });
+        return status == CG_SUCCESS ? output_.post(kValue, sequence, std::move(heads)) : status;
+    }
+
+    image::Output output_;
+    HardwareParams hardware_;
+    osMemoryPoolId_t pool_;
 };

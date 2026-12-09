@@ -1,7 +1,7 @@
 // Copyright 2026 Arm Limited and/or its affiliates.
 // SPDX-License-Identifier: Apache-2.0
 #pragma once
-#include "ImageTypes.h"
+#include <stdint.h>
 #ifdef __cplusplus
 extern "C" {
 #endif
@@ -10,28 +10,40 @@ int rgb888_to_gray_int8(const uint8_t *src,uint32_t width,uint32_t height,uint32
 #ifdef __cplusplus
 }
 #ifndef CMSIS_STREAM_C_ONLY
-#include "NodeSupport.hpp"
-#include <new>
-template<typename IN,int ni,typename OUT,int no>
-class Rgb888ToGrayInt8 : public GenericNode<IN,ni,OUT,no> {
+#include "ImageEvent.hpp"
+class Rgb888ToGrayInt8 : public StreamNode {
 public:
-    Rgb888ToGrayInt8(FIFOBase<IN>& in,FIFOBase<OUT>& out,const Rgb888ToGrayInt8Params& p)
-        : GenericNode<IN,ni,OUT,no>(in,out),capacity_(p.max_pixels) {
-        static_assert(ni==1 && no==1 && std::is_same_v<IN,Rgb888Image> && std::is_same_v<OUT,GrayInt8Image>);
-        if(capacity_>0) pixels_.reset(new(std::nothrow) int8_t[capacity_]);
+    Rgb888ToGrayInt8(EventQueue* queue, osMemoryPoolId_t pool) : output_(queue), pool_(pool) {}
+
+    cg_status init() final { return pool_ ? CG_SUCCESS : CG_INIT_FAILURE; }
+    void subscribe(int, StreamNode& dst, int port) final { output_.subscribe(dst, port); }
+
+    cg_status processEvent(int port, Event&& event) final {
+        if (port != 0) return CG_BUFFER_ERROR;
+        return image::receive(std::move(event), IMAGE_FORMAT_RGB888,
+                              [&](BufferPtr input) { return convert(input); });
     }
-    cg_status init() final { return pixels_ ? CG_SUCCESS : CG_MEMORY_ALLOCATION_FAILURE; }
-    int run() final {
-        const auto frame=*this->getReadBuffer();
-        if(!pixels_ || uint64_t(frame.width)*frame.height>uint32_t(capacity_) ||
-           rgb888_to_gray_int8(frame.pixels,frame.width,frame.height,frame.stride,pixels_.get()))
-            return CG_INIT_FAILURE;
-        *this->getWriteBuffer()={pixels_.get(),frame.width,frame.height,frame.width,frame.sequence,frame.started};
-        return CG_SUCCESS;
-    }
+
 private:
-    int32_t capacity_;
-    std::unique_ptr<int8_t[]> pixels_;
+    cg_status convert(const BufferPtr& input) {
+        BufferPtr result;
+        const auto status = image::read(input, IMAGE_FORMAT_RGB888, [&](image::Metadata meta, const std::byte* pixels) {
+            result = stream_buffer::allocate(pool_, sizeof(meta) + meta.width * meta.height);
+            if (!result) return CG_MEMORY_ALLOCATION_FAILURE;
+            return image::writeBuffer(result, [&](std::byte* storage, uint32_t) {
+                const auto error = rgb888_to_gray_int8(reinterpret_cast<const uint8_t*>(pixels),
+                    meta.width, meta.height, meta.stride, reinterpret_cast<int8_t*>(storage + sizeof(meta)));
+                if (error) return CG_BUFFER_ERROR;
+                meta.stride = meta.width;
+                std::memcpy(storage, &meta, sizeof(meta));
+                return CG_SUCCESS;
+            });
+        });
+        return status == CG_SUCCESS ? output_.picture(IMAGE_FORMAT_GRAY_INT8, std::move(result)) : status;
+    }
+
+    image::Output output_;
+    osMemoryPoolId_t pool_;
 };
 #endif
 #endif

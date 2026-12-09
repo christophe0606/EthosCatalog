@@ -24,6 +24,17 @@ inline void osEventFlagsDelete(osEventFlagsId_t) {}
 inline osThreadId_t osThreadNew(void (*)(void*), void*, const osThreadAttr_t*) { return nullptr; }
 inline void osThreadJoin(osThreadId_t) {}
 
+using osMemoryPoolId_t = void*;
+struct osMemoryPoolAttr_t {
+    const char* name;
+    void* mp_mem;
+    uint32_t mp_size;
+};
+osMemoryPoolId_t osMemoryPoolNew(uint32_t count, uint32_t bytes, const osMemoryPoolAttr_t* attributes);
+uint32_t osMemoryPoolGetBlockSize(osMemoryPoolId_t pool);
+void* osMemoryPoolAlloc(osMemoryPoolId_t pool, uint32_t timeout);
+int osMemoryPoolFree(osMemoryPoolId_t pool, void* block);
+
 extern uint32_t test_tick;
 inline uint32_t osKernelGetTickCount() { return test_tick; }
 inline uint32_t osKernelGetTickFreq() { return 1000; }

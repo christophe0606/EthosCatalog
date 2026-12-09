@@ -81,13 +81,20 @@ events before the old front buffer can be reused. Only the LCD thread presents
 and polls touch. `lcd_init()` runs before audio starts, serializing enclave
 services and peripheral setup.
 
-`CameraCapture` publishes an `Rgb565Image` backed by one caller-owned DMA
-buffer. The DevKit-E8 `CameraCaptureSession` lends that buffer to the graph
-until a downstream node calls `release()`. Object Detection releases it
-after LCD presentation and takes the next snapshot on demand. RetinaFace
-releases it after copying the letterbox preview and enables prefetch so the
-next snapshot can overlap inference. The session owns capture timeouts and
-the optional worker. Each project records its own pipeline counters.
+Image events carry `uint32_t format` and `BufferPtr image`. `ImageFormat.h`
+defines the stable format IDs. `ImageEvent.hpp` defines the 32-byte header
+followed by pixels in row order, with a byte stride, sequence and timestamps.
+Receivers check the format, geometry and byte count before reading pixels.
+Nodes that produce pixels receive a pool handle as an explicit node parameter.
+Pass the same handle to producers that need the same block size, and size the
+pool for their maximum simultaneous leases. `StreamBufferPool.hpp` returns
+each block to its pool when the last buffer reference is released.
+
+`CameraCapture` borrows the DevKit-E8 DMA buffer. Its custom deleter returns
+the buffer to `CameraCaptureSession` when the last reference is released.
+Object Detection requests another snapshot after LCD presentation. RetinaFace
+enables prefetch, which starts after preprocessing has copied the letterbox
+preview and released the raw frame. Each project records its own counters.
 
 `SdsRunService` runs the host handshake and owns transport setup, pattern
 open and close, and stop and terminate handling. Use it with `SdsSession`

@@ -24,15 +24,12 @@ extern "C"
 
 
 /* Node identifiers */
-#define STREAM_APP_NB_IDENTIFIED_NODES 6
+#define STREAM_APP_NB_IDENTIFIED_NODES 3
 #define STREAM_APP_CAPTURE_ID 0
-#define STREAM_APP_DECODE_ID 1
+#define STREAM_APP_CLOCK_ID 1
 #define STREAM_APP_DISPLAY_ID 2
-#define STREAM_APP_INFERENCE_ID 3
-#define STREAM_APP_PREPROCESS_ID 4
-#define STREAM_APP_SDS_ID 5
 
-#define STREAM_APP_SCHED_LEN 5
+#define STREAM_APP_SCHED_LEN 0
 
 /* Selectors global identifiers */
 #define SEL_PICTURE_ID 100

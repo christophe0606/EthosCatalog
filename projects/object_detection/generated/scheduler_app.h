@@ -24,9 +24,10 @@ extern "C"
 
 
 /* Node identifiers */
-#define STREAM_APP_NB_IDENTIFIED_NODES 0
+#define STREAM_APP_NB_IDENTIFIED_NODES 1
+#define STREAM_APP_CLOCK_ID 0
 
-#define STREAM_APP_SCHED_LEN 8
+#define STREAM_APP_SCHED_LEN 0
 
 
 extern CStreamNode* get_scheduler_app_node(int32_t nodeID);
