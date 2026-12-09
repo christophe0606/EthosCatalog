@@ -30,6 +30,10 @@ Method wall times are medians of five warmed Release calls built with `-O3 -ffas
 | Fully quantized A8 | `ai_layer/model.pte` | Predictor | 12.430 | 0.683 | Zero tensor RMSE | 2.08% holdout WER |
 | Fully quantized A8 | `ai_layer/model.pte` | Joiner | 5.815 | 5.516 | Zero tensor RMSE and exact top token | 2.08% holdout WER |
 | Fully quantized A8 | `ai_layer/model.pte` | Four-window greedy replay | 1,225.593 | 893.190 | Four greedy token IDs match | 2.08% holdout WER |
+| A8 with optimized predictor | `ai_layer/fully_quantized/fast_predictor/model.pte` | Encoder, recurrent window | 242.511 | 178.270 | Zero tensor RMSE | 2.08% holdout WER |
+| A8 with optimized predictor | `ai_layer/fully_quantized/fast_predictor/model.pte` | Predictor | 1.007 | 0.710 | Zero tensor RMSE | 2.08% holdout WER |
+| A8 with optimized predictor | `ai_layer/fully_quantized/fast_predictor/model.pte` | Joiner | 5.816 | 5.515 | Zero tensor RMSE and exact top token | 2.08% holdout WER |
+| A8 with optimized predictor | `ai_layer/fully_quantized/fast_predictor/model.pte` | Four-window greedy replay | 1,170.000 | 893.119 | Four greedy token IDs match | 2.08% holdout WER |
 | Fully accurate A16 | `ai_layer/fully_accurate/model.pte` | Encoder, recurrent window | 251.913 | 182.219 | 0.068472 tensor RMSE | 2.08% holdout WER |
 | Fully accurate A16 | `ai_layer/fully_accurate/model.pte` | Predictor | 12.470 | 0.741 | 0.00000370 tensor RMSE | 2.08% holdout WER |
 | Fully accurate A16 | `ai_layer/fully_accurate/model.pte` | Joiner | 5.834 | 5.544 | 0.000716 tensor RMSE and exact top token | 2.08% holdout WER |
@@ -40,6 +44,8 @@ Each replay covers 1,280 ms of audio from precomputed log-mel windows. It includ
 ## Audio and display
 
 The frontend accepts signed mono PCM at 16 kHz and computes 80 log-mel bands with a 25 ms Povey window and a 10 ms frame shift. Its first 39-frame encoder window requires 397.5 ms of capture. Subsequent windows reuse seven frames and advance by 320 ms. The host validation used the CMSIS-DSP RFFT and compared every band against Kaldi-native-fbank across 85 windows of the published recordings. Maximum absolute error was 0.000895.
+
+The microphone target applies 4× digital gain (+12.0 dB) with PCM16 saturation before feature extraction. The `ZIPFORMER_MIC_GAIN_SHIFT` setting in the microphone build selects the number of bits to shift. Use 0 for unity gain, 1 for 2× gain, or 2 for 4× gain. SDS replay retains the input levels in its recordings.
 
 The application uses Helium for PCM conversion, pre-emphasis, windowing, and the decoder's search for the first highest-scoring token. It also keeps up to 128 predictor embeddings in a fixed 256 KiB SRAM1 cache, keyed by the two token IDs. A cache hit reuses the embedding and skips the predictor call. The embedding depends only on those two IDs, so reuse is valid across chunks and SDS patterns. [Frontend](fbank.cpp) · [Token search](kernels/best_token.hpp) · [Predictor cache](nodes_impl/StatelessPredictor.hpp)
 
@@ -73,7 +79,7 @@ After the replay command finishes, the LCD retains the last transcript frame. Re
 
 ## On-board speech replay
 
-Both builds used the same A8 PTE with stock ExecuTorch operators. Each replay completed 239 inference windows from 7,685 USB records with identical on-board PCM and token checksums, zero drops, and one waiting window at peak. The two patterns produced 40 and 372 tokens, and the LCD presented 204 frames and scrolled 10 times. The short sequence also matched the A8 host reference. The long sequence had the same token count and a different token checksum from the host reference.
+The baseline and application-only builds used the same A8 PTE with stock ExecuTorch operators. Each replay completed 239 inference windows from 7,685 USB records with identical on-board PCM and token checksums, zero drops, and one waiting window at peak. The two patterns produced 40 and 372 tokens, and the LCD presented 204 frames and scrolled 10 times. The short sequence also matched the A8 host reference. The long sequence had the same token count and a different token checksum from the host reference.
 
 | Board metric | Baseline | Optimized application CPU |
 | --- | ---: | ---: |
@@ -86,3 +92,9 @@ Both builds used the same A8 PTE with stock ExecuTorch operators. Each replay co
 The application kept up with both recordings. The queue absorbed the observed processing overruns. The predictor cache served 154 of 373 requests in the long recording and none of the 41 in the short recording, so headroom depends on the speech. [Baseline board verification](model/benchmark_sds_usb_evidence.json) · [Application CPU verification](model/benchmark_sds_usb_application_cpu.json)
 
 A separate profiling replay measured 245.21 ms in the encoder stage, 46.73 ms across eight joiner calls, and 62.75 ms across five uncached predictor calls in the slowest window. All 28 windows with at least three predictor cache misses exceeded 320 ms. The 211 windows with at most two misses stayed within the period. Stage times include the application wrappers and the PTE calls. [Stage timing counters](model/benchmark_sds_usb_application_cpu.json)
+
+## Deadline stress replay
+
+The selected A8 export folds predictor padding and quantization into its embedding table so Ethos-U85 can gather the quantized rows. It continues to use stock ExecuTorch operators. With the application cache bypassed, the board processed 239 windows and made 1,914 real predictor calls. The stress run forced eight calls per window and nine in each pattern's first window. Mean processing took 301.34 ms and the slowest window took 303.62 ms, leaving at least 16.38 ms in the 320 ms period for this workload. There were no overruns, dropped windows, or queued windows. Both token checksums matched the baseline and the LCD scrolled 10 times. [Stress measurement](model/benchmark_sds_usb_deadline_stress.json) · [Reproduction and handoff](model/DEADLINE_HANDOFF.md)
+
+A second DevKit-E8 reproduced the result with byte-identical stress firmware. Mean processing took 301.07 ms and the slowest window took 302.68 ms, leaving 17.32 ms in the period. All 239 windows completed and both PCM and token checksums matched the office run. [Second-board stress measurement](model/benchmark_sds_usb_deadline_home.json)

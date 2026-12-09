@@ -1,10 +1,10 @@
 {
     "activeSolution": "../EthosCatalog.csolution.yml",
-    "activeTarget": "DevKit-E8@ZipformerSmall_Demo",
+    "activeTarget": "DevKit-E8@ZipformerSmall_Micro",
     "targetSet": {
         "EthosCatalog": {
             "activeTargetType": "DevKit-E8",
-            "DevKit-E8": 46
+            "DevKit-E8": 47
         },
         "board/flash/loader/FlashLoader": {
             "activeTargetType": "DevKit-E8"

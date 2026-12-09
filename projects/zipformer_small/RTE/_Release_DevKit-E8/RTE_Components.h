@@ -75,10 +75,10 @@
 #define RTE_Drivers_MIPI_DSI               /* Driver MIPI DSI */
 /* AlifSemiconductor::Device:SOC Peripherals:PINCONF@2.2.0 */
 #define RTE_Drivers_LL_PINCONF              /* Driver PinPAD and PinMux */
+/* PyTorch::Machine Learning:ExecuTorch Operators:Portable add@1.4.1 */
+#define RTE_ML_EXECUTORCH_OP_PORTABLE_ADD     /* ExecuTorch op_add */
 /* PyTorch::Machine Learning:ExecuTorch Operators:Portable as_strided_copy@1.4.1 */
 #define RTE_ML_EXECUTORCH_OP_PORTABLE_AS_STRIDED_COPY     /* ExecuTorch op_as_strided_copy */
-/* PyTorch::Machine Learning:ExecuTorch Operators:Portable index_select@1.4.1 */
-#define RTE_ML_EXECUTORCH_OP_PORTABLE_INDEX_SELECT     /* ExecuTorch op_index_select */
 /* PyTorch::Machine Learning:ExecuTorch Operators:Portable mul@1.4.1 */
 #define RTE_ML_EXECUTORCH_OP_PORTABLE_MUL     /* ExecuTorch op_mul */
 /* PyTorch::Machine Learning:ExecuTorch Operators:Portable reciprocal@1.4.1 */

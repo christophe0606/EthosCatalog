@@ -14,6 +14,10 @@
 
 #include <cstring>
 
+#if !defined(STREAM_APP_USES_SDS_SESSION)
+#include "dsp/basic_math_functions.h"
+#endif
+
 namespace {
 alignas(32) uint16_t framebuffers[2][LCD_PIXELS] __attribute__((section(".bss.lcd_frame_buf")));
 #if !defined(STREAM_APP_USES_SDS_SESSION)
@@ -25,6 +29,8 @@ static_assert(LCD_PIXELS == zipformer::Transcript::width * zipformer::Transcript
 #if !defined(STREAM_APP_USES_SDS_SESSION)
 namespace zipformer {
 
+static_assert(ZIPFORMER_MIC_GAIN_SHIFT >= 0 && ZIPFORMER_MIC_GAIN_SHIFT <= 15);
+
 int Microphone::read(int16_t *samples, bool &gap) {
     if (!started_) {
         // The interrupt driver binds notification flags to the capture thread.
@@ -35,7 +41,11 @@ int Microphone::read(int16_t *samples, bool &gap) {
         }
         started_ = true;
     }
-    return microphone_read(samples, &gap);
+    const int status = microphone_read(samples, &gap);
+    if (!status && ZIPFORMER_MIC_GAIN_SHIFT != 0) {
+        arm_shift_q15(samples, ZIPFORMER_MIC_GAIN_SHIFT, samples, MIC_BLOCK_SAMPLES);
+    }
+    return status;
 }
 
 void Microphone::stop() {

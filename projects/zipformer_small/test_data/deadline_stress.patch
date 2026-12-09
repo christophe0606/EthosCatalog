@@ -1,0 +1,64 @@
+diff --git a/projects/zipformer_small/app_main.cpp b/projects/zipformer_small/app_main.cpp
+index 13922c7..02aafb9 100644
+--- a/projects/zipformer_small/app_main.cpp
++++ b/projects/zipformer_small/app_main.cpp
+@@ -4,6 +4,9 @@
+ #include "scheduler_app.h"
+ #include "StreamRunState.hpp"
+ #include "stream_init.hpp"
++#include <cstdio>
++
++extern "C" int stdout_putchar(int ch);
+ 
+ extern "C" {
+ volatile int32_t pipeline_error;
+@@ -33,5 +36,21 @@ extern "C" int app_main(void) {
+     }
+     hardware_params_uninit(&hardware);
+     pipeline_error = status;
++    char line[256];
++    std::snprintf(line, sizeof(line), "ZIP_HEAD %u %d %d %u\n",
++                  zipformer_demo_stats.timer_hz, pipeline_error,
++                  zipformer_demo_stats.display_error, zipformer_demo_stats.frontend_max_ticks);
++    for (const char *p = line; *p; ++p) stdout_putchar(*p);
++    for (const auto &report : zipformer_sds_reports) {
++        if (!report.sequence) continue;
++        std::snprintf(line, sizeof(line),
++            "ZIP_RUN %u %u %u %u %u %u %u %u %u %u %u %llu %u %u %u %08x %08x %d %d\n",
++            report.sequence, report.records, report.windows, report.completed, report.dropped_windows,
++            report.tokens, report.lcd_frames, report.lcd_scrolls, report.pending_peak, report.processing_deadline_misses,
++            report.predictor_requests, static_cast<unsigned long long>(report.processing_ticks),
++            report.predictor_cache_hits, report.processing_max_ticks, report.display_latency_max_ticks,
++            report.pcm_signature, report.token_signature, report.result, report.close_result);
++        for (const char *p = line; *p; ++p) stdout_putchar(*p);
++    }
+     return status;
+ }
+diff --git a/projects/zipformer_small/nodes_impl/StatelessPredictor.hpp b/projects/zipformer_small/nodes_impl/StatelessPredictor.hpp
+index bcff00c..eae1d5f 100644
+--- a/projects/zipformer_small/nodes_impl/StatelessPredictor.hpp
++++ b/projects/zipformer_small/nodes_impl/StatelessPredictor.hpp
+@@ -31,6 +31,7 @@ public:
+         // Keep the two most recently used entries in each set across utterances.
+         const uint32_t key = first * vocabulary + second + 1U;
+         const unsigned set = (key * 2654435761U) >> (32U - setBits);
++        tags_[set][0] = tags_[set][1] = 0;
+         for (unsigned way = 0; way < ways; ++way) {
+             if (tags_[set][way] == key) {
+                 next_[set] = way ^ 1U;
+diff --git a/projects/zipformer_small/nodes_impl/TransducerDecoder.hpp b/projects/zipformer_small/nodes_impl/TransducerDecoder.hpp
+index 32ad4c1..74594cf 100644
+--- a/projects/zipformer_small/nodes_impl/TransducerDecoder.hpp
++++ b/projects/zipformer_small/nodes_impl/TransducerDecoder.hpp
+@@ -61,7 +61,10 @@ private:
+             models_.sendSync(kNormalPriority, selectors[joinSelector], uint64_t(reinterpret_cast<uintptr_t>(&call)));
+             if (call.status) return call.status;
+             const auto token = static_cast<uint32_t>(bestToken<vocabulary>(call.scores));
+-            if (!token) continue;
++            if (!token) {
++                if (const int status = renewPrediction()) return status;
++                continue;
++            }
+             batch_.tokens[batch_.count++] = static_cast<uint16_t>(token);
+             context_[0] = context_[1];
+             context_[1] = static_cast<int32_t>(token);

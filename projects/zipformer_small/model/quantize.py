@@ -12,6 +12,7 @@ import sentencepiece
 import torch
 from torch import nn
 
+from fast_predictor import use_quantized_padding_row
 from model import MODEL_DIR, example_inputs, load_model
 from pointwise import use_time_major_pointwise
 from portability import promote_integer_reciprocals
@@ -23,9 +24,10 @@ ROOT = PROJECT.parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 
 from project_config import DEFAULT_SOLUTION, selected_project
-from quantized_model import compile_spec, method_configs, save_quantized_program
+from quantized_model import compile_spec, load_quantized_program, method_configs, save_quantized_program
 
 VARIANTS = ("fully_accurate", "lower_accuracy", "fully_quantized")
+FAST_PREDICTOR = Path("model/exports/fast_predictor/predictor.pt2")
 
 
 def make_quantizer(spec, variant):
@@ -77,9 +79,26 @@ def save_programs(model, examples, calibration, configs, spec, variant):
         if name == "encoder":
             print(f"Made {promote_integer_reciprocals(program)} reciprocal promotions explicit", flush=True)
         config = configs[name]
+        if name == "predictor" and Path(config["graph"]) == FAST_PREDICTOR:
+            program = use_quantized_padding_row(program)
         save_quantized_program(program, spec.target, PROJECT, config)
         programs[name] = program
     return programs
+
+
+def regenerate_fast_predictor(config, spec):
+    baseline = Path("model/exports/fully_quantized/predictor.pt2")
+    program = load_quantized_program(spec.target, PROJECT, {
+        **config,
+        "graph": baseline,
+        "safetensors": baseline.with_suffix(".safetensors"),
+    })
+    save_quantized_program(use_quantized_padding_row(program), spec.target, PROJECT, {
+        **config,
+        "graph": FAST_PREDICTOR,
+        "safetensors": FAST_PREDICTOR.with_suffix(".safetensors"),
+    })
+    print(f"Saved the optimized A8 predictor to {FAST_PREDICTOR}", flush=True)
 
 
 def lower_programs(programs, configs, spec, output):
@@ -122,8 +141,12 @@ def main():
     parser.add_argument("--threads", type=int, default=4)
     parser.add_argument("--time-major-pointwise", action="store_true",
                         help="Recalibrate the encoder with pointwise projections represented as Linear")
+    parser.add_argument("--fast-predictor-only", action="store_true",
+                        help="Regenerate the optimized predictor from the saved A8 cache")
     parser.add_argument("--lower", action="store_true")
     args = parser.parse_args()
+    if args.fast_predictor_only and (args.variant or args.time_major_pointwise or args.lower):
+        parser.error("--fast-predictor-only works directly on the saved A8 predictor cache")
     _, solution, project, _, network = selected_project(args.solution, args.project)
     if project.parent != PROJECT:
         parser.error("This quantizer only supports the Zipformer-small project")
@@ -139,6 +162,9 @@ def main():
                           safetensors=str(stem.with_suffix(".safetensors")))
     spec = compile_spec(solution, PROJECT, network)
     torch.set_num_threads(args.threads)
+    if args.fast_predictor_only:
+        regenerate_fast_predictor(configs["predictor"], spec)
+        return
     reference = load_model(args.assets / "pretrained.pt")
     model = reference
     if time_major:

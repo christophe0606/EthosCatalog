@@ -49,6 +49,7 @@ project:
         - OS_THREAD_NUM: 6
         - OS_DYNAMIC_MEM_SIZE: 65536
         - OS_STACK_WATERMARK: 1
+        - ZIPFORMER_MIC_GAIN_SHIFT: 2
   components:
     - component: BSP:OSPI FLASH XIP:core
     - component: CMSIS:RTOS2:Keil RTX5&Source

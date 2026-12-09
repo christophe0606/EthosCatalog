@@ -37,6 +37,7 @@ uv run python projects/zipformer_small/model/validate.py
 uv run python projects/zipformer_small/model/quantize.py --variant fully_accurate
 uv run python projects/zipformer_small/model/quantize.py --variant lower_accuracy
 uv run python projects/zipformer_small/model/quantize.py --variant fully_quantized
+uv run python projects/zipformer_small/model/quantize.py --fast-predictor-only
 uv run python scripts/create_ai_layer.py --project zipformer_small
 ```
 
@@ -90,6 +91,12 @@ The catalog generator lowered the fully quantized baseline into the 21,032,832-b
 The counts above come from the serialized ExecuTorch execution plans. They describe the compiled graph and its planned arenas. Board runtime and streaming deadlines require separate measurements.
 
 The A16 encoder's recurrent window has 0.068472 embedding RMSE against the pre-Vela fixture. On-device greedy replay with stock ExecuTorch kernels returns token `71` in place of `[266, 54, 36, 31]` on the CRC-verified A16 PTE. The verified A8 board replay matched the fixture. [A16 board results](benchmark_fully_accurate_portable.json) ? [A8 board results](benchmark_a8_baseline.json)
+
+## Predictor embedding lookup
+
+The baseline predictor gathers two float embeddings and multiplies them by a broadcast mask to handle negative startup IDs. The optimized export adds a dedicated zero row, clamps negative IDs to its index, and quantizes the table once using the existing A8 activation parameters. Token ID zero still selects its learned embedding. Vela delegates the quantized gather and convolution to Ethos-U85. The predictor's CPU operators are the stock scalar add for the two row indices and the output dequantizer.
+
+`quantize.py --fast-predictor-only` regenerates the optimized predictor cache from the saved fully quantized predictor without recalibrating the model. It preserves the original encoder and joiner caches. Host checks matched the original predictor outputs exactly for all 250,000 valid token pairs and 3,009 additional pairs containing negative startup IDs.
 
 ## Time-major pointwise projections
 

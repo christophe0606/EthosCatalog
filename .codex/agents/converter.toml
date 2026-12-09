@@ -66,6 +66,8 @@ to change the datatype of those kernels so that executorch partitionning will
 choose to run them on the CPU (float for instance). If you cannot force
 the executorch partitionning to run those kernels on CPU, then in this case you may
 do the partitionning yourself but you must document and explain why it was needed.
+If there is a speed constraint you may also try different vela memory configurations
+like dedicated SRAM.
 
 Memory buffers for the Ethos and the executorch layer must be 
 big enough or there may be crashes and stalls at runtime.

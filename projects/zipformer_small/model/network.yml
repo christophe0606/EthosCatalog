@@ -18,17 +18,18 @@ network:
       graph: model/exports/fully_quantized/encoder.pt2
       safetensors: model/exports/fully_quantized/encoder.safetensors
     predictor:
-      graph: model/exports/fully_quantized/predictor.pt2
-      safetensors: model/exports/fully_quantized/predictor.safetensors
+      graph: model/exports/fast_predictor/predictor.pt2
+      safetensors: model/exports/fast_predictor/predictor.safetensors
     joiner:
       graph: model/exports/fully_quantized/joiner.pt2
       safetensors: model/exports/fully_quantized/joiner.safetensors
   flash_ospi: true
   ospi:
-    address: 0xC0000000
-    size: 0x02000000
+    address: 3221225472
+    size: 33554432
     pname: M55_HP
   vela:
     ini: ../../.cmsis/ensemble_vela.ini
     system_config: Ethos_U85_SRAM_OSPI
     memory_mode: Shared_Sram
+  pte: ai_layer/fully_quantized/fast_predictor/model.pte
