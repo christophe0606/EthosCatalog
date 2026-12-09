@@ -1471,25 +1471,25 @@ benchmarks:
           ms: 178.270205
           cycles: 71308082
           statistic: median
-          min_cycles: 71308076
+          min_cycles: 71308080
           max_cycles: 71308084
-          mean_cycles: 71308081.2
+          mean_cycles: 71308081.6
           cycles_samples:
-          - 71308084
           - 71308082
-          - 71308080
+          - 71308082
           - 71308084
-          - 71308076
-          forward_ms: 242.511145
+          - 71308080
+          - 71308080
+          forward_ms: 242.5091025
           forward_timer_hz: 400000000
           forward_ticks_samples:
-          - 97009859
-          - 97010974
-          - 97004458
-          - 97002574
-          - 97001332
+          - 97002826
+          - 97003641
+          - 96995427
+          - 97003888
+          - 97048510
       run:
-        recorded_at: '2026-12-09T06:47:41.814989+00:00'
+        recorded_at: '2026-12-09T07:38:57.915762+00:00'
         context: zipformer_small.Release+DevKit-E8
         target: DevKit-E8@ZipformerSmall_Benchmark
         device: AE822FA0E5597LS0
@@ -1502,8 +1502,8 @@ benchmarks:
           driver: ARM::ethos-u-core-driver@1.26.5
         compiler: AC6@6.24.0
         optimize: -O3 -ffast-math
-        build_job: b-4
-        execution_job: d-5
+        build_job: b-19
+        execution_job: d-20
         cpu_clock_mhz: 400.0
         npu_clock_mhz: 400
         warmup: 1
@@ -1513,7 +1513,7 @@ benchmarks:
         npu_invocations_per_forward: 12
         test_result: PASS
         model_sha256: 0d7b5553a737d342021804104ed31758f4b8afdeeb09a493b560778d273c924e
-        firmware_sha256: 1e149098480fce1fbe2c7b12633d6785f2edd3c8944a625fa99105a1cbef9d0e
+        firmware_sha256: 91c9b222a41338505e4d873c73a25c73ea89db5f8358f531830d3b6fd55563e3
         input: Second consecutive 39x80 feature window of LibriSpeech 1089-134686-0001
           with all caches fed back from the first window. Each pair starts at zero
           state.
@@ -1521,8 +1521,8 @@ benchmarks:
           CPU operators, delegate calls, and runtime overhead. Excludes caller-side
           input preparation, output copies, cache feedback, and comparison. Ethos
           time sums PMU cycles across all delegates within the same invocation.
-        measurement_source: benchmark_a8_fast_predictor.json, encoder. Ethos memory
-          figures are the largest driver-reported regions in the measured invocations.
+        measurement_source: benchmark_a8_fast_predictor_ab5aed0.json, encoder. Ethos
+          memory figures are the largest driver-reported regions in the measured invocations.
         max_absolute_error: 0.0
   - network:
       name: Zipformer-small A8 optimized predictor predictor
@@ -1556,28 +1556,28 @@ benchmarks:
             arena_region_bytes: 2048
           input_tensor_bytes: 8
         time:
-          ms: 0.7099325
-          cycles: 283973
+          ms: 0.7099275
+          cycles: 283971
           statistic: median
-          min_cycles: 283971
-          max_cycles: 283973
-          mean_cycles: 283972.2
+          min_cycles: 283969
+          max_cycles: 283971
+          mean_cycles: 283970.6
           cycles_samples:
           - 283971
+          - 283969
           - 283971
-          - 283973
-          - 283973
-          - 283973
-          forward_ms: 1.007165
+          - 283971
+          - 283971
+          forward_ms: 1.00706
           forward_timer_hz: 400000000
           forward_ticks_samples:
-          - 403478
-          - 402920
-          - 402728
-          - 402866
-          - 401798
+          - 403590
+          - 402824
+          - 402870
+          - 402386
+          - 402722
       run:
-        recorded_at: '2026-12-09T06:47:41.814989+00:00'
+        recorded_at: '2026-12-09T07:38:57.915762+00:00'
         context: zipformer_small.Release+DevKit-E8
         target: DevKit-E8@ZipformerSmall_Benchmark
         device: AE822FA0E5597LS0
@@ -1590,8 +1590,8 @@ benchmarks:
           driver: ARM::ethos-u-core-driver@1.26.5
         compiler: AC6@6.24.0
         optimize: -O3 -ffast-math
-        build_job: b-4
-        execution_job: d-5
+        build_job: b-19
+        execution_job: d-20
         cpu_clock_mhz: 400.0
         npu_clock_mhz: 400
         warmup: 1
@@ -1601,14 +1601,14 @@ benchmarks:
         npu_invocations_per_forward: 2
         test_result: PASS
         model_sha256: 0d7b5553a737d342021804104ed31758f4b8afdeeb09a493b560778d273c924e
-        firmware_sha256: 1e149098480fce1fbe2c7b12633d6785f2edd3c8944a625fa99105a1cbef9d0e
+        firmware_sha256: 91c9b222a41338505e4d873c73a25c73ea89db5f8358f531830d3b6fd55563e3
         input: Prepared two-token context [0, 266] from the same recording.
         timing_scope: One EmbeddedModule::execute invocation to return, including
           CPU operators, delegate calls, and runtime overhead. Excludes caller-side
           input preparation, output copies, cache feedback, and comparison. Ethos
           time sums PMU cycles across all delegates within the same invocation.
-        measurement_source: benchmark_a8_fast_predictor.json, predictor. Ethos memory
-          figures are the largest driver-reported regions in the measured invocations.
+        measurement_source: benchmark_a8_fast_predictor_ab5aed0.json, predictor. Ethos
+          memory figures are the largest driver-reported regions in the measured invocations.
         max_absolute_error: 0.0
   - network:
       name: Zipformer-small A8 optimized predictor joiner
@@ -1644,28 +1644,28 @@ benchmarks:
             arena_region_bytes: 1280
           input_tensor_bytes: 3072
         time:
-          ms: 5.5152625
-          cycles: 2206105
+          ms: 5.5152575
+          cycles: 2206103
           statistic: median
-          min_cycles: 2206105
+          min_cycles: 2206103
           max_cycles: 2206105
-          mean_cycles: 2206105
+          mean_cycles: 2206103.4
           cycles_samples:
+          - 2206103
+          - 2206103
+          - 2206103
+          - 2206103
           - 2206105
-          - 2206105
-          - 2206105
-          - 2206105
-          - 2206105
-          forward_ms: 5.816
+          forward_ms: 5.817165
           forward_timer_hz: 400000000
           forward_ticks_samples:
-          - 2326634
-          - 2326400
-          - 2326884
-          - 2326346
-          - 2326394
+          - 2327228
+          - 2326946
+          - 2326866
+          - 2326436
+          - 2326358
       run:
-        recorded_at: '2026-12-09T06:47:41.814989+00:00'
+        recorded_at: '2026-12-09T07:38:57.915762+00:00'
         context: zipformer_small.Release+DevKit-E8
         target: DevKit-E8@ZipformerSmall_Benchmark
         device: AE822FA0E5597LS0
@@ -1678,8 +1678,8 @@ benchmarks:
           driver: ARM::ethos-u-core-driver@1.26.5
         compiler: AC6@6.24.0
         optimize: -O3 -ffast-math
-        build_job: b-4
-        execution_job: d-5
+        build_job: b-19
+        execution_job: d-20
         cpu_clock_mhz: 400.0
         npu_clock_mhz: 400
         warmup: 1
@@ -1689,14 +1689,14 @@ benchmarks:
         npu_invocations_per_forward: 1
         test_result: PASS
         model_sha256: 0d7b5553a737d342021804104ed31758f4b8afdeeb09a493b560778d273c924e
-        firmware_sha256: 1e149098480fce1fbe2c7b12633d6785f2edd3c8944a625fa99105a1cbef9d0e
+        firmware_sha256: 91c9b222a41338505e4d873c73a25c73ea89db5f8358f531830d3b6fd55563e3
         input: Precomputed acoustic frame and predictor embedding from the same recording.
         timing_scope: One EmbeddedModule::execute invocation to return, including
           CPU operators, delegate calls, and runtime overhead. Excludes caller-side
           input preparation, output copies, cache feedback, and comparison. Ethos
           time sums PMU cycles across all delegates within the same invocation.
-        measurement_source: benchmark_a8_fast_predictor.json, joiner. Ethos memory
-          figures are the largest driver-reported regions in the measured invocations.
+        measurement_source: benchmark_a8_fast_predictor_ab5aed0.json, joiner. Ethos
+          memory figures are the largest driver-reported regions in the measured invocations.
         max_absolute_error: 0.0
   - network:
       name: Zipformer-small A8 optimized predictor greedy speech replay
@@ -1729,20 +1729,20 @@ benchmarks:
             method_pool_peak_bytes: 49976
             temp_pool_peak_bytes: 410528
         time:
-          ms: 893.1187975
-          cycles: 357247519
+          ms: 893.118805
+          cycles: 357247522
           statistic: median
-          min_cycles: 357247519
-          max_cycles: 357247519
-          mean_cycles: 357247519
+          min_cycles: 357247522
+          max_cycles: 357247522
+          mean_cycles: 357247522
           cycles_samples:
-          - 357247519
-          forward_ms: 1169.99976
+          - 357247522
+          forward_ms: 1170.0080125
           forward_timer_hz: 400000000
           forward_ticks_samples:
-          - 467999904
+          - 468003205
       run:
-        recorded_at: '2026-12-09T06:47:41.814989+00:00'
+        recorded_at: '2026-12-09T07:38:57.915762+00:00'
         context: zipformer_small.Release+DevKit-E8
         target: DevKit-E8@ZipformerSmall_Benchmark
         device: AE822FA0E5597LS0
@@ -1755,8 +1755,8 @@ benchmarks:
           driver: ARM::ethos-u-core-driver@1.26.5
         compiler: AC6@6.24.0
         optimize: -O3 -ffast-math
-        build_job: b-4
-        execution_job: d-5
+        build_job: b-19
+        execution_job: d-20
         cpu_clock_mhz: 400.0
         npu_clock_mhz: 400
         warmup: 0
@@ -1766,7 +1766,7 @@ benchmarks:
         npu_invocations_per_forward: 90
         test_result: PASS
         model_sha256: 0d7b5553a737d342021804104ed31758f4b8afdeeb09a493b560778d273c924e
-        firmware_sha256: 1e149098480fce1fbe2c7b12633d6785f2edd3c8944a625fa99105a1cbef9d0e
+        firmware_sha256: 91c9b222a41338505e4d873c73a25c73ea89db5f8358f531830d3b6fd55563e3
         input: Four consecutive 320 ms hops of LibriSpeech 1089-134686-0001, with
           state feedback and predictor cache updates on emitted tokens.
         timing_scope: One four-window replay with a single predictor initialization,
@@ -1774,5 +1774,5 @@ benchmarks:
           and predictor updates. Excludes microphone capture, feature extraction,
           LCD, output comparison, and startup. Ethos time sums all delegate calls
           in the replay.
-        measurement_source: benchmark_a8_fast_predictor.json, replay. Ethos memory
-          figures are the largest driver-reported regions in the measured invocations.
+        measurement_source: benchmark_a8_fast_predictor_ab5aed0.json, replay. Ethos
+          memory figures are the largest driver-reported regions in the measured invocations.

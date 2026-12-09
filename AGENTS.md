@@ -68,3 +68,10 @@ and wait for an authorization from the user
 to change something in those projects, you need to explain to
 the user why it is needed, what is the change you want to do
 and wait for an authorization from the user
+
+* If the user asks for some optimizations or changes after the
+porting work has been done for a project, then you may have to 
+rerun the benchmarks if the changes requested may impact the 
+performances (for instance the user may have asked to optimize some 
+part of the demo). Use guidance from the planner skill to know
+what to redo
