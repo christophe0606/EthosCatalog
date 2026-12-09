@@ -26,7 +26,7 @@ constexpr unsigned preview_edge = 320;
 StreamRunState run;
 unsigned back_buffer = 1;
 alignas(32) uint16_t framebuffers[2][LCD_PIXELS] __attribute__((section(".bss.retinaface_app")));
-alignas(32) float input[RETINAFACE_PIXELS * 3] __attribute__((section(".bss.retinaface_app")));
+alignas(32) RetinaFaceInput input __attribute__((section(".bss.retinaface_app")));
 #ifdef RETINAFACE_SDS
 alignas(32) uint16_t source[RETINAFACE_PIXELS] __attribute__((section(".bss.ai_pool")));
 #else
@@ -105,7 +105,7 @@ extern "C" int hardware_params_init(HardwareParams* hardware)
     hardware->framebuffers[0] = framebuffers[0];
     hardware->framebuffers[1] = framebuffers[1];
     hardware->back_buffer = &back_buffer;
-    hardware->input = input;
+    hardware->input = &input;
     hardware->preview_edge = preview_edge;
     hardware->run = &run;
     hardware->stats = &retinaface_stats;

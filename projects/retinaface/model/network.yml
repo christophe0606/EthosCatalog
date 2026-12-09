@@ -8,7 +8,7 @@ network:
     quantization: partial
     error:
       reference: Serengil float RetinaFace at 320 x 320
-      evidence: model/evidence/lower_accuracy.json
+      evidence: model/evidence/lower_accuracy_int8.json
   graph: model/generated/lower_accuracy/model.pt2
   safetensors: model/generated/lower_accuracy/model.safetensors
   alloc_graph_input: false
@@ -21,4 +21,6 @@ network:
     ini: ../../.cmsis/ensemble_vela.ini
     system_config: Ethos_U85_SRAM_OSPI
     memory_mode: Shared_Sram
-  pte: ai_layer/lower_accuracy/model.pte
+  pte: ai_layer/lower_accuracy_int8/model.pte
+  quantized_inputs:
+  - 0

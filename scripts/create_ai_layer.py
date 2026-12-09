@@ -74,7 +74,8 @@ def prepare_quantized_model(solution_file, project_file, network, force=False):
 
 
 def export_model(program, spec, *, cpu_methods=(), inspection_callback=None,
-                 extract_delegate_segments=False, alloc_graph_input=True):
+                 extract_delegate_segments=False, alloc_graph_input=True,
+                 quantized_inputs=()):
     """Lower one graph or named methods into one PTE.
 
     CPU-only methods, such as a token embedding lookup, must be named explicitly.
@@ -83,6 +84,7 @@ def export_model(program, spec, *, cpu_methods=(), inspection_callback=None,
     Extracted delegates remain in the same PTE file, but a DataLoader can stage
     their segments separately. Inline storage remains the existing default.
     When graph inputs are unplanned, the application supplies their storage.
+    Selected forward inputs can use the delegate's quantized tensor format.
     """
     # Register CPU quantize/dequantize out variants used at float boundaries.
     import executorch.kernels.quantized  # noqa: F401
@@ -98,6 +100,11 @@ def export_model(program, spec, *, cpu_methods=(), inspection_callback=None,
                     for name in methods}
     edge = to_edge_transform_and_lower(methods, partitioner=partitioners,
                                       compile_config=EdgeCompileConfig(_check_ir_validity=False))
+    if quantized_inputs:
+        from executorch.exir.passes.quantize_io_pass import QuantizeInputs
+        if methods.keys() != {"forward"} or cpu_methods:
+            raise ValueError("Quantized input boundaries require a delegated forward method")
+        edge = edge.transform([QuantizeInputs(edge, list(quantized_inputs), method_name="forward")])
     counts = {name: sum(node.op == "call_function" and "executorch_call_delegate" in str(node.target)
                        for node in edge.exported_program(name).graph.nodes)
               for name in edge.methods}
@@ -223,7 +230,8 @@ def main():
     prepare_quantized_model(solution_file, project_file, network, args.quantize)
     spec = compile_spec(solution, project_file.parent, network)
     backend_options = {"extract_delegate_segments": network.get("extract_delegate_segments", False),
-                       "alloc_graph_input": network.get("alloc_graph_input", True)}
+                       "alloc_graph_input": network.get("alloc_graph_input", True),
+                       "quantized_inputs": network.get("quantized_inputs", ())}
     if "methods" in network:
         settings = method_configs(network)
         programs = {name: load_quantized_program(spec.target, project_file.parent, method)
@@ -253,6 +261,8 @@ def main():
               "delegates": delegated, "operators": operators, "pte_bytes": len(pte)}
     if not backend_options["alloc_graph_input"]:
         report["alloc_graph_input"] = False
+    if backend_options["quantized_inputs"]:
+        report["quantized_inputs"] = backend_options["quantized_inputs"]
     model_path.with_name("generation.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     print(f"[ai_layer] wrote {layer_dir}: {len(pte)} bytes, {delegated} Ethos-U delegate(s), {operators}")
 

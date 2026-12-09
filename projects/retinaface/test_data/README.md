@@ -10,9 +10,14 @@ submits only complete assembled images for inference.
 The portrait is in the public domain. The file is from scikit-image v0.25.2.
 [Image and attribution](https://scikit-image.org/docs/stable/api/skimage.data.html#skimage.data.astronaut) · [Source file](https://github.com/scikit-image/scikit-image/blob/v0.25.2/skimage/data/astronaut.png)
 
-From the repository root, create the recording and verify the payloads.
+The included `sds_run/RetinaFace_In.0.sds` contains 120 frames.
+`retinaface.sdsio.yml` uses this folder for the **dense face detection**
+playback step in the VS Code SDS view.
+
+Run these commands from the repository root to regenerate and verify the
+same recording.
 
 ```powershell
-.venv/Scripts/python.exe projects/retinaface/test_data/sds_demo.py prepare --workdir tmp/retinaface/sds
-.venv/Scripts/python.exe projects/retinaface/test_data/sds_demo.py verify --workdir tmp/retinaface/sds
+.venv/Scripts/python.exe projects/retinaface/test_data/sds_demo.py prepare --workdir projects/retinaface/test_data/sds_run
+.venv/Scripts/python.exe projects/retinaface/test_data/sds_demo.py verify --workdir projects/retinaface/test_data/sds_run
 ```

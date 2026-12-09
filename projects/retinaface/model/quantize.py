@@ -201,7 +201,7 @@ def errors(reference, candidate):
     return result
 
 
-def lower(program, spec, output, report, *, alloc_graph_input=False):
+def lower(program, spec, output, report, *, alloc_graph_input=False, quantized_inputs=()):
     from executorch.exir._serialize._program import deserialize_pte_binary
 
     def inspect(edge):
@@ -211,8 +211,9 @@ def lower(program, spec, output, report, *, alloc_graph_input=False):
         (output / "edge.txt").write_text(str(graph), encoding="utf-8")
 
     pte, delegates = export_model(program, spec, inspection_callback=inspect,
-                                  alloc_graph_input=alloc_graph_input)
-    method = deserialize_pte_binary(pte).program.execution_plan[0]
+                                  alloc_graph_input=alloc_graph_input, quantized_inputs=quantized_inputs)
+    method = next(method for method in deserialize_pte_binary(pte).program.execution_plan
+                  if method.name == "forward")
     report.update({"delegates": delegates, "alloc_graph_input": alloc_graph_input,
                    "activation_arenas_bytes": method.non_const_buffer_sizes[1:],
                    "cpu_ops": [f"{op.name}.{op.overload}" for op in method.operators],
@@ -261,7 +262,8 @@ def run(args, solution, network, output):
     save_quantized_program(program, spec.target, PROJECT, network)
     if args.lower:
         print("Lowering through ExecuTorch and Vela", flush=True)
-        lower(program, spec, output, report, alloc_graph_input=network.get("alloc_graph_input", False))
+        lower(program, spec, output, report, alloc_graph_input=network.get("alloc_graph_input", False),
+              quantized_inputs=network.get("quantized_inputs", ()))
         report_path.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
 
 

@@ -1,8 +1,9 @@
+// Copyright 2026 Arm Limited and/or its affiliates.
 // SPDX-License-Identifier: Apache-2.0
 #pragma once
 
 #include "NodeSupport.hpp"
-#include "retinaface_image.h"
+#include "retinaface_model.hpp"
 
 template <typename IN, int inputs, typename OUT, int outputs>
 class Preprocess : public GenericNode<IN, inputs, OUT, outputs> {
@@ -24,7 +25,7 @@ public:
             if (result) return result;
 #endif
         }
-        retinaface_rgb_input(frame.pixels, hardware_.input);
+        retinaface_prepare_input(hardware_.model, frame.pixels, hardware_.input);
         *this->getWriteBuffer() = frame;
         return CG_SUCCESS;
     }

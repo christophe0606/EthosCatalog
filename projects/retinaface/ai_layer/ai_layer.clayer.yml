@@ -14,7 +14,6 @@ layer:
   - component: Machine Learning:ExecuTorch:Kernel Registration
   - component: Machine Learning:ExecuTorch:Backend EthosU
   - component: Machine Learning:ExecuTorch Operators:Quantized dequantize
-  - component: Machine Learning:ExecuTorch Operators:Quantized quantize
   groups:
   - group: Model RetinaFace ResNet-50 320 x 320
     files:

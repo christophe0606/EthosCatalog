@@ -1,0 +1,42 @@
+{
+  "edge_calls": {
+    "executorch_call_delegate": 1,
+    "<built-in function getitem>": 6,
+    "<EdgeOpOverload: quantized_decomposed.dequantize_per_tensor.default>: schema = quantized_decomposed::dequantize_per_tensor(Tensor input, float scale, int zero_point, int quant_min, int quant_max, ScalarType dtype, *, ScalarType? out_dtype=None) -> Tensor": 6
+  },
+  "delegates": 1,
+  "alloc_graph_input": false,
+  "activation_arenas_bytes": [
+    113600
+  ],
+  "cpu_ops": [
+    "quantized_decomposed::dequantize_per_tensor.out"
+  ],
+  "pte_bytes": 10714128,
+  "vela_estimate": {
+    "macs": 12547020800,
+    "npu_cycles": 70240016,
+    "total_cycles": 89369916,
+    "milliseconds": 223.42479,
+    "scratch_bytes": 3705216,
+    "weight_bytes": 10666368
+  },
+  "variant": "lower_accuracy",
+  "method": "forward",
+  "pte": "ai_layer/lower_accuracy_int8/model.pte",
+  "pte_sha256": "31d9081669d417d62d995d8488bc95b4faeb4e49f2266935ddb9f079125ee136",
+  "identical_delegate_to": "ai_layer/lower_accuracy/model.pte",
+  "delegate_sha256": "68f1d6bcbfbb41ca4cf6fa716fef32140f9802bc5c8012effa39c76e64960a81",
+  "quantized_inputs": [
+    0
+  ],
+  "input_quantization": {
+    "dtype": "torch.int8",
+    "scale": 0.99560546875,
+    "zero_point": -128,
+    "qmin": -128,
+    "qmax": 127
+  },
+  "input_lookup_entries_verified": 256,
+  "reference_accuracy": "model/evidence/lower_accuracy.json"
+}

@@ -1,3 +1,4 @@
+// Copyright 2026 Arm Limited and/or its affiliates.
 // SPDX-License-Identifier: Apache-2.0
 #pragma once
 
@@ -32,7 +33,7 @@ typedef struct {
     uint16_t *preview_pixels;
     uint16_t *framebuffers[2];
     unsigned *back_buffer;
-    float *input;
+    union RetinaFaceInput *input;
     unsigned preview_edge;
     SdsSession *sds;
     StreamRunState *run;

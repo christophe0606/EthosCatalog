@@ -10,6 +10,8 @@
 #include "benchmark_fixture.hpp"
 
 #include <algorithm>
+#include <cinttypes>
+#include <cstdio>
 #include <cstring>
 
 namespace {
@@ -21,7 +23,7 @@ constexpr unsigned reference_boxes = sizeof(retinaface_fixture::boxes) / sizeof(
 constexpr float minimum_iou = 0.80f;
 static_assert(reference_boxes == fixture_grid * fixture_grid);
 
-alignas(32) float input[RETINAFACE_PIXELS * 3] __attribute__((section(".bss.retinaface_app")));
+alignas(32) RetinaFaceInput input __attribute__((section(".bss.retinaface_app")));
 alignas(32) uint16_t frame[RETINAFACE_PIXELS] __attribute__((section(".bss.retinaface_app")));
 alignas(32) ScoredBox workspace[RETINAFACE_MAX_BOXES] __attribute__((section(".bss.retinaface_app")));
 alignas(32) ScoredBox output[RETINAFACE_MAX_BOXES] __attribute__((section(".bss.retinaface_app")));
@@ -36,7 +38,7 @@ struct Sample {
     float min_iou;
 };
 
-void prepare_input()
+void prepare_input(const RetinaFaceModel* model)
 {
     std::fill_n(frame, RETINAFACE_PIXELS, retinaface_fixture::background);
     for (unsigned index = 0; index < reference_boxes; ++index) {
@@ -54,7 +56,7 @@ void prepare_input()
             }
         }
     }
-    retinaface_rgb_input(frame, input);
+    retinaface_prepare_input(model, frame, &input);
 }
 
 bool finite(const float* values, size_t elements)
@@ -103,6 +105,9 @@ float compare_boxes(unsigned count)
 }
 
 extern "C" {
+extern volatile uint32_t retinaface_model_crc32, retinaface_model_verified;
+extern volatile uint32_t retinaface_ospi_hz, retinaface_axi_hz;
+extern volatile uint32_t retinaface_method_peak, retinaface_temp_peak;
 volatile int32_t retinaface_benchmark_status = -1;
 volatile uint32_t retinaface_benchmark_timer_hz;
 volatile uint32_t retinaface_benchmark_completed;
@@ -123,13 +128,13 @@ int benchmark()
     const int load_status = retinaface_load(&model);
     if (load_status) return load_status;
     retinaface_benchmark_timer_hz = osKernelGetSysTimerFreq();
-    prepare_input();
+    prepare_input(model);
 
     for (unsigned iteration = 0; iteration <= runs; ++iteration) {
         RetinaFaceHead heads[RETINAFACE_HEAD_COUNT];
         uint32_t ticks;
         ethos_benchmark_reset();
-        const int status = retinaface_forward(model, input, heads, &ticks);
+        const int status = retinaface_forward(model, &input, heads, &ticks);
         if (status) return status;
         for (unsigned level = 0; level < RETINAFACE_HEAD_COUNT; ++level) {
             const size_t edge = 10U << level;
@@ -162,12 +167,40 @@ int benchmark()
     }
     return 0;
 }
+
+void print_benchmark()
+{
+    // Emit results after the final timed forward so UART cannot affect a sample.
+    std::printf("RETINAFACE_BENCH status=%" PRId32 " completed=%" PRIu32
+                " model_verified=%" PRIu32 " model_crc32=%" PRIu32
+                " timer_hz=%" PRIu32 " cpu_hz=%" PRIu32 " npu_hz=%" PRIu32
+                " ospi_hz=%" PRIu32 "\n",
+                retinaface_benchmark_status, retinaface_benchmark_completed,
+                retinaface_model_verified, retinaface_model_crc32, retinaface_benchmark_timer_hz,
+                SystemCoreClock, retinaface_axi_hz, retinaface_ospi_hz);
+    std::printf("RETINAFACE_MEMORY weights_address=%" PRIu32 " weights_bytes=%" PRIu32
+                " arena_address=%" PRIu32 " arena_bytes=%" PRIu32
+                " method_peak_bytes=%" PRIu32 " temp_peak_bytes=%" PRIu32 "\n",
+                retinaface_benchmark_weights_address, retinaface_benchmark_weights_bytes,
+                retinaface_benchmark_arena_address, retinaface_benchmark_arena_bytes,
+                retinaface_method_peak, retinaface_temp_peak);
+    for (unsigned i = 0; i < retinaface_benchmark_completed; ++i) {
+        const auto& sample = retinaface_benchmark_samples[i];
+        std::printf("RETINAFACE_SAMPLE cycles=%" PRIu64 " active_cycles=%" PRIu64
+                    " ticks=%" PRIu32 " delegates=%" PRIu32 " overflow=%" PRIu32
+                    " boxes=%" PRIu32 " min_iou=%.9g\n",
+                    sample.cycles, sample.active_cycles, sample.ticks, sample.delegates,
+                    sample.overflow, sample.boxes, static_cast<double>(sample.min_iou));
+    }
+    std::fflush(stdout);
+}
 }
 
 extern "C" int app_main(void)
 {
     const int result = benchmark();
     retinaface_benchmark_status = result;
+    print_benchmark();
     retinaface_benchmark_done();
     return result;
 }

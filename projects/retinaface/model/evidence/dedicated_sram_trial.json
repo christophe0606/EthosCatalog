@@ -1,0 +1,160 @@
+{
+  "model": "RetinaFace ResNet-50 320 x 320 A8W4",
+  "tosa_sha256": "1984f125912bd2559c3215f56e044f1c84e0ed4acfb122248725b87201a54828",
+  "compiler": "Vela 5.1.0",
+  "vela_system": "Ethos_U85_SRAM_OSPI",
+  "dedicated_arena_cache_bytes": 3932160,
+  "shared_estimate_ms": 223.42479,
+  "dedicated_estimate_ms": 224.9792375,
+  "scope": "Five warm isolated forward samples with the same firmware and dense SDS frame 0. The dedicated model uses SRAM0 fast scratch and SRAM1 slow scratch.",
+  "firmware_sha256": "21fbf5d4a82bba1a70354e3495a1f39ea36434670d6ac130556b1cea8bad0def",
+  "shared": {
+    "recorded_at": "2026-12-09T11:43:34Z",
+    "compiler": "AC6@6.24.0",
+    "build_job": "b-43",
+    "execution_job": "d-46",
+    "model_address": 3221225472,
+    "mode": "Shared_Sram",
+    "samples": [
+      {
+        "cycles": 84572303,
+        "active_cycles": 84572303,
+        "ticks": 97364469,
+        "delegates": 1,
+        "overflow": 0,
+        "boxes": 16,
+        "min_iou": 0.905910909
+      },
+      {
+        "cycles": 84572305,
+        "active_cycles": 84572305,
+        "ticks": 97361053,
+        "delegates": 1,
+        "overflow": 0,
+        "boxes": 16,
+        "min_iou": 0.905910909
+      },
+      {
+        "cycles": 84572305,
+        "active_cycles": 84572305,
+        "ticks": 97367121,
+        "delegates": 1,
+        "overflow": 0,
+        "boxes": 16,
+        "min_iou": 0.905910909
+      },
+      {
+        "cycles": 84572310,
+        "active_cycles": 84572310,
+        "ticks": 97360664,
+        "delegates": 1,
+        "overflow": 0,
+        "boxes": 16,
+        "min_iou": 0.905910909
+      },
+      {
+        "cycles": 84572303,
+        "active_cycles": 84572303,
+        "ticks": 97361522,
+        "delegates": 1,
+        "overflow": 0,
+        "boxes": 16,
+        "min_iou": 0.905910909
+      }
+    ],
+    "status": 0,
+    "completed": 5,
+    "model_verified": 1,
+    "model_crc32": 466216405,
+    "timer_hz": 400000000,
+    "cpu_hz": 400000000,
+    "npu_hz": 400000000,
+    "ospi_hz": 100000000,
+    "weights_address": 3221267456,
+    "weights_bytes": 10666368,
+    "arena_address": 33554432,
+    "arena_bytes": 3705216,
+    "method_peak_bytes": 2072,
+    "temp_peak_bytes": 3705216,
+    "sample_size": 40,
+    "median_forward_ms": 243.403805,
+    "median_ethos_ms": 211.4307625,
+    "pte_sha256": "02c18c0497ce106bc5bea1dc38bef7d62f0c940600e0bc62a64410787213b8cc"
+  },
+  "dedicated": {
+    "recorded_at": "2026-12-09T11:41:17Z",
+    "compiler": "AC6@6.24.0",
+    "build_job": "b-43",
+    "execution_job": "d-45",
+    "model_address": 3238002688,
+    "mode": "Dedicated_Sram",
+    "samples": [
+      {
+        "cycles": 84979738,
+        "active_cycles": 84979738,
+        "ticks": 97776272,
+        "delegates": 1,
+        "overflow": 0,
+        "boxes": 16,
+        "min_iou": 0.905910909
+      },
+      {
+        "cycles": 84979740,
+        "active_cycles": 84979740,
+        "ticks": 97773736,
+        "delegates": 1,
+        "overflow": 0,
+        "boxes": 16,
+        "min_iou": 0.905910909
+      },
+      {
+        "cycles": 84979740,
+        "active_cycles": 84979740,
+        "ticks": 97775983,
+        "delegates": 1,
+        "overflow": 0,
+        "boxes": 16,
+        "min_iou": 0.905910909
+      },
+      {
+        "cycles": 84979743,
+        "active_cycles": 84979743,
+        "ticks": 97775214,
+        "delegates": 1,
+        "overflow": 0,
+        "boxes": 16,
+        "min_iou": 0.905910909
+      },
+      {
+        "cycles": 84979740,
+        "active_cycles": 84979740,
+        "ticks": 97773180,
+        "delegates": 1,
+        "overflow": 0,
+        "boxes": 16,
+        "min_iou": 0.905910909
+      }
+    ],
+    "status": 0,
+    "completed": 5,
+    "model_verified": 1,
+    "model_crc32": 528837324,
+    "timer_hz": 400000000,
+    "cpu_hz": 400000000,
+    "npu_hz": 400000000,
+    "ospi_hz": 100000000,
+    "weights_address": 3238043968,
+    "weights_bytes": 10666272,
+    "arena_address": 38273024,
+    "arena_bytes": 307200,
+    "method_peak_bytes": 2072,
+    "temp_peak_bytes": 307200,
+    "sample_size": 40,
+    "median_forward_ms": 244.438035,
+    "median_ethos_ms": 212.44935,
+    "fast_scratch_address": 33554432,
+    "fast_scratch_capacity": 3932160,
+    "fast_scratch_required": 3705216,
+    "pte_sha256": "b6b1219c066fb87de7f5f17796ee2e3cbb15205778e037c3f7eea4c7211771b2"
+  }
+}

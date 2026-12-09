@@ -108,6 +108,14 @@ properties:
         type: boolean
         default: true
         description: Reserve planned storage for graph inputs. False binds application-owned input tensors directly.
+      quantized_inputs:
+        type: array
+        minItems: 1
+        uniqueItems: true
+        items:
+          type: integer
+          minimum: 0
+        description: Forward input indices supplied in the delegate's quantized tensor format. Quantization parameters are exported as configuration values.
       assets:
         type: object
         minProperties: 1
@@ -163,6 +171,9 @@ properties:
             enum: [Performance, Size]
             description: Optional Vela scheduling strategy.
     dependentSchemas:
+      quantized_inputs:
+        not:
+          required: [methods]
       assets:
         properties:
           flash_ospi:

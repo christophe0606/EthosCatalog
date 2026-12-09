@@ -74,6 +74,37 @@ With Vela's scheduling and OSPI traffic, the faster A8W4 estimate is
 · [A8W8 Vela CSV](evidence/vela_fully_quantized.csv)
 · [A8W4 Vela CSV](evidence/vela_lower_accuracy.csv)
 
+### Dedicated SRAM trial
+
+We compiled the same dense A8W4 graph with Vela 5.1.0 in `Dedicated_Sram`.
+With a 3,840 KiB cache limit, the delegate needed 3,705,216 bytes of fast
+scratch in SRAM0 and 307,200 bytes of slow scratch in SRAM1. The weights
+stayed in OSPI. Vela's logical slow port represents the weights and slow
+scratch together, so the board run is the relevant comparison.
+
+| A8W4 memory mode | Vela estimate | Ethos PMU median | Forward wall median |
+| --- | ---: | ---: | ---: |
+| Shared SRAM | 223.42 ms | 211.43 ms | 243.40 ms |
+| Dedicated SRAM | 224.98 ms | 212.45 ms | 244.44 ms |
+
+Both variants matched 16 of 16 reference boxes with the same minimum
+IoU of 0.906, using five calls after one warm-up in the same Release build.
+The release keeps Shared SRAM. To reproduce the compiler comparison, lower
+the saved A8W4 graph to TOSA and use the same `Ethos_U85_SRAM_OSPI` system
+with `--memory-mode=Dedicated_Sram --arena-cache-size=3932160` in Vela.
+[Raw board A/B comparison](evidence/dedicated_sram_trial.json)
+
+### INT8 input
+
+The optimized A8W4 export accepts an INT8 RGB tensor. After delegation,
+`quantized_inputs: [0]` keeps input quantization parameters in the PTE and
+removes the ExecuTorch CPU input quantization operation. The firmware uses
+those parameters to build a lookup table at load time and convert RGB565
+straight into the model input. The host verification checked all 256
+channel values. The NPU delegate is byte-identical to the float-input
+A8W4 export, and the six output heads remain FP32.
+[INT8 input conversion](evidence/lower_accuracy_int8.json)
+
 ## Reproduce
 
 From the catalog root, fetch the pinned files and optionally check independent

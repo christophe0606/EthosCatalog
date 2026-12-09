@@ -111,6 +111,7 @@ project directory, one level above `model/`.
 | `assets` | Optional OSPI binaries with project-relative `file` and integer `address`; bounded, nonoverlapping and hash checked |
 | `flash_ospi` | Whether to program the model separately in OSPI flash |
 | `vela.ini`, `vela.system_config`, `vela.memory_mode` | Vela compiler and memory configuration |
+| `quantized_inputs` | Optional forward input indices supplied as quantized tensors. The PTE exposes their quantization parameters as configuration values. |
 
 OSPI projects also define `ospi.address` and `ospi.size` for their reserved model
 partition. Vela settings come from the project configuration; changing a CMSIS

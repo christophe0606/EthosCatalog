@@ -6,7 +6,10 @@
 #include "embedded_runtime.hpp"
 #include "model_pte.h"
 
+#include <algorithm>
 #include <array>
+#include <cmath>
+#include <limits>
 #include <vector>
 
 extern "C" int e8_flash_set_read_clock(uint32_t hz);
@@ -14,6 +17,8 @@ extern "C" uint32_t GetSystemAXIClock(void);
 
 struct RetinaFaceModel {
     arm::embedded::EmbeddedModule* module;
+    executorch::aten::ScalarType input_type;
+    int8_t input_lookup[256];
 };
 
 namespace {
@@ -51,6 +56,30 @@ bool output_shape(const Tensor& tensor, unsigned edge, unsigned channels)
            tensor.size(0) == 1 && tensor.size(1) == edge &&
            tensor.size(2) == edge && tensor.size(3) == channels;
 }
+
+bool initialize_quantized_input(RetinaFaceModel& model)
+{
+    const auto scale = model.module->get("forward_input0_scale");
+    const auto zero = model.module->get("forward_input0_zp");
+    const auto min = model.module->get("forward_input0_quant_min");
+    const auto max = model.module->get("forward_input0_quant_max");
+    if (!scale.ok() || !scale->isDouble() || !zero.ok() || !zero->isInt() ||
+        !min.ok() || !min->isInt() || !max.ok() || !max->isInt()) return false;
+    const auto low = min->toInt();
+    const auto high = max->toInt();
+    const auto zero_point = zero->toInt();
+    const float multiplier = 1.0f / static_cast<float>(scale->toDouble());
+    if (low < std::numeric_limits<int8_t>::min() || high > std::numeric_limits<int8_t>::max() ||
+        low > zero_point || zero_point > high || !(multiplier > 0.0f) ||
+        multiplier > std::numeric_limits<float>::max() / 255.0f) return false;
+    for (unsigned value = 0; value < std::size(model.input_lookup); ++value) {
+        const float quantized = std::nearbyint(static_cast<float>(value) * multiplier) +
+                                static_cast<float>(zero_point);
+        model.input_lookup[value] = static_cast<int8_t>(
+            std::clamp(quantized, static_cast<float>(low), static_cast<float>(high)));
+    }
+    return true;
+}
 }
 
 extern "C" {
@@ -79,18 +108,47 @@ int retinaface_load(RetinaFaceModel** loaded)
     if (!planned_bytes.ok() || static_cast<size_t>(planned_bytes.get()) > sizeof(planned_pool)) {
         return -402;
     }
+    const auto input_meta = meta->input_tensor_meta(0);
+    if (!input_meta.ok()) return -406;
+    const auto sizes = input_meta->sizes();
+    if (sizes.size() != 4 || sizes[0] != 1 || sizes[1] != RETINAFACE_EDGE ||
+        sizes[2] != RETINAFACE_EDGE || sizes[3] != 3) return -406;
+    model.input_type = input_meta->scalar_type();
+    if (model.input_type != ScalarType::Float &&
+        (model.input_type != ScalarType::Char || !initialize_quantized_input(model))) return -406;
     const auto status = model.module->load_method(method_name, &planned_arena);
     if (status != Error::Ok) return -static_cast<int>(status);
     *loaded = &model;
     return 0;
 }
 
-int retinaface_forward(RetinaFaceModel* runtime, float* input, RetinaFaceHead* heads,
+void retinaface_prepare_input(const RetinaFaceModel* runtime, const uint16_t* pixels,
+                             RetinaFaceInput* input)
+{
+    if (runtime->input_type == ScalarType::Float) {
+        retinaface_rgb_input(pixels, input->rgb);
+        return;
+    }
+    const auto* lookup = runtime->input_lookup;
+    for (unsigned i = 0; i < RETINAFACE_PIXELS; ++i) {
+        const unsigned pixel = pixels[i];
+        const unsigned red = pixel >> 11;
+        const unsigned green = (pixel >> 5) & 63U;
+        const unsigned blue = pixel & 31U;
+        input->quantized_rgb[3 * i] = lookup[(red << 3) | (red >> 2)];
+        input->quantized_rgb[3 * i + 1] = lookup[(green << 2) | (green >> 4)];
+        input->quantized_rgb[3 * i + 2] = lookup[(blue << 3) | (blue >> 2)];
+    }
+}
+
+int retinaface_forward(RetinaFaceModel* runtime, RetinaFaceInput* input, RetinaFaceHead* heads,
                        uint32_t* invocation_ticks)
 {
     std::array<TensorImpl::SizesType, 4> shape{1, RETINAFACE_EDGE, RETINAFACE_EDGE, 3};
     std::array<TensorImpl::DimOrderType, 4> order{0, 1, 2, 3};
-    TensorImpl tensor(ScalarType::Float, shape.size(), shape.data(), input, order.data());
+    void* data = runtime->input_type == ScalarType::Float ? static_cast<void*>(input->rgb)
+                                                         : static_cast<void*>(input->quantized_rgb);
+    TensorImpl tensor(runtime->input_type, shape.size(), shape.data(), data, order.data());
     const std::vector<EValue> arguments{EValue(Tensor(&tensor))};
     const uint32_t start = invocation_ticks ? osKernelGetSysTimerCount() : 0;
     const auto result = runtime->module->execute(method_name, arguments);

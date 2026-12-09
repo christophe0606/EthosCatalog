@@ -1,0 +1,80 @@
+{
+  "recorded_at": "2026-12-09T12:16:12Z",
+  "compiler": "AC6@6.24.0",
+  "build_job": "b-59",
+  "execution_job": "r-60",
+  "model_address": 3221225472,
+  "mode": "Shared_Sram",
+  "input_dtype": "int8",
+  "observation": "UART4; results emitted after all timed calls",
+  "status": 0,
+  "completed": 5,
+  "model_verified": 1,
+  "model_crc32": 507515835,
+  "timer_hz": 400000000,
+  "cpu_hz": 400000000,
+  "npu_hz": 400000000,
+  "ospi_hz": 100000000,
+  "weights_address": 3221267456,
+  "weights_bytes": 10666368,
+  "arena_address": 33554432,
+  "arena_bytes": 3705216,
+  "method_peak_bytes": 2012,
+  "temp_peak_bytes": 3705216,
+  "samples": [
+    {
+      "cycles": 84572304,
+      "active_cycles": 84572304,
+      "ticks": 84974055,
+      "delegates": 1,
+      "overflow": 0,
+      "boxes": 16,
+      "min_iou": 0.905910909
+    },
+    {
+      "cycles": 84572304,
+      "active_cycles": 84572304,
+      "ticks": 84972069,
+      "delegates": 1,
+      "overflow": 0,
+      "boxes": 16,
+      "min_iou": 0.905910909
+    },
+    {
+      "cycles": 84572310,
+      "active_cycles": 84572310,
+      "ticks": 84972243,
+      "delegates": 1,
+      "overflow": 0,
+      "boxes": 16,
+      "min_iou": 0.905910909
+    },
+    {
+      "cycles": 84572302,
+      "active_cycles": 84572302,
+      "ticks": 84972196,
+      "delegates": 1,
+      "overflow": 0,
+      "boxes": 16,
+      "min_iou": 0.905910909
+    },
+    {
+      "cycles": 84572304,
+      "active_cycles": 84572304,
+      "ticks": 84972123,
+      "delegates": 1,
+      "overflow": 0,
+      "boxes": 16,
+      "min_iou": 0.905910909
+    }
+  ],
+  "variant": "lower_accuracy",
+  "pte": "ai_layer/lower_accuracy_int8/model.pte",
+  "method": "forward",
+  "pte_sha256": "31d9081669d417d62d995d8488bc95b4faeb4e49f2266935ddb9f079125ee136",
+  "firmware_sha256": "ef55859782d788d42fa679c4742206bb640e444b773f54a178b2d5585e82b349",
+  "fixture_sha256": "83bf2b6feb81bb1dbefb8f4ae83d8e91b7d8eac0d23a38a51b2ab1090f632ea7",
+  "scope": "One loaded ExecuTorch forward call through return. Includes delegate and CPU operators. Excludes startup, input preparation, tensor argument construction and output checks. Ethos PMU time is included in wall time.",
+  "minimum_matched_iou": 0.905910909,
+  "compiled_planned_tensor_bytes": 113600
+}

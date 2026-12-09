@@ -14,5 +14,5 @@
         "--compile-commands-dir=${workspaceFolder}/out/retinaface/DevKit-E8/ReleaseDemo"
     ],
     "cmake.sourceDirectory": "C:/Users/chrfav01/benchresults/EthosCatalog/tmp/DevKit-E8/KWS_Release",
-    "cmsis-sds.sdsio.configFile": "projects/zipformer_small/test_data/datatest.sdsio.yml"
+    "cmsis-sds.sdsio.configFile": "projects/retinaface/test_data/retinaface.sdsio.yml"
 }

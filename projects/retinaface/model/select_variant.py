@@ -22,6 +22,7 @@ LAYER = PROJECT / "ai_layer"
 PUBLISHED = {
     "fully_quantized": ("fully_quantized_pte.json", "model/generated"),
     "lower_accuracy": ("lower_accuracy.json", "model/generated/lower_accuracy"),
+    "lower_accuracy_int8": ("lower_accuracy_int8.json", "model/generated/lower_accuracy"),
 }
 
 
@@ -38,7 +39,12 @@ def select(variant):
     digest = sha256(pte).hexdigest()
     if digest != report["pte_sha256"]:
         raise ValueError(f"PTE does not match the published {variant} conversion")
-    network.update(variant=variant, pte=relative_pte, graph=f"{cache}/model.pt2",
+    quantized_input = variant == "lower_accuracy_int8"
+    network.pop("quantized_inputs", None)
+    if quantized_input:
+        network["quantized_inputs"] = [0]
+    network.update(variant="lower_accuracy" if quantized_input else variant,
+                   pte=relative_pte, graph=f"{cache}/model.pt2",
                    safetensors=f"{cache}/model.safetensors")
     network["quantization"]["error"]["evidence"] = f"model/evidence/{variant}.json"
     settings = {"network": network}
@@ -66,6 +72,7 @@ def select(variant):
             "vela": network["vela"],
             "extract_delegate_segments": False,
             "alloc_graph_input": False,
+            **({"quantized_inputs": [0]} if quantized_input else {}),
             "delegates": 1,
             "operators": operators,
             "pte_bytes": len(pte),
