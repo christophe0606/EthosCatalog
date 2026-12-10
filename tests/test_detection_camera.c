@@ -7,6 +7,7 @@ extern int camera_init(void),camera_capture(uint16_t*,uint32_t);
 extern volatile uint32_t camera_frames,camera_errors,camera_timeouts;
 static void (*notify)(uint32_t);
 static unsigned configured,enabled,dma,stops,cleaned,invalidated,flags,failure;
+static unsigned stale_capture;
 static int initialize(void (*cb)(uint32_t)) { notify=cb; return 0; }
 static int uninitialize(void) { assert(!dma); notify=NULL; return 0; }
 static int power(int p) {
@@ -22,11 +23,15 @@ static int control(uint32_t command,uint32_t value) {
 }
 static int capture(uint8_t *p) {
     assert(p && configured && enabled && !dma && cleaned>camera_frames);
+    if(stale_capture) return ARM_DRIVER_ERROR_BUSY;
     if(failure==3) return -91;
     dma=1; return 0;
 }
 static int stop(void) {
-    assert(dma); dma=0; configured=enabled=0; ++stops; return failure==4?-92:0;
+    assert(dma || stale_capture);
+    dma=stale_capture=configured=enabled=0;
+    ++stops;
+    return failure==4?-92:0;
 }
 ARM_DRIVER_CPI Driver_CPI={initialize,uninitialize,power,control,capture,stop};
 osEventFlagsId_t osEventFlagsNew(const void *p) { (void)p; return (void*)1; }
@@ -48,8 +53,10 @@ void SCB_InvalidateDCache_by_Addr(uint32_t *p,uint32_t n) {
 void __DSB(void) {}
 int main(void) {
     uint16_t frame[32]; assert(camera_init()==0);
+    // A previously armed controller rejects the first request until Stop.
+    stale_capture=1;
     for(unsigned i=0;i<100;i++) assert(camera_capture(frame,2000)==0);
-    assert(camera_frames==100 && stops==100 && invalidated==100 && !dma);
+    assert(camera_frames==100 && stops==101 && invalidated==100 && !dma);
     failure=1; assert(camera_capture(frame,2000)==-812 && camera_timeouts==1 && !dma);
     failure=2; assert(camera_capture(frame,2000)==-813 && camera_errors==2 && !dma);
     failure=3; assert(camera_capture(frame,2000)==-91 && !dma);

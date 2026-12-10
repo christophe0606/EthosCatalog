@@ -1,5 +1,7 @@
 CompileFlags:
   CompilationDatabase: c:\Users\chrfav01\benchresults\EthosCatalog\out\object_detection\DevKit-E8\Release
+  Remove:
+    - -ffp-mode=full
 
 ---
 If:

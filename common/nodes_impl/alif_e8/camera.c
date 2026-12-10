@@ -62,17 +62,30 @@ void camera_uninit(void)
     osEventFlagsDelete(events);
     events = NULL;
 }
-int camera_capture(uint16_t *frame, uint32_t timeout_ticks)
+/** Prepare the DMA buffer and rearm the controller for a single frame. */
+static int start_capture(uint16_t *frame)
 {
-    if (!frame || !events) return -811;
     osEventFlagsClear(events, 3U);
+    int error = configure_capture();
+    if (error) return error;
     // Remove any dirty CPU lines before camera DMA takes exclusive ownership.
     SCB_CleanInvalidateDCache_by_Addr((uint32_t*)frame, BOARD_CAMERA_BYTES);
     __DSB();
-    int error = configure_capture();
-    if (error) return error;
     camera_diagnostics.phase = CAMERA_CAPTURING;
-    error = Driver_CPI.CaptureFrame((uint8_t*)frame);
+    return Driver_CPI.CaptureFrame((uint8_t*)frame);
+}
+
+int camera_capture(uint16_t *frame, uint32_t timeout_ticks)
+{
+    if (!frame || !events) return -811;
+    int error = start_capture(frame);
+    if (error == ARM_DRIVER_ERROR_BUSY) {
+        // This adapter owns capture exclusively. A warm reset can leave CPI
+        // busy with an earlier shot. Stop it and retry with fresh event flags.
+        camera_diagnostics.phase = CAMERA_STOPPING;
+        error = Driver_CPI.Stop();
+        if (!error) error = start_capture(frame);
+    }
     if (error) { camera_diagnostics.phase = CAMERA_IDLE; return error; }
     uint32_t flags = osEventFlagsWait(events, 3U, osFlagsWaitAny, timeout_ticks);
     camera_diagnostics.phase = CAMERA_STOPPING;

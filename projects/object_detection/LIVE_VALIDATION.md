@@ -111,6 +111,19 @@ Persistent phase/mask diagnostics now preserve any future notifications.
 
 ## Driver integration and memory
 
+After switching from RetinaFace, the first capture in the event-driven demo
+returned `ARM_DRIVER_ERROR_BUSY` and the LCD stayed on its initial black frame.
+A fresh load restored normal capture. The single-shot adapter now stops and
+rearms the controller on a busy response, with one retry. The host driver test
+starts with a stale capture and verifies that the retry delivers the first
+frame.
+
+Release build `b-16` on DevKit-E8 (debug run `d-17`) advanced from 35 to 75 LCD
+releases in 8 seconds of target timer time. Capture, preprocessing, inference,
+decode and display counts agreed at both snapshots. The framebuffer had
+nonzero RGB565 pixels in the preview and a black border. Pipeline and LCD
+errors, capture timeouts, dropped frames and deadline misses were zero.
+
 Touch and camera share I2C1. The pack I2C initializer keeps the first callback
 when already initialized; initializing GT911 before the camera prevented the
 sensor completion flag from updating. The detector uses `lcd_init_display()`;
