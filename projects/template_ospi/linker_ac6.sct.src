@@ -1,5 +1,5 @@
 ; OSPI template: MRAM executable, model read in place from OSPI.
-; app_mem_regions.h is supplied by the cproject's linker regions setting.
+; app_mem_regions.h is supplied by the cproject s linker regions setting.
 
 #define __ROM_BASE      APP_MRAM_HP_BASE
 #define __ROM_SIZE      APP_CODE_MRAM_SIZE

@@ -1,5 +1,7 @@
 CompileFlags:
   CompilationDatabase: c:\Users\chrfav01\benchresults\EthosCatalog\out\retinaface\DevKit-E8\ReleaseDemo
+  Remove:
+    - -ffp-mode=full
 
 ---
 If:

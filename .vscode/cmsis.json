@@ -1,6 +1,6 @@
 {
     "activeSolution": "../EthosCatalog.csolution.yml",
-    "activeTarget": "DevKit-E8@RetinaFace_Demo",
+    "activeTarget": "DevKit-E8@RetinaFace",
     "targetSet": {
         "EthosCatalog": {
             "activeTargetType": "DevKit-E8",

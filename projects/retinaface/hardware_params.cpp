@@ -14,7 +14,8 @@
 
 #include <cstring>
 
-#ifdef RETINAFACE_SDS
+// The generated graph selects which input peripheral owns the frame buffer.
+#if RETINAFACE_GRAPH_USES_SDS
 int retinaface_sds_init(HardwareParams& hardware);
 void retinaface_sds_uninit(HardwareParams& hardware);
 #else
@@ -37,7 +38,7 @@ stream_buffer::PoolStorage<1, sizeof(image::Metadata) + RETINAFACE_PIXELS * size
     __attribute__((section(".bss.ai_pool")));
 stream_buffer::PoolStorage<2, RETINAFACE_MAX_BOXES * sizeof(ScoredBox)> boxStorage
     __attribute__((section(".bss.retinaface_app")));
-#ifndef RETINAFACE_SDS
+#if !RETINAFACE_GRAPH_USES_SDS
 static_assert(BOARD_CAMERA_WIDTH == 640 && BOARD_CAMERA_HEIGHT == 480);
 alignas(32) std::byte camera_buffer[CameraCaptureSession::storageBytes(BOARD_CAMERA_BYTES)]
     __attribute__((section(".bss.retinaface_app")));
@@ -70,7 +71,7 @@ extern "C" int hardware_params_init(HardwareParams* hardware)
     retinafacePicturePool = pictureStorage.init("RetinaFace RGB565");
     retinafaceBoxPool = boxStorage.init("RetinaFace boxes");
     if (!retinafacePicturePool || !retinafaceBoxPool) return CG_MEMORY_ALLOCATION_FAILURE;
-#ifdef RETINAFACE_SDS
+#if RETINAFACE_GRAPH_USES_SDS
     return retinaface_sds_init(*hardware);
 #else
     hardware->camera = &camera;
@@ -81,7 +82,7 @@ extern "C" int hardware_params_init(HardwareParams* hardware)
 
 extern "C" void hardware_params_uninit(HardwareParams* hardware)
 {
-#ifdef RETINAFACE_SDS
+#if RETINAFACE_GRAPH_USES_SDS
     retinaface_sds_uninit(*hardware);
 #else
     retinaface_stats.source_status = camera.progress().status;

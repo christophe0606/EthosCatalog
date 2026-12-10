@@ -1,6 +1,6 @@
 # Copyright 2026 Arm Limited and/or its affiliates.
 # SPDX-License-Identifier: Apache-2.0
-"""Generate the selected RetinaFace demo graph in generated/."""
+"""Select the SDS or camera input for the RetinaFace demo in generated/."""
 
 import argparse
 from pathlib import Path

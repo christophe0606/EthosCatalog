@@ -13,12 +13,10 @@ available for noncommercial research. [Model provenance and license](model/NOTIC
 
 ## Run the demo
 
-Build and load using CMSIS Developer Assistant. Select
-`DevKit-E8@RetinaFace_Demo` for the default SDS playback or
-`DevKit-E8@RetinaFace_Camera` for the MT9M114 camera. Before switching modes,
-[regenerate the graph](#regenerate-the-graph) for the target you want to build.
-Program the selected PTE
-to OSPI before loading either mode. Both modes run the same model directly
+Select `DevKit-E8@RetinaFace` in CMSIS Developer Assistant to build and load
+the demo. [Regenerate the graph](#regenerate-the-graph) before building to
+switch between SDS playback and the MT9M114 camera. Program the selected PTE
+to OSPI before loading the firmware. Both modes run the same model directly
 from OSPI and validate its full CRC on startup. The programming handoff uses
 `DevKit-E8@RetinaFace_ProgramModel`. [OSPI programming procedure](../../documentation/alif-e8-flashing.md#program-an-ospi-model)
 
@@ -154,14 +152,15 @@ separately from frames over the 100 ms threshold.
 ## Regenerate the graph
 
 The project builds the graph in `generated/`. Run the command for your
-target when switching input modes or changing node interfaces or topology.
-Each command replaces the graph in that directory. The repository ships
-with the SDS graph selected.
+input source when switching modes or changing node interfaces or topology.
+Each command replaces the graph in that directory and selects the matching
+hardware setup for the next build of `DevKit-E8@RetinaFace`. SDS is the
+default if you omit `--mode`.
 
 ```powershell
-# DevKit-E8@RetinaFace_Demo (SDS playback)
+# SDS playback
 .venv/Scripts/python.exe projects/retinaface/app.py --mode sds
 
-# DevKit-E8@RetinaFace_Camera (live camera)
+# Live camera
 .venv/Scripts/python.exe projects/retinaface/app.py --mode camera
 ```

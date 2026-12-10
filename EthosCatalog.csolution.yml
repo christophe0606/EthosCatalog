@@ -370,16 +370,9 @@ solution:
             name: ULINKplus@pyOCD
             clock: 10000000
             protocol: swd
-        - set: RetinaFace_Demo
+        - set: RetinaFace
           images:
             - project-context: retinaface.ReleaseDemo
-          debugger:
-            name: ULINKplus@pyOCD
-            clock: 10000000
-            protocol: swd
-        - set: RetinaFace_Camera
-          images:
-            - project-context: retinaface.ReleaseRetinaFaceCamera
           debugger:
             name: ULINKplus@pyOCD
             clock: 10000000
@@ -443,14 +436,6 @@ solution:
           C-CPP:
             - -O3
             - -ffast-math
-    - type: ReleaseRetinaFaceCamera
-      debug: on
-      optimize: speed
-      misc:
-        - for-compiler: AC6
-          C-CPP:
-            - -O3
-            - -ffast-math
   projects:
     - project: projects/template_mram/template_mram.cproject.yml
       for-context:
@@ -507,7 +492,6 @@ solution:
         - .ProgramModel
         - .Release
         - .ReleaseDemo
-        - .ReleaseRetinaFaceCamera
     - project: board/flash/loader/FlashLoader.cproject.yml
       for-context:
         - .FlashLoader

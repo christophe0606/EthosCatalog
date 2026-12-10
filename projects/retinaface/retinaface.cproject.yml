@@ -13,7 +13,7 @@ project:
     - ../../board/DevKit-E8/RTE/BSP/AE822FA0E5597LS0_M55_HP
   setups:
     - setup: RetinaFace in-place OSPI inference
-      for-context: [.Release, .ReleaseDemo, .ReleaseRetinaFaceCamera]
+      for-context: [.Release, .ReleaseDemo]
       add-path: [../../common/nodes_impl/c]
       define:
         - APP_MODEL_OSPI
@@ -25,16 +25,12 @@ project:
       misc:
         - CPP: [-std=gnu++17]
     - setup: RetinaFace demo
-      for-context: [.ReleaseDemo, .ReleaseRetinaFaceCamera]
+      for-context: [.ReleaseDemo]
       add-path: [../../common/stream, generated]
       define:
         - OBJECT_DETECTION_RGB565
         - OS_THREAD_NUM: 8
         - OS_DYNAMIC_MEM_SIZE: 90112
-    - setup: USB SDS playback
-      for-context: [.ReleaseDemo]
-      define:
-        - RETINAFACE_SDS
       misc:
         - for-compiler: CLANG
           Link:
@@ -44,9 +40,9 @@ project:
     - component: CMSIS:RTOS2:Keil RTX5&Source
     - component: CMSIS:OS Tick:SysTick
     - component: CMSIS:STREAM&Source
-      for-context: [.ReleaseDemo, .ReleaseRetinaFaceCamera]
+      for-context: [.ReleaseDemo]
     - component: BSP:External peripherals:GT911 Touch Controller
-      for-context: [.ReleaseDemo, .ReleaseRetinaFaceCamera]
+      for-context: [.ReleaseDemo]
   connections:
     - connect: RetinaFace application
       provides:
@@ -64,7 +60,7 @@ project:
         - file: ../../board/DevKit-E8/model_storage.c
         - file: ../../board/DevKit-E8/e8_issi_flash.c
     - group: RetinaFace ExecuTorch runtime
-      for-context: [.Release, .ReleaseDemo, .ReleaseRetinaFaceCamera]
+      for-context: [.Release, .ReleaseDemo]
       files:
         - file: retinaface_model.cpp
         - file: ../../common/arm_embedded_module.cpp
@@ -74,7 +70,7 @@ project:
       files:
         - file: benchmark_main.cpp
     - group: RetinaFace image operations
-      for-context: [.Release, .ReleaseDemo, .ReleaseRetinaFaceCamera]
+      for-context: [.Release, .ReleaseDemo]
       files:
         - file: nodes_impl/retinaface_image.c
         - file: ../../common/nodes_impl/c/non_maximum_suppression.c
@@ -84,14 +80,10 @@ project:
         - file: hardware_params_sds.cpp
         - file: ../../common/nodes_impl/c/SdsRunService.cpp
           add-path: [$Pack(ARM::SDS)$/sds/sdsio/client]
-        - file: ../../board/DevKit-E8/sds_usb_tx.c
-          for-compiler: AC6
-          add-path: [$Pack(ARM::SDS)$/sds/sdsio/client]
-        - file: sds_usb_tx_clang.c
-          for-compiler: CLANG
+        - file: sds_usb_tx.c
           add-path: [$Pack(ARM::SDS)$/sds/sdsio/client]
     - group: RetinaFace camera and SDS demo
-      for-context: [.ReleaseDemo, .ReleaseRetinaFaceCamera]
+      for-context: [.ReleaseDemo]
       files:
         - file: generated/scheduler_app.cpp
         - file: generated/app_params.c
@@ -99,9 +91,8 @@ project:
         - file: hardware_params.cpp
         - file: ../../common/nodes_impl/alif_e8/lcd.c
     - group: Camera input
-      for-context: [.ReleaseRetinaFaceCamera]
+      for-context: [.ReleaseDemo]
       files:
-        - file: ../../common/nodes_impl/c/CameraCapture.hpp
         - file: ../../common/nodes_impl/alif_e8/CameraCaptureSession.cpp
         - file: ../../common/nodes_impl/alif_e8/camera.c
   layers:
@@ -109,7 +100,7 @@ project:
       type: Board
     - layer: ai_layer/ai_layer.clayer.yml
       type: AI
-      for-context: [.Release, .ReleaseDemo, .ReleaseRetinaFaceCamera]
+      for-context: [.Release, .ReleaseDemo]
     - layer: $RetinaFace-SDS-Layer$
       type: SDSIO
       for-context: [.ReleaseDemo]

@@ -40,6 +40,11 @@
             "cmsis": {
                 "cbuildRunFile": "${command:cmsis-csolution.getCbuildRunFile}",
                 "updateConfiguration": "auto"
+            },
+            "windows": {
+                "preConnectCommands": [
+                    "-gdb-set environment PATH=${env:Path}"
+                ]
             }
         },
         {
@@ -66,6 +71,11 @@
             "cmsis": {
                 "cbuildRunFile": "${command:cmsis-csolution.getCbuildRunFile}",
                 "updateConfiguration": "auto"
+            },
+            "windows": {
+                "preConnectCommands": [
+                    "-gdb-set environment PATH=${env:Path}"
+                ]
             }
         },
         {
@@ -92,6 +102,11 @@
             "cmsis": {
                 "cbuildRunFile": "${command:cmsis-csolution.getCbuildRunFile}",
                 "updateConfiguration": "auto"
+            },
+            "windows": {
+                "preConnectCommands": [
+                    "-gdb-set environment PATH=${env:Path}"
+                ]
             }
         }
     ]

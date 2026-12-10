@@ -4,12 +4,6 @@
 #include "scheduler_app.h"
 #include "stream_init.hpp"
 
-#if defined(RETINAFACE_SDS) && !RETINAFACE_GRAPH_USES_SDS
-#error "For RetinaFace_Demo, regenerate the SDS graph with app.py --mode sds."
-#elif !defined(RETINAFACE_SDS) && RETINAFACE_GRAPH_USES_SDS
-#error "For RetinaFace_Camera, regenerate the camera graph with app.py --mode camera."
-#endif
-
 extern "C" {
 extern volatile RetinaFaceStats retinaface_stats;
 

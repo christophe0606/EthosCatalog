@@ -164,11 +164,11 @@ def record(variant, capture, firmware, *, int8_input=False):
 
 
 def record_demo(variant, workload, capture, firmware, *, int8_input=False):
-    mode, target, context, input_description = {
-        "sds": ("SDS", "DevKit-E8@RetinaFace_Demo", "retinaface.ReleaseDemo+DevKit-E8",
-                "320×320 RGB565 SDS dense portrait sequence"),
-        "camera": ("camera", "DevKit-E8@RetinaFace_Camera", "retinaface.ReleaseRetinaFaceCamera+DevKit-E8",
-                   "Live 640×480 RGB565 sensor, letterboxed to 320×320"),
+    target = "DevKit-E8@RetinaFace"
+    context = "retinaface.ReleaseDemo+DevKit-E8"
+    mode, input_description = {
+        "sds": ("SDS", "320×320 RGB565 SDS dense portrait sequence"),
+        "camera": ("camera", "Live 640×480 RGB565 sensor, letterboxed to 320×320"),
     }[workload]
     artifact = INT8_ARTIFACT if int8_input else variant
     pte_relative, _, pte_hash, _ = verify_pte(artifact, capture)
