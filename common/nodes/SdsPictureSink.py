@@ -5,10 +5,12 @@ from ._base import ProjectNode
 
 
 class SdsPictureSink(ProjectNode, BaseNode):
-    """Record each picture(timeslot, BufferPtr) event as one SDS record.
+    """Record legacy picture events or typed image events as SDS records.
 
     `params` is the C++ expression for the application's SdsPictureSinkParams.
     """
+
+    usesSdsRecorder = True
 
     def __init__(self, name, params, *, identified=False):
         super().__init__(name, identified=identified, selectors=["picture"])

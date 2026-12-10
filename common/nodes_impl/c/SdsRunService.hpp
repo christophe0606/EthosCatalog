@@ -7,15 +7,13 @@
 
 #include <optional>
 
-// Own the SDSIO transport and open/close patterns on the application thread.
-// The stream runner calls the lifecycle methods with the graph parked, except poll().
+/** @brief Manage playback patterns or live recording on the application thread. */
 class SdsRunService : public StreamRunService {
 public:
     struct Config {
         uint32_t idlePollMs = 100;
         uint32_t clearFlagsOnClose = 0;
         bool retryOpenFailure = true;
-        bool checkPlaybackDuringRun = false;
     };
 
     SdsRunService(SdsSession::Endpoint* playback, SdsSession::Endpoint* recorders,
@@ -39,12 +37,13 @@ protected:
     virtual int runResult(int result) { return result; }
 
 private:
+    int pollRecording();
     static int terminate();
-    bool matchesPlayback(uint32_t flags) const;
 
     SdsSession::Endpoint* const playback_;
     SdsSession::Endpoint* const recorders_;
     const size_t recorderCount_;
     const Config config_;
     std::optional<SdsSession> session_;
+    bool transportReady_ = false;
 };

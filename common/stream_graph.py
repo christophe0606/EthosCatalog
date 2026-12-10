@@ -3,6 +3,7 @@
 """Shared graph conventions and generated configuration for this solution."""
 from pathlib import Path
 import argparse
+import json
 import re
 import subprocess
 import sys
@@ -11,6 +12,7 @@ from cmsis_stream.cg.scheduler import Configuration, Style
 
 # Shared visual convention; applications explicitly select their driver nodes.
 DRIVER_COLOR = '#8B4513'
+_GRAPH_CONFIG = 'graph_config.json'
 
 
 class GraphStyle(Style):
@@ -32,12 +34,35 @@ class GraphStyle(Style):
         return self.node_colors.get(node.nodeName, super().node_label_color(node))
 
 
-def graph_only_requested():
-    """Parse the common command-line option used by each project's app.py."""
-    parser = argparse.ArgumentParser(description='Generate the CMSIS Stream application.')
+def _add_graph_only_option(parser):
     parser.add_argument('--graph-only', action='store_true',
                         help='Update only app.dot, app.png and app.pdf; preserve generated firmware files.')
+
+
+def graph_only_requested():
+    """Parse the common command-line option used by single-variant projects."""
+    parser = argparse.ArgumentParser(description='Generate the CMSIS Stream application.')
+    _add_graph_only_option(parser)
     return parser.parse_args().graph_only
+
+
+def graph_variant_requested(parser, output, *, variants, default):
+    """Resolve the parser's variant argument, or recover the last generated variant for a redraw."""
+    _add_graph_only_option(parser)
+    args = parser.parse_args()
+    if not args.graph_only:
+        return args.variant or default, False
+
+    config = Path(output) / _GRAPH_CONFIG
+    try:
+        variant = json.loads(config.read_text(encoding='utf-8'))['variant']
+    except (OSError, ValueError, KeyError, TypeError):
+        parser.error('Generate the firmware graph before redrawing it. Its variant metadata is missing or invalid.')
+    if variant not in variants:
+        parser.error(f'Generated graph variant {variant!r} is unsupported. Regenerate the firmware graph.')
+    if args.variant is not None and args.variant != variant:
+        parser.error(f'The generated graph uses {variant!r}. Omit --graph-only to switch variants.')
+    return variant, True
 
 
 def _space_dot_sample_labels(dot_text):
@@ -87,7 +112,7 @@ def configuration():
     return conf
 
 def mk_app(graph, output, globals, runtime, config=None, source_notice='',
-           style=None, graph_only=False, run_control=False):
+           style=None, graph_only=False, run_control=False, *, variant=None):
     output = Path(output)
     output.mkdir(parents=True, exist_ok=True)
     conf = config or configuration()
@@ -95,6 +120,9 @@ def mk_app(graph, output, globals, runtime, config=None, source_notice='',
     if graph_only:
         render_graph(scheduling, output, conf, style)
         return scheduling
+    if variant is not None:
+        # An interrupted generation must not advertise the previous variant.
+        (output / _GRAPH_CONFIG).unlink(missing_ok=True)
     (output/'json').mkdir(exist_ok=True)
     nodes = scheduling.allNodes
     includes = sorted({f'{n.folder}/{n.typeName}.hpp' for n in nodes if hasattr(n, "folder")})
@@ -132,11 +160,15 @@ def mk_app(graph, output, globals, runtime, config=None, source_notice='',
     sds_playback = any(getattr(node, 'usesSdsPlayback', False) for node in nodes)
     sds_recorder = any(getattr(node, 'usesSdsRecorder', False) for node in nodes)
     if sds_playback or sds_recorder:
+        defines += '#define STREAM_APP_USES_SDS 1\n'
+    if any(getattr(node, 'usesSdsSession', False) for node in nodes):
         defines += '#define STREAM_APP_USES_SDS_SESSION 1\n'
     if sds_playback:
         defines += '#define STREAM_APP_USES_SDS_PLAYBACK 1\n'
     if sds_recorder:
         defines += '#define STREAM_APP_USES_SDS_RECORDER 1\n'
+        if not sds_playback:
+            defines += '#define STREAM_APP_SDS_RECORD_ONLY 1\n'
     if run_control:
         defines += '#define STREAM_APP_RUN_CONTROL 1\n'
     (output/'app_sizes.h').write_text(banner + '#pragma once\n' + defines)
@@ -176,6 +208,8 @@ def mk_app(graph, output, globals, runtime, config=None, source_notice='',
             code = re.sub(r'^( +)delete ((?:fifos|nodes)\.\w+);$',
                           r'\g<0>\n\1\2 = nullptr;', code, flags=re.MULTILINE)
         generated.write_text(source_notice + code)
+    if variant is not None:
+        (output / _GRAPH_CONFIG).write_text(json.dumps({'variant': variant}, indent=2) + '\n', encoding='utf-8')
     render_graph(scheduling, output, conf, style)
     print(f'Schedule length = {scheduling.scheduleLength}; FIFO storage = {scheduling.memory} bytes')
     return scheduling

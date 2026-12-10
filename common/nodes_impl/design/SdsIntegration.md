@@ -11,7 +11,7 @@ the SDS service from its hardware setup. For images, use the event-driven
 | Component | Responsibility |
 | --- | --- |
 | Hardware setup | Initialize and uninitialize the SDS transport, provide named endpoints and their buffers, and bind the session and optional service. DTLN uses the DevKit-E8 USB transport. |
-| `StreamRunService` | On the application thread, wait for a host request, open a pattern, poll the transport during execution, and close the pattern after the workers are parked or released. Own host policy such as playback mode, flags, and termination. |
+| `StreamRunService` | On the application thread, wait for a playback request and open each pattern while the workers are parked. For a graph with only recorders, service the host while the graph runs. Own host policy such as playback mode, flags, and termination. |
 | `SdsSession` | Own the endpoint handles and shared playback timing. Open playback before recorders. Flush and close all recorders before closing playback. |
 | `SdsSource` and `SdsSink` | Transfer whole records on the dataflow thread. The source owns pacing, timeslot validation, and detection of end of input. Each sink owns its write attempts and, in record-only mode, its timeslot counter. |
 | Common `stream_run_app()` | Own the scheduler, event queue, and worker lifecycle. Coordinate pause acknowledgement, node reset, resume, optional output drain, and safe teardown. |
@@ -36,11 +36,19 @@ monitor = SdsSink("monitor", audio, 128, recorder=1, period_ms=8)
 ```
 
 Connect the source's `o` and each sink's `i` to the appropriate dataflow
-ports. The generator supplies `AppParams.hardware` for shared hardware and emits
-`STREAM_APP_USES_SDS_SESSION`, `STREAM_APP_USES_SDS_PLAYBACK`, and
-`STREAM_APP_USES_SDS_RECORDER` in `app_sizes.h` as applicable. The recorder
-flag indicates presence. The hardware setup supplies the endpoint table and
-matches its zero-based indices to the sinks in the graph.
+ports. The hardware setup supplies the endpoint table and matches its
+zero-based indices to the sinks in the graph.
+
+For both audio and picture nodes, `app_sizes.h` defines the applicable flags
+from the graph topology:
+
+| Define | Present when the graph has |
+| --- | --- |
+| `STREAM_APP_USES_SDS` | Any SDS source or sink |
+| `STREAM_APP_USES_SDS_PLAYBACK` | An SDS source |
+| `STREAM_APP_USES_SDS_RECORDER` | An SDS sink |
+| `STREAM_APP_SDS_RECORD_ONLY` | An SDS sink and no SDS source |
+| `STREAM_APP_USES_SDS_SESSION` | An SDS endpoint bound through generated `AppParams.hardware.sds` |
 
 Hardware setup places the session in `HardwareParams.sds`. Each endpoint
 needs a stable host stream name and a buffer large enough for a full SDS
@@ -56,12 +64,26 @@ timeslot published by the source and use its next release deadline for
 write retries. Wire the graph so each recorder's firings have the intended
 timestamp relationship to the source. For recording from a live peripheral,
 omit the playback endpoint and set each sink's `period_ms` to the duration
-of its block. Each recorder then starts its timeslots at zero for each open
-pattern. Without SDS endpoints, hardware setup can leave the service null
+of its block. Each recorder starts its timeslots at zero for each capture.
+Without SDS endpoints, hardware setup can leave the service null
 and the runner starts immediately. The live source still has to provide the
 types, rates, and channels required by the rest of the graph.
 
 [Graph generator](../../stream_graph.py) · [DTLN graph](../../../projects/dtln_aec/app.py) · [DTLN application entry](../../../projects/dtln_aec/app_main.cpp)
+
+## Continuous recording
+
+Omit the playback endpoint to start the graph immediately, even if SDS USB
+has yet to connect. `SDS_FLAG_START` with `SDS_FLAG_PLAYBACK` clear opens the
+recorders and enables writes. Stopping closes the recorders after any
+in-flight writes have returned. The live graph keeps running and retains
+its FIFO and node state across captures. Idle sinks consume input without
+writing. Active sinks attempt one write per record so SDS backpressure
+cannot stall the live graph. The timeslots retain gaps when records are
+skipped.
+
+Use a graph with a live input for this mode. A graph that depends on an SDS
+source waits for a playback start because that source must supply its inputs.
 
 ## What `run_control` enables
 

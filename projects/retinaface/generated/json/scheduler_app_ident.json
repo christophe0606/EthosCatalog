@@ -1,5 +1,5 @@
 {
-  "capture": 0,
-  "clock": 1,
-  "display": 2
+  "clock": 0,
+  "display": 1,
+  "record": 2
 }

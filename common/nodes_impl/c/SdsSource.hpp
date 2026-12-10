@@ -36,6 +36,8 @@ public:
     }
 
     int run() final {
+        // A synchronous source must publish a complete block on success.
+        if (!(sdsFlags & SDS_FLAG_PLAYBACK)) return CG_BUFFER_ERROR;
         const auto stream = session_ ? session_->playbackStream() : params_.stream;
         if (!stream) return CG_BUFFER_ERROR;
         auto& timing = *params_.timing;

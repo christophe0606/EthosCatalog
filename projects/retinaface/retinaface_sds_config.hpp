@@ -7,3 +7,4 @@
 
 inline constexpr uint32_t retinaface_sds_timeout_seconds = 5;
 extern SdsPictureSourceParams retinafaceReplayParams;
+extern SdsPictureSinkParams retinafaceRecordParams;

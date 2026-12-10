@@ -12,13 +12,15 @@ class SdsSource(ProjectNode, GenericSource):
     caller-supplied SdsSourceParams constructor.
     """
 
+    usesSdsPlayback = True
+
     def __init__(self, name, the_type, samples, params=None, *, sample_rate=None,
                  frames_per_record=None, identified=False):
         super().__init__(name, identified=identified)
         self.addOutput("o", the_type, sample_count(samples))
         if params is None:
             self.needsSharedHardware = True
-            self.usesSdsPlayback = True
+            self.usesSdsSession = True
             self.addVariableArg("params->hardware.sds")
             self.addLiteralArg(sample_count(sample_rate))
             self.addLiteralArg(sample_count(frames_per_record))

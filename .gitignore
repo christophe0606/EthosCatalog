@@ -9,3 +9,4 @@ out/
 validation/
 ci-reports/
 .flow/
+/projects/retinaface/test_data/sds_run/RetinaFace_Record.*.sds*

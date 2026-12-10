@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 #include "app_sizes.h"
 
-#if RETINAFACE_GRAPH_USES_SDS
+#ifdef STREAM_APP_USES_SDS
 #include "hardware_params.h"
 
 #include "SdsRunService.hpp"
@@ -12,24 +12,29 @@
 #include "retinaface_sds_config.hpp"
 #include <cstring>
 
+#ifdef STREAM_APP_USES_SDS_PLAYBACK
 extern "C" {
 RetinaFaceStats retinaface_last_playback_stats;
 }
 
 SdsPictureSourceParams retinafaceReplayParams;
+#else
+SdsPictureSinkParams retinafaceRecordParams;
+#endif
 
 namespace {
+constexpr uint32_t pictureBytes = RETINAFACE_PIXELS * sizeof(uint16_t);
+alignas(32) uint8_t pictureRing[256 * 1024];
+static_assert(sizeof(pictureRing) >= pictureBytes + 2 * sizeof(uint32_t));
+#ifdef STREAM_APP_USES_SDS_PLAYBACK
 // SDS reassembles USB transfers into one complete record within the ring.
 // The picture pool is separate so the ring can refill during inference.
-constexpr uint32_t pictureBytes = RETINAFACE_PIXELS * sizeof(uint16_t);
-alignas(32) uint8_t replay_buffer[256 * 1024];
-static_assert(sizeof(replay_buffer) >= pictureBytes + 2 * sizeof(uint32_t));
-SdsSession::Endpoint replay{"RetinaFace_In", replay_buffer, sizeof(replay_buffer)};
+SdsSession::Endpoint replay{"RetinaFace_In", pictureRing, sizeof(pictureRing)};
 
 class PlaybackService final : public SdsRunService {
 public:
     PlaybackService() : SdsRunService(&replay, nullptr, 0,
-        Config{50, 0, /* retryOpenFailure */ false, /* checkPlaybackDuringRun */ true}) {}
+        Config{50, 0, /* retryOpenFailure */ false}) {}
 
     void bind(volatile RetinaFaceStats& stats) { stats_ = &stats; }
 
@@ -61,14 +66,23 @@ private:
 
     volatile RetinaFaceStats* stats_ = nullptr;
 };
+#else
+// The USB worker drains the ring independently of the camera and inference pipeline.
+SdsSession::Endpoint recorder{"RetinaFace_Record", pictureRing, sizeof(pictureRing)};
+#endif
 }
 
 int retinaface_sds_init(HardwareParams& hardware)
 {
     if (hardware.sds) return SDS_OK;
+#ifdef STREAM_APP_USES_SDS_PLAYBACK
     static PlaybackService service;
+#else
+    static SdsRunService service(nullptr, &recorder, 1, {});
+#endif
     const int status = service.init(hardware.run);
     if (status != SDS_OK) return status;
+#ifdef STREAM_APP_USES_SDS_PLAYBACK
     retinafaceReplayParams = {};
     retinafaceReplayParams.pool = retinafacePicturePool;
     retinafaceReplayParams.pictureBytes = pictureBytes;
@@ -79,6 +93,11 @@ int retinaface_sds_init(HardwareParams& hardware)
     retinafaceReplayParams.width = RETINAFACE_EDGE;
     retinafaceReplayParams.height = RETINAFACE_EDGE;
     service.bind(*hardware.stats);
+#else
+    retinafaceRecordParams.pictureBytes = pictureBytes;
+    retinafaceRecordParams.session = &service.session();
+    retinafaceRecordParams.format = IMAGE_FORMAT_RGB565;
+#endif
     hardware.sds = &service.session();
     hardware.service = &service;
     return 0;
@@ -88,7 +107,11 @@ void retinaface_sds_uninit(HardwareParams& hardware)
 {
     if (!hardware.sds) return;
     static_cast<SdsRunService*>(hardware.service)->uninit();
+#ifdef STREAM_APP_USES_SDS_PLAYBACK
     retinafaceReplayParams = {};
+#else
+    retinafaceRecordParams = {};
+#endif
     hardware.sds = nullptr;
     hardware.service = nullptr;
 }

@@ -7,7 +7,7 @@ the pattern lifecycle.
 stream per firing. The shared constructor takes a `SdsSession` and recorder
 index. In a session with playback, the sink reads the source's timing from
 the session. In a recorder-only session, a configured `period_ms` determines
-the per-record timeslot increment and the retry deadline.
+the per-record timeslot increment.
 Each record contains `inputSamples * sizeof(IN)` bytes. The sink uses the
 most recently published source timeslot for its record and the next source
 release tick for its retry deadline. In the host reblocking test, each
@@ -26,13 +26,18 @@ SDS transfer error, or a persistent `SDS_ERROR` gives `CG_BUFFER_ERROR`.
 A failed retry delay gives `CG_OS_ERROR`. `lastSdsStatus()` retains the
 most recent raw SDS result.
 
-After SDS accepts the full payload, the sink consumes the block from the graph
+During playback, after SDS accepts the full payload, the sink consumes the block from the graph
 FIFO. The SDS worker can send the buffered record to the host later. The
 application closes the write handle after the graph finishes producing the
 expected output so SDS can flush the capture.
 
-The session replaces its handles while the graph is paused. Each sink uses
-the current handle on its next firing. With the explicit `SdsSinkParams`
+During continuous recording, each firing consumes its input. A disabled sink
+discards it. An enabled sink attempts one write and advances the timeslot
+even if the SDS buffer cannot accept the block. The session disables new
+writes and waits for any active write before closing the stream.
+
+For playback, the session replaces its handles while the graph is paused.
+Each sink uses the current handle on its next firing. With the explicit `SdsSinkParams`
 constructor, the caller supplies the handle and timing and uses
 `bindStream(sdsId_t)` to replace the handle while paused.
 [DTLN pattern transition](../../../projects/dtln_aec/documentation/SDS_TESTS.md#reset-state-and-resume)

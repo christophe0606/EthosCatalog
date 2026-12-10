@@ -43,9 +43,11 @@ size or timeslot gives `CG_BUFFER_ERROR`. A failed retry delay gives
 in the future.
 
 The generated synchronous schedule provides room for the output block at
-each firing. The source reads into graph-owned storage and publishes the
-FIFO block only after a complete transfer, timeslot validation where
-applicable, and the pacing wait. If `sdsRead()` returns `SDS_EOS`, `run()` returns
+each firing. If `SDS_FLAG_PLAYBACK` is clear, `run()` returns `CG_BUFFER_ERROR`
+before reading SDS or advancing the output FIFO. The source reads into
+graph-owned storage. It publishes the FIFO block after a complete transfer,
+any required timeslot validation, and the pacing wait. If `sdsRead()` returns
+`SDS_EOS`, `run()` returns
 `CG_STOP_SCHEDULER` before publishing another block. `lastSdsStatus()`
 retains the most recent raw SDS result for diagnostics.
 

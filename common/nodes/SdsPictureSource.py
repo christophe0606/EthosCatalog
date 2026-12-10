@@ -11,6 +11,8 @@ class SdsPictureSource(ProjectNode, BaseNode):
     `params` is the C++ expression for the application's SdsPictureSourceParams.
     """
 
+    usesSdsPlayback = True
+
     def __init__(self, name, params, *, identified=False):
         super().__init__(name, identified=identified,
                          selectors=["picture", "pictureEnd", "pictureError", "pictureDropped"])

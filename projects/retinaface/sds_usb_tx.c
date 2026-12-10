@@ -3,7 +3,7 @@
 
 #include "app_sizes.h"
 
-#if RETINAFACE_GRAPH_USES_SDS
+#ifdef STREAM_APP_USES_SDS
 // AC6 uses linker symbol substitution. LLD uses --wrap for the same helper.
 #ifndef __ARMCOMPILER_VERSION
 #define $Sub$$sdsioClientSend __wrap_sdsioClientSend

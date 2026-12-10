@@ -27,6 +27,12 @@ def run_test(args, sds_include):
     graph.connect(picture_replay["oev0"], picture_record["iev0"])
     schedule = mk_app(graph, output, {}, {})
     assert schedule.scheduleLength == 3
+    defines = (output / "app_sizes.h").read_text().splitlines()
+    assert "#define STREAM_APP_USES_SDS 1" in defines
+    assert "#define STREAM_APP_USES_SDS_PLAYBACK 1" in defines
+    assert "#define STREAM_APP_USES_SDS_RECORDER 1" in defines
+    assert "#define STREAM_APP_SDS_RECORD_ONLY 1" not in defines
+    assert "#define STREAM_APP_USES_SDS_SESSION 1" not in defines
 
     includes = [sds_include, sds_include.parent / "sdsio/client", output, *[ROOT / path for path in (
         "tests/sds", "tests/stream", "tests/rtos", "common/stream", "common/nodes_impl/c",

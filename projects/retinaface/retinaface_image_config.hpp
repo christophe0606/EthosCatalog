@@ -4,7 +4,7 @@
 
 #include "app_sizes.h"
 #include "../../common/stream/app_config.hpp"
-#if RETINAFACE_GRAPH_USES_SDS
+#ifdef STREAM_APP_USES_SDS
 #include "retinaface_sds_config.hpp"
 #endif
 

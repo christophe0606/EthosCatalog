@@ -13,6 +13,8 @@ class SdsSink(ProjectNode, GenericSink):
     expression selects the caller-supplied SdsSinkParams constructor.
     """
 
+    usesSdsRecorder = True
+
     def __init__(self, name, the_type, samples, params=None, *, recorder=0,
                  period_ms=0, identified=False):
         super().__init__(name, identified=identified)
@@ -23,7 +25,7 @@ class SdsSink(ProjectNode, GenericSink):
             if type(period_ms) is not int or period_ms < 0:
                 raise ValueError('Recorder period must be a non-negative integer in milliseconds')
             self.needsSharedHardware = True
-            self.usesSdsRecorder = True
+            self.usesSdsSession = True
             self.addVariableArg("params->hardware.sds")
             self.addLiteralArg(recorder)
             self.addLiteralArg(period_ms)

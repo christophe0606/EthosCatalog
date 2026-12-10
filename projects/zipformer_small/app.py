@@ -5,12 +5,13 @@ import argparse
 from pathlib import Path
 import sys
 
-ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT))
+PROJECT = Path(__file__).resolve().parent
+GENERATED = PROJECT / 'generated'
+sys.path.insert(0, str(PROJECT.parents[1]))
 
 from cmsis_stream.cg.scheduler import CType, Graph, SINT16
 from common.nodes import SdsSource
-from common.stream_graph import DRIVER_COLOR, GraphStyle, mk_app
+from common.stream_graph import DRIVER_COLOR, GraphStyle, graph_variant_requested, mk_app
 from projects.zipformer_small.nodes import (Capture, FeatureSender, StatelessPredictor, StreamingEncoder,
                                             TransducerDecoder, TransducerJoiner, TranscriptLCD)
 
@@ -39,13 +40,13 @@ def make_graph(microphone):
     return graph
 
 
-if __name__ == '__main__':
+def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--micro', action='store_true', help='generate the live microphone graph')
-    parser.add_argument('--graph-only', action='store_true', help='draw the graph without generating C++')
-    args = parser.parse_args()
+    parser.add_argument('--micro', dest='variant', action='store_const', const='micro',
+                        help='generate the live microphone graph')
+    variant, graph_only = graph_variant_requested(parser, GENERATED, variants=('sds', 'micro'), default='sds')
     mk_app(
-        make_graph(args.micro), Path(__file__).resolve().parent / 'generated',
+        make_graph(variant == 'micro'), GENERATED,
         globals=dict(MIC_BLOCK_SAMPLES=SAMPLES),
         runtime=dict(
             CMSISSTREAM_EVENT_QUEUE_LENGTH=8,
@@ -60,5 +61,9 @@ if __name__ == '__main__':
         style=GraphStyle({'microphone': DRIVER_COLOR, 'sds_source': DRIVER_COLOR,
                           'encoder': '#00796B', 'predictor': '#00796B',
                           'joiner': '#00796B', 'lcd': DRIVER_COLOR}),
-        graph_only=args.graph_only, run_control=True,
+        graph_only=graph_only, run_control=True, variant=variant,
     )
+
+
+if __name__ == '__main__':
+    main()

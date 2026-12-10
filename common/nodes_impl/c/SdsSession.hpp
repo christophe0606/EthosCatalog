@@ -4,10 +4,10 @@
 
 #include "SdsEndpoint.hpp"
 #include "StreamRunState.hpp"
+#include <atomic>
 #include <cstddef>
 
-// One host session shared by a graph's SDS endpoints. The application opens
-// and closes streams with the graph parked. The dataflow thread owns timing.
+/** @brief Own SDS endpoints and coordinate record-only writes with stream teardown. */
 class SdsSession {
 public:
     struct Endpoint {
@@ -24,6 +24,27 @@ public:
     SdsSession(const SdsSession&) = delete;
     SdsSession& operator=(const SdsSession&) = delete;
 
+    /** @brief Keep a recording handle valid for one write on a graph worker. */
+    class RecordingWrite {
+    public:
+        RecordingWrite(const RecordingWrite&) = delete;
+        RecordingWrite& operator=(const RecordingWrite&) = delete;
+        ~RecordingWrite() {
+            if (stream) session_.recordingWriters_.fetch_sub(1, std::memory_order_acq_rel);
+        }
+
+        const sdsId_t stream;
+
+    private:
+        friend class SdsSession;
+        RecordingWrite(SdsSession& session, size_t index)
+            : stream(session.acquireRecordingStream(index)), session_(session) {}
+
+        SdsSession& session_;
+    };
+
+    RecordingWrite recordingWrite(size_t index) { return RecordingWrite(*this, index); }
+
     int32_t open() {
         if (playbackStream()) return SDS_ERROR;
         for (size_t index = 0; index < recorderCount_; ++index) {
@@ -38,10 +59,14 @@ public:
             }
         }
         ++recordingSequence_;
+        if (!playback_) recordingWriters_.store(recordingEnabled, std::memory_order_release);
         return SDS_OK;
     }
 
     int32_t close() {
+        // Bar new graph writes before closing any handle, then let admitted writes finish.
+        recordingWriters_.fetch_and(~recordingEnabled, std::memory_order_acq_rel);
+        while (recordingWriters_.load(std::memory_order_acquire) != 0) osDelay(1);
         int32_t result = SDS_OK;
         for (size_t index = 0; index < recorderCount_; ++index) {
             const int32_t status = closeEndpoint(recorders_[index]);
@@ -79,6 +104,20 @@ public:
     uint32_t recordingSequence() const { return recordingSequence_; }
 
 private:
+    static constexpr uint32_t recordingEnabled = uint32_t{1} << 31;
+
+    sdsId_t acquireRecordingStream(size_t index) {
+        if (!hasRecorder(index)) return nullptr;
+        auto writers = recordingWriters_.load(std::memory_order_relaxed);
+        while (writers & recordingEnabled) {
+            if (recordingWriters_.compare_exchange_weak(writers, writers + 1,
+                    std::memory_order_acquire, std::memory_order_relaxed)) {
+                return recorders_[index].stream;
+            }
+        }
+        return nullptr;
+    }
+
     static bool openEndpoint(Endpoint& endpoint, sdsMode_t mode) {
         endpoint.stream = sdsOpen(endpoint.name, mode, endpoint.buffer, endpoint.bufferSize);
         return endpoint.stream != nullptr;
@@ -97,4 +136,6 @@ private:
     StreamRunState& run_;
     SdsPlaybackTiming timing_{};
     uint32_t recordingSequence_ = 0;
+    // The high bit admits writes. The low bits count writes that must finish before close.
+    std::atomic<uint32_t> recordingWriters_{0};
 };

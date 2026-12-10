@@ -15,10 +15,11 @@
 #include <cstring>
 
 // The generated graph selects which input peripheral owns the frame buffer.
-#if RETINAFACE_GRAPH_USES_SDS
+#ifdef STREAM_APP_USES_SDS
 int retinaface_sds_init(HardwareParams& hardware);
 void retinaface_sds_uninit(HardwareParams& hardware);
-#else
+#endif
+#ifndef STREAM_APP_USES_SDS_PLAYBACK
 #include "CameraCaptureSession.hpp"
 #endif
 
@@ -38,7 +39,7 @@ stream_buffer::PoolStorage<1, sizeof(image::Metadata) + RETINAFACE_PIXELS * size
     __attribute__((section(".bss.ai_pool")));
 stream_buffer::PoolStorage<2, RETINAFACE_MAX_BOXES * sizeof(ScoredBox)> boxStorage
     __attribute__((section(".bss.retinaface_app")));
-#if !RETINAFACE_GRAPH_USES_SDS
+#ifndef STREAM_APP_USES_SDS_PLAYBACK
 static_assert(BOARD_CAMERA_WIDTH == 640 && BOARD_CAMERA_HEIGHT == 480);
 alignas(32) std::byte camera_buffer[CameraCaptureSession::storageBytes(BOARD_CAMERA_BYTES)]
     __attribute__((section(".bss.retinaface_app")));
@@ -71,20 +72,25 @@ extern "C" int hardware_params_init(HardwareParams* hardware)
     retinafacePicturePool = pictureStorage.init("RetinaFace RGB565");
     retinafaceBoxPool = boxStorage.init("RetinaFace boxes");
     if (!retinafacePicturePool || !retinafaceBoxPool) return CG_MEMORY_ALLOCATION_FAILURE;
-#if RETINAFACE_GRAPH_USES_SDS
-    return retinaface_sds_init(*hardware);
-#else
+#ifndef STREAM_APP_USES_SDS_PLAYBACK
     hardware->camera = &camera;
     const uint32_t tick_hz = osKernelGetTickFreq();
-    return camera.init(camera_buffer, sizeof(camera_buffer), tick_hz / 2, tick_hz);
+    result = camera.init(camera_buffer, sizeof(camera_buffer), tick_hz / 2, tick_hz);
+    if (result) return result;
+#endif
+#ifdef STREAM_APP_USES_SDS
+    return retinaface_sds_init(*hardware);
+#else
+    return CG_SUCCESS;
 #endif
 }
 
 extern "C" void hardware_params_uninit(HardwareParams* hardware)
 {
-#if RETINAFACE_GRAPH_USES_SDS
+#ifdef STREAM_APP_USES_SDS
     retinaface_sds_uninit(*hardware);
-#else
+#endif
+#ifndef STREAM_APP_USES_SDS_PLAYBACK
     retinaface_stats.source_status = camera.progress().status;
     camera.uninit();
 #endif

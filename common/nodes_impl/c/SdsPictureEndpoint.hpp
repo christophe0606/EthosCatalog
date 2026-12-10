@@ -6,6 +6,8 @@
 #include "ImageEvent.hpp"
 #include <atomic>
 
+class SdsSession;
+
 enum class SdsPictureOverflowPolicy { Fail, Skip };
 
 struct SdsPictureSourceParams {
@@ -36,4 +38,8 @@ struct SdsPictureSinkParams {
     sdsId_t stream = nullptr;
     uint32_t pictureBytes = 0;
     uint32_t timeoutTicks = 0;
+    // Optional record-only session. It supplies a handle only while recording is active.
+    SdsSession* session = nullptr;
+    size_t recorderIndex = 0;
+    ImageFormat format = IMAGE_FORMAT_UNSPECIFIED;
 };

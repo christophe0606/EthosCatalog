@@ -5,7 +5,7 @@
 #include "app_sizes.h"
 #include "ImageEvent.hpp"
 #include "retinaface_model.hpp"
-#if RETINAFACE_GRAPH_USES_SDS
+#ifdef STREAM_APP_USES_SDS_PLAYBACK
 #include "SdsPictureSource.hpp"
 #include "SdsSession.hpp"
 #endif
@@ -19,7 +19,7 @@ public:
     void subscribe(int, StreamNode& dst, int port) final { output_.subscribe(dst, port); }
 
     cg_status processEvent(int port, Event&& event) final {
-#if RETINAFACE_GRAPH_USES_SDS
+#ifdef STREAM_APP_USES_SDS_PLAYBACK
         if (port == 1) return onSdsStatus(std::move(event));
 #endif
         if (port != 0) return CG_BUFFER_ERROR;
@@ -28,7 +28,7 @@ public:
     }
 
 private:
-#if RETINAFACE_GRAPH_USES_SDS
+#ifdef STREAM_APP_USES_SDS_PLAYBACK
     cg_status onSdsStatus(Event&& event) {
         if (event.event_id == SdsPictureSource::selectors[SdsPictureSource::pictureEnd]) {
             hardware_.sds->endOfInput();
@@ -50,7 +50,7 @@ private:
         const auto status = image::read(frame, IMAGE_FORMAT_RGB565,
             [&](image::Metadata meta, const std::byte* pixels) {
                 auto& stats = *hardware_.stats;
-#if RETINAFACE_GRAPH_USES_SDS
+#ifdef STREAM_APP_USES_SDS_PLAYBACK
                 (void)pixels;
                 if (meta.width != RETINAFACE_EDGE || meta.height != RETINAFACE_EDGE ||
                     meta.stride != RETINAFACE_EDGE * 2) return CG_BUFFER_ERROR;
@@ -82,7 +82,7 @@ private:
                 return CG_SUCCESS;
             });
         if (status != CG_SUCCESS) return status;
-#if RETINAFACE_GRAPH_USES_SDS
+#ifdef STREAM_APP_USES_SDS_PLAYBACK
         preview = std::move(frame);
 #else
         frame.reset();  // Return the camera DMA buffer before invoking inference.

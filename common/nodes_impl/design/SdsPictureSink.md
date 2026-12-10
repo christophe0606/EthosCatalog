@@ -35,7 +35,17 @@ came from `SdsPictureSource`, the last reference returns the block to the
 source's configured pool. Other producers can send the same event type with
 their own CMSIS Stream `BufferPtr` storage.
 
-## Write backpressure
+## Continuous recording
+
+For a graph with a live picture producer, set `session` and `recorderIndex`
+to use a record-only `SdsSession`. With a specified `format`, the sink
+accepts the standard `kValue` image event. It writes the pixels and uses
+the image's capture time relative to the first frame of that recording as
+the SDS timeslot in milliseconds. An idle sink releases the event without
+writing. While recording, it attempts one write per frame and reports the
+raw SDS result through `lastSdsStatus()`.
+
+## Write backpressure during playback
 
 The sink allows `timeoutTicks` for a write. Zero makes one SDS attempt.
 It retries `SDS_NO_SPACE` and `SDS_ERROR` from a potentially busy stream lock

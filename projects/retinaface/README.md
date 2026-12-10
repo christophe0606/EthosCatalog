@@ -1,5 +1,5 @@
 ---
-description: RetinaFace ResNet-50 face detection at 320×320 with SDS USB replay and a live camera on DevKit-E8.
+description: RetinaFace ResNet-50 face detection at 320×320 with live camera and SDS USB playback or recording on DevKit-E8.
 category: image
 ---
 
@@ -15,8 +15,8 @@ available for noncommercial research. [Model provenance and license](model/NOTIC
 
 Select `DevKit-E8@RetinaFace` in CMSIS Developer Assistant to build and load
 the demo. [Regenerate the graph](#regenerate-the-graph) before building to
-switch between SDS playback and the MT9M114 camera. Program the selected PTE
-to OSPI before loading the firmware. Both modes run the same model directly
+switch between SDS playback, the MT9M114 camera, and live camera recording.
+Program the selected PTE to OSPI before loading the firmware. All modes run the same model directly
 from OSPI and validate its full CRC on startup. The programming handoff uses
 `DevKit-E8@RetinaFace_ProgramModel`. [OSPI programming procedure](../../documentation/alif-e8-flashing.md#program-an-ospi-model)
 
@@ -163,4 +163,16 @@ default if you omit `--mode`.
 
 # Live camera
 .venv/Scripts/python.exe projects/retinaface/app.py --mode camera
+
+# Live camera with SDS recording
+.venv/Scripts/python.exe projects/retinaface/app.py --mode record
 ```
+
+In `record` mode the camera, inference, and display start at boot. Open
+[retinaface-record.sdsio.yml](test_data/retinaface-record.sdsio.yml) in the VS Code
+SDS view, connect the monitor, and select **Record** and **Stop**. You can
+repeat those steps while the demo runs. Each SDS record contains the 320×320
+RGB565 image delivered to the inference node, before model-specific tensor
+conversion. Timeslots are relative to the start of each capture session. If
+the USB writer falls behind, the sink skips the affected frames and preserves
+the timestamp gaps.

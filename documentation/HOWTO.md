@@ -219,8 +219,11 @@ To update only the graph pictures after a styling change, use:
 uv run projects/template_mram/app.py --graph-only
 ```
 
-This updates only `generated/app.dot`, `app.png` and `app.pdf`. Each implemented
-project's `app.py` supplies `GRAPH_STYLE`: white rectangles with black borders
+This updates only `generated/app.dot`, `app.png` and `app.pdf`. Projects with
+multiple variants use `generated/graph_config.json` to redraw the variant
+from the last firmware generation. Run the full generator to switch variants.
+
+Each implemented project's `app.py` supplies `GRAPH_STYLE`: white rectangles with black borders
 and labels by default, a fixed `PTE_COLOR` for all methods in its
 `ai_layer/model.pte`, and shared saddle-brown borders and labels for explicitly
 listed driver nodes. Keep each PTE's color stable and choose a distinct color

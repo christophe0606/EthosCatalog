@@ -74,7 +74,7 @@ project:
       files:
         - file: nodes_impl/retinaface_image.c
         - file: ../../common/nodes_impl/c/non_maximum_suppression.c
-    - group: SDS USB playback
+    - group: SDS USB playback and recording
       for-context: [.ReleaseDemo]
       files:
         - file: hardware_params_sds.cpp

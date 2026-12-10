@@ -1,9 +1,14 @@
 """Check sample-rate balancing using the production graph and generator."""
 from collections import Counter
+from contextlib import redirect_stderr
 import importlib.util
+import io
+import json
 from pathlib import Path
 import sys
+from tempfile import TemporaryDirectory
 import unittest
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
@@ -60,6 +65,37 @@ class OSPIStreamGraph(StreamGraph):
             self.assertIsNot(node, getattr(app, name))
             self.assertTrue(node.__module__.startswith('projects.template_ospi.nodes.'))
             self.assertEqual(node.folder, '../nodes_impl')
+
+
+class GraphVariants(unittest.TestCase):
+    def test_redraw_uses_saved_variant_and_preserves_firmware_files(self):
+        for project, options, variant, node, mismatch in (
+            ('retinaface', ['--mode', 'record'], 'record', 'SdsPictureSink', ['--mode', 'camera']),
+            ('zipformer_small', ['--micro'], 'micro', 'Capture', []),
+        ):
+            with self.subTest(project=project), TemporaryDirectory() as folder:
+                project_app = load_app(project)
+                output = Path(folder)
+                with patch.object(project_app, 'GENERATED', output), patch('common.stream_graph.render_graph') as render:
+                    with patch.object(sys, 'argv', ['app.py', *options]):
+                        project_app.main()
+                    self.assertEqual(json.loads((output / 'graph_config.json').read_text()), {'variant': variant})
+                    firmware = {file: file.read_bytes() for file in output.rglob('*') if file.is_file()}
+
+                    with patch.object(sys, 'argv', ['app.py', '--graph-only']):
+                        project_app.main()
+                    schedule = render.call_args.args[0]
+                    self.assertIn(node, {entry.typeName for entry in schedule.allNodes})
+                    self.assertEqual({file: file.read_bytes() for file in firmware}, firmware)
+
+                    if not mismatch:
+                        with patch.object(sys, 'argv', ['app.py']):
+                            project_app.main()
+                        mismatch = ['--micro']
+                    with patch.object(sys, 'argv', ['app.py', '--graph-only', *mismatch]), redirect_stderr(io.StringIO()) as stderr:
+                        with self.assertRaises(SystemExit):
+                            project_app.main()
+                    self.assertIn('Omit --graph-only to switch variants', stderr.getvalue())
 
 
 if __name__ == '__main__':
