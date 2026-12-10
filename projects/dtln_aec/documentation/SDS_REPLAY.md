@@ -35,12 +35,12 @@ pads the tail to a full hop plus 384 zeros to drain overlap-add.
 
 1. Make sure the input files are in `test_data/sds_run/`. Prepare them as
    above if needed. On a fresh board, program the model once and build
-   `DevKit-E8@DTLN_AEC_ReleaseSRAM`. [Model programming](../README.md#model-programming)
+   `DevKit-E8@ReleaseSRAM`. [Model programming](../README.md#model-programming)
 2. Connect the standard LCD to J21 with power off. Keep the programming
    connection on `PRG USB` and connect a second USB-C data cable from the
    underside `MCU USB` Device port to the PC. [Alif DevKit-E8 User Guide](https://alifsemi.com/download/AUGD0023)
 3. Start the board demo. In the CMSIS view, select
-   `DevKit-E8@DTLN_AEC_ReleaseSRAM` and use **Load & Run**. If the
+   `DevKit-E8@ReleaseSRAM` and use **Load & Run**. If the
    firmware is already installed, power on or reset the board. Wait for
    **Load & Run** to finish. Open **Device Manager** from the `Win + X`
    menu and expand **Universal Serial Bus devices**. Look for

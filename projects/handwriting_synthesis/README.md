@@ -132,9 +132,9 @@ interval. `PROFILE_CYCLES` still sums all five NPU calls. These are printed once
 on UART, without an LCD overlay. Timing and memory figures above describe the
 prior validated firmware in `LIVE_VALIDATION.md`, before this graph split.
 
-Select **DevKit-E8@Handwriting_Release** to build/load/debug. Continue from the
+Select **DevKit-E8@Release** to build/load/debug. Continue from the
 initial main breakpoint; startup is autonomous and has no debugger start gate.
-Program the project-local model using **Handwriting_ProgramModel** and the
+Program the project-local model using **DevKit-E8@ProgramModel** and the
 [OSPI programming procedure](../../documentation/alif-e8-flashing.md#program-an-ospi-model).
 The PTE did not change when adding this demo or increasing its read clock, so an
 already correctly programmed model need not be programmed again.

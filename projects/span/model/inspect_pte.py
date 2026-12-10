@@ -50,7 +50,7 @@ def inspect_blob(blob):
 
 def inspect_pte(pte):
     binary = deserialize_pte_binary(pte)
-    solution_path = ROOT / "EthosCatalog.csolution.yml"
+    solution_path = ROOT / "projects/span/span.csolution.yml"
     solution = yaml.safe_load(solution_path.read_text(encoding="utf-8"))["solution"]
     result = {"pte_bytes": len(pte), "methods": {}}
     if extended := _get_extended_header(pte):

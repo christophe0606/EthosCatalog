@@ -5,7 +5,7 @@ category: speech
 
 # LPC UART speech demo
 
-Select `DevKit-E8@RvTTS_LPC_Release` and build/load through CMSIS Developer Assistant.
+Select `DevKit-E8@Release` and build/load through CMSIS Developer Assistant.
 The four-method PTE, source embedding tables, PDK2 pronunciation dictionary and
 packed word vocabulary reside in OSPI1. `model/network.yml` records their
 non-overlapping addresses; `ai_layer/generation.json` records sizes and hashes.

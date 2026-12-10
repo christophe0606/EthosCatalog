@@ -10,11 +10,40 @@ from validate_networks import load_network
 from quantized_model import method_configs, primary_pte_path
 
 ROOT = Path(__file__).resolve().parents[1]
-DEFAULT_SOLUTION = ROOT / "EthosCatalog.csolution.yml"
+# Existing quantizers use this as their optional --solution argument default.
+DEFAULT_SOLUTION = None
 
 
 def _project_name(path):
     return Path(path).stem.removesuffix(".cproject")
+
+
+def demo_solution(project_dir):
+    """Locate the build entry point beside a demo's cproject."""
+    return project_dir / f"{project_dir.name}.csolution.yml"
+
+
+def catalog_root(solution_file):
+    """Keep generated manifests and output paths relative to the catalog."""
+    directory = solution_file.parent
+    return directory.parents[1] if directory.parent.name == "projects" else directory
+
+
+def _default_solution(project):
+    if project is not None:
+        path = Path(project)
+        if path.parent == Path(".") and not path.is_absolute():
+            return demo_solution(ROOT / "projects" / _project_name(path))
+        if not path.is_absolute() and path.parts[0] == "projects":
+            path = ROOT / path
+        return demo_solution(path.resolve().parent)
+
+    settings_file = ROOT / ".vscode/cmsis.json"
+    if settings_file.is_file():
+        settings = json.loads(settings_file.read_text(encoding="utf-8"))
+        if active := settings.get("activeSolution"):
+            return settings_file.parent / active
+    raise ValueError("Select a CMSIS solution or pass --solution or --project")
 
 
 def _selected_contexts(solution_file, solution):
@@ -57,9 +86,10 @@ def _resolve_project(solution_file, solution, project):
     projects = [(solution_file.parent / item["project"]).resolve()
                 for item in solution.get("projects", []) if "project" in item]
     if project is not None:
-        # Names and solution-relative/absolute paths are accepted for CLI/CI.
-        path = (solution_file.parent / project).resolve()
-        matches = [p for p in projects if p == path or _project_name(p) == str(project)]
+        # Accept solution-relative paths and the original catalog-relative paths.
+        paths = {(directory / project).resolve()
+                 for directory in (solution_file.parent, catalog_root(solution_file))}
+        matches = [p for p in projects if p in paths or _project_name(p) == str(project)]
     else:
         contexts = _selected_contexts(solution_file, solution)
         if contexts is None:
@@ -80,6 +110,8 @@ def _resolve_project(solution_file, solution, project):
 
 
 def selected_project(solution_file=DEFAULT_SOLUTION, project=None):
+    if solution_file is None:
+        solution_file = _default_solution(project)
     solution_file = Path(solution_file).resolve()
     solution = yaml.safe_load(solution_file.read_text(encoding="utf-8"))["solution"]
     project_file = _resolve_project(solution_file, solution, project)

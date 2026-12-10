@@ -15,10 +15,10 @@ The title and listening prompt remain visible.
 
 ## Run
 
-Select `DevKit-E8@SileroVAD_Release` in the CMSIS Solution view, build, then
+Select `DevKit-E8@Release` in the CMSIS Solution view, build, then
 Load & Debug. The startup checks run before live microphone capture begins.
 Speak near the onboard microphone to trigger the message; stop speaking to see
-it fade. `SileroVAD_Debug` is also available, but timing is measured in Release.
+it fade. `DevKit-E8@Debug` is also available. Timing is measured in Release.
 
 ## Pipeline and scheduling
 

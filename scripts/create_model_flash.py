@@ -16,7 +16,7 @@ import re
 
 import yaml
 
-from project_config import DEFAULT_SOLUTION, selected_project
+from project_config import catalog_root, selected_project
 from create_ai_layer import c_array, header, sha256
 from quantized_model import cache_provenance, model_assets, primary_pte_path
 
@@ -43,7 +43,7 @@ def prepare_model_flash(solution_file, project_file, config_file, network, model
     generation_file = model.with_name("generation.json")
     report = json.loads(generation_file.read_text(encoding="utf-8"))
     assets = model_assets(project_file.parent, network, model.stat().st_size)
-    if (report["project"] != project_file.relative_to(solution_file.parent).as_posix()
+    if (report["project"] != project_file.relative_to(catalog_root(solution_file)).as_posix()
             or not matches_config_hash(config_file, network["variant"], report["config_sha256"])
             or report["pte_sha256"] != sha256(model)
             or any(report.get(key) != value for key, value in cache_provenance(project_file.parent, network).items())
@@ -105,14 +105,14 @@ def prepare_model_flash(solution_file, project_file, config_file, network, model
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--solution", type=Path, default=DEFAULT_SOLUTION)
+    parser.add_argument("--solution", type=Path, help="Demo solution; defaults to the named project or active CMSIS solution")
     parser.add_argument("--project", help="Application name or cproject path; default: CMSIS UI selection")
     parser.add_argument("--run", type=Path, help="Application cbuild-run from the selected target (required for OSPI)")
     parser.add_argument("--output", type=Path, help="Default: out/<project>-model.cbuild-run.yml")
     parser.add_argument("--algorithm", type=Path, help="Optional locally built OSPI FLM")
     args = parser.parse_args()
     solution_file, _, project_file, config_file, network = selected_project(args.solution, args.project)
-    output = args.output or solution_file.parent / f"out/{project_file.stem.removesuffix('.cproject')}-model.cbuild-run.yml"
+    output = args.output or catalog_root(solution_file) / f"out/{project_file.stem.removesuffix('.cproject')}-model.cbuild-run.yml"
     if not network["flash_ospi"]:
         print(f"{network['name']}: flash_ospi is false; the model is embedded in the application. Load the application into MRAM with CMSIS.")
         return

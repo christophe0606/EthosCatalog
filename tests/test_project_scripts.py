@@ -17,17 +17,17 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 from create_ai_layer import c_array, header, prepare_quantized_model
 from quantized_model import cache_provenance, compile_spec, load_quantized_program, model_assets, sha256
-from project_config import selected_project
+from project_config import demo_solution, selected_project
 import create_ai_layer
 
 
 class ProjectScripts(unittest.TestCase):
     def test_application_cprojects_reference_their_own_layers(self):
-        solution = yaml.safe_load((ROOT / "EthosCatalog.csolution.yml").read_text())["solution"]
-        for item in solution["projects"]:
-            project_file = ROOT / item["project"]
-            if not (project_file.parent / "model/network.yml").is_file():
-                continue
+        for config in (ROOT / "projects").glob("*/model/network.yml"):
+            directory = config.parents[1]
+            solution = yaml.safe_load(demo_solution(directory).read_text())["solution"]
+            self.assertEqual(solution["projects"], [{"project": f"{directory.name}.cproject.yml"}])
+            project_file = directory / solution["projects"][0]["project"]
             project = yaml.safe_load(project_file.read_text())["project"]
             layers = [item["layer"] for item in project["layers"] if item.get("type") == "AI"]
             self.assertEqual(layers, ["ai_layer/ai_layer.clayer.yml"], str(project_file))
@@ -40,8 +40,10 @@ class ProjectScripts(unittest.TestCase):
         self.project.mkdir(parents=True)
         (self.project / "model").mkdir()
         (self.project / "another.cproject.yml").write_text("project: {}\n")
-        self.solution = deepcopy(yaml.safe_load((ROOT / "EthosCatalog.csolution.yml").read_text())["solution"])
-        self.solution["projects"] = [{"project": "projects/another/another.cproject.yml"}]
+        self.solution = {
+            "projects": [{"project": "projects/another/another.cproject.yml"}],
+            "mlops": {"npu": {"type": "Ethos-U85", "macs": 256}},
+        }
         self.network = deepcopy(yaml.safe_load((ROOT / "projects/template_mram/model/network.yml").read_text())["network"])
         self.network["name"] = "AnotherNetwork"
         self.network["vela"]["ini"] = str(ROOT / ".cmsis/ensemble_vela.ini")
@@ -216,6 +218,21 @@ class ProjectScripts(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "--project"):
             selected_project(self.solution_file, "missing")
 
+    def test_resolves_catalog_solution_by_project_or_active_solution(self):
+        local_solution = demo_solution(self.project)
+        self.solution["projects"] = [{"project": "another.cproject.yml"}]
+        local_solution.write_text(yaml.safe_dump({"solution": self.solution}))
+        settings = self.root / ".vscode/cmsis.json"
+        settings.parent.mkdir()
+        settings.write_text(json.dumps({"activeSolution": "../projects/another/another.csolution.yml"}))
+        with patch("project_config.ROOT", self.root):
+            for selector in (None, "another", "projects/another/another.cproject.yml",
+                             self.project / "another.cproject.yml"):
+                with self.subTest(selector=selector):
+                    solution_file, _, project_file, _, _ = selected_project(project=selector)
+                    self.assertEqual(solution_file, local_solution)
+                    self.assertEqual(project_file, self.project / "another.cproject.yml")
+
     def test_flash_cli_uses_ui_or_explicit_project(self):
         self.add_project("second")
         self.select_contexts("second.Release")
@@ -286,6 +303,16 @@ class ProjectScripts(unittest.TestCase):
         source = c_array(b"\x01\x02", self.network)
         self.assertIn("0xc0010000", source)
         self.assertNotIn("0x01, 0x02", source)
+
+    def test_demo_solution_programs_a_layer_generated_with_the_root_solution(self):
+        self.prepare_ospi()
+        self.solution_file = demo_solution(self.project)
+        self.solution["projects"] = [{"project": "another.cproject.yml"}]
+        self.write_config()
+        result = self.flash_script("--run", self.run_file)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        run = self.root / "out/another-model.cbuild-run.yml"
+        self.assertEqual(yaml.safe_load(run.read_text())["cbuild-run"]["solution"], self.solution_file.as_posix())
 
     def test_ospi_rejects_stale_model_and_too_small_partition(self):
         self.prepare_ospi()

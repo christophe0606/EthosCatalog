@@ -104,10 +104,9 @@ Internal ID identification for the nodes
 #define DISPLAY_INTERNAL_ID 2
 #define INFERENCE_INTERNAL_ID 3
 #define PREPROCESS_INTERNAL_ID 4
-#define RECORD_INTERNAL_ID 5
 
 /* Initialize the selectors global IDs in each class */
-std::array<uint16_t,1> SdsPictureSink::selectors = {SEL_PICTURE_ID};
+std::array<uint16_t,4> SdsPictureSource::selectors = {SEL_PICTURE_ID, SEL_PICTUREEND_ID, SEL_PICTUREERROR_ID, SEL_PICTUREDROPPED_ID};
 
 
 /***********
@@ -127,12 +126,11 @@ FIFO buffers
 
 
 typedef struct {
-    CameraCapture *capture;
+    SdsPictureSource *capture;
     ImageFrameClock *clock;
     Display *display;
     Inference *inference;
     Preprocess *preprocess;
-    SdsPictureSink *record;
 } nodes_t;
 
 
@@ -162,11 +160,13 @@ int init_scheduler_app(void *evtQueue_,AppParams *params)
     CG_BEFORE_NODE_INIT;
     cg_status initError;
 
-    nodes.capture = new (std::nothrow) CameraCapture(evtQueue,params->capture);
+    nodes.capture = new (std::nothrow) SdsPictureSource(evtQueue,retinafaceReplayParams);
     if (nodes.capture==NULL)
     {
         return(CG_MEMORY_ALLOCATION_FAILURE);
     }
+    identifiedNodes[STREAM_APP_CAPTURE_ID]=createStreamNode(*nodes.capture);
+    nodes.capture->setID(STREAM_APP_CAPTURE_ID);
 
     nodes.clock = new (std::nothrow) ImageFrameClock(evtQueue);
     if (nodes.clock==NULL)
@@ -196,19 +196,11 @@ int init_scheduler_app(void *evtQueue_,AppParams *params)
         return(CG_MEMORY_ALLOCATION_FAILURE);
     }
 
-    nodes.record = new (std::nothrow) SdsPictureSink(retinafaceRecordParams);
-    if (nodes.record==NULL)
-    {
-        return(CG_MEMORY_ALLOCATION_FAILURE);
-    }
-    identifiedNodes[STREAM_APP_RECORD_ID]=createStreamNode(*nodes.record);
-    nodes.record->setID(STREAM_APP_RECORD_ID);
-
 
 /* Subscribe nodes for the event system*/
     nodes.clock->subscribe(0,*nodes.capture,0);
     nodes.capture->subscribe(0,*nodes.preprocess,0);
-    nodes.preprocess->subscribe(0,*nodes.record,0);
+    nodes.capture->subscribe(1,*nodes.preprocess,1);
     nodes.preprocess->subscribe(0,*nodes.inference,0);
     nodes.preprocess->subscribe(0,*nodes.display,0);
     nodes.inference->subscribe(0,*nodes.display,1);
@@ -232,10 +224,6 @@ int init_scheduler_app(void *evtQueue_,AppParams *params)
         return(initError);
 
     initError = nodes.preprocess->init();
-    if (initError != CG_SUCCESS)
-        return(initError);
-
-    initError = nodes.record->init();
     if (initError != CG_SUCCESS)
         return(initError);
 
@@ -273,11 +261,6 @@ void free_scheduler_app()
     {
         delete nodes.preprocess;
         nodes.preprocess = nullptr;
-    }
-    if (nodes.record!=NULL)
-    {
-        delete nodes.record;
-        nodes.record = nullptr;
     }
 }
 

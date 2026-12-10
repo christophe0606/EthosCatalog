@@ -19,7 +19,7 @@ def main():
     from executorch.backends.arm.quantizer import EthosUQuantizer, get_symmetric_a16w8_quantization_config
     from torchao.quantization.pt2e.quantize_pt2e import prepare_pt2e, convert_pt2e
     torch.set_num_threads(1)
-    solution = yaml.safe_load((ROOT / "EthosCatalog.csolution.yml").read_text())["solution"]
+    solution = yaml.safe_load((ROOT / "projects/rvtts_lpc/rvtts_lpc.csolution.yml").read_text())["solution"]
     spec = compile_spec(solution, HERE.parent, {"vela": {"ini": "../../.cmsis/ensemble_vela.ini", "system_config": "Ethos_U85_SRAM_OSPI", "memory_mode": "Shared_Sram"}})
     inputs = [build_inputs(*sample(seed, 8)) for seed in range(8)]
     try:

@@ -31,10 +31,9 @@ numerical diagnosis and exact limitations. The measured benchmark is
 [model/benchmark_npu_81.yml](../model/benchmark_npu_81.yml); raw UART and per-method records are
 stored beside it. All benchmark YAML files pass the repository schema.
 
-The target sets are `DevKit-E8@RvTTS_FARGAN_Debug`,
-`DevKit-E8@RvTTS_FARGAN_Release` and `DevKit-E8@RvTTS_FARGAN_ProgramModel`.
-Select the intended set and use CMSIS Developer Assistant for building,
-programming, running, debugging and serial. Release uses `-O3 -ffast-math`.
+The trial used the former catalog's `RvTTS_FARGAN_Debug`,
+`RvTTS_FARGAN_Release` and `RvTTS_FARGAN_ProgramModel` target sets.
+The measured Release build used `-O3 -ffast-math`.
 The generated [ai_layer](ai_layer/ai_layer.clayer.yml) belongs to this project.
 Follow the repository [OSPI programming procedure](../../documentation/alif-e8-flashing.md)
 for the PTE and source assets. Both TTS projects use the model partition

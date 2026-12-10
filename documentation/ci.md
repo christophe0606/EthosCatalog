@@ -40,9 +40,9 @@ For each affected project, `scripts/ci_projects.py` checks:
    sizes and settings. The firmware build checks the hardware implementation
    in the source files declared by the cproject.
 
-The cproject must also appear exactly once in `EthosCatalog.csolution.yml`, with
-at least one target set that selects only that project. CI builds every such
-target set, covering the existing Debug, Release and OSPI ProgramModel sets.
+Each demo has a `<project>.csolution.yml` beside its cproject. Each target set
+selects a build of that demo. CI builds every target set in that solution,
+including programming and benchmark variants.
 
 ## Environment and build order
 
@@ -84,8 +84,8 @@ cache automatically on a fresh runner.
 There is one sequential build loop, with no compiler or project matrix:
 
 1. Run the project's `app.py` to regenerate its Stream graph.
-2. Run `scripts/create_ai_layer.py --project <cproject>` to generate its AI layer.
-3. Build only that project's target sets with `--active <target>@<set>` and CLANG.
+2. Run `scripts/create_ai_layer.py --solution <demo-solution>` to generate its AI layer.
+3. Build the demo solution with `--active <target>@<set>` and CLANG for each target set.
 4. Move to the next project and generate its project-local AI layer. Previously
    generated project layers remain available; switching projects does not replace them.
 
@@ -93,7 +93,7 @@ A generation failure skips that project's builds. Other projects still get their
 own generation attempt. A build failure does not stop the remaining target sets
 or projects. Metadata errors are collected independently of build results.
 
-The solution defaults to AC6. CI selects CLANG and uses the projects' LLVM
+The solutions default to AC6. CI selects CLANG and uses the projects' LLVM
 linker scripts. Compiler and linker failures appear in the report. The job
 validates compilation and linking on the hosted runner.
 

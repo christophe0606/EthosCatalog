@@ -43,7 +43,7 @@ Historical synthesis measurements and numerical validation remain in
 [board results](model/cpu_board_validation.json) and
 [raw UART](model/cpu_board_uart.txt).
 
-Select `DevKit-E8@RvTTS_FARGAN_Release`. Build, program, run and use serial through
+Select `DevKit-E8@Release`. Build, program, run and use serial through
 CMSIS Developer Assistant. Follow the repository
 [OSPI procedure](../../documentation/alif-e8-flashing.md) to program its own PTE
 and assets, including the packed CPU weight payload at `0xC1000000` (1,661,600

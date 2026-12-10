@@ -1,0 +1,169 @@
+solution:
+  created-for: CMSIS-Toolbox@2.14.1
+  compiler: AC6
+  packs:
+    - pack: AlifSemiconductor::Ensemble@2.2.1
+    - pack: ARM::CMSIS@^6.2.0
+    - pack: ARM::CMSIS-DSP@1.18.0
+    - pack: ARM::CMSIS-STREAM
+      path: ../../thirdparty/CMSIS-Stream
+    - pack: ARM::CMSIS-Compiler@^2.1.0
+    - pack: PyTorch::ExecuTorch@1.4.1
+    - pack: ARM::CMSIS-NN
+    - pack: ARM::ethos-u-core-driver@1.26.5
+  # Keep the catalog compiler controls with the standalone solution.
+  misc:
+    - for-compiler: AC6 # GDB requires DWARF 5, remove when using uVision Debugger
+      C-CPP:
+        - -gdwarf-5
+        - -Wno-macro-redefined
+        - -Wno-pragma-pack
+        - -Wno-parentheses-equality
+        - -Wno-license-management
+      C:
+        - -std=gnu11
+      ASM:
+        - -masm=auto
+        - -gdwarf-5
+      Link:
+        - --entry=Reset_Handler
+        - --info=summarysizes
+        - --summary_stderr
+        - --diag_suppress=L6312W,L6314W
+
+    - for-compiler: GCC
+      C-CPP:
+        - -masm-syntax-unified
+        - -fomit-frame-pointer
+        - -fdata-sections
+      C:
+        - -std=gnu11
+      Link:
+        - --specs=nano.specs
+        - --specs=nosys.specs
+        - -Wl,-print-memory-usage
+        - -Wl,--gc-sections
+        - -Wl,--no-warn-rwx-segments   # suppress incorrect linker warning
+
+    - for-compiler: CLANG
+      C-CPP:
+        - -fomit-frame-pointer
+        - -ffunction-sections
+        - -fdata-sections
+      C:
+        - -std=gnu11
+      Link:
+        # ------------------
+        # Override default setting to no semihosting
+        - -lcrt0
+        # ------------------
+        # For semihosting
+        #- -lcrt0-semihost
+        #- -lsemihost
+        # ------------------
+        - -Wl,-print-memory-usage
+        - -Wl,--gc-sections
+  target-types:
+    - type: DevKit-E8
+      board: DevKit-E8
+      device: AE822FA0E5597LS0
+      memory:
+        - name: OSPI_FLASH
+          access: rx
+          start: 0xC0000000
+          # Bounded model loader; the fitted device has another 64 MiB below.
+          size: 0x04000000
+          algorithm: ../../board/flash/DevKit-E8_IS25WX.FLM
+          ram-start: 0x00000000
+          ram-size: 0x00040000
+        - name: OSPI_FLASH_REMAINDER
+          access: rx
+          start: 0xC4000000
+          size: 0x04000000
+      variables:
+        - Board-Layer: $SolutionDir()$/../../board/DevKit-E8/Board_HP-U85.clayer.yml
+        - Span-SDS-Layer: ${CMSIS_PACK_ROOT}/ARM/SDS/3.1.0/layer/sdsio/usb/sdsio_usb.clayer.yml
+      target-set:
+        - set: Demo
+          images:
+            - project-context: span.ReleaseDemo
+          debugger:
+            name: ULINKplus@pyOCD
+            clock: 10000000
+            protocol: swd
+        - set: Benchmark
+          images:
+            - project-context: span.Release
+          debugger:
+            name: ULINKplus@pyOCD
+            clock: 10000000
+            protocol: swd
+        - set: Benchmark_X2
+          images:
+            - project-context: span.ReleaseSpanX2
+          debugger:
+            name: ULINKplus@pyOCD
+            clock: 10000000
+            protocol: swd
+        - set: Demo_X2
+          images:
+            - project-context: span.ReleaseSpanDemoX2
+          debugger:
+            name: ULINKplus@pyOCD
+            clock: 10000000
+            protocol: swd
+        - set: ProgramModel
+          images:
+            - project-context: span.ProgramModel
+          debugger:
+            name: ULINKplus@pyOCD
+            clock: 10000000
+            protocol: swd
+  build-types:
+    - type: ProgramModel
+      debug: on
+      optimize: none
+      define:
+        - MODEL_PROGRAMMING_MODE: 1
+    - type: Release
+      debug: on
+      optimize: speed
+      misc:
+        - for-compiler: AC6
+          C-CPP:
+            - -O3
+            - -ffast-math
+    - type: ReleaseDemo
+      debug: on
+      optimize: speed
+      misc:
+        - for-compiler: AC6
+          C-CPP:
+            - -O3
+            - -ffast-math
+    - type: ReleaseSpanX2
+      debug: on
+      optimize: speed
+      misc:
+        - for-compiler: AC6
+          C-CPP:
+            - -O3
+            - -ffast-math
+    - type: ReleaseSpanDemoX2
+      debug: on
+      optimize: speed
+      misc:
+        - for-compiler: AC6
+          C-CPP:
+            - -O3
+            - -ffast-math
+  projects:
+    - project: span.cproject.yml
+  output-dirs:
+    outdir: ../../out/$Project$/$TargetType$/$BuildType$
+    tmpdir: ../../tmp/span
+  mlops:
+    description: span on Alif DevKit-E8
+    npu:
+      type: Ethos-U85
+      macs: 256

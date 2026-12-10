@@ -28,7 +28,7 @@ def main():
     work=ROOT/'tmp/object_detection_vela';work.mkdir(parents=True,exist_ok=True)
     os.environ['TEMP']=str(ROOT/'tmp');os.environ['TMP']=str(ROOT/'tmp')
     network=load_network(MODEL/'network.yml')
-    solution=yaml.safe_load((ROOT/'EthosCatalog.csolution.yml').read_text())['solution']
+    solution=yaml.safe_load((ROOT / 'projects/object_detection/object_detection.csolution.yml').read_text())['solution']
     program=load_quantized_program('ethos-u85-256',MODEL.parent,network)
     spec=compile_spec(solution,MODEL.parent,network).dump_intermediate_artifacts_to(str(work))
     pte,delegates=export_model(program,spec);assert delegates==1

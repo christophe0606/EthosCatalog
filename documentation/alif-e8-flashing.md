@@ -112,7 +112,7 @@ or power-cycling the board at this point would lose that preparation.
    file (use the path CMSIS generated for your selected target):
 
    ```powershell
-   uv run scripts/create_model_flash.py --run out/EthosCatalog+DevKit-E8.cbuild-run.yml --algorithm board/flash/DevKit-E8_IS25WX.FLM
+   uv run scripts/create_model_flash.py --solution projects/template_ospi/template_ospi.csolution.yml --run out/template_ospi+DevKit-E8.cbuild-run.yml --algorithm board/flash/DevKit-E8_IS25WX.FLM
    ```
 
    The output defaults to `out/<project>-model.cbuild-run.yml`. The script
@@ -171,11 +171,10 @@ been exercised with the supplied template on DevKit-E8.
    ```
 
    Confirm that it prints `Published` for `board/flash/DevKit-E8_IS25WX.FLM`.
-8. In Explorer, right-click `EthosCatalog.csolution.yml` and choose
+8. In Explorer, right-click `projects/template_ospi/template_ospi.csolution.yml` and choose
    **CMSIS: Select as Active Solution** to return to the application solution.
 9. Open **CMSIS: Manage Solution Settings** from the Command Palette. Select
-   **DevKit-E8@OSPI_Release** and select only `template_ospi` for build, using its
-   `Release` build type. Save/apply the selection before generating the layer.
+   **DevKit-E8@OSPI_Release**. Save the selection before generating the layer.
 10. Generate the selected application's AI layer:
 
     ```powershell
@@ -192,7 +191,7 @@ been exercised with the supplied template on DevKit-E8.
     create AI layer**, or run `uv run scripts/create_ai_layer.py --quantize`
     instead.
 11. Run **CMSIS: Build Solution** from the Command Palette. Wait for success.
-12. Open the generated `out/EthosCatalog+DevKit-E8.cbuild-run.yml`. Confirm that
+12. Open the generated `out/template_ospi+DevKit-E8.cbuild-run.yml`. Confirm that
     its `programming` list contains an algorithm whose `start` and `size` cover
     the entire configured OSPI partition. If it does not, complete the board's
     memory/flash-algorithm configuration and rebuild before continuing.
@@ -203,7 +202,7 @@ been exercised with the supplied template on DevKit-E8.
 13. Prepare the model-only programming file:
 
     ```powershell
-    uv run scripts/create_model_flash.py --run out/EthosCatalog+DevKit-E8.cbuild-run.yml --algorithm board/flash/DevKit-E8_IS25WX.FLM
+    uv run scripts/create_model_flash.py --solution projects/template_ospi/template_ospi.csolution.yml --run out/template_ospi+DevKit-E8.cbuild-run.yml --algorithm board/flash/DevKit-E8_IS25WX.FLM
     ```
 
     Confirm that it prints `Prepared` for `out/template_ospi-model.cbuild-run.yml`.

@@ -96,7 +96,7 @@ def main():
     full_config = output_dir / "model-full.cbuild-run.yml"
     algorithm = ROOT / "board/flash/DevKit-E8_IS25WX.FLM"
     subprocess.run([sys.executable, str(ROOT / "scripts/create_model_flash.py"),
-                    "--solution", str(ROOT / "EthosCatalog.csolution.yml"),
+                    "--solution", str(ROOT / "projects/phonon_31m_en/phonon_31m_en.csolution.yml"),
                     "--project", str(PROJECT / "phonon_31m_en.cproject.yml"),
                     "--run", str(args.run.resolve()), "--algorithm", str(algorithm),
                     "--output", str(full_config)], cwd=ROOT, check=True)

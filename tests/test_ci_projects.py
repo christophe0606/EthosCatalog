@@ -15,6 +15,7 @@ import yaml
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 import ci_projects as ci
+from project_config import demo_solution
 
 
 class CIProjects(unittest.TestCase):
@@ -24,7 +25,11 @@ class CIProjects(unittest.TestCase):
         self.root = Path(self.temp.name)
         self.addCleanup(self.temp.cleanup)
         self.report = ci.Report(self.root / "reports")
-        self.config = yaml.safe_load((ROOT / ci.SOLUTION).read_text())["solution"]
+        self.configs = {}
+
+    def write_solution(self, name):
+        path = demo_solution(self.root / "projects" / name)
+        path.write_text(yaml.safe_dump({"solution": self.configs[name]}))
 
     def project(self, name="demo"):
         directory = self.root / "projects" / name
@@ -44,18 +49,14 @@ class CIProjects(unittest.TestCase):
         (directory / "model/network.yml").write_text(yaml.safe_dump(network))
         cproject = directory / f"{name}.cproject.yml"
         cproject.write_text("project:\n  linker:\n  - script: linker.sct.src\n")
-        if not hasattr(self, "fixture_projects"):
-            self.fixture_projects = []
-        self.fixture_projects.append(
-            {"project": cproject.relative_to(self.root).as_posix()},
-        )
-        self.config["projects"] = self.fixture_projects
-        self.config["target-types"] = [{"type": "Board", "target-set": [
-            {"set": f"{entry['project'].split('/')[1]}_Release", "images": [
-                {"project-context": f"{entry['project'].split('/')[1]}.Release"},
-            ]} for entry in self.config["projects"]
-        ]}]
-        (self.root / ci.SOLUTION).write_text(yaml.safe_dump({"solution": self.config}))
+        self.configs[name] = {
+            "packs": [{"pack": "PyTorch::ExecuTorch@1.4.1"}],
+            "projects": [{"project": cproject.name}],
+            "target-types": [{"type": "Board", "target-set": [
+                {"set": "Release", "images": [{"project-context": f"{name}.Release"}]},
+            ]}],
+        }
+        self.write_solution(name)
         return directory
 
     def errors(self):
@@ -81,7 +82,7 @@ class CIProjects(unittest.TestCase):
         self.git("init", "--initial-branch=main")
         self.git("config", "user.email", "ci@example.invalid")
         self.git("config", "user.name", "CI test")
-        self.git("add", "projects", ci.SOLUTION)
+        self.git("add", "projects")
         self.git("commit", "-qm", "Initial")
         return self.git("rev-parse", "HEAD")
 
@@ -132,7 +133,7 @@ class CIProjects(unittest.TestCase):
 
     def test_valid_project_without_optional_benchmark(self):
         self.project()
-        ci.check_project(self.root, "demo", self.config, self.report)
+        ci.check_project(self.root, "demo", self.report)
         self.assertEqual(self.errors(), "")
 
     def metadata_only(self, directory):
@@ -149,11 +150,11 @@ class CIProjects(unittest.TestCase):
         for path in (directory / "generated").iterdir():
             path.unlink()
         (directory / "generated").rmdir()
-        ci.check_project(self.root, "demo", self.config, self.report)
+        ci.check_project(self.root, "demo", self.report)
         self.assertEqual(self.errors(), "")
         self.assertTrue(any(c.get("skipped") for c in self.report.data["checks"]))
         (directory / "linker.sct.src").unlink()
-        ci.check_project(self.root, "demo", self.config, self.report)
+        ci.check_project(self.root, "demo", self.report)
         self.assertIn("linker.sct.src", self.errors())
         self.assertIn("SKIP", self.report.markdown()[0].read_text())
 
@@ -196,7 +197,7 @@ class CIProjects(unittest.TestCase):
         (directory / "model/weights.safetensors").unlink()
         (directory / "model/benchmark.yml").write_text("benchmarks: {}\n")
         (directory / "linker.sct.src").unlink()
-        ci.check_project(self.root, "demo", self.config, self.report)
+        ci.check_project(self.root, "demo", self.report)
         errors = self.errors()
         for text in ("nodes/", "RTE/CMSIS/stream_init.cpp", "hardware_params.h", "YAML header", "import cmsis_stream",
                      "graph.pt2", "weights.safetensors", "$.benchmarks", "linker.sct.src"):
@@ -213,14 +214,14 @@ class CIProjects(unittest.TestCase):
         doc = yaml.safe_load(path.read_text())
         doc["network"]["graph"] = "outside.pt2"
         path.write_text(yaml.safe_dump(doc))
-        ci.check_project(self.root, "demo", self.config, self.report)
+        ci.check_project(self.root, "demo", self.report)
         self.assertIn("inside model/", self.errors())
 
     def test_duplicate_yaml_keys_and_invalid_network_schema_fail(self):
         directory = self.project()
         (directory / "README.md").write_text("---\ncategory: a\ncategory: b\ndescription: demo\n---\n")
         (directory / "model/network.yml").write_text("network:\n  flash_ospi: wrong\n")
-        ci.check_project(self.root, "demo", self.config, self.report)
+        ci.check_project(self.root, "demo", self.report)
         self.assertIn("duplicate key", self.errors())
         self.assertIn("is not of type 'boolean'", self.errors())
 
@@ -230,14 +231,15 @@ class CIProjects(unittest.TestCase):
         document = yaml.safe_load(path.read_text())
         document["network"]["quantization"]["quantization"] = "fake"
         path.write_text(yaml.safe_dump(document))
-        ci.check_project(self.root, "demo", self.config, self.report)
+        ci.check_project(self.root, "demo", self.report)
         self.assertIn("$.network.quantization.quantization", self.errors())
 
     def test_reject_target_set_selecting_multiple_projects(self):
         directory = self.project()
-        self.config["target-types"][0]["target-set"][0]["images"].append({"project-context": "other.Release"})
-        with self.assertRaisesRegex(ValueError, "multiple projects"):
-            ci.build_targets(self.config, directory / "demo.cproject.yml")
+        config = self.configs["demo"]
+        config["target-types"][0]["target-set"][0]["images"].append({"project-context": "other.Release"})
+        with self.assertRaisesRegex(ValueError, "must select only demo"):
+            ci.build_targets(config, directory / "demo.cproject.yml")
 
     def test_build_is_sequential_and_forces_clang_for_one_project_at_a_time(self):
         self.project("first")
@@ -254,14 +256,15 @@ class CIProjects(unittest.TestCase):
             ("Environment", "CMSIS-Toolbox version"),
             ("Environment", "Build environment"),
             ("Environment", "Compiler toolchains"),
-            ("Environment", "ExecuTorch runtime pack"),
+            ("first", "ExecuTorch runtime pack"),
             ("first", "Generate CMSIS Stream graph"), ("first", "Generate project AI layer"),
-            ("first", "LLVM build: Board@first_Release"),
+            ("first", "LLVM build: Board@Release"),
             ("second", "Generate CMSIS Stream graph"), ("second", "Generate project AI layer"),
-            ("second", "LLVM build: Board@second_Release"),
+            ("second", "LLVM build: Board@Release"),
         ])
-        for _, label, args in calls:
+        for project, label, args in calls:
             if label.startswith("LLVM build:"):
+                self.assertEqual(Path(args[1]), Path("projects") / project / f"{project}.csolution.yml")
                 self.assertEqual(args[-3:], ["--toolchain", "CLANG", "--packs"])
                 self.assertIn("--active", args)
 
@@ -276,28 +279,28 @@ class CIProjects(unittest.TestCase):
 
         with patch.object(ci, "command", side_effect=run):
             ci.build(self.root, ["first", "second"], self.report)
-        self.assertNotIn(("first", "LLVM build: Board@first_Release"), calls)
+        self.assertNotIn(("first", "LLVM build: Board@Release"), calls)
         self.assertEqual(calls[-2:], [("second", "Generate project AI layer"),
-                                     ("second", "LLVM build: Board@second_Release")])
+                                     ("second", "LLVM build: Board@Release")])
 
     def test_build_failure_does_not_prevent_remaining_targets_or_projects(self):
         self.project("first")
         self.project("second")
-        self.config["target-types"][0]["target-set"].insert(1, {
-            "set": "first_Debug", "images": [{"project-context": "first.Debug"}],
+        self.configs["first"]["target-types"][0]["target-set"].insert(1, {
+            "set": "Debug", "images": [{"project-context": "first.Debug"}],
         })
-        (self.root / ci.SOLUTION).write_text(yaml.safe_dump({"solution": self.config}))
+        self.write_solution("first")
         calls = []
 
         def run(root, report, project, label, args):
             calls.append((project, label))
-            return (project, label) != ("first", "LLVM build: Board@first_Release")
+            return (project, label) != ("first", "LLVM build: Board@Release")
 
         with patch.object(ci, "command", side_effect=run):
             ci.build(self.root, ["first", "second"], self.report)
-        self.assertIn(("first", "LLVM build: Board@first_Debug"), calls)
+        self.assertIn(("first", "LLVM build: Board@Debug"), calls)
         self.assertEqual(calls[-2:], [("second", "Generate project AI layer"),
-                                     ("second", "LLVM build: Board@second_Release")])
+                                     ("second", "LLVM build: Board@Release")])
 
     def test_failed_command_report_embeds_actual_diagnostics(self):
         ok = ci.command(self.root, self.report, "demo", "compile", [

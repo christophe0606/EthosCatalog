@@ -1,7 +1,12 @@
 {
-  "CameraCapture": {
+  "SdsPictureSource": {
     "isTemplate": false,
-    "selectors": []
+    "selectors": [
+      "SEL_PICTURE_ID",
+      "SEL_PICTUREEND_ID",
+      "SEL_PICTUREERROR_ID",
+      "SEL_PICTUREDROPPED_ID"
+    ]
   },
   "ImageFrameClock": {
     "isTemplate": false,
@@ -18,11 +23,5 @@
   "Preprocess": {
     "isTemplate": false,
     "selectors": []
-  },
-  "SdsPictureSink": {
-    "isTemplate": false,
-    "selectors": [
-      "SEL_PICTURE_ID"
-    ]
   }
 }

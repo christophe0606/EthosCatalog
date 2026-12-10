@@ -36,7 +36,7 @@ def plot_strokes(path, outputs):
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--solution',type=Path,default=DEFAULT_SOLUTION)
-    parser.add_argument('--project')
+    parser.add_argument('--project',default='handwriting_synthesis')
     args=parser.parse_args()
     _,solution,project,config,network=selected_project(args.solution,args.project)
     if project.parent!=Path(__file__).resolve().parents[1]:

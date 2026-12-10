@@ -29,9 +29,9 @@ support future investigation; the individual failing NPU operator is unresolved.
 .venv/Scripts/python.exe projects/yamnet/app.py
 ```
 
-Use `DevKit-E8@YAMNet_ProgramModel` and the
+Use `DevKit-E8@ProgramModel` and the
 [direct OSPI programming procedure](../../documentation/ospi-in-place-inference.md),
-then build/load `DevKit-E8@YAMNet_Release` through CMSIS tools. The startup screen
+then build/load `DevKit-E8@Release` through CMSIS tools. The startup screen
 remains visible for about ten seconds while all 40 synthetic fixtures and ten
 warmed forwards are checked. Capture begins after validation, with no manual gate.
 Make a sound near the microphone; there is no audio playback.

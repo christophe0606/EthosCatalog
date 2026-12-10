@@ -17,10 +17,10 @@ from create_ai_layer import executorch_pack, prepare_quantized_model
 
 
 def main():
-    _, solution, project, config, network = selected_project(project='kws_micronet_l')
+    solution_file, solution, project, config, network = selected_project(project='kws_micronet_l')
     before = {key: sha256(project.parent / network[key]) for key in ('graph', 'safetensors')}
     # The normal cached path must not modify the converted artifacts.
-    prepare_quantized_model(ROOT / 'EthosCatalog.csolution.yml', project, network)
+    prepare_quantized_model(solution_file, project, network)
     version, pack = executorch_pack(solution, ROOT)
     (ROOT / 'tmp').mkdir(exist_ok=True)
     with tempfile.TemporaryDirectory(prefix='micronet-layer-', dir=ROOT / 'tmp') as directory:
@@ -32,7 +32,8 @@ def main():
         for name in ('network.yml', 'kws_micronet_l.tflite'):
             shutil.copyfile(project.parent / 'model' / name, model_dir / name)
         shutil.copyfile(project, model_dir.parent / project.name)
-        shutil.copyfile(ROOT / 'EthosCatalog.csolution.yml', temp / 'EthosCatalog.csolution.yml')
+        temp_solution = model_dir.parent / solution_file.name
+        shutil.copyfile(solution_file, temp_solution)
         (temp / '.cmsis').mkdir()
         shutil.copyfile(ROOT / '.cmsis/ensemble_vela.ini', temp / '.cmsis/ensemble_vela.ini')
         (temp / 'scripts').mkdir()
@@ -44,7 +45,7 @@ def main():
         # The real CLI generates all layer files here, including the --quantize
         # subprocess. The original project ai_layer and CMSIS selection are untouched.
         subprocess.run([sys.executable, str(ROOT / 'scripts/create_ai_layer.py'),
-                        '--solution', str(temp / 'EthosCatalog.csolution.yml'),
+                        '--solution', str(temp_solution),
                         '--project', 'kws_micronet_l', '--quantize'], cwd=temp, env=env, check=True)
         layer = temp / 'projects/kws_micronet_l/ai_layer'
         assert not (temp / 'ai_layer').exists()

@@ -1,4 +1,4 @@
-# Must match PyTorch::ExecuTorch@1.4.1 in EthosCatalog.csolution.yml.
+# Must match the PyTorch::ExecuTorch runtime pack pinned in the demo solutions.
 executorch==1.4.1
 torch==2.13.0
 torchao==0.18.0

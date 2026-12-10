@@ -18,15 +18,15 @@ The port uses the models published by Zhenyu Hu, Wanjie Sun, and Zhenzhong Chen 
 
 ## Board setup
 
-`DevKit-E8@SPAN_ProgramModel` builds the MRAM firmware that prepares OSPI.
+`DevKit-E8@ProgramModel` builds the MRAM firmware that prepares OSPI.
 On the replacement board it reached `model_programming_wait` with
 `model_programming_ready = 1`, `app_stage = 5` and both error fields zero.
 [OSPI programming procedure](../../documentation/alif-e8-flashing.md#program-an-ospi-model)
 
 ## USB image demo
 
-Select `fully_accurate` or `lower_accuracy` before building `DevKit-E8@SPAN_Demo`
-for 3× or `DevKit-E8@SPAN_Demo_X2` for 2×. Program the matching model pair
+Select `fully_accurate` or `lower_accuracy` before building `DevKit-E8@Demo`
+for 3× or `DevKit-E8@Demo_X2` for 2×. Program the matching model pair
 into OSPI before loading the firmware. At startup the application checks the
 model CRC, runs all eight methods on a reference tile, checks the output,
 and presents that tile on the landscape LCD.
@@ -48,13 +48,13 @@ selected CMSIS target.
 $spanVariant = 'lower_accuracy'
 uv run projects/span/model/package_variant.py $spanVariant
 # Build the desired SPAN target in CMSIS before preparing the flash manifest.
-uv run projects/span/model/package_variant.py $spanVariant --run out/EthosCatalog+DevKit-E8.cbuild-run.yml --algorithm board/flash/DevKit-E8_IS25WX.FLM
+uv run projects/span/model/package_variant.py $spanVariant --run out/span+DevKit-E8.cbuild-run.yml --algorithm board/flash/DevKit-E8_IS25WX.FLM
 ```
 
 Use `out/span-<variant>-model.cbuild-run.yml` with the OSPI programming procedure.
 To benchmark any variant, including `fully_quantized`, select it with the same
-command and build `DevKit-E8@SPAN_Benchmark` at 3× or
-`DevKit-E8@SPAN_Benchmark_X2` at 2×.
+command and build `DevKit-E8@Benchmark` at 3× or
+`DevKit-E8@Benchmark_X2` at 2×.
 [OSPI programming procedure](../../documentation/alif-e8-flashing.md#program-an-ospi-model)
 
 USB SDS replays packed RGB888 frames on `Span_In` and captures reconstructed

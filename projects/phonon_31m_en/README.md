@@ -103,7 +103,7 @@ current generated layer/configuration/caches/assets, then emits 8 MiB parts and
 one CMSIS run file per part:
 
 ```powershell
-.venv/Scripts/python.exe projects/phonon_31m_en/model/prepare_flash_chunks.py --run out/EthosCatalog+DevKit-E8.cbuild-run.yml
+.venv/Scripts/python.exe projects/phonon_31m_en/model/prepare_flash_chunks.py --run out/phonon_31m_en+DevKit-E8.cbuild-run.yml
 ```
 
 Use the built/published bounded loader and the ProgramModel handoff, then program

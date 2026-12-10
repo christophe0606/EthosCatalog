@@ -1,0 +1,121 @@
+solution:
+  created-for: CMSIS-Toolbox@2.14.1
+  compiler: AC6
+  packs:
+    - pack: AlifSemiconductor::Ensemble@2.2.1
+    - pack: ARM::CMSIS@^6.2.0
+    - pack: ARM::CMSIS-DSP@1.18.0
+    - pack: ARM::CMSIS-STREAM
+      path: ../../thirdparty/CMSIS-Stream
+    - pack: ARM::CMSIS-Compiler@^2.1.0
+    - pack: PyTorch::ExecuTorch@1.4.1
+    - pack: ARM::CMSIS-NN
+    - pack: ARM::ethos-u-core-driver@1.26.5
+  # Keep the catalog compiler controls with the standalone solution.
+  misc:
+    - for-compiler: AC6 # GDB requires DWARF 5, remove when using uVision Debugger
+      C-CPP:
+        - -gdwarf-5
+        - -Wno-macro-redefined
+        - -Wno-pragma-pack
+        - -Wno-parentheses-equality
+        - -Wno-license-management
+      C:
+        - -std=gnu11
+      ASM:
+        - -masm=auto
+        - -gdwarf-5
+      Link:
+        - --entry=Reset_Handler
+        - --info=summarysizes
+        - --summary_stderr
+        - --diag_suppress=L6312W,L6314W
+
+    - for-compiler: GCC
+      C-CPP:
+        - -masm-syntax-unified
+        - -fomit-frame-pointer
+        - -fdata-sections
+      C:
+        - -std=gnu11
+      Link:
+        - --specs=nano.specs
+        - --specs=nosys.specs
+        - -Wl,-print-memory-usage
+        - -Wl,--gc-sections
+        - -Wl,--no-warn-rwx-segments   # suppress incorrect linker warning
+
+    - for-compiler: CLANG
+      C-CPP:
+        - -fomit-frame-pointer
+        - -ffunction-sections
+        - -fdata-sections
+      C:
+        - -std=gnu11
+      Link:
+        # ------------------
+        # Override default setting to no semihosting
+        - -lcrt0
+        # ------------------
+        # For semihosting
+        #- -lcrt0-semihost
+        #- -lsemihost
+        # ------------------
+        - -Wl,-print-memory-usage
+        - -Wl,--gc-sections
+  target-types:
+    - type: DevKit-E8
+      board: DevKit-E8
+      device: AE822FA0E5597LS0
+      memory:
+        - name: OSPI_FLASH
+          access: rx
+          start: 0xC0000000
+          # Bounded model loader; the fitted device has another 64 MiB below.
+          size: 0x04000000
+          algorithm: ../../board/flash/DevKit-E8_IS25WX.FLM
+          ram-start: 0x00000000
+          ram-size: 0x00040000
+        - name: OSPI_FLASH_REMAINDER
+          access: rx
+          start: 0xC4000000
+          size: 0x04000000
+      variables:
+        - Board-Layer: $SolutionDir()$/../../board/DevKit-E8/Board_HP-U85.clayer.yml
+      target-set:
+        - set: Debug
+          images:
+            - project-context: object_detection.Debug
+          debugger:
+            name: ULINKplus@pyOCD
+            clock: 10000000
+            protocol: swd
+        - set: Release
+          debugger:
+            name: ULINKplus@pyOCD
+            clock: 10000000
+            protocol: swd
+          images:
+            - project-context: object_detection.Release
+  build-types:
+    - type: Debug
+      debug: on
+      optimize: none
+    - type: Release
+      debug: on
+      optimize: speed
+      misc:
+        - for-compiler: AC6
+          C-CPP:
+            - -O3
+            - -ffast-math
+  projects:
+    - project: object_detection.cproject.yml
+  output-dirs:
+    outdir: ../../out/$Project$/$TargetType$/$BuildType$
+    tmpdir: ../../tmp/object_detection
+  mlops:
+    description: object_detection on Alif DevKit-E8
+    npu:
+      type: Ethos-U85
+      macs: 256

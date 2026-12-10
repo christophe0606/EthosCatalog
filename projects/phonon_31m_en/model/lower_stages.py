@@ -83,7 +83,7 @@ def main():
     temp = output / "tmp"; temp.mkdir(exist_ok=True); tempfile.tempdir = str(temp.resolve())
     network = yaml.safe_load((LOCAL / "network.yml").read_text())["network"]
     network["vela"]["memory_mode"] = args.memory_mode
-    spec = compile_spec(yaml.safe_load((ROOT / "EthosCatalog.csolution.yml").read_text())["solution"], LOCAL.parent, network)
+    spec = compile_spec(yaml.safe_load((ROOT / "projects/phonon_31m_en/phonon_31m_en.csolution.yml").read_text())["solution"], LOCAL.parent, network)
     spec.dump_intermediate_artifacts_to(str(output / args.memory_mode))
     methods = {name: load_quantized_program(spec.target, LOCAL.parent,
         dict(network, graph=f"model/{name}_quantized.pt2", safetensors=f"model/{name}_quantized.safetensors"))

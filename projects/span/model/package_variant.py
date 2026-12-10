@@ -124,7 +124,7 @@ def main():
     else:
         config_path, network, model, primary, sr2, assets, exports = comparison(args.variant)
         extra_header = expectations_header(args.variant, exports)
-    solution_file = ROOT / "EthosCatalog.csolution.yml"
+    solution_file = ROOT / "projects/span/span.csolution.yml"
     project_file = PROJECT / "span.cproject.yml"
     solution = yaml.safe_load(solution_file.read_text(encoding="utf-8"))["solution"]
     version, pack = executorch_pack(solution, ROOT)

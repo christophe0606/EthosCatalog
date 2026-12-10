@@ -52,7 +52,7 @@ def select(variant):
     if errors:
         raise ValueError("\n".join(errors))
     provenance = cache_provenance(PROJECT, network)
-    solution = yaml.safe_load((ROOT / "EthosCatalog.csolution.yml").read_text(encoding="utf-8"))["solution"]
+    solution = yaml.safe_load((ROOT / "projects/retinaface/retinaface.csolution.yml").read_text(encoding="utf-8"))["solution"]
     version, pack = executorch_pack(solution, ROOT)
     runtime, operators = components(pte, pack)
     config_text = yaml.safe_dump(settings, sort_keys=False)

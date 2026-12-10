@@ -10,8 +10,8 @@ the original quantized TFLite is imported as a PyTorch exported program and
 quantized safetensors, ready for the existing ExecuTorch Arm backend to call
 Vela. No training checkpoint, calibration data, or requantization is used.
 
-The firmware runs a live CMSIS Stream keyword-spotting demo. `KWS_Debug` and
-`KWS_Release` select it. Startup checks all 270 synthetic network vectors, then
+The firmware runs a live CMSIS Stream keyword-spotting demo. The `Debug` and
+`Release` target sets build it. Startup checks all 270 synthetic network vectors, then
 extracts MFCCs from the reference `ks_down.wav` PCM and verifies the recognized
 word before starting live capture. Startup checks are separate from live audio.
 
@@ -85,7 +85,7 @@ fixture and report remain available without an examples checkout. No speech
 dataset is downloaded. The host LCD check verifies queued delivery, one-second
 fading, label bounds, and rejected-event counters.
 
-Generate the KWS AI layer as described below, build `DevKit-E8@KWS_Release`,
+Generate the KWS AI layer as described below, build `DevKit-E8@Release`,
 then load/debug through CMSIS Developer Assistant. Inspect `pipeline_error`,
 `app_result`, `npu_error`, the three `kws_*_test_passed` flags, and `stream_stats`.
 Live progress includes audio/MFCC frames, inferences, presented frames, audio
@@ -108,7 +108,7 @@ errors, deadline misses or rejected events. KWS Release was resumed and left run
 
 ## Historical network-only board validation and benchmark
 
-`DevKit-E8@KWS_Release` was built, loaded and run on the Alif E8 M55_HP with
+`DevKit-E8@Release` was built, loaded and run on the Alif E8 M55_HP with
 Ethos-U85-256. Both CPU and AXI/NPU clocks were 400 MHz. The ExecuTorch Arm
 backend produced one NPU delegate and zero CPU fallback operators. Weights
 remain in MRAM and the NPU arena is in SRAM0.
@@ -147,7 +147,7 @@ is [benchmark_uart.txt](model/benchmark_uart.txt). Vela's separate estimate is
 
 The archived harness is [network_benchmark.cpp](model/network_benchmark.cpp).
 To reproduce those timings, use it in the project in place of `app_main.cpp`,
-regenerate the KWS AI layer, select `DevKit-E8@KWS_Release`, and build and
+regenerate the KWS AI layer, select `DevKit-E8@Release`, and build and
 load/debug through CMSIS Developer Assistant. Restore `app_main.cpp` for the
 live demo. Capture UART4 at 115200 8N1 before the startup test runs. The harness
 prints `Test_result: PASS` and remains running with `kws_heartbeat` advancing.

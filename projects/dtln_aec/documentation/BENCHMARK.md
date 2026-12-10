@@ -117,7 +117,7 @@ PTE in place at `0xC3C00000`. Before loading it, runtime initialization uses the
 guarded 100 MHz OSPI read-clock API and verifies the entire PTE CRC32. These
 reservations require build and runtime high-water verification on the board.
 
-The `DevKit-E8@DTLN_AEC_ReleaseSRAM` target selects the runtime cache with
+The `DevKit-E8@ReleaseSRAM` target selects the runtime cache with
 `DTLN_MODEL_IN_SRAM: 1` and
 `NPU_MEM_ATTR_2: 0x20`, `NPU_MEM_ATTR_3: 0x20`. Keep these three definitions
 together in the selected build configuration. The compile-time check rejects
@@ -135,16 +135,16 @@ They do not represent the combined regions of both stage2 delegates.
 
 ## Run and record
 
-1. Activate `EthosCatalog.csolution.yml` in the CMSIS view after restoring the
-   CMSIS Solution extension. Select `DevKit-E8@DTLN_AEC_ProgramModel`, verify no
+1. Activate `projects/dtln_aec/dtln_aec.csolution.yml` in the CMSIS view after restoring the
+   CMSIS Solution extension. Select `DevKit-E8@ProgramModel`, verify no
    stale DTLN build output, and rebuild through CMSIS.
 2. Prepare and program the project's model-only run file using the repository
    OSPI programming procedure and CMSIS tools.
-3. Select `DevKit-E8@DTLN_AEC_ReleaseSRAM` and rebuild with the solution's
+3. Select `DevKit-E8@ReleaseSRAM` and rebuild with the solution's
    `-O3 -ffast-math` settings. Use the serial tools to capture startup output
    from the board console at 115200 baud. Require `DTLN_Test_result PASS`
    and both method records with ten valid samples. The
-   `DevKit-E8@DTLN_AEC_Release` target is the direct-OSPI comparison.
+   `DevKit-E8@Release` target is the direct-OSPI comparison.
    Both targets use the same programmed PTE.
 4. Record separate `benchmarks.networks` entries named `DTLN-aec stage1` and
    `DTLN-aec stage2`, each with `pte: ai_layer/model.pte` and its exact exported

@@ -19,7 +19,7 @@ ROOT = PROJECT.parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 
 from create_ai_layer import c_array, clayer, components, executorch_pack, header
-from project_config import DEFAULT_SOLUTION, selected_project
+from project_config import catalog_root, selected_project
 from quantized_model import cache_provenance, model_assets, primary_pte_path
 from validate_networks import validation_errors, validator
 
@@ -50,7 +50,7 @@ def select_variant(pte_path):
     if layout:
         pte_dir /= "time_major"
 
-    solution_file, solution, project_file, config_file, network = selected_project(DEFAULT_SOLUTION, "zipformer_small")
+    solution_file, solution, project_file, config_file, network = selected_project(project="zipformer_small")
     if set(report["methods"]) != set(network["methods"]):
         raise ValueError("Expected the encoder, predictor, and joiner in the lowering report")
     network.update(variant=variant, pte=(pte_dir / "model.pte").as_posix())
@@ -84,7 +84,7 @@ def select_variant(pte_path):
     model_binary = primary_pte_path(PROJECT, network)
     config_data = yaml.safe_dump(config, sort_keys=False).encode("utf-8")
     manifest = {
-        "project": project_file.relative_to(solution_file.parent).as_posix(),
+        "project": project_file.relative_to(catalog_root(solution_file)).as_posix(),
         "config_sha256": hashlib.sha256(config_data).hexdigest(),
         "pte_sha256": digest,
         **provenance,

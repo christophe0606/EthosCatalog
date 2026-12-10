@@ -22,7 +22,7 @@ import sys
 import tempfile
 import zlib
 
-from project_config import DEFAULT_SOLUTION, selected_project
+from project_config import catalog_root, selected_project
 from quantized_model import (cache_provenance, compile_spec, load_quantized_program,
                              method_configs, model_assets, primary_pte_path, sha256)
 
@@ -35,8 +35,10 @@ def pack_root(solution_dir):
         return Path(value)
     # The extension's exported build environment selects the installed packs.
     import yaml
-    environment = solution_dir / ".cmsis/tools-environment.yml"
-    if environment.is_file():
+    for directory in (solution_dir, *solution_dir.parents):
+        environment = directory / ".cmsis/tools-environment.yml"
+        if not environment.is_file():
+            continue
         value = yaml.safe_load(environment.read_text())["cmsis-tools-environment"]["environment"]["variables"].get("CMSIS_PACK_ROOT")
         if value:
             return Path(value)
@@ -216,7 +218,7 @@ def clayer(network, runtime, operators, version):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("mlops", nargs="?", type=Path, help="Legacy path used only to locate the csolution; .cbuild-mlops.yml contents are not read")
-    parser.add_argument("--solution", type=Path, default=DEFAULT_SOLUTION)
+    parser.add_argument("--solution", type=Path, help="Demo solution; defaults to the named project or active CMSIS solution")
     parser.add_argument("--project", help="Application name or cproject path; default: CMSIS UI selection")
     parser.add_argument("--quantize", action="store_true", help="Call the selected project quantization script to replace its cache")
     args = parser.parse_args()
@@ -252,7 +254,7 @@ def main():
     (layer_dir / "model_pte.c").write_text(model_source, encoding="utf-8", newline="\n")
     (layer_dir / "model_pte.h").write_text(model_header, encoding="utf-8", newline="\n")
     (layer_dir / "ai_layer.clayer.yml").write_text(clayer(network, runtime, operators, version), encoding="utf-8", newline="\n")
-    report = {"project": project_file.relative_to(solution_file.parent).as_posix(),
+    report = {"project": project_file.relative_to(catalog_root(solution_file)).as_posix(),
               "config_sha256": sha256(config_file), "pte_sha256": hashlib.sha256(pte).hexdigest(),
               **cache_provenance(project_file.parent, network),
               "assets": assets,

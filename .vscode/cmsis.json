@@ -1,13 +1,13 @@
 {
-    "activeSolution": "../EthosCatalog.csolution.yml",
-    "activeTarget": "DevKit-E8@RetinaFace",
+    "activeSolution": "../projects/retinaface/retinaface.csolution.yml",
+    "activeTarget": "DevKit-E8@Demo",
     "targetSet": {
-        "EthosCatalog": {
-            "activeTargetType": "DevKit-E8",
-            "DevKit-E8": 48
-        },
         "board/flash/loader/FlashLoader": {
             "activeTargetType": "DevKit-E8"
+        },
+        "projects/retinaface/retinaface": {
+            "activeTargetType": "DevKit-E8",
+            "DevKit-E8": 0
         }
     }
 }

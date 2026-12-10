@@ -55,7 +55,7 @@ The landscape RGB565 renderer wraps complete words and retains the latest 17 lin
 
 ## Run the demo
 
-Program the selected PTE with `DevKit-E8@ZipformerSmall_ProgramModel` before loading the demo. From the repository root, run either command below to select the audio source. Both write to `projects/zipformer_small/generated/`. Build and load `DevKit-E8@ZipformerSmall_Demo` after each switch. [OSPI programming procedure](../../documentation/alif-e8-flashing.md#program-an-ospi-model)
+Program the selected PTE with `DevKit-E8@ProgramModel` before loading the demo. From the repository root, run either command below to select the audio source. Both write to `projects/zipformer_small/generated/`. Build and load `DevKit-E8@Demo` after each switch. [OSPI programming procedure](../../documentation/alif-e8-flashing.md#program-an-ospi-model)
 
 ```powershell
 .venv/Scripts/python.exe projects/zipformer_small/app.py

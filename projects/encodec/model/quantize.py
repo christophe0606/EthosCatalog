@@ -17,7 +17,7 @@ from validate_reference import audio_blocks
 
 PROJECT = Path(__file__).resolve().parents[1]
 ROOT = PROJECT.parents[1]
-DEFAULT_SOLUTION = ROOT / "EthosCatalog.csolution.yml"
+DEFAULT_SOLUTION = ROOT / "projects/encodec/encodec.csolution.yml"
 DEFAULT_CHECKPOINT = ROOT / ".flow/encodec/encodec_24khz-d7cc33bc.th"
 sys.path.insert(0, str(ROOT / "scripts"))
 from quantized_model import compile_spec, method_configs, save_quantized_program

@@ -28,7 +28,8 @@ The following checks passed:
 
 The generated `.cmsis/tools-environment.yml` passed full validation against
 the installed CMSIS Solution 1.72.0 schema, format 1.0.0. Its solution resolves
-to this repository's `EthosCatalog.csolution.yml`; all selected paths exist.
+to the then-current root solution `EthosCatalog.csolution.yml`. The templates now
+have their own solutions in their existing project folders.
 The exported PATH and variables were imported only into the checking process.
 The selected executable was
 `$HOME/.vscode/extensions/arm.cmsis-csolution-1.72.0-win32-x64/tools/cmsis-toolbox/bin/cbuild.exe`.

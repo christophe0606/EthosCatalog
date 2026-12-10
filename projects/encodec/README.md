@@ -34,8 +34,8 @@ checksum. [Official checkpoint](https://dl.fbaipublicfiles.com/encodec/v0/encode
 .venv/Scripts/python.exe projects/encodec/make_staging_manifest.py
 ```
 
-`EnCodec_ProgramModel` prepares the OSPI controller for programming.
-`EnCodec_Release` times all ten exported methods and the serial loopback. It
+`ProgramModel` prepares the OSPI controller for programming.
+`Release` times all ten exported methods and the serial loopback. It
 also runs 100 encoder-only blocks, saves their codes, then runs 100 decoder-only
 blocks using those codes. On the DevKit-E8, the slowest encoder block took
 119.23 ms and the slowest decoder block took 91.58 ms. Both stages met the
@@ -50,7 +50,7 @@ metadata sits in DTCM and the remaining delegates run from OSPI.
 
 ## Replay and compare audio over SDS USB
 
-Run `DevKit-E8@EnCodec_Demo` with the matching model programmed into OSPI.
+Run `DevKit-E8@Demo` with the matching model programmed into OSPI.
 Connect the DevKit-E8 MCU USB Device port to the host with a data cable.
 Windows enumerates it as **SDSIO-Client**. [Model programming](../../documentation/alif-e8-flashing.md)
 

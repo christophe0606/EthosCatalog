@@ -146,7 +146,7 @@ def inspect_pte(path):
 def main():
     import yaml
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--solution", type=Path, default=ROOT / "EthosCatalog.csolution.yml")
+    parser.add_argument("--solution", type=Path, default=ROOT / "projects/phonon_31m_en/phonon_31m_en.csolution.yml")
     parser.add_argument("--project", type=Path, default=LOCAL.parent,
                         help="Phonon project folder or .cproject.yml path")
     parser.add_argument("--lower", action="store_true")

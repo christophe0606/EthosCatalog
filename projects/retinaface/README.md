@@ -13,12 +13,12 @@ available for noncommercial research. [Model provenance and license](model/NOTIC
 
 ## Run the demo
 
-Select `DevKit-E8@RetinaFace` in CMSIS Developer Assistant to build and load
+Select `DevKit-E8@Demo` in CMSIS Developer Assistant to build and load
 the demo. [Regenerate the graph](#regenerate-the-graph) before building to
 switch between SDS playback, the MT9M114 camera, and live camera recording.
 Program the selected PTE to OSPI before loading the firmware. All modes run the same model directly
 from OSPI and validate its full CRC on startup. The programming handoff uses
-`DevKit-E8@RetinaFace_ProgramModel`. [OSPI programming procedure](../../documentation/alif-e8-flashing.md#program-an-ospi-model)
+`DevKit-E8@ProgramModel`. [OSPI programming procedure](../../documentation/alif-e8-flashing.md#program-an-ospi-model)
 
 For SDS playback, connect the MCU USB Device port. In the VS Code **SDS**
 view, open [retinaface.sdsio.yml](test_data/retinaface.sdsio.yml), select
@@ -154,7 +154,7 @@ separately from frames over the 100 ms threshold.
 The project builds the graph in `generated/`. Run the command for your
 input source when switching modes or changing node interfaces or topology.
 Each command replaces the graph in that directory and selects the matching
-hardware setup for the next build of `DevKit-E8@RetinaFace`. SDS is the
+hardware setup for the next build of `DevKit-E8@Demo`. SDS is the
 default if you omit `--mode`.
 
 ```powershell

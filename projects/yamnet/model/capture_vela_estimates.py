@@ -28,7 +28,7 @@ def main():
     work=ROOT/'tmp/yamnet_vela';work.mkdir(parents=True,exist_ok=True)
     os.environ['TEMP']=str(ROOT/'tmp');os.environ['TMP']=str(ROOT/'tmp')
     network=load_network(MODEL/'network.yml')
-    solution=yaml.safe_load((ROOT/'EthosCatalog.csolution.yml').read_text())['solution']
+    solution=yaml.safe_load((ROOT / 'projects/yamnet/yamnet.csolution.yml').read_text())['solution']
     program=load_quantized_program('ethos-u85-256',MODEL.parent,network)
     data=(MODEL.parent/'ai_layer/model.pte').read_bytes()
     # Give each automatically generated delegate its own retained compiler CSV.

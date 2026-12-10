@@ -1,7 +1,7 @@
 cmsis-tools-environment:
     version: 1.1.0
     generated-by: arm.cmsis-csolution version 1.74.1-28-20261210
-    solution: ../EthosCatalog.csolution.yml
+    solution: ../projects/retinaface/retinaface.csolution.yml
     environment:
         path:
             - c:/Users/chrfav01/.vscode/extensions/arm.vscode-cmsis-debugger-1.10.1-win32-x64/tools/pyocd

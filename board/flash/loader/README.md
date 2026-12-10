@@ -3,8 +3,6 @@
 This optional FlashOS adapter is independent of the MRAM and OSPI templates.
 Open `FlashLoader.csolution.yml` with CMSIS and build **DevKit-E8**. This
 solution builds an algorithm only; its ELF is not an application to load/run.
-The main catalog solution also offers `DevKit-E8@FlashLoader`, selecting only
-this utility project, so the algorithm can be rebuilt without switching solutions.
 
 From the repository root, publish the built algorithm with:
 

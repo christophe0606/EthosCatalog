@@ -6,6 +6,7 @@ tmp/
 out/
 *.cbuild*.yml
 *.cbuild*.json
+/projects/*/.cmsis/
 validation/
 ci-reports/
 .flow/

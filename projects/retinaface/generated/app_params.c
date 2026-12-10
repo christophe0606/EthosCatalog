@@ -4,9 +4,6 @@
 #include "app_params.h"
 AppParams appParams = {
     .run = 0,
-    .capture = {
-        .hw_ = {0},
-    },
     .display = {
         .hw_ = {0},
     },
@@ -20,7 +17,6 @@ AppParams appParams = {
 void app_params_set_hardware(const HardwareParams *params)
 {
     if (!params) return;
-    appParams.capture.hw_ = *params;
     appParams.display.hw_ = *params;
     appParams.inference.hw_ = *params;
     appParams.preprocess.hw_ = *params;

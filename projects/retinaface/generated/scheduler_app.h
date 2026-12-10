@@ -25,14 +25,17 @@ extern "C"
 
 /* Node identifiers */
 #define STREAM_APP_NB_IDENTIFIED_NODES 3
-#define STREAM_APP_CLOCK_ID 0
-#define STREAM_APP_DISPLAY_ID 1
-#define STREAM_APP_RECORD_ID 2
+#define STREAM_APP_CAPTURE_ID 0
+#define STREAM_APP_CLOCK_ID 1
+#define STREAM_APP_DISPLAY_ID 2
 
 #define STREAM_APP_SCHED_LEN 0
 
 /* Selectors global identifiers */
 #define SEL_PICTURE_ID 100
+#define SEL_PICTUREEND_ID 101
+#define SEL_PICTUREERROR_ID 102
+#define SEL_PICTUREDROPPED_ID 103
 
 extern CStreamNode* get_scheduler_app_node(int32_t nodeID);
 

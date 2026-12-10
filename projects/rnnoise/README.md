@@ -51,7 +51,7 @@ linker scripts reserve the larger heap.
 
 ## Build and validate
 
-Select `DevKit-E8@RNNoise_Release`, build and load through the CMSIS extension.
+Select `DevKit-E8@Release`, build and load through the CMSIS extension.
 The startup test compares all five outputs against host fixtures and a
 160-frame recurrent sequence before microphone capture begins. Inspect
 `pipeline_error`, `stream_stats`, `rnnoise_test_passed`,

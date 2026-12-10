@@ -15,9 +15,8 @@ import subprocess
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
-SOLUTION = "EthosCatalog.csolution.yml"
 SHARED_DIRS = {"common", "board", "thirdparty", "scripts", "schema", ".github", ".cmsis"}
-SHARED_FILES = {SOLUTION, "cdefault.yml", "vcpkg-configuration.json", ".gitmodules", "AGENTS.md"}
+SHARED_FILES = {"vcpkg-configuration.json", ".gitmodules", "AGENTS.md"}
 DIRECTORIES = ("generated", "model", "nodes", "nodes_impl", "RTE")
 STREAM_FILES = (
     "hardware_params.h",
@@ -136,17 +135,16 @@ def select(root, report):
     print("Affected projects: " + (", ".join(projects) or "none"))
 
 
-def solution(root):
+def solution(path):
     from validate_networks import load_yaml
-    return load_yaml(root / SOLUTION)["solution"]
+    return load_yaml(path)["solution"]
 
 
-def project_file(root, name, config):
-    directory = (root / "projects" / name).resolve()
-    matches = [(root / item["project"]).resolve() for item in config["projects"]
-               if (root / item["project"]).resolve().parent == directory]
-    if len(matches) != 1 or not matches[0].is_file():
-        raise ValueError(f"Register exactly one existing cproject for projects/{name} in {SOLUTION}")
+def project_file(solution_path, config):
+    directory = solution_path.parent.resolve()
+    matches = [(directory / item["project"]).resolve() for item in config["projects"]]
+    if len(matches) != 1 or matches[0].parent != directory or not matches[0].is_file():
+        raise ValueError(f"{solution_path.name} must list exactly one cproject beside it")
     return matches[0]
 
 
@@ -159,16 +157,14 @@ def build_targets(config, cproject):
             images = selection.get("images", [])
             projects = {image["project-context"].split(".", 1)[0]
                         for image in images if "project-context" in image}
-            if name not in projects:
-                continue
             if projects != {name}:
-                raise ValueError(f"{target['type']} target set selects multiple projects: {sorted(projects)}")
+                raise ValueError(f"{target['type']} target set must select only {name}: {sorted(projects)}")
             active = target["type"]
             if selection.get("set"):
                 active += "@" + selection["set"]
             targets.append(active)
     if not targets:
-        raise ValueError(f"No single-project target set selects {name} in {SOLUTION}")
+        raise ValueError(f"No target set selects {name}")
     return list(dict.fromkeys(targets))
 
 
@@ -191,13 +187,15 @@ def build_exclusion(root, name):
     return policy["reason"].strip()
 
 
-def check_project(root, name, config, report):
+def check_project(root, name, report):
     import yaml
+    from project_config import demo_solution
     import validate_networks as networks
     import validate_benchmarks as benchmarks
     from update_catalog import read_metadata
 
     project = root / "projects" / name
+    solution_path = demo_solution(project)
     exclusion = None
 
     def check(label, operation):
@@ -291,7 +289,7 @@ def check_project(root, name, config, report):
                 benchmarks.load_yaml(path), benchmarks.validator()))
 
     def linker():
-        cproject = project_file(root, name, config)
+        cproject = project_file(solution_path, solution(solution_path))
         data = networks.load_yaml(cproject)["project"]
         scripts = [item["script"] for item in data.get("linker", []) if "script" in item]
         if not scripts:
@@ -304,8 +302,12 @@ def check_project(root, name, config, report):
         return errors
 
     check("Project linker script", linker)
-    check("CMSIS single-project target sets", lambda: (
-        build_targets(config, project_file(root, name, config)) and []))
+    def target_sets():
+        config = solution(solution_path)
+        build_targets(config, project_file(solution_path, config))
+        return []
+
+    check("CMSIS demo solution target sets", target_sets)
 
 
 def command(root, report, project, label, args):
@@ -334,7 +336,9 @@ def command(root, report, project, label, args):
 
 
 def build(root, names, report):
-    config = solution(root)
+    import yaml
+    from project_config import demo_solution
+
     enabled = []
     for name in names:
         try:
@@ -355,33 +359,41 @@ def build(root, names, report):
     ):
         if not command(root, report, "Environment", label, args):
             return
-    pins = [p["pack"] for p in config["packs"] if p["pack"].startswith("PyTorch::ExecuTorch@")]
-    if len(pins) != 1:
-        raise ValueError("Pin exactly one ExecuTorch runtime pack in the solution")
-    # The exporter reads this pack before an AI layer exists. Other missing packs
-    # are installed by cbuild --packs, after the layer has been generated.
-    if not command(root, report, "Environment", "ExecuTorch runtime pack",
-                   ["cpackget", "add", "-a", pins[0]]):
-        return
+    installed_pins = set()
     for name in enabled:
+        solution_path = demo_solution(root / "projects" / name)
         try:
-            cproject = project_file(root, name, config)
+            config = solution(solution_path)
+            cproject = project_file(solution_path, config)
             targets = build_targets(config, cproject)
-        except (ValueError, KeyError, TypeError) as error:
+            pins = [p["pack"] for p in config["packs"]
+                    if p["pack"].startswith("PyTorch::ExecuTorch@")]
+            if len(pins) != 1:
+                raise ValueError("Pin exactly one ExecuTorch runtime pack in the solution")
+        except (OSError, ValueError, KeyError, TypeError, yaml.YAMLError) as error:
             report.add(name, "Build selection", [str(error)])
             continue
+        # The exporter needs the pack before the AI layer exists. cbuild --packs
+        # can install the remaining packs once the layer is ready.
+        pin = pins[0]
+        if pin not in installed_pins:
+            if not command(root, report, name, "ExecuTorch runtime pack",
+                           ["cpackget", "add", "-a", pin]):
+                continue
+            installed_pins.add(pin)
         # Keep CI builds sequential; each cproject references its own AI layer.
         graph_ok = command(root, report, name, "Generate CMSIS Stream graph",
                            [sys.executable, cproject.parent / "app.py"])
         layer_ok = command(root, report, name, "Generate project AI layer",
                            [sys.executable, root / "scripts/create_ai_layer.py",
-                            "--solution", root / SOLUTION, "--project", cproject.relative_to(root)])
+                            "--solution", solution_path, "--project", cproject])
         if not graph_ok or not layer_ok:
             report.add(name, "LLVM build", ["Build skipped because project generation failed"])
             continue
         for target in targets:
             command(root, report, name, f"LLVM build: {target}",
-                    ["cbuild", SOLUTION, "--active", target, "--toolchain", "CLANG", "--packs"])
+                    ["cbuild", solution_path.relative_to(root), "--active", target,
+                     "--toolchain", "CLANG", "--packs"])
 
 
 def finish(report):
@@ -417,9 +429,8 @@ def main(argv=None):
         if args.action == "select":
             select(ROOT, report)
         elif args.action == "validate":
-            config = solution(ROOT)
             for name in report.data["projects"]:
-                check_project(ROOT, name, config, report)
+                check_project(ROOT, name, report)
         elif args.action == "build":
             build(ROOT, report.data["projects"], report)
         else:

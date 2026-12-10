@@ -2,7 +2,7 @@
 
 This guide covers setup, model preparation, building and adding projects. Browse
 available demos and their benchmarks in the [project catalog](../README.md).
-The current CMSIS solution targets the Alif DevKit-E8 Cortex-M55 HP core and
+The demo solutions target the Alif DevKit-E8 Cortex-M55 HP core and
 Ethos-U85 NPU with 256 MACs.
 
 Run terminal commands from the repository root unless stated otherwise. File
@@ -29,7 +29,7 @@ by the working template and handwriting projects.
 
 1. Open the repository root in VS Code. Install the CMSIS Solution extension,
    Arm Environment Manager and uv. Use the extensions to install the packs and
-   tools specified by `EthosCatalog.csolution.yml`.
+   tools specified by the demo's `projects/<project>/<project>.csolution.yml`.
 2. Initialize the third-party submodules:
 
    ```sh
@@ -37,7 +37,7 @@ by the working template and handwriting projects.
    ```
 
    `thirdparty/c_mcp` and `thirdparty/CMSIS-Stream` track their upstream
-   repositories. The solution uses the local CMSIS Stream pack through its
+   repositories. Each demo solution uses the local CMSIS Stream pack through its
    `path` entry.
 3. Create a Python 3.13 environment and install its dependencies:
 
@@ -47,7 +47,7 @@ by the working template and handwriting projects.
    ```
 
    The Python exporter and C++ runtime must use matching ExecuTorch versions;
-   this solution specifies 1.4.1. The setup script installs `requirements.txt`,
+   the demo solutions specify 1.4.1. The setup script installs `requirements.txt`,
    installs `requirements-arm-tosa.txt` with `--no-deps`, and checks the Arm
    quantizer import. `setup_venv.ps1` runs the same script; on Linux or macOS,
    you can use `./setup_venv.sh --uv --python 3.13`.
@@ -56,9 +56,11 @@ by the working template and handwriting projects.
 
 ### Choose the application
 
-Open `EthosCatalog.csolution.yml` and select a target set in the CMSIS Solution
-extension. Each application references its own generated AI layer. Target sets
-select the application and build type to build and load on the board.
+In the CMSIS Solution extension, activate
+`projects/<project>/<project>.csolution.yml` and select one of its target sets.
+The solution determines the demo and the target set determines the build to
+load on the board. A demo can expose additional target sets for SRAM, benchmarks,
+or other variants.
 
 | VS Code target set | Project/build context | Purpose |
 | --- | --- | --- |
@@ -67,10 +69,10 @@ select the application and build type to build and load on the board.
 | `DevKit-E8@OSPI_Debug` | `template_ospi.Debug` | Microphone spectrum demo with a model in OSPI flash |
 | `DevKit-E8@OSPI_Release` | `template_ospi.Release` | OSPI demo with optimization enabled |
 | `DevKit-E8@ProgramModel` | `template_ospi.ProgramModel` | Prepare OSPI for programming, without inference |
-| `DevKit-E8@KWS_Debug` | `kws_micronet_l.Debug` | Live MicroNet Large keyword-spotting demo |
-| `DevKit-E8@KWS_Release` | `kws_micronet_l.Release` | Keyword-spotting demo with optimization enabled |
-| `DevKit-E8@SileroVAD_Debug` | `silero_vad.Debug` | Live microphone voice-activity detection with a fading LCD message |
-| `DevKit-E8@SileroVAD_Release` | `silero_vad.Release` | Voice-activity demo with optimization enabled |
+| `DevKit-E8@Debug` | `kws_micronet_l.Debug` | Live MicroNet Large keyword-spotting demo |
+| `DevKit-E8@Release` | `kws_micronet_l.Release` | Keyword-spotting demo with optimization enabled |
+| `DevKit-E8@Debug` | `silero_vad.Debug` | Live microphone voice-activity detection with a fading LCD message |
+| `DevKit-E8@Release` | `silero_vad.Release` | Voice-activity demo with optimization enabled |
 
 See the [MRAM template](../projects/template_mram/README.md),
 [OSPI template](../projects/template_ospi/README.md),
@@ -78,19 +80,18 @@ See the [MRAM template](../projects/template_mram/README.md),
 [Silero VAD project](../projects/silero_vad/README.md) for application
 behavior and validation details.
 
-The Python scripts follow the saved target-set selection in `.vscode/cmsis.json`.
-For command-line or CI use, select a project explicitly:
+The shared Python scripts use the active solution saved in `.vscode/cmsis.json`.
+For command-line or CI use, pass the solution or project explicitly:
 
 ```powershell
 uv run scripts/create_ai_layer.py --project template_mram
+uv run scripts/create_ai_layer.py --solution projects/template_mram/template_mram.csolution.yml
 ```
 
-`--project` accepts a project name or a cproject path relative to the solution
-directory. It is also supported by `scripts/create_model_flash.py` and the project
-quantizers. Without an explicit project, scripts use the saved CMSIS selection,
-then a legacy `.cbuild-set.yml` if no saved selection exists. A solution with only
-one listed project also works without a selection. Ambiguous selections are
-rejected.
+`--project` accepts a project name or a cproject path. Both options also work
+with `scripts/create_model_flash.py`. The application run manifest is generated
+at `out/<project>+DevKit-E8.cbuild-run.yml` for the selected target set. Firmware
+outputs are in `out/<project>/DevKit-E8/<build-type>/`.
 
 ### Review the network settings
 
@@ -289,21 +290,19 @@ Complete the [tool setup](#set-up-the-tools) first. The example below creates
    template groups and connections as appropriate, keeping the Board and AI
    layer references. For OSPI, retain `ospi_startup.c`, the OSPI component and
    helper sources, the SRAM inference-pool section and the context filters.
-6. Add the project to `solution.projects` in `EthosCatalog.csolution.yml`, keeping
-   the existing entries:
+6. Rename the copied solution to `my_network.csolution.yml` in the new project
+   folder. Set the project entry to the cproject next to it:
 
    ```yaml
-   - project: projects/my_network/my_network.cproject.yml
+   - project: my_network.cproject.yml
    ```
 
-   For an MRAM project, limit this entry to `.Debug` and `.Release`, as the MRAM
-   template does. For OSPI, retain the `ProgramModel` build mode.
-7. In VS Code, right-click `EthosCatalog.csolution.yml` and choose
-   **CMSIS: Select as Active Solution**. Run **CMSIS: Manage Solution Settings**,
-   choose **DevKit-E8@Release**, and select only `my_network` with the `Release`
-   build type. The saved target set should contain
-   `project-context: my_network.Release`. For OSPI, also select the new project
-   in the **ProgramModel** target set with the `ProgramModel` build type.
+   Update the target sets' `project-context` entries to use `my_network` and the
+   appropriate build types. Keep `ProgramModel` for an OSPI project. Update the
+   solution's `tmpdir` and MLOps description for the new project.
+7. In VS Code, right-click `my_network.csolution.yml` and choose
+   **CMSIS: Select as Active Solution**. In **CMSIS: Manage Solution Settings**,
+   select the release target set, which contains `project-context: my_network.Release`.
 8. Replace the copied quantized caches and generate the new graph:
 
    ```powershell
@@ -416,7 +415,8 @@ processing contracts. Verify firmware changes on the board as well as on the hos
 
 `projects/object_detection` ports the original 192x192 INT8 face network through
 PyTorch and ExecuTorch/Vela, preserving its quantization and two output heads.
-Select `DevKit-E8@Detection_Release` with only `object_detection.Release` enabled;
+Activate `projects/object_detection/object_detection.csolution.yml` and select
+`DevKit-E8@Release`;
 its cproject uses `projects/object_detection/ai_layer/`. Build/load/debug and UART capture
 use the CMSIS Developer Assistant tools. Startup runs the four-fixture network
 self-test, 100 measured forwards and optimized C preprocessing/decode checks.

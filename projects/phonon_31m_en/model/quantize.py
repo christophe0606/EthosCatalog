@@ -68,7 +68,7 @@ def main():
     from executorch.backends.arm.quantizer import EthosUQuantizer, get_symmetric_quantization_config, get_symmetric_a16w8_quantization_config
     from torchao.quantization.pt2e.quantize_pt2e import convert_pt2e, prepare_pt2e
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--solution", type=Path, default=ROOT / "EthosCatalog.csolution.yml")
+    parser.add_argument("--solution", type=Path, default=ROOT / "projects/phonon_31m_en/phonon_31m_en.csolution.yml")
     parser.add_argument("--project", default="phonon_31m_en")
     parser.add_argument("--frames", type=int, default=8)
     parser.add_argument("--lower", action="store_true")

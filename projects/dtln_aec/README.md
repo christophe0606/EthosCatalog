@@ -28,7 +28,7 @@ For a fresh board, program the model first. [Model programming](#model-programmi
 1. With the board powered off, connect the LCD to J21 and a powered speaker
    to the green **Audio Out** jack. Connect the PC to **PRG USB** and to the
    underside **MCU USB Device** port.
-2. In VS Code, select `DevKit-E8@DTLN_AEC_ReleaseSRAM` in the CMSIS view and
+2. In VS Code, select `DevKit-E8@ReleaseSRAM` in the CMSIS view and
    click **Load & Run**. When it finishes, open **Device Manager** from the
    **Win + X** menu and look for **SDSIO-Client** under
    **Universal Serial Bus devices**.
