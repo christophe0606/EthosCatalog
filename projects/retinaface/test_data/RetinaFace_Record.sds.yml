@@ -1,8 +1,9 @@
 sds:
   name: RetinaFace inference input images
   description: >-
-    Each block contains one 320×320 little-endian RGB565 frame after camera
-    letterboxing. Timeslots measure elapsed camera capture time in milliseconds.
+    Each block contains one upright 320×320 little-endian RGB565 frame after
+    camera rotation and letterboxing. Timeslots measure elapsed camera capture
+    time in milliseconds.
   tick-frequency: 1000
   content:
     - image:

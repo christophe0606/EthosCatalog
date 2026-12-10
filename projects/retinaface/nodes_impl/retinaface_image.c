@@ -8,14 +8,23 @@
 
 void retinaface_camera_letterbox(const uint16_t *sensor, uint16_t *square)
 {
-    enum { SENSOR_WIDTH = 640, HALF_HEIGHT = 240, PAD = (RETINAFACE_EDGE - HALF_HEIGHT) / 2 };
-    memset(square, 0, PAD * RETINAFACE_EDGE * sizeof(*square));
-    memset(square + (PAD + HALF_HEIGHT) * RETINAFACE_EDGE, 0,
-           PAD * RETINAFACE_EDGE * sizeof(*square));
-    for (unsigned y = 0; y < HALF_HEIGHT; ++y) {
-        for (unsigned x = 0; x < RETINAFACE_EDGE; ++x) {
-            square[(PAD + y) * RETINAFACE_EDGE + x] = sensor[2 * y * SENSOR_WIDTH + 2 * x];
+    enum {
+        SENSOR_WIDTH = 640,
+        SENSOR_HEIGHT = 480,
+        VIEW_WIDTH = SENSOR_HEIGHT / 2,
+        PAD = (RETINAFACE_EDGE - VIEW_WIDTH) / 2,
+    };
+    for (unsigned y = 0; y < RETINAFACE_EDGE; ++y) {
+        uint16_t *row = square + y * RETINAFACE_EDGE;
+        memset(row, 0, PAD * sizeof(*row));
+        // The camera mount puts the top of the scene at the left edge.
+        // Rotate clockwise on the decimated grid while writing the upright row.
+        const unsigned sensor_column = 2 * y;
+        for (unsigned x = 0; x < VIEW_WIDTH; ++x) {
+            const unsigned sensor_row = 2 * (VIEW_WIDTH - 1 - x);
+            row[PAD + x] = sensor[sensor_row * SENSOR_WIDTH + sensor_column];
         }
+        memset(row + PAD + VIEW_WIDTH, 0, PAD * sizeof(*row));
     }
 }
 

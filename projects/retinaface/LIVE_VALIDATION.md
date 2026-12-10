@@ -87,6 +87,10 @@ in 28.455 seconds (**3.41 FPS**). It reported zero camera errors, timeouts,
 drops or pipeline errors. The driver had completed 99 snapshots at inspection,
 with 98 acquired by the graph and 97 released by the LCD.
 
+With the 90° clockwise correction in camera preprocessing, the DevKit-E8
+presented 284 frames with zero drops and no pipeline error at inspection.
+A live check confirmed an upright face and a detection box on the landscape LCD.
+
 ## INT8-input runs
 
 Both INT8 workloads verified the inline A8W4 PTE CRC `0x1E4013BB` at

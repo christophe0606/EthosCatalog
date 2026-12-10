@@ -39,13 +39,15 @@ float-input A8W4 baseline, then rebuild and program the selected PTE.
 .venv/Scripts/python.exe projects/retinaface/model/select_variant.py lower_accuracy_int8
 ```
 
-Camera mode downsamples the full 640×480 RGB565 sensor view to 320×240 and
-letterboxes it in the square model input. The display shows the same view
-used for inference. The 320-pixel image is centered on the 800×480 landscape
-canvas. The shared `CameraCapture` node publishes an RGB565 image event. When
-preprocessing finishes copying it into a pooled letterbox image, the raw
-buffer's deleter hands it back to the camera worker for the next snapshot. The single
-DMA buffer limits prefetch to one frame ahead of inference and LCD updates.
+Camera mode rotates the sensor image 90° clockwise while downsampling
+the full 640×480 RGB565 sensor view. It centers the upright 240×320 view
+in the square model input with black columns on each side. The display
+shows the same view used for inference. The 320-pixel image is centered on
+the 800×480 landscape canvas. The shared `CameraCapture` node publishes an
+RGB565 image event. When preprocessing finishes copying it into a pooled
+letterbox image, the raw buffer's deleter hands it back to the camera worker
+for the next snapshot. The single DMA buffer limits prefetch to one frame
+ahead of inference and LCD updates.
 
 SDS stores one complete image per record. The common `SdsPictureSource`
 reads it directly into the picture pool and publishes a typed RGB565 event.
@@ -85,8 +87,9 @@ box. The highest measured forward time fell from 244.81 ms to 212.52 ms.
 · [INT8 strip-record baseline](model/evidence/board_lower_accuracy_int8_sds.json)
 · [Float-input SDS baseline](model/evidence/board_lower_accuracy_sds.json)
 
-The INT8 camera run reported zero capture errors and timeouts. The live
-scene produced zero detections. During the FP32-input baseline validation,
+The camera timing runs predate the orientation correction. The INT8 camera
+run reported zero capture errors and timeouts. The live scene produced zero
+detections. During the FP32-input baseline validation,
 a separate 12-face RGB565 fixture verified the camera letterbox and LCD
 overlay. Both camera measurements used the centered 320-pixel preview.
 [INT8 camera evidence](model/evidence/board_lower_accuracy_int8_camera.json)

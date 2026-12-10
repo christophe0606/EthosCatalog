@@ -29,7 +29,9 @@ typedef union RetinaFaceInput {
     int8_t quantized_rgb[RETINAFACE_PIXELS * 3];
 } RetinaFaceInput;
 
-// Sensor input is 640×480 RGB565. Keep the full view in a square letterbox.
+/** Rotate and downsample the 640×480 RGB565 sensor view into an upright square.
+ * Black columns center the full 240×320 view in the model input.
+ */
 void retinaface_camera_letterbox(const uint16_t *sensor, uint16_t *square);
 void retinaface_rgb_input(const uint16_t *square, float *nhwc_rgb);
 
