@@ -112,7 +112,9 @@ def main():
             'scope':'Network-only fixture fidelity; no labeled-dataset accuracy, live camera, preprocessing or display timing'}
     (MODEL/'board_validation.json').write_text(json.dumps(detail,indent=2)+'\n')
     estimate=next(csv.DictReader((MODEL/'benchmark_vela_summary.csv').open(newline='')))
-    config=load_network(MODEL/'network.yml')['vela'];bandwidth={}
+    network_config = load_network(MODEL/'network.yml')
+    config = network_config['vela']
+    bandwidth = {}
     for key,memory,prefix in [('sram','SRAM0','sram'),('weights','MRAM','off_chip_flash')]:
         total=int(estimate[prefix+'_total_bytes'])
         bandwidth[key]={'memory':memory,'vela_memory_area':prefix,'total_bytes_per_inference':total//int(estimate['batch_size']),
@@ -131,7 +133,7 @@ def main():
                         'accelerator_config':estimate['accelerator_configuration'],'model_sha256':generation['pte_sha256'],
                         'ini_sha256':sha256(MODEL.parent/config['ini']),'summary':'benchmark_vela_summary.csv',
                         'cycles':int(estimate['cycles_total']),'time_ms':1000*float(estimate['inference_time']),'bandwidth':bandwidth}},
-           'run':{'recorded_at':stamp,'context':build['context'],'target':'DevKit-E8@Detection_Release',
+           'run':{'recorded_at':stamp,'context':build['context'],'target':'DevKit-E8@Release',
                   'device':'AE822FA0E5597LS0','core':'M55_HP','npu':'Ethos-U85','macs':256,
                   'packs':{'driver':'ARM::CMSIS-Ethos-U@1.0.0','driver_component':'ARM::Machine Learning:NPU Support:Ethos-U Driver&Generic U85@2.0.0',
                            'board':'AlifSemiconductor::Ensemble@2.2.1','runtime':'PyTorch::ExecuTorch@1.4.1'},
@@ -145,11 +147,14 @@ def main():
                   'input':'Four fixtures: original source RGB sample after host preprocessing, constant -128, horizontal ramp, random_0 seed 20261019; benchmark repeats random_0; both INT8 heads checked',
                   'timing_scope':'module.forward() including ExecuTorch and PMU hooks; excludes input/output copies, setup, validation, decoding and UART. Four validation forwards then one immediate warmup; no debugger halt during measured loop.',
                   'uart_run':'last complete startup in benchmark_uart.txt','measurement_source':'UART4 COM5 115200 8N1; NPU PMU, RTOS system timer, allocator high-water marks'}}
-    network={'variant':'fully_accurate',
+    network={'name':'YOLO Fastest 192 face v4 forward',
+             'variant':network_config['variant'],
+             'pte':'ai_layer/model.pte','method':'forward',
              'operation':'YOLO Fastest 192 face v4; two independently quantized NHWC detection heads, three anchors per cell, six values per anchor',
              'input_shape':[1,192,192,1],'output_shapes':fixtures['output_shapes'],'float_boundary':False,
              'quantization':'Original int8 TFLite quantization retained. Reported tolerance/error is board versus default TFLite in LSB. BUILTIN_REF diagnostic separately in board_validation.json.'}
-    (MODEL/'benchmark.yml').write_text(yaml.safe_dump({'benchmarks':{'network':network,'benchmark':[bench]}},sort_keys=False))
+    record = {'network': network, 'benchmark': [bench]}
+    (MODEL/'benchmark.yml').write_text(yaml.safe_dump({'benchmarks': {'networks': [record]}}, sort_keys=False))
     print(json.dumps({'comparisons':comparisons,'decoded_source_faces':decoded,'time':bench['measurements']['time'],
                       'memory':bench['measurements']['memory']},indent=2))
 

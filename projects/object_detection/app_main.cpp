@@ -14,8 +14,11 @@
 #undef CMSIS_STREAM_C_ONLY
 #include "model/demo_test_data.h"
 #include "hardware_params.h"
-#include "stream_init.hpp"
 #include <cmath>
+
+// Keep Stream headers separate from the ExecuTorch harness's platform headers.
+int run_detection_stream(const HardwareParams& hardware);
+
 extern "C" {
 extern StreamStats stream_stats;
 volatile uint32_t detection_preprocess_passed,detection_decode_passed,detection_demo_started;
@@ -45,19 +48,31 @@ static int test_processing()
     printf("Detection preprocessing and two-face decode self-test: PASS\n");
     return 0;
 }
+
 extern "C" int app_main(void)
 {
-    int error=test_network();
-    if(!error) error=test_processing();
-    detection_benchmark_complete=1;
-    static HardwareParams hardware;
-    if(!error) error=hardware_params_init(&hardware);
-    pipeline_error=error; stream_stats.error=error; app_result=error;
-    if(!error) error=stream_configure_and_start(&hardware);
-    if(error) { pipeline_error=error; stream_stats.error=error; app_result=error; }
-    if(error) printf("Detection demo startup: FAIL %d\n",error);
-    else { detection_demo_started=1; printf("Detection live CMSIS Stream: started, 200 ms frame budget\n"); }
+    int error = test_network();
+    if (!error) error = test_processing();
+    detection_benchmark_complete = 1;
+
+    HardwareParams hardware{};
+    if (!error) error = hardware_params_init(&hardware);
+    if (!error) {
+        error = run_detection_stream(hardware);
+        hardware_params_uninit(&hardware);
+    }
+
+    pipeline_error = stream_stats.error = app_result = error;
+    if (error) {
+        printf(detection_demo_started ? "Detection live CMSIS Stream: FAIL %d\n"
+                                      : "Detection demo startup: FAIL %d\n", error);
+    }
     fflush(stdout);
-    for(;;) { ++detection_heartbeat; osDelay(1000); }
+
+    // Keep the application heartbeat available after the graph stops.
+    for (;;) {
+        ++detection_heartbeat;
+        osDelay(osKernelGetTickFreq());
+    }
 }
 #endif

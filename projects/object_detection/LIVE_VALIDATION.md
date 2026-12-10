@@ -1,5 +1,32 @@
 # Live landscape demo validation
 
+## Shared Stream runner release
+
+Validated `DevKit-E8@Release` on the physical Alif DevKit-E8 M55_HP / Ethos-U85-256
+on 2026-12-10. AC6 6.24 Release build **b-38** was flashed and run by **r-39**.
+The debugger confirmed the standalone Release image. Its SHA-256 is
+`01363515c9621a3bd8493a67dad16cd1f311415a2efc94f112ba2019025aaa83`.
+
+The common runner started the identified frame clock for the event-only graph.
+All four network fixtures (12,960 head values), grayscale preprocessing and
+two-face decoding passed at startup. The supplied PTE was reproduced byte for
+byte by the current ExecuTorch/Vela toolchain.
+
+| Live check | Observed value |
+| --- | ---: |
+| Presented frames at the two snapshots | 424 → 529 |
+| Captured / cropped / grayscaled / inferred / decoded / NMS at the final snapshot | 529 each |
+| Presentation cadence over 20.991 RTOS seconds | 5.002 fps |
+| Maximum measured full-frame time / budget | 165.976 / 200 ms |
+| Stream, pipeline, application, camera and LCD errors | 0 |
+| Deadline misses, timeouts, drops and ownership errors | 0 |
+| Application heartbeat | 85 → 106 |
+
+The target was resumed and confirmed running. See the [debugger observations](model/live_validation.json),
+[UART capture](model/benchmark_uart.txt) and [forward benchmark](model/benchmark.yml).
+
+## October 2026 baseline
+
 Validated on the physical Alif DevKit-E8 M55_HP / Ethos-U85-256 on 2026-10-19.
 Only `object_detection.Release` was selected. Final AC6 6.24 Release build
 **b-22** was loaded by **l-23**, run by **g-24**, and inspected through the
@@ -8,11 +35,8 @@ matching CMSIS attach configuration. `get_device_info` identified
 `DevKit-E8@Detection_Release`.
 
 ELF SHA256: `05a7474796f3c64ae052fb7a25ab64828d877f7240f886d4594fe016ff2220ae`.
-The PTE and original quantization are unchanged. Raw startup evidence is in
-[model/benchmark_uart.txt](model/benchmark_uart.txt); network values, timing and
-hashes are in [model/board_validation.json](model/board_validation.json) and
-[model/benchmark.yml](model/benchmark.yml). Live debugger snapshots are retained
-in [model/live_validation.json](model/live_validation.json).
+The PTE and original quantization are unchanged. The raw startup evidence,
+network measurements and debugger snapshots for this baseline are in Git history.
 
 The independent reuse review found missing notice lines in the generated fixture
 header and six active RTE forwarding adapters. Those were corrected without
@@ -32,7 +56,7 @@ phase counts zero. The matching Release target was resumed and confirmed running
 The [review report](../../.flow/object-detection/REUSE_REVIEW_REPORT.md) records
 this later inspection separately from the retained 1,218-frame live snapshots.
 
-## Behavior and scheduling
+### Baseline behavior and scheduling
 
 Seven application nodes run in eight scheduled firings: camera, crop, generated
 shallow RGB-view Duplicate, grayscale, network, decoder, NMS and display.
@@ -57,7 +81,7 @@ checks capture and preprocessing continuity; it is not a camera calibration or
 accuracy measurement. The observed detections count is model output on an
 unlabeled scene, not confirmed face ground truth.
 
-## Board checks
+### Baseline board checks
 
 Both complete startup runs passed all four fixtures and 12,960 head values.
 The compiled Release C grayscale function matched the independent source RGB
@@ -109,7 +133,7 @@ notifications; those historical reports are preserved separately in
 `model/pre_reuse_baseline/`, including `record_b19.yml` and original raw UART.
 Persistent phase/mask diagnostics now preserve any future notifications.
 
-## Driver integration and memory
+### Baseline driver integration and memory
 
 After switching from RetinaFace, the first capture in the event-driven demo
 returned `ARM_DRIVER_ERROR_BUSY` and the LCD stayed on its initial black frame.
@@ -139,14 +163,14 @@ candidate boxes and NMS workspace/output are retained through downstream
 consumption. The generated Duplicate copies only RGB view metadata; it cannot
 release or overwrite the crop array. The next producer run follows display.
 
-[Build-artifact memory report](model/benchmark_memory.txt): SRAM0 execution
+The baseline build-artifact memory report recorded SRAM0 execution of
 3,301,376 bytes of 4 MiB (3.15 MiB), plus 16 segment-padding bytes; MRAM load
 occupancy 1,011,216 bytes. DTCM contains the separate 262,144-byte C++ heap,
 32,768-byte application heap, 32,768-byte stack, 151,652-byte RW region and
 3,296-byte nonsecure region. Startup and live inference share the single
 64 KiB method / 1 MiB temporary pools; observed peaks are 40,464 / 527,504 bytes.
 
-## Host checks and limits
+### Baseline host checks and limits
 
 `tests/run_detection_tests.py --vcvars path/to/vcvars64.bat` passed with MSVC
 optimized host builds. It checks all 16,777,216 RGB colors, the original sample,

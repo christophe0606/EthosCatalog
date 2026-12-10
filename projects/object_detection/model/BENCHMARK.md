@@ -1,17 +1,17 @@
 # Object detection board benchmark
 
 Release startup network execution on Alif DevKit-E8 M55_HP and Ethos-U85-256
-passed on 2026-10-19. `benchmark.yml` is validated with
-`schema/benchmark.schema.yml`. Refactored landscape demo build b-22 used AC6 6.24.0
-with `-O3 -ffast-math`; load l-23 and execution g-24 used CMSIS tools. Only `object_detection.Release` was
-selected. Actual queried CPU, AXI/NPU and RTOS system timer clocks were 400 MHz.
+passed on 2026-12-10. `benchmark.yml` records the `forward` method and is
+validated with `schema/benchmark.schema.yml`. Build b-38 used AC6 6.24.0 with
+`-O3 -ffast-math`, and r-39 flashed and ran `DevKit-E8@Release` through the CMSIS
+tools. The CPU, AXI/NPU and RTOS system timer clocks were 400 MHz.
 
 | Measured resource | Result |
 | --- | ---: |
-| Median NPU active cycles, 100 forwards | 1,205,900 |
-| Median NPU active time | 3.01475 ms |
-| Median complete `module.forward()` | 3.2407175 ms |
-| PMU cycles minimum / maximum | 1,205,403 / 1,206,127 |
+| Median NPU active cycles, 100 forwards | 1,205,965 |
+| Median NPU active time | 3.0149125 ms |
+| Median complete `module.forward()` | 3.2385225 ms |
+| PMU cycles minimum / maximum | 1,205,278 / 1,206,269 |
 | Compiled PTE, including constants/weights | 407,440 bytes |
 | Driver weights region, within PTE | 385,872 bytes |
 | Driver arena, within temporary pool | 527,504 bytes |
@@ -24,10 +24,10 @@ size. Peaks plus caller input are 604,832 bytes of network storage. These
 figures exclude application buffers, C++ heap, RTOS storage, stack and camera/
 display processing. `benchmark_memory.txt`, obtained with the CMSIS build
 artifact tool, records the complete linked demo: SRAM0 execution region
-3,301,376 bytes of 4 MiB (plus 16 bytes segment padding), including 1,536,000
-bytes for two LCD buffers and 614,400 bytes for the camera buffer. MRAM load
-occupancy is 1,011,216 bytes. DTCM separately contains a 262,144-byte C++ heap,
-32,768-byte application heap, 32,768-byte stack and 151,652-byte RW region. The linker
+3,449,024 bytes of 4 MiB (plus 16 bytes segment padding), including 1,536,000
+bytes for two LCD buffers and 614,464 bytes for camera storage. MRAM load
+occupancy is 1,057,904 bytes. DTCM separately contains a 262,144-byte C++ heap,
+32,768-byte application heap, 32,768-byte stack and 187,336-byte RW region. The linker
 allows 2 MiB of application code MRAM. The benchmark fixture constants and
 unused pool capacity are included in linked harness storage.
 
@@ -38,8 +38,7 @@ dispatch, NPU driver and PMU callback overhead. Input/output copies, tensor
 construction, output checking, decoding and UART are outside the interval.
 No debugger halt occurred in the measured loop. NPU PMCCNTR and the independent
 NPU_ACTIVE event count agreed on every inference, one NPU invocation per forward,
-zero overflow. Both complete startup runs from CMSIS Load then CMSIS Run are retained
-in `benchmark_uart.txt`; the recorder validates the final complete run.
+zero overflow. `benchmark_uart.txt` retains the complete startup from CMSIS Run.
 
 ## Board fidelity
 
@@ -82,7 +81,7 @@ and 385,872 weight bytes are bit-identical to the actual 407,440-byte board PTE;
 The actual PTE SHA256 is
 `25c3a095d1a80d51ccdf8e3ac64b7d480ce63c93da519003da665c1219300244`.
 The final demo ELF SHA256 is
-`05a7474796f3c64ae052fb7a25ab64828d877f7240f886d4594fe016ff2220ae`.
+`01363515c9621a3bd8493a67dad16cd1f311415a2efc94f112ba2019025aaa83`.
 The recorder verifies fixture, cache, original TFLite, PTE, ELF, harness and
 project provenance, and saves hashes in `board_validation.json` / `benchmark.yml`.
 
@@ -92,7 +91,7 @@ From the repository root, with the active AI layer owned by this project:
 
 ```powershell
 .venv/Scripts/python.exe projects/object_detection/model/capture_vela_estimates.py
-.venv/Scripts/python.exe projects/object_detection/model/record_benchmark.py --build-job b-22 --execution-job g-24
+.venv/Scripts/python.exe projects/object_detection/model/record_benchmark.py --build-job b-38 --execution-job r-39
 .venv/Scripts/python.exe scripts/validate_benchmarks.py projects/object_detection/model/benchmark.yml
 ```
 
@@ -101,13 +100,12 @@ and timing before camera setup. Define `DETECTION_NETWORK_ONLY` to bypass the
 live demo and run the same isolated harness. The single initialized runtime,
 input and pools are shared with the subsequent Stream inference node.
 
-Use CMSIS MCP build/load on `DevKit-E8@Detection_Release`, open COM5 at 115200
-8N1 before load, and preserve complete raw lines through `Test_result: PASS`.
-Wait for startup completion before CMSIS Run, whose probe server resets the
-core; allow its benchmark to finish before attaching/halting. Record the actual
-new job IDs. Retest timing after relink or forward changes. The final measured
-3.2407175 ms forward fits the 200 ms complete-frame budget; see
-[live validation](../LIVE_VALIDATION.md) for the camera/LCD measurements.
+Use CMSIS MCP build and `load_and_run` on `DevKit-E8@Release`. Open COM5 at
+115200 8N1 before loading, and preserve the complete startup from CMSIS Run
+through `Test_result: PASS`. Allow the benchmark to finish before attaching or
+halting. Record the job IDs returned by the tools. The 3.2385225 ms median
+forward fits the 200 ms complete-frame budget. See the
+[live validation](../LIVE_VALIDATION.md) for the camera and LCD measurements.
 
 The earlier isolated b-3/r-4 evidence is preserved in
 `benchmark_network_only.yml`, `benchmark_network_only_uart.txt`,

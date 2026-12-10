@@ -53,6 +53,7 @@ project:
   - group: Object detection application
     files:
     - file: app_main.cpp
+    - file: detection_stream.cpp
     - file: hardware_params.cpp
     - file: hardware_params.h
     - file: stream_types.h

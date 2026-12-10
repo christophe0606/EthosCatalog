@@ -57,6 +57,11 @@ Box-edge coordinates of 192 clamp to pixel index 191 when drawing.
 
 ## Ownership and diagnostics
 
+The demo binds its generated event-only graph to the common CMSIS Stream
+runner. The runner starts capture through the identified frame clock and
+releases workers and queued buffers before the application tears down the
+camera and its pools. The application heartbeat is reported once per second.
+
 There is one requested capture in flight. Snapshot completion and `Stop()` fence
 DMA before CPU reads; the adapter rearms CPI configuration/interrupts for each
 new shot. The next capture waits until the previous frame passed the LCD fence.

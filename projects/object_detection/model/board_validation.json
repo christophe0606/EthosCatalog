@@ -1,5 +1,5 @@
 {
-  "recorded_at": "2026-10-19T11:00:43.641141+00:00",
+  "recorded_at": "2026-12-10T10:35:07.724651+00:00",
   "patterns": [
     "source_sample",
     "constant_-128",
@@ -13458,15 +13458,15 @@
     ]
   ],
   "fixture_sha256": "392e2e7ea80df5a59cf8dc030b59bf38b30a2c89855a36c8e6f5a4123794f765",
-  "uart_sha256": "fc53ed6eaf659b6d3743cd42b4a74e1277e9f23782b34abeb09f0a0acd400e4f",
+  "uart_sha256": "47fc89b541e89d8fcbcf642f1a26d9723b9322d8608418130f0e560d40074640",
   "pte_sha256": "25c3a095d1a80d51ccdf8e3ac64b7d480ce63c93da519003da665c1219300244",
-  "firmware_elf_sha256": "05a7474796f3c64ae052fb7a25ab64828d877f7240f886d4594fe016ff2220ae",
+  "firmware_elf_sha256": "01363515c9621a3bd8493a67dad16cd1f311415a2efc94f112ba2019025aaa83",
   "harness_sha256": "686dbb5d8180b8425f973970efc6812db77316e1e0e1d443446dec5fbf2b17c2",
-  "entry_sha256": "b20ef0a02ae8a31dc7cdfdba95d6c2f7740a23773a1bbf019e0b4ca8a00b2167",
-  "project_sha256": "319b1960cf057e12b946868af1f2a0480a5c8c4c25c8bfa0990279f0b49cfb8c",
-  "recorder_sha256": "5a8dc806aa367b6045643bf28abacf286f99759d6eeca0475484337042639fd0",
+  "entry_sha256": "78419af6afa141cce1ed6fda8c2c85ba61cbae7c91beaa439c3f43d45a0063da",
+  "project_sha256": "17940a5deda3aa5f35dcb80387059a7e7148de161a462ba6a9fcd57b01ae8c34",
+  "recorder_sha256": "b626450f960428cac3ba585c223dc79c5975a457c0dad28ffb139660f1fdda35",
   "arena_address": "0x02019000",
-  "weights_address": "0x80291bc0",
+  "weights_address": "0x8029cbd0",
   "pool_reserved_bytes": 1114112,
   "scope": "Network-only fixture fidelity; no labeled-dataset accuracy, live camera, preprocessing or display timing"
 }

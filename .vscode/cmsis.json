@@ -1,6 +1,6 @@
 {
-    "activeSolution": "../projects/retinaface/retinaface.csolution.yml",
-    "activeTarget": "DevKit-E8@Demo",
+    "activeSolution": "../projects/object_detection/object_detection.csolution.yml",
+    "activeTarget": "DevKit-E8@Release",
     "targetSet": {
         "board/flash/loader/FlashLoader": {
             "activeTargetType": "DevKit-E8"
@@ -8,6 +8,10 @@
         "projects/retinaface/retinaface": {
             "activeTargetType": "DevKit-E8",
             "DevKit-E8": 0
+        },
+        "projects/object_detection/object_detection": {
+            "activeTargetType": "DevKit-E8",
+            "DevKit-E8": 1
         }
     }
 }
