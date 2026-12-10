@@ -1,0 +1,12 @@
+sds:
+  name: ModelNova quantized logits
+  sample-frequency: 8.333333333333334
+  tick-frequency: 1000
+  content:
+    - {value: PAPER, type: int8_t}
+    - {value: ROCK, type: int8_t}
+    - {value: SCISSORS, type: int8_t}
+    - {value: UNKNOWN, type: int8_t}
+    - {value: Padding 0, type: uint32_t}
+    - {value: Padding 1, type: uint32_t}
+    - {value: Padding 2, type: uint32_t}

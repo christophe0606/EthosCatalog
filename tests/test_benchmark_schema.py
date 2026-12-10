@@ -100,6 +100,14 @@ class BenchmarkSchema(unittest.TestCase):
         self.assertTrue(any("$.benchmarks.networks[1].benchmark[1].run.samples" in error
                             for error in self.errors(document)))
 
+    def test_pte_metadata_getter_accepts_no_inputs_and_scalar_output(self):
+        document = self.named_document()
+        network = document["benchmarks"]["networks"][0]["network"]
+        network.update(method="input_scale", input_shape=[], output_shape=[])
+        self.assertEqual(self.errors(document), [])
+        del network["pte"], network["method"]
+        self.assertTrue(self.errors(document))
+
     def test_same_method_name_in_different_ptes_and_native_workload_validate(self):
         document = self.named_document()
         groups = document["benchmarks"]["networks"]

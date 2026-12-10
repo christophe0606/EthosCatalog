@@ -1,0 +1,11 @@
+sds:
+  name: ModelNova classification result
+  description: ASCII label, class index and confidence in percent.
+  sample-frequency: 8.333333333333334
+  tick-frequency: 1000
+  content:
+    - {value: Label ASCII, type: uint8_t, dim-x: 100}
+    - {value: Class index, type: uint16_t}
+    - {value: Padding before confidence, type: uint8_t, dim-x: 2}
+    - {value: Confidence, type: float, unit: '%'}
+    - {value: Trailing padding, type: uint8_t, dim-x: 12}

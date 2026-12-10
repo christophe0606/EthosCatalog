@@ -216,6 +216,9 @@ descriptions and C++ wrapper will be required.
 
 ## SDS integration
 
+You MUST NOT REIMPLEMENT SDS features. Use the common nodes provided in
+common folder.
+
 Keep SDS audio nodes reusable. The source owns record reads, pacing and EOF
 detection. The sink owns record writes. SdsSession owns the endpoint handles
 and shared timing. Hardware setup initializes the transport, configures one

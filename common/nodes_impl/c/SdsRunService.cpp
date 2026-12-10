@@ -76,7 +76,7 @@ int SdsRunService::prepareRun()
                 if (!(flags & SDS_FLAG_PLAYBACK)) {
                     sdsFlagsModify(0, SDS_FLAG_START);
                 } else {
-                    const int status = session_->startPattern();
+                    const int status = session_->startPattern(flags, config_.playbackFlagSettleMs);
                     if (status == SDS_OK) {
                         onRunStarted();
                         return CG_SUCCESS;
@@ -128,7 +128,7 @@ int SdsRunService::pollRecording()
         session_->finishPattern(config_.clearFlagsOnClose);
     } else if (sdsState != SDS_STATE_ACTIVE) {
         sdsState = (flags & SDS_FLAG_ALIVE) && !ioError ? SDS_STATE_CONNECTED : SDS_STATE_INACTIVE;
-        if (requested && session_->startPattern() != SDS_OK) {
+        if (requested && session_->startPattern(flags) != SDS_OK) {
             session_->finishPattern(config_.clearFlagsOnClose);
         } else if (flags & SDS_FLAG_PLAYBACK) {
             sdsFlagsModify(0, SDS_FLAG_START);

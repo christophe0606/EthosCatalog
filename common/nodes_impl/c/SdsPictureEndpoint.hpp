@@ -20,7 +20,7 @@ struct SdsPictureSourceParams {
     osMemoryPoolId_t pool = nullptr;
     uint32_t pictureBytes = 0;
     uint32_t timeoutTicks = 0;
-    uint32_t framesPerSecond = 0;  // Zero checks timestamp order without enforcing an interval.
+    uint32_t framesPerSecond = 0;  // With maxGapMs zero, checks the interval at this rate if nonzero.
     SdsPictureOverflowPolicy overflowPolicy = SdsPictureOverflowPolicy::Fail;
     // Optional application-owned stream slot. Change it only with the graph parked.
     const sdsId_t* streamHandle = nullptr;
@@ -32,14 +32,19 @@ struct SdsPictureSourceParams {
     ImageFormat format = IMAGE_FORMAT_UNSPECIFIED;
     uint32_t width = 0;
     uint32_t height = 0;
+    /** Pace reads by recorded timeslots, capping each delay. Zero only validates timeslots. */
+    uint32_t maxGapMs = 0;
 };
 
 struct SdsPictureSinkParams {
     sdsId_t stream = nullptr;
     uint32_t pictureBytes = 0;
     uint32_t timeoutTicks = 0;
-    // Optional record-only session. It supplies a handle only while recording is active.
+    // Optional session. Playback routes opaque payloads to the selected recorder.
+    // A record-only session supplies a handle only while recording is active.
     SdsSession* session = nullptr;
     size_t recorderIndex = 0;
     ImageFormat format = IMAGE_FORMAT_UNSPECIFIED;
+    /** Use the source timeslot for typed live images instead of timing from the first recorded frame. */
+    bool preserveSourceTimeslot = false;
 };

@@ -1,0 +1,15 @@
+sdsio:
+  interface:
+    usb:
+  workdir: ./sds_run
+  metadir: .
+  streams:
+    - name: Camera
+      view: image
+    - name: ML_Out
+      view: signal
+    - name: ML_Result
+    - name: ML_RawOutput
+      view: csv
+  flag-info:
+    - 5: Record extra outputs

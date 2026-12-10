@@ -51,6 +51,15 @@ any required timeslot validation, and the pacing wait. If `sdsRead()` returns
 `CG_STOP_SCHEDULER` before publishing another block. `lastSdsStatus()`
 retains the most recent raw SDS result for diagnostics.
 
+For camera or other fixed-size records with variable intervals, the shared
+constructor accepts `SdsRecordedPlayback` and the Python node accepts
+`max_gap_ms` in place of the sample rate and frame count. This mode preserves
+every wire timeslot, waits for its delta from the previous record, and bounds
+long gaps or backwards jumps to `max_gap_ms`. Its default SDS transfer
+deadlines are two seconds for input and 500 milliseconds for output. A
+runner stop request can interrupt the input or pacing wait. Clearing
+`SDS_FLAG_PLAYBACK` stops a timestamp-paced run at the scheduler boundary.
+
 DTLN uses 128 frames per record at 16 kHz, for an 8 ms period. Each record
 contains 256 interleaved floats for microphone and reference. The source reads
 from the 16 KiB SDS circular buffer and exposes the hop to the split node. The

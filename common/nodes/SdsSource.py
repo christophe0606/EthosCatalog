@@ -10,19 +10,27 @@ class SdsSource(ProjectNode, GenericSource):
     The shared form takes the sample rate and frames per record and uses
     `HardwareParams.sds`. An explicit `params` expression selects the
     caller-supplied SdsSourceParams constructor.
+    Use `max_gap_ms` instead of a sample rate for timestamp-paced records.
     """
 
     usesSdsPlayback = True
 
     def __init__(self, name, the_type, samples, params=None, *, sample_rate=None,
-                 frames_per_record=None, identified=False):
+                 frames_per_record=None, max_gap_ms=None, identified=False):
         super().__init__(name, identified=identified)
         self.addOutput("o", the_type, sample_count(samples))
         if params is None:
             self.needsSharedHardware = True
             self.usesSdsSession = True
             self.addVariableArg("params->hardware.sds")
-            self.addLiteralArg(sample_count(sample_rate))
-            self.addLiteralArg(sample_count(frames_per_record))
+            if max_gap_ms is None:
+                self.addLiteralArg(sample_count(sample_rate))
+                self.addLiteralArg(sample_count(frames_per_record))
+            else:
+                if sample_rate is not None or frames_per_record is not None:
+                    raise ValueError("Use a sample rate or timestamp pacing")
+                self.addVariableArg(f"SdsRecordedPlayback{{{sample_count(max_gap_ms)}}}")
         else:
+            if max_gap_ms is not None:
+                raise ValueError("Timestamp pacing requires a shared SDS session")
             self.addVariableArg(params)

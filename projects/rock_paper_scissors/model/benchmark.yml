@@ -1,0 +1,639 @@
+benchmarks:
+  networks:
+  - network:
+      name: Rock Paper Scissors forward
+      variant: fully_quantized
+      pte: ai_layer/model.pte
+      method: forward
+      operation: Classify RGB using four signed int8 logits
+      input_shape:
+      - 1
+      - 3
+      - 224
+      - 224
+      output_shape:
+      - 1
+      - 4
+      float_boundary: false
+      quantization: Imported ModelNova signed INT8 activations and weights
+    benchmark:
+    - platform:
+        os: RTX5
+        os_version: 5.9.1
+        cpu: Cortex-M55
+        memory:
+          weights:
+            type: MRAM
+          activations:
+            type: SRAM0
+      measurements:
+        time:
+          ms: 4.1068325
+          statistic: median
+          cycles: 1642733
+          min_cycles: 1642733
+          max_cycles: 1642763
+          mean_cycles: 1642741
+          forward_ms: 4.8116075
+          cycles_samples:
+          - 1642752
+          - 1642734
+          - 1642763
+          - 1642733
+          - 1642733
+          - 1642733
+          - 1642733
+          - 1642733
+          - 1642763
+          - 1642733
+          forward_timer_hz: 400000000
+          forward_ticks_samples:
+          - 1926334
+          - 1925078
+          - 1924868
+          - 1924664
+          - 1924400
+          - 1924622
+          - 1924589
+          - 1924784
+          - 1924449
+          - 1924365
+        memory:
+          model_bytes: 785216
+          input_tensor_bytes: 150528
+          ethos:
+            weights_region_bytes: 765584
+            arena_region_bytes: 946192
+          executorch:
+            method_pool_peak_bytes: 276
+            temp_pool_peak_bytes: 946192
+      run:
+        recorded_at: '2026-12-10T11:24:08Z'
+        target: DevKit-E8@Benchmark
+        context: rock_paper_scissors.Benchmark+DevKit-E8
+        device: AE822FA0E5597LS0
+        core: M55_HP
+        npu: Ethos-U85
+        macs: 256
+        compiler: AC6@6.24.0
+        optimize: -O3 -ffast-math
+        build_job: b-47
+        execution_job: d-48
+        cpu_clock_mhz: 400
+        npu_clock_mhz: 400
+        pmu_cross_check: PMCCNTR and PMEVCNTR0 (NPU_ACTIVE) recorded for each forward call
+        pmu_overflow: 0
+        npu_invocations_per_forward: 1
+        warmup: 2
+        samples: 10
+        test_result: PASS
+        firmware_sha256: d24c61f6aed926968bdd35c70051f49f5b5fbc951335239f76afa343394d325f
+        model_sha256: fb147f70c54e590bb3c02c30c411963cf2645ee50ce4c3412d6405242e7ac976
+        input: Two pinned ModelNova ML_In.rock.1.sds frames at timeslots 13202 and 14162, normalized
+          and quantized to NCHW int8 before measurement. Reference is ML_Out.rock.1.sds centered quantized
+          logit differences.
+        timing_scope: One warm ExecuTorch forward call from invocation to return. Includes runtime
+          overhead and the Ethos delegate. Excludes model load, RGB preprocessing, and output checks
+          and copies after return. Ethos time sums the hardware PMU cycles in the same call and is
+          included in wall time.
+        measurement_source: evidence/board_fully_quantized.json
+  - network:
+      name: Rock Paper Scissors input0_scale
+      variant: fully_quantized
+      pte: ai_layer/model.pte
+      method: input0_scale
+      operation: Get the input quantization scale
+      input_shape: []
+      output_shape: []
+    benchmark:
+    - platform:
+        os: RTX5
+        os_version: 5.9.1
+        cpu: Cortex-M55
+      measurements:
+        time:
+          ms: 0.00488
+          statistic: median
+          forward_timer_hz: 400000000
+          forward_ticks_samples:
+          - 2384
+          - 2011
+          - 1975
+          - 1836
+          - 2004
+          - 1919
+          - 1981
+          - 1833
+          - 1929
+          - 1929
+        memory:
+          model_bytes: 785216
+          input_tensor_bytes: 0
+      run:
+        recorded_at: '2026-12-10T11:24:08Z'
+        target: DevKit-E8@Benchmark
+        context: rock_paper_scissors.Benchmark+DevKit-E8
+        device: AE822FA0E5597LS0
+        core: M55_HP
+        compiler: AC6@6.24.0
+        optimize: -O3 -ffast-math
+        build_job: b-47
+        execution_job: d-48
+        cpu_clock_mhz: 400
+        warmup: 1
+        samples: 10
+        test_result: PASS
+        firmware_sha256: d24c61f6aed926968bdd35c70051f49f5b5fbc951335239f76afa343394d325f
+        model_sha256: fb147f70c54e590bb3c02c30c411963cf2645ee50ce4c3412d6405242e7ac976
+        input: Zero inputs. Scalar result checked exactly against the corresponding constant stored
+          in the pinned PTE.
+        timing_scope: One warm ExecuTorch get call from invocation to return for this zero-input PTE
+          method. Includes CPU runtime overhead and scalar retrieval. Excludes method loading and
+          result checks. This method has no Ethos invocations.
+        measurement_source: evidence/board_fully_quantized.json
+  - network:
+      name: Rock Paper Scissors input0_zp
+      variant: fully_quantized
+      pte: ai_layer/model.pte
+      method: input0_zp
+      operation: Get the input zero point
+      input_shape: []
+      output_shape: []
+    benchmark:
+    - platform:
+        os: RTX5
+        os_version: 5.9.1
+        cpu: Cortex-M55
+      measurements:
+        time:
+          ms: 0.00503375
+          statistic: median
+          forward_timer_hz: 400000000
+          forward_ticks_samples:
+          - 2314
+          - 1980
+          - 2036
+          - 1961
+          - 1985
+          - 2063
+          - 1892
+          - 2069
+          - 2117
+          - 1991
+        memory:
+          model_bytes: 785216
+          input_tensor_bytes: 0
+      run:
+        recorded_at: '2026-12-10T11:24:08Z'
+        target: DevKit-E8@Benchmark
+        context: rock_paper_scissors.Benchmark+DevKit-E8
+        device: AE822FA0E5597LS0
+        core: M55_HP
+        compiler: AC6@6.24.0
+        optimize: -O3 -ffast-math
+        build_job: b-47
+        execution_job: d-48
+        cpu_clock_mhz: 400
+        warmup: 1
+        samples: 10
+        test_result: PASS
+        firmware_sha256: d24c61f6aed926968bdd35c70051f49f5b5fbc951335239f76afa343394d325f
+        model_sha256: fb147f70c54e590bb3c02c30c411963cf2645ee50ce4c3412d6405242e7ac976
+        input: Zero inputs. Scalar result checked exactly against the corresponding constant stored
+          in the pinned PTE.
+        timing_scope: One warm ExecuTorch get call from invocation to return for this zero-input PTE
+          method. Includes CPU runtime overhead and scalar retrieval. Excludes method loading and
+          result checks. This method has no Ethos invocations.
+        measurement_source: evidence/board_fully_quantized.json
+  - network:
+      name: Rock Paper Scissors input0_quant_min
+      variant: fully_quantized
+      pte: ai_layer/model.pte
+      method: input0_quant_min
+      operation: Get the minimum input quantized value
+      input_shape: []
+      output_shape: []
+    benchmark:
+    - platform:
+        os: RTX5
+        os_version: 5.9.1
+        cpu: Cortex-M55
+      measurements:
+        time:
+          ms: 0.0048525
+          statistic: median
+          forward_timer_hz: 400000000
+          forward_ticks_samples:
+          - 2160
+          - 1929
+          - 1933
+          - 1932
+          - 2000
+          - 1949
+          - 1933
+          - 1932
+          - 2000
+          - 1949
+        memory:
+          model_bytes: 785216
+          input_tensor_bytes: 0
+      run:
+        recorded_at: '2026-12-10T11:24:08Z'
+        target: DevKit-E8@Benchmark
+        context: rock_paper_scissors.Benchmark+DevKit-E8
+        device: AE822FA0E5597LS0
+        core: M55_HP
+        compiler: AC6@6.24.0
+        optimize: -O3 -ffast-math
+        build_job: b-47
+        execution_job: d-48
+        cpu_clock_mhz: 400
+        warmup: 1
+        samples: 10
+        test_result: PASS
+        firmware_sha256: d24c61f6aed926968bdd35c70051f49f5b5fbc951335239f76afa343394d325f
+        model_sha256: fb147f70c54e590bb3c02c30c411963cf2645ee50ce4c3412d6405242e7ac976
+        input: Zero inputs. Scalar result checked exactly against the corresponding constant stored
+          in the pinned PTE.
+        timing_scope: One warm ExecuTorch get call from invocation to return for this zero-input PTE
+          method. Includes CPU runtime overhead and scalar retrieval. Excludes method loading and
+          result checks. This method has no Ethos invocations.
+        measurement_source: evidence/board_fully_quantized.json
+  - network:
+      name: Rock Paper Scissors input0_quant_max
+      variant: fully_quantized
+      pte: ai_layer/model.pte
+      method: input0_quant_max
+      operation: Get the maximum input quantized value
+      input_shape: []
+      output_shape: []
+    benchmark:
+    - platform:
+        os: RTX5
+        os_version: 5.9.1
+        cpu: Cortex-M55
+      measurements:
+        time:
+          ms: 0.00493625
+          statistic: median
+          forward_timer_hz: 400000000
+          forward_ticks_samples:
+          - 2132
+          - 2013
+          - 1928
+          - 2006
+          - 2003
+          - 1933
+          - 1932
+          - 2000
+          - 1949
+          - 1933
+        memory:
+          model_bytes: 785216
+          input_tensor_bytes: 0
+      run:
+        recorded_at: '2026-12-10T11:24:08Z'
+        target: DevKit-E8@Benchmark
+        context: rock_paper_scissors.Benchmark+DevKit-E8
+        device: AE822FA0E5597LS0
+        core: M55_HP
+        compiler: AC6@6.24.0
+        optimize: -O3 -ffast-math
+        build_job: b-47
+        execution_job: d-48
+        cpu_clock_mhz: 400
+        warmup: 1
+        samples: 10
+        test_result: PASS
+        firmware_sha256: d24c61f6aed926968bdd35c70051f49f5b5fbc951335239f76afa343394d325f
+        model_sha256: fb147f70c54e590bb3c02c30c411963cf2645ee50ce4c3412d6405242e7ac976
+        input: Zero inputs. Scalar result checked exactly against the corresponding constant stored
+          in the pinned PTE.
+        timing_scope: One warm ExecuTorch get call from invocation to return for this zero-input PTE
+          method. Includes CPU runtime overhead and scalar retrieval. Excludes method loading and
+          result checks. This method has no Ethos invocations.
+        measurement_source: evidence/board_fully_quantized.json
+  - network:
+      name: Rock Paper Scissors input0_dtype
+      variant: fully_quantized
+      pte: ai_layer/model.pte
+      method: input0_dtype
+      operation: Get the input quantized dtype
+      input_shape: []
+      output_shape: []
+    benchmark:
+    - platform:
+        os: RTX5
+        os_version: 5.9.1
+        cpu: Cortex-M55
+      measurements:
+        time:
+          ms: 0.00495125
+          statistic: median
+          forward_timer_hz: 400000000
+          forward_ticks_samples:
+          - 2146
+          - 2051
+          - 1906
+          - 1986
+          - 1991
+          - 1967
+          - 2023
+          - 1919
+          - 1971
+          - 1975
+        memory:
+          model_bytes: 785216
+          input_tensor_bytes: 0
+      run:
+        recorded_at: '2026-12-10T11:24:08Z'
+        target: DevKit-E8@Benchmark
+        context: rock_paper_scissors.Benchmark+DevKit-E8
+        device: AE822FA0E5597LS0
+        core: M55_HP
+        compiler: AC6@6.24.0
+        optimize: -O3 -ffast-math
+        build_job: b-47
+        execution_job: d-48
+        cpu_clock_mhz: 400
+        warmup: 1
+        samples: 10
+        test_result: PASS
+        firmware_sha256: d24c61f6aed926968bdd35c70051f49f5b5fbc951335239f76afa343394d325f
+        model_sha256: fb147f70c54e590bb3c02c30c411963cf2645ee50ce4c3412d6405242e7ac976
+        input: Zero inputs. Scalar result checked exactly against the corresponding constant stored
+          in the pinned PTE.
+        timing_scope: One warm ExecuTorch get call from invocation to return for this zero-input PTE
+          method. Includes CPU runtime overhead and scalar retrieval. Excludes method loading and
+          result checks. This method has no Ethos invocations.
+        measurement_source: evidence/board_fully_quantized.json
+  - network:
+      name: Rock Paper Scissors output0_scale
+      variant: fully_quantized
+      pte: ai_layer/model.pte
+      method: output0_scale
+      operation: Get the output quantization scale
+      input_shape: []
+      output_shape: []
+    benchmark:
+    - platform:
+        os: RTX5
+        os_version: 5.9.1
+        cpu: Cortex-M55
+      measurements:
+        time:
+          ms: 0.0050475
+          statistic: median
+          forward_timer_hz: 400000000
+          forward_ticks_samples:
+          - 2176
+          - 1960
+          - 2076
+          - 1995
+          - 2019
+          - 2097
+          - 1914
+          - 2076
+          - 1995
+          - 2019
+        memory:
+          model_bytes: 785216
+          input_tensor_bytes: 0
+      run:
+        recorded_at: '2026-12-10T11:24:08Z'
+        target: DevKit-E8@Benchmark
+        context: rock_paper_scissors.Benchmark+DevKit-E8
+        device: AE822FA0E5597LS0
+        core: M55_HP
+        compiler: AC6@6.24.0
+        optimize: -O3 -ffast-math
+        build_job: b-47
+        execution_job: d-48
+        cpu_clock_mhz: 400
+        warmup: 1
+        samples: 10
+        test_result: PASS
+        firmware_sha256: d24c61f6aed926968bdd35c70051f49f5b5fbc951335239f76afa343394d325f
+        model_sha256: fb147f70c54e590bb3c02c30c411963cf2645ee50ce4c3412d6405242e7ac976
+        input: Zero inputs. Scalar result checked exactly against the corresponding constant stored
+          in the pinned PTE.
+        timing_scope: One warm ExecuTorch get call from invocation to return for this zero-input PTE
+          method. Includes CPU runtime overhead and scalar retrieval. Excludes method loading and
+          result checks. This method has no Ethos invocations.
+        measurement_source: evidence/board_fully_quantized.json
+  - network:
+      name: Rock Paper Scissors output0_zp
+      variant: fully_quantized
+      pte: ai_layer/model.pte
+      method: output0_zp
+      operation: Get the output zero point
+      input_shape: []
+      output_shape: []
+    benchmark:
+    - platform:
+        os: RTX5
+        os_version: 5.9.1
+        cpu: Cortex-M55
+      measurements:
+        time:
+          ms: 0.00529
+          statistic: median
+          forward_timer_hz: 400000000
+          forward_ticks_samples:
+          - 2342
+          - 2087
+          - 2017
+          - 2145
+          - 1969
+          - 2145
+          - 1969
+          - 2145
+          - 1969
+          - 2145
+        memory:
+          model_bytes: 785216
+          input_tensor_bytes: 0
+      run:
+        recorded_at: '2026-12-10T11:24:08Z'
+        target: DevKit-E8@Benchmark
+        context: rock_paper_scissors.Benchmark+DevKit-E8
+        device: AE822FA0E5597LS0
+        core: M55_HP
+        compiler: AC6@6.24.0
+        optimize: -O3 -ffast-math
+        build_job: b-47
+        execution_job: d-48
+        cpu_clock_mhz: 400
+        warmup: 1
+        samples: 10
+        test_result: PASS
+        firmware_sha256: d24c61f6aed926968bdd35c70051f49f5b5fbc951335239f76afa343394d325f
+        model_sha256: fb147f70c54e590bb3c02c30c411963cf2645ee50ce4c3412d6405242e7ac976
+        input: Zero inputs. Scalar result checked exactly against the corresponding constant stored
+          in the pinned PTE.
+        timing_scope: One warm ExecuTorch get call from invocation to return for this zero-input PTE
+          method. Includes CPU runtime overhead and scalar retrieval. Excludes method loading and
+          result checks. This method has no Ethos invocations.
+        measurement_source: evidence/board_fully_quantized.json
+  - network:
+      name: Rock Paper Scissors output0_quant_min
+      variant: fully_quantized
+      pte: ai_layer/model.pte
+      method: output0_quant_min
+      operation: Get the minimum output quantized value
+      input_shape: []
+      output_shape: []
+    benchmark:
+    - platform:
+        os: RTX5
+        os_version: 5.9.1
+        cpu: Cortex-M55
+      measurements:
+        time:
+          ms: 0.0049375
+          statistic: median
+          forward_timer_hz: 400000000
+          forward_ticks_samples:
+          - 2064
+          - 1975
+          - 1965
+          - 1975
+          - 1917
+          - 1975
+          - 1917
+          - 1975
+          - 1917
+          - 1975
+        memory:
+          model_bytes: 785216
+          input_tensor_bytes: 0
+      run:
+        recorded_at: '2026-12-10T11:24:08Z'
+        target: DevKit-E8@Benchmark
+        context: rock_paper_scissors.Benchmark+DevKit-E8
+        device: AE822FA0E5597LS0
+        core: M55_HP
+        compiler: AC6@6.24.0
+        optimize: -O3 -ffast-math
+        build_job: b-47
+        execution_job: d-48
+        cpu_clock_mhz: 400
+        warmup: 1
+        samples: 10
+        test_result: PASS
+        firmware_sha256: d24c61f6aed926968bdd35c70051f49f5b5fbc951335239f76afa343394d325f
+        model_sha256: fb147f70c54e590bb3c02c30c411963cf2645ee50ce4c3412d6405242e7ac976
+        input: Zero inputs. Scalar result checked exactly against the corresponding constant stored
+          in the pinned PTE.
+        timing_scope: One warm ExecuTorch get call from invocation to return for this zero-input PTE
+          method. Includes CPU runtime overhead and scalar retrieval. Excludes method loading and
+          result checks. This method has no Ethos invocations.
+        measurement_source: evidence/board_fully_quantized.json
+  - network:
+      name: Rock Paper Scissors output0_quant_max
+      variant: fully_quantized
+      pte: ai_layer/model.pte
+      method: output0_quant_max
+      operation: Get the maximum output quantized value
+      input_shape: []
+      output_shape: []
+    benchmark:
+    - platform:
+        os: RTX5
+        os_version: 5.9.1
+        cpu: Cortex-M55
+      measurements:
+        time:
+          ms: 0.0052475
+          statistic: median
+          forward_timer_hz: 400000000
+          forward_ticks_samples:
+          - 2184
+          - 2015
+          - 2099
+          - 2147
+          - 2015
+          - 2099
+          - 2147
+          - 2015
+          - 2099
+          - 2147
+        memory:
+          model_bytes: 785216
+          input_tensor_bytes: 0
+      run:
+        recorded_at: '2026-12-10T11:24:08Z'
+        target: DevKit-E8@Benchmark
+        context: rock_paper_scissors.Benchmark+DevKit-E8
+        device: AE822FA0E5597LS0
+        core: M55_HP
+        compiler: AC6@6.24.0
+        optimize: -O3 -ffast-math
+        build_job: b-47
+        execution_job: d-48
+        cpu_clock_mhz: 400
+        warmup: 1
+        samples: 10
+        test_result: PASS
+        firmware_sha256: d24c61f6aed926968bdd35c70051f49f5b5fbc951335239f76afa343394d325f
+        model_sha256: fb147f70c54e590bb3c02c30c411963cf2645ee50ce4c3412d6405242e7ac976
+        input: Zero inputs. Scalar result checked exactly against the corresponding constant stored
+          in the pinned PTE.
+        timing_scope: One warm ExecuTorch get call from invocation to return for this zero-input PTE
+          method. Includes CPU runtime overhead and scalar retrieval. Excludes method loading and
+          result checks. This method has no Ethos invocations.
+        measurement_source: evidence/board_fully_quantized.json
+  - network:
+      name: Rock Paper Scissors output0_dtype
+      variant: fully_quantized
+      pte: ai_layer/model.pte
+      method: output0_dtype
+      operation: Get the output quantized dtype
+      input_shape: []
+      output_shape: []
+    benchmark:
+    - platform:
+        os: RTX5
+        os_version: 5.9.1
+        cpu: Cortex-M55
+      measurements:
+        time:
+          ms: 0.00514
+          statistic: median
+          forward_timer_hz: 400000000
+          forward_ticks_samples:
+          - 2350
+          - 1983
+          - 2057
+          - 2047
+          - 2087
+          - 2061
+          - 1987
+          - 2055
+          - 2047
+          - 2087
+        memory:
+          model_bytes: 785216
+          input_tensor_bytes: 0
+      run:
+        recorded_at: '2026-12-10T11:24:08Z'
+        target: DevKit-E8@Benchmark
+        context: rock_paper_scissors.Benchmark+DevKit-E8
+        device: AE822FA0E5597LS0
+        core: M55_HP
+        compiler: AC6@6.24.0
+        optimize: -O3 -ffast-math
+        build_job: b-47
+        execution_job: d-48
+        cpu_clock_mhz: 400
+        warmup: 1
+        samples: 10
+        test_result: PASS
+        firmware_sha256: d24c61f6aed926968bdd35c70051f49f5b5fbc951335239f76afa343394d325f
+        model_sha256: fb147f70c54e590bb3c02c30c411963cf2645ee50ce4c3412d6405242e7ac976
+        input: Zero inputs. Scalar result checked exactly against the corresponding constant stored
+          in the pinned PTE.
+        timing_scope: One warm ExecuTorch get call from invocation to return for this zero-input PTE
+          method. Includes CPU runtime overhead and scalar retrieval. Excludes method loading and
+          result checks. This method has no Ethos invocations.
+        measurement_source: evidence/board_fully_quantized.json

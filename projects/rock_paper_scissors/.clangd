@@ -1,0 +1,20 @@
+CompileFlags:
+  CompilationDatabase: c:\Users\chrfav01\benchresults\EthosCatalog\out\rock_paper_scissors\DevKit-E8\Demo
+  Remove:
+    - -ffp-mode=full
+
+---
+If:
+  PathMatch: .*\.(c|C|h)$
+CompileFlags:
+  Add:
+    - -include
+    - c:\Users\chrfav01\benchresults\EthosCatalog\out\rock_paper_scissors\DevKit-E8\Demo\compile_macros_c.h
+
+---
+If:
+  PathMatch: .*\.(cpp|c\+\+|C\+\+|cxx|cc|CC|hpp)$
+CompileFlags:
+  Add:
+    - -include
+    - c:\Users\chrfav01\benchresults\EthosCatalog\out\rock_paper_scissors\DevKit-E8\Demo\compile_macros_cxx.h

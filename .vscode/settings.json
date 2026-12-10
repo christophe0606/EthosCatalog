@@ -11,8 +11,8 @@
         "./schema/network.schema.yml": ["projects/**/network.yml", "projects/**/network.yaml"]
     },
     "clangd.arguments": [
-        "--compile-commands-dir=${workspaceFolder}/out/object_detection/DevKit-E8/Release"
+        "--compile-commands-dir=${workspaceFolder}/out/rock_paper_scissors/DevKit-E8/Demo"
     ],
     "cmake.sourceDirectory": "${workspaceFolder}/tmp/retinaface",
-    "cmsis-sds.sdsio.configFile": "projects/retinaface/test_data/retinaface.sdsio.yml"
+    "cmsis-sds.sdsio.configFile": "projects/rock_paper_scissors/test_data/playback.sdsio.yml"
 }

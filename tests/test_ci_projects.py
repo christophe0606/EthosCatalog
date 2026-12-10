@@ -186,6 +186,50 @@ class CIProjects(unittest.TestCase):
         command.assert_not_called()
         self.assertTrue(self.report.data["checks"][-1].get("skipped"))
 
+    def test_standalone_precompiled_validates_both_graphs_and_skips_pre_vela_and_build(self):
+        directory = self.project()
+        (directory / "README.md").write_text(
+            "---\ncategory: vision\ndescription: Standalone demo.\ncatalog: false\n"
+            "ci:\n  mode: standalone_precompiled\n  reason: Model is prepared locally.\n---\n")
+        for file in (directory / "model").iterdir():
+            file.unlink()
+        for mode in ("playback", "recorder"):
+            (directory / "generated" / mode).mkdir()
+        generated = directory / "generated"
+        for file in generated.iterdir():
+            if file.is_file():
+                (generated / "playback" / file.name).write_bytes(file.read_bytes())
+                file.rename(generated / "recorder" / file.name)
+        cproject = directory / "demo.cproject.yml"
+        cproject.write_text(cproject.read_text() +
+            "  groups:\n  - group: Graphs\n    files:\n"
+            "    - file: generated/playback/scheduler_app.cpp\n"
+            "    - file: generated/recorder/scheduler_app.cpp\n")
+
+        ci.check_project(self.root, "demo", self.report)
+        self.assertEqual(self.errors(), "")
+        skips = [check for check in self.report.data["checks"] if check.get("skipped")]
+        self.assertEqual([check["check"] for check in skips],
+                         ["Pre-Vela network configuration, weights and assets"])
+        with patch.object(ci, "command") as command:
+            ci.build(self.root, ["demo"], self.report)
+        command.assert_not_called()
+        self.assertEqual(self.report.data["checks"][-1]["skipped"], "Model is prepared locally.")
+
+        (generated / "recorder" / "app_sizes.h").unlink()
+        (directory / "model/benchmark.yml").write_text("benchmarks: {}\n")
+        ci.check_project(self.root, "demo", self.report)
+        self.assertIn("generated/recorder/app_sizes.h", self.errors())
+        self.assertIn("$.benchmarks", self.errors())
+
+    def test_standalone_precompiled_requires_explicit_catalog_exclusion(self):
+        directory = self.project()
+        (directory / "README.md").write_text(
+            "---\ncategory: vision\ndescription: Standalone demo.\n"
+            "ci:\n  mode: standalone_precompiled\n  reason: Model is prepared locally.\n---\n")
+        with self.assertRaisesRegex(ValueError, "catalog: false"):
+            ci.build_exclusion(self.root, "demo")
+
     def test_reports_independent_validation_errors_together(self):
         directory = self.project()
         (directory / "nodes").rmdir()

@@ -11,7 +11,8 @@ namespace image {
 // bytes. Keeping the header at one cache line lets camera DMA address only pixels.
 struct Metadata {
     uint32_t width, height, stride, sequence;
-    uint32_t timeslot, started, captureTick, reserved;
+    uint32_t timeslot;  ///< Source-provided timestamp. Camera frames use milliseconds.
+    uint32_t started, captureTick, reserved;
 };
 static_assert(sizeof(Metadata) == 32);
 

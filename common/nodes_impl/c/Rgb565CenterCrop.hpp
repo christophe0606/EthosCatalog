@@ -5,18 +5,22 @@
 #ifdef __cplusplus
 extern "C" {
 #endif
-// Source stride is in uint16_t pixels; output is packed crop_width*crop_height RGB.
-// Caller supplies complete source/output storage; returns -1 for invalid geometry.
-int rgb565_center_crop(const uint16_t *src,uint32_t width,uint32_t height,uint32_t stride,
-                      uint32_t crop_width,uint32_t crop_height,uint8_t *out);
+/** @brief Convert a centered rectangle to packed RGB888. The source stride is in pixels. */
+int rgb565_center_crop(const uint16_t *src, uint32_t width, uint32_t height, uint32_t stride,
+                       uint32_t crop_width, uint32_t crop_height, uint8_t *out);
+
+/** @brief Resize the largest centered crop matching the output aspect ratio to packed RGB888. */
+int rgb565_center_crop_resize(const uint16_t *src, uint32_t width, uint32_t height, uint32_t stride,
+                              uint32_t out_width, uint32_t out_height, uint8_t *out);
 #ifdef __cplusplus
 }
 #ifndef CMSIS_STREAM_C_ONLY
 #include "ImageEvent.hpp"
 class Rgb565CenterCrop : public StreamNode {
 public:
-    Rgb565CenterCrop(EventQueue* queue, const Rgb565CenterCropParams& params, osMemoryPoolId_t pool)
-        : output_(queue), pool_(pool), width_(params.width), height_(params.height) {}
+    Rgb565CenterCrop(EventQueue* queue, const Rgb565CenterCropParams& params, osMemoryPoolId_t pool,
+                     bool resize = false)
+        : output_(queue), pool_(pool), width_(params.width), height_(params.height), resize_(resize) {}
 
     cg_status init() final {
         return pool_ && width_ > 0 && height_ > 0 && uint64_t(width_) * height_ * 3 <= INT32_MAX
@@ -36,7 +40,8 @@ private:
         if (!result) return CG_MEMORY_ALLOCATION_FAILURE;
         const auto status = image::read(input, IMAGE_FORMAT_RGB565, [&](image::Metadata meta, const std::byte* pixels) {
             return image::writeBuffer(result, [&](std::byte* storage, uint32_t) {
-                const auto error = rgb565_center_crop(reinterpret_cast<const uint16_t*>(pixels),
+                const auto convert = resize_ ? rgb565_center_crop_resize : rgb565_center_crop;
+                const auto error = convert(reinterpret_cast<const uint16_t*>(pixels),
                     meta.width, meta.height, meta.stride / 2, width_, height_,
                     reinterpret_cast<uint8_t*>(storage + sizeof(meta)));
                 if (error) return CG_BUFFER_ERROR;
@@ -53,6 +58,7 @@ private:
     image::Output output_;
     osMemoryPoolId_t pool_;
     int32_t width_, height_;
+    bool resize_;
 };
 #endif
 #endif

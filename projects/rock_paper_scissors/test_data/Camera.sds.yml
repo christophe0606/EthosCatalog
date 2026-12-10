@@ -1,0 +1,11 @@
+sds:
+  name: DevKit-E8 camera stream
+  description: RGB565 camera pixels rotated 90 degrees clockwise with source capture times in milliseconds.
+  sample-frequency: 8.333333333333334
+  tick-frequency: 1000
+  content:
+    - image:
+        pixel_format: RGB565
+        width: 480
+        height: 640
+        stride_bytes: 960

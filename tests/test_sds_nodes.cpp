@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 #include "app_config.hpp"
 #include "IdentifiedNode.hpp"
+#include "Rgb565RotateClockwise.hpp"
 #include "SdsPictureSink.hpp"
 #include "SdsPictureSource.hpp"
 #include "SdsRunService.hpp"
@@ -134,7 +135,7 @@ std::atomic<bool> EventQueue::handlerReady_ = false;
 
 constexpr uint32_t pictureBytes = 8;
 struct TestPicturePool {
-    alignas(void*) std::byte blocks[2][SdsPictureSourceParams::poolBlockBytes(pictureBytes, IMAGE_FORMAT_RGB565)];
+    alignas(void*) std::byte blocks[2][SdsPictureSourceParams::poolBlockBytes(16, IMAGE_FORMAT_RGB565)];
     unsigned capacity = 1;
     unsigned inUse = 0;
     bool allocated[2]{};
@@ -214,6 +215,40 @@ static BufferPtr retainPicture(Event& event, uint32_t expectedTimeslot) {
         retained = std::move(pixels);
     }) == CG_SUCCESS));
     return retained;
+}
+
+static void exerciseClockwiseImageRotation() {
+    TestPictureQueue queue;
+    TestPicturePool inputPool, outputPool;
+    PictureNotices destination;
+    Rgb565RotateClockwise rotate(&queue, &outputPool);
+    assert(rotate.init() == CG_SUCCESS);
+    rotate.subscribe(0, destination, 0);
+
+    const image::Metadata source{3, 2, 8, 9, 100, 200, 300, 0};
+    const std::array<uint16_t, 8> pixels{1, 2, 3, 0xffff, 4, 5, 6, 0xffff};
+    auto input = stream_buffer::allocate(&inputPool, sizeof(source) + sizeof(pixels));
+    assert(image::writeBuffer(input, [&](std::byte* data, uint32_t) {
+        std::memcpy(data, &source, sizeof(source));
+        std::memcpy(data + sizeof(source), pixels.data(), sizeof(pixels));
+        return CG_SUCCESS;
+    }) == CG_SUCCESS);
+    assert(rotate.processEvent(0, Event(kValue, kNormalPriority,
+        static_cast<uint32_t>(IMAGE_FORMAT_RGB565), std::move(input))) == CG_SUCCESS);
+    assert(!inputPool.inUse && outputPool.inUse == 1 && queue.messages.size() == 1);
+
+    const std::array<uint16_t, 6> expected{4, 1, 5, 2, 6, 3};
+    assert(image::receive(std::move(queue.messages.front().event), IMAGE_FORMAT_RGB565, [&](BufferPtr result) {
+        return image::read(result, IMAGE_FORMAT_RGB565, [&](const image::Metadata& meta, const std::byte* data) {
+            assert(meta.width == 2 && meta.height == 3 && meta.stride == 4);
+            assert(meta.sequence == source.sequence && meta.timeslot == source.timeslot);
+            assert(meta.started == source.started && meta.captureTick == source.captureTick);
+            assert(std::memcmp(data, expected.data(), sizeof(expected)) == 0);
+            return CG_SUCCESS;
+        });
+    }) == CG_SUCCESS);
+    queue.clear();
+    assert(!outputPool.inUse);
 }
 
 static void exerciseScheduler() {
@@ -420,6 +455,49 @@ static void exercisePictureReplayLifecycle() {
         SdsPictureSource::selectors[SdsPictureSource::pictureError], CG_BUFFER_UNDERFLOW));
 }
 
+static void exerciseRecordedPicturePacing() {
+    TestStream replay;
+    TestPicturePool pool;
+    TestPictureQueue queue;
+    PictureNotices notices;
+    const std::array<uint8_t, 6> pixels{1, 2, 3, 4, 5, 6};
+    SdsPictureSourceParams params{};
+    params.stream = &replay;
+    params.pool = &pool;
+    params.pictureBytes = pixels.size();
+    params.format = IMAGE_FORMAT_RGB888;
+    params.width = 2;
+    params.height = 1;
+    params.maxGapMs = 30;
+    SdsPictureSource source(&queue, params);
+    source.subscribe(0, notices, 0);
+    assert(source.init() == CG_SUCCESS);
+
+    const auto read = [&](uint32_t timeslot, uint32_t releaseTick) {
+        replay.add(timeslot, pixels);
+        assert(source.processEvent(0, Event(kDo, kNormalPriority)) == CG_SUCCESS);
+        assert(test_rtos::tick == releaseTick && queue.messages.size() == 1);
+        assert(image::receive(std::move(queue.messages.front().event), IMAGE_FORMAT_RGB888, [&](BufferPtr frame) {
+            return image::read(frame, IMAGE_FORMAT_RGB888, [&](const image::Metadata& meta, const std::byte* data) {
+                assert(meta.timeslot == timeslot && meta.width == 2 && meta.height == 1 && meta.stride == 6);
+                assert(std::memcmp(data, pixels.data(), pixels.size()) == 0);
+                return CG_SUCCESS;
+            });
+        }) == CG_SUCCESS);
+        queue.clear();
+        assert(!pool.inUse);
+    };
+
+    test_rtos::tick = 100;
+    read(UINT32_MAX - 3, 100);
+    read(4, 108);      // A small interval can cross the timeslot wrap.
+    read(4, 108);      // Duplicates keep their recorded timeslot without adding a delay.
+    read(200, 138);    // Longer gaps reach the cap.
+    read(10, 168);     // A backward restart follows the same cap.
+    source.resetState();
+    read(2, 168);      // The first record of a fresh pattern releases immediately.
+}
+
 static void exerciseSource() {
     TestStream replay;
     float storage[4]{};
@@ -478,6 +556,36 @@ static void exerciseSource() {
     test_rtos::wakeLatency = 0;
 }
 
+static void exerciseRecordedSource() {
+    TestStream playback;
+    SdsSession::Endpoint replay{"Read", &playback, 1};
+    StreamRunState run;
+    SdsSession session(&replay, nullptr, 0, run);
+    int16_t storage[4]{};
+    FIFO<int16_t, 4> output(storage);
+    SdsSource<int16_t, 2> source(output, &session, SdsRecordedPlayback{250});
+    assert(source.init() == CG_SUCCESS && session.open() == SDS_OK);
+    sdsFlags = SDS_FLAG_PLAYBACK;
+    test_rtos::tick = 1000;
+    const std::array<int16_t, 2> payload{12, 34};
+    const std::array<uint32_t, 3> timeslots{50, 170, 5};
+    const std::array<uint32_t, 3> releases{1000, 1120, 1370};
+    for (size_t i = 0; i < timeslots.size(); ++i) {
+        playback.add(timeslots[i], payload);
+        assert(source.run() == CG_SUCCESS && test_rtos::tick == releases[i]);
+        assert(session.timing().timeslot == timeslots[i]);
+        assert(session.timing().nextReleaseTick == releases[i] + 500);
+        assert(std::equal(payload.begin(), payload.end(), output.getReadBuffer(2)));
+    }
+    run.stopRequested = true;
+    playback.add(125, payload);
+    assert(source.run() == CG_STOP_SCHEDULER && playback.records.size() == 1);
+    run.stopRequested = false;
+    sdsFlags = 0;
+    assert(source.run() == CG_STOP_SCHEDULER && playback.records.size() == 1);
+    assert(output.nbSamplesInFIFO() == 0 && session.close() == SDS_OK);
+}
+
 static void exerciseSink() {
     TestStream capture;
     uint16_t storage[4]{};
@@ -499,6 +607,13 @@ static void exerciseSink() {
     assert(sink.run() == CG_SUCCESS && input.nbSamplesInFIFO() == 0);
     assert(capture.records.size() == 1 && capture.records.front().timeslot == 20);
     assert(std::memcmp(data.data(), capture.records.front().payload.data(), sizeof(data)) == 0);
+    sink.setRecordingEnabled(false);
+    std::copy(data.begin(), data.end(), input.getWriteBuffer(2));
+    assert(sink.run() == CG_SUCCESS && sink.lastSdsStatus() == SDS_OK && input.nbSamplesInFIFO() == 0);
+    assert(capture.records.size() == 1);
+    sink.setRecordingEnabled(true);
+    std::copy(data.begin(), data.end(), input.getWriteBuffer(2));
+    assert(sink.run() == CG_SUCCESS && capture.records.size() == 2);
 }
 
 static void exerciseSharedSession() {
@@ -557,7 +672,8 @@ static void exerciseLivePictureSink() {
     TestStream output;
     TestPicturePool pool;
     StreamRunState run;
-    SdsSession::Endpoint recorder{"Image", &output, 1};
+    constexpr uint32_t imageFlag = 1U << 5;
+    SdsSession::Endpoint recorder{"Image", &output, 1, nullptr, imageFlag};
     SdsSession session(nullptr, &recorder, 1, run);
     SdsPictureSink sink({nullptr, pictureBytes, 0, &session, 0, IMAGE_FORMAT_RGB565});
     assert(sink.init() == CG_SUCCESS);
@@ -581,20 +697,115 @@ static void exerciseLivePictureSink() {
     send(50);
     assert(output.attemptedTimeslots.empty());
     assert(session.open() == SDS_OK);
+    send(60);
+    assert(output.attemptedTimeslots.empty() && !session.recorderStream(0));
+    assert(session.open(imageFlag) == SDS_ERROR && session.close() == SDS_OK);
+    assert(session.open(imageFlag) == SDS_OK);
     send(80);
     output.errors = {SDS_NO_SPACE};
     send(120);
     assert(sink.lastSdsStatus() == SDS_NO_SPACE);
+    sink.setRecordingEnabled(false);
+    send(150);
+    assert(sink.lastSdsStatus() == SDS_OK && session.recorderStream(0) == &output);
+    sink.setRecordingEnabled(true);
     send(170);
     assert(session.close() == SDS_OK);
     send(210);
-    assert(session.open() == SDS_OK);
+    assert(session.open(imageFlag) == SDS_OK);
     send(250);
     assert(session.close() == SDS_OK);
     assert((output.attemptedTimeslots == std::vector<uint32_t>{0, 40, 90, 0}));
     assert(output.records.size() == 3 && output.records[1].timeslot == 90);
     assert(output.records[0].payload.size() == pictureBytes);
     assert(std::memcmp(output.records[0].payload.data(), pixels.data(), pictureBytes) == 0);
+}
+
+static void exerciseSourceTimeslotRecording() {
+    TestStream capture, output;
+    TestPicturePool pool;
+    StreamRunState run;
+    SdsSession::Endpoint endpoints[]{{"Camera", &capture, 1}, {"Result", &output, 1}};
+    SdsSession session(nullptr, endpoints, 2, run);
+    SdsPictureSink camera({nullptr, pictureBytes, 0, &session, 0, IMAGE_FORMAT_RGB565, true});
+    SdsPictureSink result({nullptr, pictureBytes, 0, &session, 1});
+    assert(camera.init() == CG_SUCCESS && result.init() == CG_SUCCESS);
+
+    const auto send = [&](uint32_t timeslot, uint32_t captureTick) {
+        auto frame = stream_buffer::allocate(&pool, sizeof(image::Metadata) + pictureBytes);
+        const image::Metadata meta{2, 2, 4, 1, timeslot, 0, captureTick, 0};
+        assert(image::writeBuffer(frame, [&](std::byte* data, uint32_t) {
+            std::memcpy(data, &meta, sizeof(meta));
+            std::memset(data + sizeof(meta), 1, pictureBytes);
+            return CG_SUCCESS;
+        }) == CG_SUCCESS);
+        assert(camera.processEvent(0, Event(kValue, kNormalPriority,
+            static_cast<uint32_t>(IMAGE_FORMAT_RGB565), std::move(frame))) == CG_SUCCESS);
+        auto data = stream_buffer::allocate(&pool, pictureBytes);
+        assert(image::writeBuffer(data, [](std::byte* bytes, uint32_t size) {
+            std::memset(bytes, 1, size);
+            return CG_SUCCESS;
+        }) == CG_SUCCESS);
+        assert(result.processEvent(0, Event(SdsPictureSink::selectors[SdsPictureSink::picture],
+            kNormalPriority, timeslot, std::move(data))) == CG_SUCCESS);
+        assert(!pool.inUse);
+    };
+
+    send(1000, 250);
+    assert(session.open() == SDS_OK);
+    send(1200, 300);
+    assert(session.close() == SDS_OK);
+    send(1400, 350);
+    assert(session.open() == SDS_OK);
+    send(1600, 400);
+    assert(session.close() == SDS_OK);
+    assert((capture.attemptedTimeslots == std::vector<uint32_t>{1200, 1600}));
+    assert(capture.attemptedTimeslots == output.attemptedTimeslots);
+    assert(capture.records.back().payload == output.records.back().payload);
+}
+
+static void exercisePlaybackPictureSink() {
+    TestStream input, primary, extra;
+    TestPicturePool pool;
+    StreamRunState run;
+    constexpr uint32_t extraFlag = 1U << 5;
+    SdsSession::Endpoint playback{"Input", &input, 1};
+    SdsSession::Endpoint recorders[]{{"Primary", &primary, 1}, {"Extra", &extra, 1, nullptr, extraFlag}};
+    SdsSession session(&playback, recorders, 2, run);
+    SdsPictureSink sink({nullptr, pictureBytes, 2, &session, 1});
+    assert(sink.init() == CG_SUCCESS);
+
+    const std::array<uint8_t, pictureBytes> payload{1, 2, 3, 4, 5, 6, 7, 8};
+    const auto send = [&](uint32_t timeslot) {
+        auto block = stream_buffer::allocate(&pool, pictureBytes);
+        assert(block);
+        assert(image::writeBuffer(block, [&](std::byte* data, uint32_t) {
+            std::memcpy(data, payload.data(), payload.size());
+            return CG_SUCCESS;
+        }) == CG_SUCCESS);
+        const auto status = sink.processEvent(0, Event(SdsPictureSink::selectors[SdsPictureSink::picture],
+            kNormalPriority, timeslot, std::move(block)));
+        assert(!pool.inUse);
+        return status;
+    };
+
+    assert(session.open() == SDS_OK);
+    assert(send(9) == CG_SUCCESS && extra.attemptedTimeslots.empty());
+    assert(session.close() == SDS_OK && session.open(extraFlag) == SDS_OK);
+    test_rtos::tick = 100;
+    extra.errors = {SDS_NO_SPACE, SDS_ERROR};
+    assert(send(10) == CG_SUCCESS && extra.records.back().timeslot == 10);
+    assert((extra.writeTicks == std::vector<uint32_t>{100, 101, 102}));
+    assert(std::equal(payload.begin(), payload.end(), extra.records.back().payload.begin()));
+    extra.errors.assign(3, SDS_NO_SPACE);
+    assert(send(3) == CG_BUFFER_OVERFLOW && sink.lastSdsStatus() == SDS_NO_SPACE);
+    sink.setRecordingEnabled(false);
+    assert(send(12) == CG_SUCCESS && sink.lastSdsStatus() == SDS_OK);
+    sink.setRecordingEnabled(true);
+    assert(send(4) == CG_SUCCESS && extra.records.back().timeslot == 4);
+    assert((extra.attemptedTimeslots == std::vector<uint32_t>{10, 10, 10, 3, 3, 3, 4}));
+    assert(primary.attemptedTimeslots.empty());
+    assert(session.close() == SDS_OK);
 }
 
 class TestRunService : public SdsRunService {
@@ -615,6 +826,48 @@ private:
         closeStatus = close;
     }
 };
+
+static void exerciseOptionalPlaybackRecorder() {
+    TestStream playback, output, extra;
+    constexpr uint32_t extraFlag = 1U << 5;
+    constexpr uint32_t playing = SDS_FLAG_ALIVE | SDS_FLAG_START | SDS_FLAG_PLAYBACK;
+    SdsSession::Endpoint replay{"Read", &playback, 1};
+    SdsSession::Endpoint recorders[]{
+        {"Record", &output, 1}, {"Extra", &extra, 1, nullptr, extraFlag}
+    };
+    StreamRunState run;
+    TestRunService service(&replay, recorders, 2, {50, extraFlag, false, 250});
+    initResults = {SDS_OK};
+    assert(service.init(&run) == SDS_OK);
+    auto& session = service.session();
+    int16_t outputStorage[4]{}, extraStorage[4]{};
+    FIFO<int16_t, 4> outputFifo(outputStorage), extraFifo(extraStorage);
+    SdsSink<int16_t, 2> sink(outputFifo, &session, 0, 0), extraSink(extraFifo, &session, 1, 0);
+    assert(sink.init() == CG_SUCCESS && extraSink.init() == CG_SUCCESS);
+
+    for (const bool requested : {false, true, false}) {
+        // The server can set or clear the playlist flag when playback input opens.
+        const auto beforeOpen = requested ? playing : playing | extraFlag;
+        const auto afterOpen = requested ? playing | extraFlag : playing;
+        hostFlags = {beforeOpen, afterOpen};
+        if (sdsState == SDS_STATE_STOP_DONE) hostFlags.push_front(SDS_FLAG_ALIVE);
+        const auto started = test_rtos::tick;
+        assert(service.prepareRun() == CG_SUCCESS && sdsState == SDS_STATE_ACTIVE);
+        assert(test_rtos::tick - started >= 250);
+        assert(recorders[0].stream == &output && recorders[1].stream == (requested ? &extra : nullptr));
+        hostFlags = {requested ? playing : playing | extraFlag};
+        assert(service.poll() == CG_SUCCESS);
+        session.timing() = {24, 0, 0, true};
+        outputFifo.getWriteBuffer(2);
+        extraFifo.getWriteBuffer(2);
+        assert(sink.run() == CG_SUCCESS && extraSink.run() == CG_SUCCESS);
+        assert(outputFifo.nbSamplesInFIFO() == 0 && extraFifo.nbSamplesInFIFO() == 0);
+        assert(service.finishRun(CG_SUCCESS) == CG_SUCCESS);
+    }
+    assert(output.records.size() == 3 && extra.records.size() == 1);
+    assert(extra.records.front().timeslot == 24);
+    service.uninit();
+}
 
 static void exerciseRunService() {
     TestStream playback, output;
@@ -683,12 +936,18 @@ static void exerciseRunService() {
 
 int main() {
     exerciseScheduler();
+    exerciseClockwiseImageRotation();
     exercisePictureOverflow();
     exercisePictureReplayLifecycle();
+    exerciseRecordedPicturePacing();
     exerciseSource();
     exerciseSink();
     exerciseSharedSession();
+    exerciseRecordedSource();
     exerciseLivePictureSink();
     exerciseRunService();
+    exerciseOptionalPlaybackRecorder();
+    exerciseSourceTimeslotRecording();
+    exercisePlaybackPictureSink();
     std::puts("SDS audio scheduling, picture event transfers and host lifecycle passed");
 }

@@ -11,6 +11,7 @@ from .MFCC import MFCC
 from .CameraCapture import CameraCapture
 from .ImageFrameClock import ImageFrameClock
 from .Rgb565CenterCrop import Rgb565CenterCrop
+from .Rgb565RotateClockwise import Rgb565RotateClockwise
 from .Rgb888ToGrayInt8 import Rgb888ToGrayInt8
 from .NonMaximumSuppression import NonMaximumSuppression
 
@@ -26,3 +27,4 @@ from .SdsSource import SdsSource
 from .SdsSink import SdsSink
 from .SdsPictureSource import SdsPictureSource
 from .SdsPictureSink import SdsPictureSink
+from .SdsPicturePlaybackStop import SdsPicturePlaybackStop

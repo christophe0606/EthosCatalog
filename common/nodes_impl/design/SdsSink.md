@@ -31,10 +31,21 @@ FIFO. The SDS worker can send the buffered record to the host later. The
 application closes the write handle after the graph finishes producing the
 expected output so SDS can flush the capture.
 
-During continuous recording, each firing consumes its input. A disabled sink
-discards it. An enabled sink attempts one write and advances the timeslot
+During continuous recording, each firing consumes its input. An idle sink
+discards it. An active sink attempts one write and advances the timeslot
 even if the SDS buffer cannot accept the block. The session disables new
 writes and waits for any active write before closing the stream.
+
+The session opens an endpoint with a nonzero `requiredFlags` mask only
+when all the bits are present at pattern start. A sink whose endpoint was
+skipped drains its FIFO during that pattern. To suppress subsequent writes
+while keeping a stream open, call `setRecordingEnabled(false)`. The live
+sink keeps advancing its timeslot while the node-local control is disabled
+and the stream is open. Both controls are optional and sinks start enabled.
+Set `SdsRunService::Config::playbackFlagSettleMs` when an SDSIO Server
+playlist supplies flags. The server sets those flags while opening the
+playback input and sends them asynchronously. The service waits for the
+configured interval, then samples the flags before opening recorders.
 
 For playback, the session replaces its handles while the graph is paused.
 Each sink uses the current handle on its next firing. With the explicit `SdsSinkParams`

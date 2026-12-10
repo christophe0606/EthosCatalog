@@ -1,0 +1,984 @@
+{
+  "recorded_at": "2026-12-10T11:24:08Z",
+  "variant": "fully_quantized",
+  "pte": "ai_layer/model.pte",
+  "pte_sha256": "fb147f70c54e590bb3c02c30c411963cf2645ee50ce4c3412d6405242e7ac976",
+  "firmware_sha256": "d24c61f6aed926968bdd35c70051f49f5b5fbc951335239f76afa343394d325f",
+  "context": "rock_paper_scissors.Benchmark+DevKit-E8",
+  "build_job": "b-47",
+  "execution_job": "d-48",
+  "compiler": "AC6@6.24.0",
+  "optimize": "-O3 -ffast-math",
+  "device": "AE822FA0E5597LS0",
+  "status": 0,
+  "timer_hz": 400000000,
+  "cpu_hz": 400000000,
+  "npu_hz": 400000000,
+  "model_bytes": 785216,
+  "input_tensor_bytes": 150528,
+  "ethos_weights_region_bytes": 765584,
+  "ethos_arena_region_bytes": 946192,
+  "ethos_weights_address": 2150059472,
+  "ethos_arena_address": 33836064,
+  "executorch_planned_tensor_bytes": 150544,
+  "fixture": {
+    "upstream_commit": "00f61a18a2b47f3f480c21567cdad1b5e42cf83d",
+    "input": "ML_In.rock.1.sds",
+    "input_sha256": "64f7dd2feca514be81222560ec98caeb7288e25640afd1eeefd6c47fce28edef",
+    "reference": "ML_Out.rock.1.sds",
+    "reference_sha256": "65781b212596ab8337d1c7871105d1fb9fc7e0614a5073eb41dc93b0ff18b6cd",
+    "generated_fixture_header_sha256": "289988f84a610130dc61ce56eb91c34bb8f94289718a73eb4c4d9ea781812679",
+    "frames": [
+      {
+        "timeslot": 13202,
+        "logits": [
+          -128,
+          -128,
+          -128,
+          -127
+        ],
+        "expected_centered_logits": [
+          -1,
+          -1,
+          -1,
+          0
+        ],
+        "observed_centered_logits": [
+          -1,
+          -1,
+          -1,
+          0
+        ]
+      },
+      {
+        "timeslot": 14162,
+        "logits": [
+          -128,
+          -125,
+          -128,
+          -126
+        ],
+        "expected_centered_logits": [
+          -3,
+          0,
+          -3,
+          -1
+        ],
+        "observed_centered_logits": [
+          -3,
+          0,
+          -3,
+          -1
+        ]
+      }
+    ]
+  },
+  "collection": "CMSIS Developer Assistant debugger memory read at rps_benchmark_done, after all timed calls",
+  "notes": [
+    "Each method's samples are ordered by invocation. The first five forward samples use timeslot 13202; the last five use 14162. One warmup is run for each timeslot and one warmup for each metadata method.",
+    "Allocator peaks are cumulative. Each metadata method's before/peak pair records its incremental method-pool allocation. The temporary pool remains at the earlier forward peak."
+  ],
+  "methods": [
+    {
+      "method": "forward",
+      "completed": 10,
+      "status": 0,
+      "method_pool_before": 276,
+      "method_pool_peak": 276,
+      "temp_pool_before": 0,
+      "temp_pool_peak": 946192,
+      "samples": [
+        {
+          "cycles": 1642752,
+          "active_cycles": 1642752,
+          "wall_ticks": 1926334,
+          "invocations": 1,
+          "overflow": 0
+        },
+        {
+          "cycles": 1642734,
+          "active_cycles": 1642734,
+          "wall_ticks": 1925078,
+          "invocations": 1,
+          "overflow": 0
+        },
+        {
+          "cycles": 1642763,
+          "active_cycles": 1642763,
+          "wall_ticks": 1924868,
+          "invocations": 1,
+          "overflow": 0
+        },
+        {
+          "cycles": 1642733,
+          "active_cycles": 1642733,
+          "wall_ticks": 1924664,
+          "invocations": 1,
+          "overflow": 0
+        },
+        {
+          "cycles": 1642733,
+          "active_cycles": 1642733,
+          "wall_ticks": 1924400,
+          "invocations": 1,
+          "overflow": 0
+        },
+        {
+          "cycles": 1642733,
+          "active_cycles": 1642733,
+          "wall_ticks": 1924622,
+          "invocations": 1,
+          "overflow": 0
+        },
+        {
+          "cycles": 1642733,
+          "active_cycles": 1642733,
+          "wall_ticks": 1924589,
+          "invocations": 1,
+          "overflow": 0
+        },
+        {
+          "cycles": 1642733,
+          "active_cycles": 1642733,
+          "wall_ticks": 1924784,
+          "invocations": 1,
+          "overflow": 0
+        },
+        {
+          "cycles": 1642763,
+          "active_cycles": 1642763,
+          "wall_ticks": 1924449,
+          "invocations": 1,
+          "overflow": 0
+        },
+        {
+          "cycles": 1642733,
+          "active_cycles": 1642733,
+          "wall_ticks": 1924365,
+          "invocations": 1,
+          "overflow": 0
+        }
+      ]
+    },
+    {
+      "method": "input0_scale",
+      "completed": 10,
+      "status": 0,
+      "method_pool_before": 276,
+      "method_pool_peak": 312,
+      "temp_pool_before": 946192,
+      "temp_pool_peak": 946192,
+      "metadata": 0.018649335950613022,
+      "samples": [
+        {
+          "cycles": 0,
+          "active_cycles": 0,
+          "wall_ticks": 2384,
+          "invocations": 0,
+          "overflow": 0
+        },
+        {
+          "cycles": 0,
+          "active_cycles": 0,
+          "wall_ticks": 2011,
+          "invocations": 0,
+          "overflow": 0
+        },
+        {
+          "cycles": 0,
+          "active_cycles": 0,
+          "wall_ticks": 1975,
+          "invocations": 0,
+          "overflow": 0
+        },
+        {
+          "cycles": 0,
+          "active_cycles": 0,
+          "wall_ticks": 1836,
+          "invocations": 0,
+          "overflow": 0
+        },
+        {
+          "cycles": 0,
+          "active_cycles": 0,
+          "wall_ticks": 2004,
+          "invocations": 0,
+          "overflow": 0
+        },
+        {
+          "cycles": 0,
+          "active_cycles": 0,
+          "wall_ticks": 1919,
+          "invocations": 0,
+          "overflow": 0
+        },
+        {
+          "cycles": 0,
+          "active_cycles": 0,
+          "wall_ticks": 1981,
+          "invocations": 0,
+          "overflow": 0
+        },
+        {
+          "cycles": 0,
+          "active_cycles": 0,
+          "wall_ticks": 1833,
+          "invocations": 0,
+          "overflow": 0
+        },
+        {
+          "cycles": 0,
+          "active_cycles": 0,
+          "wall_ticks": 1929,
+          "invocations": 0,
+          "overflow": 0
+        },
+        {
+          "cycles": 0,
+          "active_cycles": 0,
+          "wall_ticks": 1929,
+          "invocations": 0,
+          "overflow": 0
+        }
+      ]
+    },
+    {
+      "method": "input0_zp",
+      "completed": 10,
+      "status": 0,
+      "method_pool_before": 312,
+      "method_pool_peak": 344,
+      "temp_pool_before": 946192,
+      "temp_pool_peak": 946192,
+      "metadata": -14,
+      "samples": [
+        {
+          "cycles": 0,
+          "active_cycles": 0,
+          "wall_ticks": 2314,
+          "invocations": 0,
+          "overflow": 0
+        },
+        {
+          "cycles": 0,
+          "active_cycles": 0,
+          "wall_ticks": 1980,
+          "invocations": 0,
+          "overflow": 0
+        },
+        {
+          "cycles": 0,
+          "active_cycles": 0,
+          "wall_ticks": 2036,
+          "invocations": 0,
+          "overflow": 0
+        },
+        {
+          "cycles": 0,
+          "active_cycles": 0,
+          "wall_ticks": 1961,
+          "invocations": 0,
+          "overflow": 0
+        },
+        {
+          "cycles": 0,
+          "active_cycles": 0,
+          "wall_ticks": 1985,
+          "invocations": 0,
+          "overflow": 0
+        },
+        {
+          "cycles": 0,
+          "active_cycles": 0,
+          "wall_ticks": 2063,
+          "invocations": 0,
+          "overflow": 0
+        },
+        {
+          "cycles": 0,
+          "active_cycles": 0,
+          "wall_ticks": 1892,
+          "invocations": 0,
+          "overflow": 0
+        },
+        {
+          "cycles": 0,
+          "active_cycles": 0,
+          "wall_ticks": 2069,
+          "invocations": 0,
+          "overflow": 0
+        },
+        {
+          "cycles": 0,
+          "active_cycles": 0,
+          "wall_ticks": 2117,
+          "invocations": 0,
+          "overflow": 0
+        },
+        {
+          "cycles": 0,
+          "active_cycles": 0,
+          "wall_ticks": 1991,
+          "invocations": 0,
+          "overflow": 0
+        }
+      ]
+    },
+    {
+      "method": "input0_quant_min",
+      "completed": 10,
+      "status": 0,
+      "method_pool_before": 344,
+      "method_pool_peak": 376,
+      "temp_pool_before": 946192,
+      "temp_pool_peak": 946192,
+      "metadata": -128,
+      "samples": [
+        {
+          "cycles": 0,
+          "active_cycles": 0,
+          "wall_ticks": 2160,
+          "invocations": 0,
+          "overflow": 0
+        },
+        {
+          "cycles": 0,
+          "active_cycles": 0,
+          "wall_ticks": 1929,
+          "invocations": 0,
+          "overflow": 0
+        },
+        {
+          "cycles": 0,
+          "active_cycles": 0,
+          "wall_ticks": 1933,
+          "invocations": 0,
+          "overflow": 0
+        },
+        {
+          "cycles": 0,
+          "active_cycles": 0,
+          "wall_ticks": 1932,
+          "invocations": 0,
+          "overflow": 0
+        },
+        {
+          "cycles": 0,
+          "active_cycles": 0,
+          "wall_ticks": 2000,
+          "invocations": 0,
+          "overflow": 0
+        },
+        {
+          "cycles": 0,
+          "active_cycles": 0,
+          "wall_ticks": 1949,
+          "invocations": 0,
+          "overflow": 0
+        },
+        {
+          "cycles": 0,
+          "active_cycles": 0,
+          "wall_ticks": 1933,
+          "invocations": 0,
+          "overflow": 0
+        },
+        {
+          "cycles": 0,
+          "active_cycles": 0,
+          "wall_ticks": 1932,
+          "invocations": 0,
+          "overflow": 0
+        },
+        {
+          "cycles": 0,
+          "active_cycles": 0,
+          "wall_ticks": 2000,
+          "invocations": 0,
+          "overflow": 0
+        },
+        {
+          "cycles": 0,
+          "active_cycles": 0,
+          "wall_ticks": 1949,
+          "invocations": 0,
+          "overflow": 0
+        }
+      ]
+    },
+    {
+      "method": "input0_quant_max",
+      "completed": 10,
+      "status": 0,
+      "method_pool_before": 376,
+      "method_pool_peak": 408,
+      "temp_pool_before": 946192,
+      "temp_pool_peak": 946192,
+      "metadata": 127,
+      "samples": [
+        {
+          "cycles": 0,
+          "active_cycles": 0,
+          "wall_ticks": 2132,
+          "invocations": 0,
+          "overflow": 0
+        },
+        {
+          "cycles": 0,
+          "active_cycles": 0,
+          "wall_ticks": 2013,
+          "invocations": 0,
+          "overflow": 0
+        },
+        {
+          "cycles": 0,
+          "active_cycles": 0,
+          "wall_ticks": 1928,
+          "invocations": 0,
+          "overflow": 0
+        },
+        {
+          "cycles": 0,
+          "active_cycles": 0,
+          "wall_ticks": 2006,
+          "invocations": 0,
+          "overflow": 0
+        },
+        {
+          "cycles": 0,
+          "active_cycles": 0,
+          "wall_ticks": 2003,
+          "invocations": 0,
+          "overflow": 0
+        },
+        {
+          "cycles": 0,
+          "active_cycles": 0,
+          "wall_ticks": 1933,
+          "invocations": 0,
+          "overflow": 0
+        },
+        {
+          "cycles": 0,
+          "active_cycles": 0,
+          "wall_ticks": 1932,
+          "invocations": 0,
+          "overflow": 0
+        },
+        {
+          "cycles": 0,
+          "active_cycles": 0,
+          "wall_ticks": 2000,
+          "invocations": 0,
+          "overflow": 0
+        },
+        {
+          "cycles": 0,
+          "active_cycles": 0,
+          "wall_ticks": 1949,
+          "invocations": 0,
+          "overflow": 0
+        },
+        {
+          "cycles": 0,
+          "active_cycles": 0,
+          "wall_ticks": 1933,
+          "invocations": 0,
+          "overflow": 0
+        }
+      ]
+    },
+    {
+      "method": "input0_dtype",
+      "completed": 10,
+      "status": 0,
+      "method_pool_before": 408,
+      "method_pool_peak": 440,
+      "temp_pool_before": 946192,
+      "temp_pool_peak": 946192,
+      "metadata": 1,
+      "samples": [
+        {
+          "cycles": 0,
+          "active_cycles": 0,
+          "wall_ticks": 2146,
+          "invocations": 0,
+          "overflow": 0
+        },
+        {
+          "cycles": 0,
+          "active_cycles": 0,
+          "wall_ticks": 2051,
+          "invocations": 0,
+          "overflow": 0
+        },
+        {
+          "cycles": 0,
+          "active_cycles": 0,
+          "wall_ticks": 1906,
+          "invocations": 0,
+          "overflow": 0
+        },
+        {
+          "cycles": 0,
+          "active_cycles": 0,
+          "wall_ticks": 1986,
+          "invocations": 0,
+          "overflow": 0
+        },
+        {
+          "cycles": 0,
+          "active_cycles": 0,
+          "wall_ticks": 1991,
+          "invocations": 0,
+          "overflow": 0
+        },
+        {
+          "cycles": 0,
+          "active_cycles": 0,
+          "wall_ticks": 1967,
+          "invocations": 0,
+          "overflow": 0
+        },
+        {
+          "cycles": 0,
+          "active_cycles": 0,
+          "wall_ticks": 2023,
+          "invocations": 0,
+          "overflow": 0
+        },
+        {
+          "cycles": 0,
+          "active_cycles": 0,
+          "wall_ticks": 1919,
+          "invocations": 0,
+          "overflow": 0
+        },
+        {
+          "cycles": 0,
+          "active_cycles": 0,
+          "wall_ticks": 1971,
+          "invocations": 0,
+          "overflow": 0
+        },
+        {
+          "cycles": 0,
+          "active_cycles": 0,
+          "wall_ticks": 1975,
+          "invocations": 0,
+          "overflow": 0
+        }
+      ]
+    },
+    {
+      "method": "output0_scale",
+      "completed": 10,
+      "status": 0,
+      "method_pool_before": 440,
+      "method_pool_peak": 472,
+      "temp_pool_before": 946192,
+      "temp_pool_peak": 946192,
+      "metadata": 4.433094024658203,
+      "samples": [
+        {
+          "cycles": 0,
+          "active_cycles": 0,
+          "wall_ticks": 2176,
+          "invocations": 0,
+          "overflow": 0
+        },
+        {
+          "cycles": 0,
+          "active_cycles": 0,
+          "wall_ticks": 1960,
+          "invocations": 0,
+          "overflow": 0
+        },
+        {
+          "cycles": 0,
+          "active_cycles": 0,
+          "wall_ticks": 2076,
+          "invocations": 0,
+          "overflow": 0
+        },
+        {
+          "cycles": 0,
+          "active_cycles": 0,
+          "wall_ticks": 1995,
+          "invocations": 0,
+          "overflow": 0
+        },
+        {
+          "cycles": 0,
+          "active_cycles": 0,
+          "wall_ticks": 2019,
+          "invocations": 0,
+          "overflow": 0
+        },
+        {
+          "cycles": 0,
+          "active_cycles": 0,
+          "wall_ticks": 2097,
+          "invocations": 0,
+          "overflow": 0
+        },
+        {
+          "cycles": 0,
+          "active_cycles": 0,
+          "wall_ticks": 1914,
+          "invocations": 0,
+          "overflow": 0
+        },
+        {
+          "cycles": 0,
+          "active_cycles": 0,
+          "wall_ticks": 2076,
+          "invocations": 0,
+          "overflow": 0
+        },
+        {
+          "cycles": 0,
+          "active_cycles": 0,
+          "wall_ticks": 1995,
+          "invocations": 0,
+          "overflow": 0
+        },
+        {
+          "cycles": 0,
+          "active_cycles": 0,
+          "wall_ticks": 2019,
+          "invocations": 0,
+          "overflow": 0
+        }
+      ]
+    },
+    {
+      "method": "output0_zp",
+      "completed": 10,
+      "status": 0,
+      "method_pool_before": 472,
+      "method_pool_peak": 504,
+      "temp_pool_before": 946192,
+      "temp_pool_peak": 946192,
+      "metadata": -128,
+      "samples": [
+        {
+          "cycles": 0,
+          "active_cycles": 0,
+          "wall_ticks": 2342,
+          "invocations": 0,
+          "overflow": 0
+        },
+        {
+          "cycles": 0,
+          "active_cycles": 0,
+          "wall_ticks": 2087,
+          "invocations": 0,
+          "overflow": 0
+        },
+        {
+          "cycles": 0,
+          "active_cycles": 0,
+          "wall_ticks": 2017,
+          "invocations": 0,
+          "overflow": 0
+        },
+        {
+          "cycles": 0,
+          "active_cycles": 0,
+          "wall_ticks": 2145,
+          "invocations": 0,
+          "overflow": 0
+        },
+        {
+          "cycles": 0,
+          "active_cycles": 0,
+          "wall_ticks": 1969,
+          "invocations": 0,
+          "overflow": 0
+        },
+        {
+          "cycles": 0,
+          "active_cycles": 0,
+          "wall_ticks": 2145,
+          "invocations": 0,
+          "overflow": 0
+        },
+        {
+          "cycles": 0,
+          "active_cycles": 0,
+          "wall_ticks": 1969,
+          "invocations": 0,
+          "overflow": 0
+        },
+        {
+          "cycles": 0,
+          "active_cycles": 0,
+          "wall_ticks": 2145,
+          "invocations": 0,
+          "overflow": 0
+        },
+        {
+          "cycles": 0,
+          "active_cycles": 0,
+          "wall_ticks": 1969,
+          "invocations": 0,
+          "overflow": 0
+        },
+        {
+          "cycles": 0,
+          "active_cycles": 0,
+          "wall_ticks": 2145,
+          "invocations": 0,
+          "overflow": 0
+        }
+      ]
+    },
+    {
+      "method": "output0_quant_min",
+      "completed": 10,
+      "status": 0,
+      "method_pool_before": 504,
+      "method_pool_peak": 536,
+      "temp_pool_before": 946192,
+      "temp_pool_peak": 946192,
+      "metadata": -128,
+      "samples": [
+        {
+          "cycles": 0,
+          "active_cycles": 0,
+          "wall_ticks": 2064,
+          "invocations": 0,
+          "overflow": 0
+        },
+        {
+          "cycles": 0,
+          "active_cycles": 0,
+          "wall_ticks": 1975,
+          "invocations": 0,
+          "overflow": 0
+        },
+        {
+          "cycles": 0,
+          "active_cycles": 0,
+          "wall_ticks": 1965,
+          "invocations": 0,
+          "overflow": 0
+        },
+        {
+          "cycles": 0,
+          "active_cycles": 0,
+          "wall_ticks": 1975,
+          "invocations": 0,
+          "overflow": 0
+        },
+        {
+          "cycles": 0,
+          "active_cycles": 0,
+          "wall_ticks": 1917,
+          "invocations": 0,
+          "overflow": 0
+        },
+        {
+          "cycles": 0,
+          "active_cycles": 0,
+          "wall_ticks": 1975,
+          "invocations": 0,
+          "overflow": 0
+        },
+        {
+          "cycles": 0,
+          "active_cycles": 0,
+          "wall_ticks": 1917,
+          "invocations": 0,
+          "overflow": 0
+        },
+        {
+          "cycles": 0,
+          "active_cycles": 0,
+          "wall_ticks": 1975,
+          "invocations": 0,
+          "overflow": 0
+        },
+        {
+          "cycles": 0,
+          "active_cycles": 0,
+          "wall_ticks": 1917,
+          "invocations": 0,
+          "overflow": 0
+        },
+        {
+          "cycles": 0,
+          "active_cycles": 0,
+          "wall_ticks": 1975,
+          "invocations": 0,
+          "overflow": 0
+        }
+      ]
+    },
+    {
+      "method": "output0_quant_max",
+      "completed": 10,
+      "status": 0,
+      "method_pool_before": 536,
+      "method_pool_peak": 568,
+      "temp_pool_before": 946192,
+      "temp_pool_peak": 946192,
+      "metadata": 127,
+      "samples": [
+        {
+          "cycles": 0,
+          "active_cycles": 0,
+          "wall_ticks": 2184,
+          "invocations": 0,
+          "overflow": 0
+        },
+        {
+          "cycles": 0,
+          "active_cycles": 0,
+          "wall_ticks": 2015,
+          "invocations": 0,
+          "overflow": 0
+        },
+        {
+          "cycles": 0,
+          "active_cycles": 0,
+          "wall_ticks": 2099,
+          "invocations": 0,
+          "overflow": 0
+        },
+        {
+          "cycles": 0,
+          "active_cycles": 0,
+          "wall_ticks": 2147,
+          "invocations": 0,
+          "overflow": 0
+        },
+        {
+          "cycles": 0,
+          "active_cycles": 0,
+          "wall_ticks": 2015,
+          "invocations": 0,
+          "overflow": 0
+        },
+        {
+          "cycles": 0,
+          "active_cycles": 0,
+          "wall_ticks": 2099,
+          "invocations": 0,
+          "overflow": 0
+        },
+        {
+          "cycles": 0,
+          "active_cycles": 0,
+          "wall_ticks": 2147,
+          "invocations": 0,
+          "overflow": 0
+        },
+        {
+          "cycles": 0,
+          "active_cycles": 0,
+          "wall_ticks": 2015,
+          "invocations": 0,
+          "overflow": 0
+        },
+        {
+          "cycles": 0,
+          "active_cycles": 0,
+          "wall_ticks": 2099,
+          "invocations": 0,
+          "overflow": 0
+        },
+        {
+          "cycles": 0,
+          "active_cycles": 0,
+          "wall_ticks": 2147,
+          "invocations": 0,
+          "overflow": 0
+        }
+      ]
+    },
+    {
+      "method": "output0_dtype",
+      "completed": 10,
+      "status": 0,
+      "method_pool_before": 568,
+      "method_pool_peak": 600,
+      "temp_pool_before": 946192,
+      "temp_pool_peak": 946192,
+      "metadata": 1,
+      "samples": [
+        {
+          "cycles": 0,
+          "active_cycles": 0,
+          "wall_ticks": 2350,
+          "invocations": 0,
+          "overflow": 0
+        },
+        {
+          "cycles": 0,
+          "active_cycles": 0,
+          "wall_ticks": 1983,
+          "invocations": 0,
+          "overflow": 0
+        },
+        {
+          "cycles": 0,
+          "active_cycles": 0,
+          "wall_ticks": 2057,
+          "invocations": 0,
+          "overflow": 0
+        },
+        {
+          "cycles": 0,
+          "active_cycles": 0,
+          "wall_ticks": 2047,
+          "invocations": 0,
+          "overflow": 0
+        },
+        {
+          "cycles": 0,
+          "active_cycles": 0,
+          "wall_ticks": 2087,
+          "invocations": 0,
+          "overflow": 0
+        },
+        {
+          "cycles": 0,
+          "active_cycles": 0,
+          "wall_ticks": 2061,
+          "invocations": 0,
+          "overflow": 0
+        },
+        {
+          "cycles": 0,
+          "active_cycles": 0,
+          "wall_ticks": 1987,
+          "invocations": 0,
+          "overflow": 0
+        },
+        {
+          "cycles": 0,
+          "active_cycles": 0,
+          "wall_ticks": 2055,
+          "invocations": 0,
+          "overflow": 0
+        },
+        {
+          "cycles": 0,
+          "active_cycles": 0,
+          "wall_ticks": 2047,
+          "invocations": 0,
+          "overflow": 0
+        },
+        {
+          "cycles": 0,
+          "active_cycles": 0,
+          "wall_ticks": 2087,
+          "invocations": 0,
+          "overflow": 0
+        }
+      ]
+    }
+  ]
+}

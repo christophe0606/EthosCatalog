@@ -60,6 +60,15 @@ $defs:
     - oneOf:
       - required: [output_shape]
       - required: [output_shapes]
+    - if:
+        not:
+          required: [pte, method]
+      then:
+        properties:
+          input_shape:
+            minItems: 1
+          output_shape:
+            minItems: 1
     properties:
       name:
         $ref: '#/$defs/text'
@@ -76,8 +85,8 @@ $defs:
       operation:
         $ref: '#/$defs/text'
       input_shape:
-        $ref: '#/$defs/shape'
-        description: Shape of a single input tensor.
+        $ref: '#/$defs/methodShape'
+        description: Shape of a single input tensor. An empty array on a PTE method represents zero inputs.
       input_shapes:
         type: array
         minItems: 2
@@ -85,8 +94,8 @@ $defs:
           $ref: '#/$defs/shape'
         description: Shapes of multiple input tensors in runtime input order. Mutually exclusive with input_shape.
       output_shape:
-        $ref: '#/$defs/shape'
-        description: Shape of a single output tensor; use output_shapes for multiple tensors.
+        $ref: '#/$defs/methodShape'
+        description: Shape of a single output tensor. An empty array on a PTE method represents one scalar output.
       output_shapes:
         type: array
         minItems: 2
@@ -393,8 +402,10 @@ $defs:
     items:
       $ref: '#/$defs/nonnegativeInteger'
   shape:
-    type: array
+    $ref: '#/$defs/methodShape'
     minItems: 1
+  methodShape:
+    type: array
     items:
       $ref: '#/$defs/positiveInteger'
   bandwidth:

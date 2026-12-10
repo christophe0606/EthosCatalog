@@ -4,8 +4,9 @@ from cmsis_stream.cg.scheduler import BaseNode
 from ._base import ProjectNode, sample_count
 
 class Rgb565CenterCrop(ProjectNode, BaseNode):
-    """RGB565 image view -> node-owned, tightly packed RGB888 center crop."""
-    def __init__(self, name, width, height, pool):
+    """Publish a packed RGB888 center crop, optionally resized to width and height."""
+
+    def __init__(self, name, width, height, pool, *, resize=False):
         super().__init__(name, identified=False)
         self.addEventInput()
         self.addEventOutput()
@@ -14,3 +15,5 @@ class Rgb565CenterCrop(ProjectNode, BaseNode):
             raise ValueError("RGB crop is too large")
         self.parameters()
         self.addVariableArg(pool)
+        if resize:
+            self.addVariableArg("true")

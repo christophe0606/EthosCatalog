@@ -1,0 +1,22 @@
+sdsio:
+  interface:
+    usb:
+  workdir: ./sds_run
+  metadir: .
+  streams:
+    - name: ML_In
+      view: image
+    - name: ML_Out
+      view: signal
+    - name: ML_Result
+    - name: ML_RawOutput
+      view: csv
+  flag-info:
+    - 5: Record extra outputs
+  play:
+    - step: "Test 0: ML_In.0.sds"
+      labels: ["0"]
+    - step: "Test 1: ML_In.rock.1.sds + ML_In.rock.2.sds + ML_In.rock.3.sds"
+      labels: ["rock.1", "rock.2", "rock.3"]
+    - step: "Test 2: Paper.png + Rock.png + Scissors.png"
+      labels: ["dataset.paper", "dataset.rock", "dataset.scissors"]

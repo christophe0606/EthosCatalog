@@ -45,7 +45,30 @@ the SDS timeslot in milliseconds. An idle sink releases the event without
 writing. While recording, it attempts one write per frame and reports the
 raw SDS result through `lastSdsStatus()`.
 
+Set `preserveSourceTimeslot = true` to write `image::Metadata::timeslot`
+verbatim for live typed images. Use it when other streams, such as model
+outputs, already carry the same source timestamp. Starting or restarting a
+recording leaves those timestamps intact. Opaque records always use the
+timeslot supplied in the event.
+
+Use `frame_done=True` in a camera-only recorder graph to route the sink's
+`kDo` notification to the frame clock. This requests the next capture
+after each successful write or drop, including while the host is idle.
+
+The session opens an endpoint with a nonzero `requiredFlags` mask only
+when all the bits are present at pattern start. For a node-local override,
+call `setRecordingEnabled(false)` to suppress subsequent writes while its
+stream remains open. The next picture is handled normally after re-enabling
+the sink. Both controls are optional and sinks start enabled.
+
 ## Write backpressure during playback
+
+To record an event payload alongside a shared SDS playback session, set
+`session` and `recorderIndex`, leave `format` unspecified, and send
+`picture(uint32_t timeslot, BufferPtr payload)`. Set `pictureBytes` to the
+payload size, including for non-image data such as inference results. The
+sink looks up the current selected recorder for each event and discards the
+payload if the pattern did not select that recorder.
 
 The sink allows `timeoutTicks` for a write. Zero makes one SDS attempt.
 It retries `SDS_NO_SPACE` and `SDS_ERROR` from a potentially busy stream lock

@@ -23,6 +23,13 @@ struct SdsSourceParams {
     uint32_t framesPerRecord = 0;  // Sample count per channel.
 };
 
+/** @brief Pace fixed-size records using the SDS timestamps rather than a sample rate. */
+struct SdsRecordedPlayback {
+    uint32_t maxGapMs;
+    uint32_t readTimeoutMs = 2000;
+    uint32_t writeTimeoutMs = 500;
+};
+
 struct SdsSinkParams {
     sdsId_t stream = nullptr;
     const SdsPlaybackTiming* timing = nullptr;

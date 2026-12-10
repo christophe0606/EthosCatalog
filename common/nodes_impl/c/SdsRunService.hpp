@@ -14,6 +14,8 @@ public:
         uint32_t idlePollMs = 100;
         uint32_t clearFlagsOnClose = 0;
         bool retryOpenFailure = true;
+        /** Optional wait after opening playback input, then sample the server's playlist flags. */
+        uint32_t playbackFlagSettleMs = 0;
     };
 
     SdsRunService(SdsSession::Endpoint* playback, SdsSession::Endpoint* recorders,

@@ -229,6 +229,8 @@ Use `network.input_shape` or `network.output_shape` for a single tensor on that
 side of the method interface. For multiple tensors, use `network.input_shapes`
 or `network.output_shapes` with at least two shapes in runtime order. For example,
 the face detector records `output_shapes: [[1, 6, 6, 18], [1, 12, 12, 18]]`.
+For a PTE metadata getter, use `network.input_shape: []` for a method with no
+inputs and `network.output_shape: []` for a scalar return value.
 
 Measure one method at a time with representative inputs. Record its own timings,
 correctness result and available memory observations. Keep any combined timings

@@ -1,0 +1,27 @@
+// Copyright 2026 Arm Limited and/or its affiliates.
+// SPDX-License-Identifier: Apache-2.0
+#include "rps_config.hpp"
+#include "scheduler_app.h"
+#include "StreamRunState.hpp"
+#include "stream_init.hpp"
+
+/** @brief Run the selected graph and park its workers before releasing the endpoints. */
+extern "C" int app_main(void)
+{
+    StreamRunState run;
+    HardwareParams hardware{};
+    int status = hardware_params_init(hardware, run);
+    if (!status) {
+        app_params_set_hardware(&hardware);
+        appParams.run = &run;
+        const StreamApplication app{
+            [](void* queue) { return init_scheduler_app(queue, &appParams); },
+            free_scheduler_app, scheduler_app, reset_fifos_scheduler_app,
+            [](int32_t id) -> void* { return get_scheduler_app_node(id); },
+            STREAM_APP_NB_IDENTIFIED_NODES, STREAM_APP_SCHED_LEN, &run,
+        };
+        status = stream_run_app(app, hardware.service);
+    }
+    hardware_params_uninit();
+    return status;
+}

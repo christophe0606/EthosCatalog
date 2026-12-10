@@ -115,8 +115,10 @@ int CameraCaptureSession::acquire(BufferPtr& frame)
     progress_.status = capture_status_;
     if (capture_status_) return capture_status_;
     if (!progress_.frames) progress_.first_tick = capture_tick_;
+    // Publish the capture clock in milliseconds so downstream nodes can preserve it in SDS.
+    const auto timeslot = static_cast<uint32_t>(uint64_t{capture_tick_} * 1000 / osKernelGetTickFreq());
     const image::Metadata meta{BOARD_CAMERA_WIDTH, BOARD_CAMERA_HEIGHT, BOARD_CAMERA_WIDTH * 2,
-                               ++progress_.frames, 0, capture_started_, capture_tick_, 0};
+                               ++progress_.frames, timeslot, capture_started_, capture_tick_, 0};
     std::memcpy(image_, &meta, sizeof(meta));
     held_.store(true, std::memory_order_release);
     frame = BufferPtr::create_with(uint32_t{sizeof(meta) + BOARD_CAMERA_BYTES},

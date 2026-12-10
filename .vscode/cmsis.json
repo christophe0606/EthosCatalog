@@ -1,6 +1,6 @@
 {
-    "activeSolution": "../projects/object_detection/object_detection.csolution.yml",
-    "activeTarget": "DevKit-E8@Release",
+    "activeSolution": "../projects/rock_paper_scissors/rock_paper_scissors.csolution.yml",
+    "activeTarget": "DevKit-E8@Demo",
     "targetSet": {
         "board/flash/loader/FlashLoader": {
             "activeTargetType": "DevKit-E8"
@@ -12,6 +12,10 @@
         "projects/object_detection/object_detection": {
             "activeTargetType": "DevKit-E8",
             "DevKit-E8": 1
+        },
+        "projects/rock_paper_scissors/rock_paper_scissors": {
+            "activeTargetType": "DevKit-E8",
+            "DevKit-E8": 0
         }
     }
 }

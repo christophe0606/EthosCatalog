@@ -26,6 +26,16 @@ before. Allocate each block with `poolBlockBytes(pictureBytes, format)`.
 
 ## Playback clock
 
+For timestamp-paced playback, set `maxGapMs` to a positive value and leave
+`framesPerSecond` at zero. Request the next frame after handling the current
+one. The first frame is released as soon as it is read. Later frames use the
+unsigned timestamp delta, capped at `maxGapMs`. Repeated timestamps require
+no wait. Backward steps that represent a recording restart wait at most
+`maxGapMs`. The output event retains the original SDS timestamp.
+
+With `maxGapMs` at its default of zero, the request clock sets the rate and
+the source applies the timestamp validation below.
+
 The application sets the playback rate through the timing of `kDo` requests.
 When the frame period is a whole number of RTOS ticks, use a CMSIS-RTOS2
 periodic timer. At a 1 kHz tick rate, 25 fps takes 40 ticks per frame. Start the
@@ -57,6 +67,10 @@ deadline, advance to the next future deadline before posting again.
 Stop posting on `pictureEnd` or `pictureError` and stop the timer before
 destroying the graph. A `pictureDropped` notification completes the current
 request and allows the next timer tick to proceed.
+
+For an event-only graph driven by the shared `SdsRunService`, connect
+`oev1` to `SdsPicturePlaybackStop`. It marks the session's end of input and
+asks the Stream runtime to park the graph before the run service closes SDS.
 
 ## Record validation
 

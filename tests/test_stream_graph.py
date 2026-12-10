@@ -71,6 +71,8 @@ class GraphVariants(unittest.TestCase):
     def test_redraw_uses_saved_variant_and_preserves_firmware_files(self):
         for project, options, variant, node, mismatch in (
             ('retinaface', ['--mode', 'record'], 'record', 'SdsPictureSink', ['--mode', 'camera']),
+            ('rock_paper_scissors', ['--mode', 'recorder'], 'recorder', 'Rgb565CenterCrop',
+             ['--mode', 'playback']),
             ('zipformer_small', ['--micro'], 'micro', 'Capture', []),
         ):
             with self.subTest(project=project), TemporaryDirectory() as folder:
@@ -80,12 +82,19 @@ class GraphVariants(unittest.TestCase):
                     with patch.object(sys, 'argv', ['app.py', *options]):
                         project_app.main()
                     self.assertEqual(json.loads((output / 'graph_config.json').read_text()), {'variant': variant})
+                    if project == 'rock_paper_scissors':
+                        self.assertTrue(all(path.is_file() for path in output.iterdir()))
                     firmware = {file: file.read_bytes() for file in output.rglob('*') if file.is_file()}
 
                     with patch.object(sys, 'argv', ['app.py', '--graph-only']):
                         project_app.main()
                     schedule = render.call_args.args[0]
                     self.assertIn(node, {entry.typeName for entry in schedule.allNodes})
+                    if project == 'rock_paper_scissors':
+                        nodes = {entry.nodeName for entry in schedule.allNodes}
+                        self.assertTrue({'camera_record', 'center_crop_resize', 'inference', 'display', 'ml_out',
+                                         'ml_result', 'ml_raw_output'}.issubset(nodes))
+                        self.assertEqual(schedule.scheduleLength, 0)
                     self.assertEqual({file: file.read_bytes() for file in firmware}, firmware)
 
                     if not mismatch:

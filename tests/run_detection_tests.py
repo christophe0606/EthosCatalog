@@ -35,7 +35,8 @@ def main():
     sources=[common/x for x in ('rgb565_center_crop.c','rgb888_to_gray_int8.c','non_maximum_suppression.c')]
     sources += [project/'nodes_impl'/x for x in ('face_decode.c','face_display.c')]
     library=out/('processing.dll' if os.name=='nt' else 'processing.so')
-    exports=['rgb888_to_gray_int8','rgb565_center_crop','scored_box_nms','face_decode_candidates','face_decode','face_render']
+    exports=['rgb888_to_gray_int8','rgb565_center_crop','rgb565_center_crop_resize','scored_box_nms',
+             'face_decode_candidates','face_decode','face_render']
     if args.vcvars:
         batch=out/'compile.cmd'
         batch.write_text('@echo off\ncall "'+str(args.vcvars.resolve())+'" >nul\n'
@@ -50,6 +51,7 @@ def main():
     ptr=lambda a:a.ctypes.data_as(ct.c_void_p)
     lib.rgb888_to_gray_int8.argtypes=[ct.c_void_p,ct.c_uint32,ct.c_uint32,ct.c_uint32,ct.c_void_p]
     lib.rgb565_center_crop.argtypes=[ct.c_void_p,*[ct.c_uint32]*5,ct.c_void_p]
+    lib.rgb565_center_crop_resize.argtypes=lib.rgb565_center_crop.argtypes
     lib.scored_box_nms.argtypes=[ct.c_void_p,ct.c_uint32,ct.c_float,ct.c_void_p,ct.c_void_p,ct.c_uint32,ct.POINTER(ct.c_uint32)]
     lib.face_decode_candidates.argtypes=[ct.c_void_p,ct.c_void_p,ct.c_void_p]
     lib.face_decode_candidates.restype=ct.c_uint32
@@ -91,6 +93,23 @@ def main():
         np.testing.assert_array_equal(gray,preprocess(rgb)[0,:,:,0])
         assert lib.rgb565_center_crop(ptr(raw),w,h,w-1,cw,ch,ptr(rgb))!=0
         assert lib.rgb888_to_gray_int8(ptr(padded),cw,ch,cw*3-1,ptr(gray))!=0
+    # Verify pixel-center sampling for the RPS camera and padded rectangular inputs.
+    for w, h, stride, ow, oh, cw, ch in [
+        (480, 640, 480, 224, 224, 480, 480),
+        (9, 7, 12, 3, 2, 9, 6),
+        (5, 3, 8, 8, 12, 2, 3),
+    ]:
+        raw = np.random.default_rng(w).integers(0, 65536, (h, stride), dtype=np.uint16)
+        rgb = np.empty((oh, ow, 3), np.uint8)
+        assert lib.rgb565_center_crop_resize(ptr(raw), w, h, stride, ow, oh, ptr(rgb)) == 0
+        ys = (h-ch)//2 + (2*np.arange(oh)+1)*ch//(2*oh)
+        xs = (w-cw)//2 + (2*np.arange(ow)+1)*cw//(2*ow)
+        pixels = raw[np.ix_(ys, xs)]
+        red, green, blue = pixels >> 11, (pixels >> 5) & 63, pixels & 31
+        expected = np.stack([(red << 3) | (red >> 2), (green << 2) | (green >> 4),
+                             (blue << 3) | (blue >> 2)], axis=-1).astype(np.uint8)
+        np.testing.assert_array_equal(rgb, expected)
+        assert lib.rgb565_center_crop_resize(ptr(raw), w, h, w-1, ow, oh, ptr(rgb)) != 0
     # Stable ordering, unclipped coordinates, zero-area candidates, empty input,
     # exact IoU threshold semantics, and capacities independent of this model.
     for capacity,threshold,expected_x in [(4,0.,[5,-20,0]),(8,1.,[5,-20,0,0])]:

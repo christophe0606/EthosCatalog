@@ -1,0 +1,11 @@
+sds:
+  name: ModelNova classifier input
+  description: One RGB888 224 by 224 camera crop per record.
+  sample-frequency: 8.333333333333334
+  tick-frequency: 1000
+  content:
+    - image:
+        pixel_format: RGB888
+        width: 224
+        height: 224
+        stride_bytes: 672

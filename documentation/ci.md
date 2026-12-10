@@ -62,6 +62,13 @@ builds are reported as **SKIP**, with the stated reason. The `catalog` field
 controls visibility in the project catalog independently of CI build coverage.
 Remove the metadata-only policy when CI can reproduce the firmware build.
 
+A standalone demo using a publisher-provided, hardware-specific PTE can set
+`catalog: false` and `ci.mode: standalone_precompiled` with a `ci.reason`
+explaining why its model must be prepared locally. CI checks project structure,
+every Stream graph directory referenced by the cproject, benchmark schemas,
+linker scripts and target sets. It skips pre-Vela model checks, generation and
+firmware builds for that demo.
+
 The Arm setup follows CMSIS-DSP's `runtest.yaml`: Ubuntu 22.04, Python 3.12,
 system dependencies, the CMSIS vcpkg action and Arm license activation.
 System package downloads use APT's `Acquire::Retries=5` to tolerate temporary

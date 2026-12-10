@@ -1,0 +1,24 @@
+sdsio:
+  interface:
+    usb:
+  workdir: ./sds_run
+  metadir: .
+  streams:
+    - name: ML_In
+      view: image
+    - name: ML_Out
+      view: signal
+    - name: ML_Result
+    - name: ML_RawOutput
+      view: csv
+  flag-info:
+    - 5: Record extra outputs
+  play:
+    - step: Scores only
+      labels: ["0"]
+      recdir: flag_validation
+      clearflags: 32
+    - step: Scores and extra outputs
+      labels: ["1"]
+      recdir: flag_validation
+      setflags: 32

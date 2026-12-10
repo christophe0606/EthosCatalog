@@ -1,0 +1,17 @@
+# Copyright 2026 Arm Limited and/or its affiliates.
+# SPDX-License-Identifier: Apache-2.0
+layer:
+  type: AI
+  description: ModelNova Rock Paper Scissors precompiled for Ethos-U85-256
+  packs:
+    - pack: PyTorch::ExecuTorch@1.5.1
+  add-path: [.]
+  components:
+    - component: Machine Learning:ExecuTorch:Runtime
+    - component: Machine Learning:ExecuTorch:Kernel Utils
+    - component: Machine Learning:ExecuTorch:Kernel Registration
+    - component: Machine Learning:ExecuTorch:Backend EthosU
+  groups:
+    - group: ModelNova compiled program
+      files:
+        - file: model_pte.c

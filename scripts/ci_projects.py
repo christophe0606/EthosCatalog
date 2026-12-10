@@ -168,8 +168,8 @@ def build_targets(config, cproject):
     return list(dict.fromkeys(targets))
 
 
-def build_exclusion(root, name):
-    """Return the documented reason to limit CI to metadata checks."""
+def build_policy(root, name):
+    """Read and validate a project's optional firmware build policy."""
     from update_catalog import _read_header
     project = root / "projects" / name
     header = _read_header(project / "README.md")
@@ -177,14 +177,23 @@ def build_exclusion(root, name):
     if policy is None:
         return None
     if (not isinstance(policy, dict) or set(policy) != {"mode", "reason"}
-            or policy["mode"] != "metadata_only"
+            or policy["mode"] not in ("metadata_only", "standalone_precompiled")
             or not isinstance(policy["reason"], str) or not policy["reason"].strip()):
-        raise ValueError("README ci must contain mode: metadata_only and a nonempty reason")
+        raise ValueError("README ci must contain a supported mode and a nonempty reason")
+    if policy["mode"] == "standalone_precompiled":
+        if header.get("catalog") is not False:
+            raise ValueError("Standalone precompiled projects require catalog: false")
+        return policy["mode"], policy["reason"].strip()
     checkpoint = project / "CHECKPOINT.md"
     if (not checkpoint.resolve().is_relative_to(project.resolve())
             or not checkpoint.is_file() or not checkpoint.read_text(encoding="utf-8").strip()):
         raise ValueError("Metadata-only CI requires a nonempty project CHECKPOINT.md")
-    return policy["reason"].strip()
+    return policy["mode"], policy["reason"].strip()
+
+
+def build_exclusion(root, name):
+    policy = build_policy(root, name)
+    return policy[1] if policy else None
 
 
 def check_project(root, name, report):
@@ -196,7 +205,7 @@ def check_project(root, name, report):
 
     project = root / "projects" / name
     solution_path = demo_solution(project)
-    exclusion = None
+    mode = reason = None
 
     def check(label, operation):
         try:
@@ -216,19 +225,47 @@ def check_project(root, name, report):
 
     check("README YAML header", readme)
     try:
-        exclusion = build_exclusion(root, name)
+        policy = build_policy(root, name)
+        if policy:
+            mode, reason = policy
         report.add(name, "CI build policy")
     except (OSError, ValueError, TypeError, yaml.YAMLError) as error:
         report.add(name, "CI build policy", [str(error)])
 
+    metadata_only = mode == "metadata_only"
+    standalone = mode == "standalone_precompiled"
     check("Folder hierarchy", lambda: (f"Missing directory: {directory}/" for directory in DIRECTORIES
-                                       if not (exclusion and directory == "generated")
+                                       if not (metadata_only and directory == "generated")
                                        and not (project / directory).is_dir()))
-    check("CMSIS Stream files", lambda: (f"Missing file: {file}" for file in STREAM_FILES
-                                        if not (exclusion and file.startswith("generated/"))
-                                        and not (project / file).is_file()))
-    if exclusion:
-        report.add(name, "Generated CMSIS Stream files", skipped=exclusion)
+
+    def stream_files():
+        generated = [PurePosixPath(file) for file in STREAM_FILES if file.startswith("generated/")]
+        required = [file for file in STREAM_FILES if not file.startswith("generated/")]
+        if standalone:
+            cproject = project_file(solution_path, solution(solution_path))
+            data = networks.load_yaml(cproject)["project"]
+            generated_names = {file.name for file in generated}
+            graph_dirs = set()
+            for group in data.get("groups", []):
+                for entry in group.get("files", []):
+                    file = PurePosixPath(entry["file"])
+                    if file.parts and file.parts[0] == "generated":
+                        if not (project / file).resolve().is_relative_to((project / "generated").resolve()):
+                            yield f"Generated file must remain inside generated/: {file}"
+                        elif file.name in generated_names:
+                            graph_dirs.add(file.parent)
+            if not graph_dirs:
+                yield "The cproject must reference files from generated/"
+            required.extend(folder / file.name for folder in sorted(graph_dirs) for file in generated)
+        elif not metadata_only:
+            required.extend(generated)
+        for file in required:
+            if not (project / file).is_file():
+                yield f"Missing file: {file}"
+
+    check("CMSIS Stream files", stream_files)
+    if metadata_only:
+        report.add(name, "Generated CMSIS Stream files", skipped=reason)
 
     def app():
         tree = ast.parse((project / "app.py").read_text(encoding="utf-8-sig"))
@@ -247,8 +284,6 @@ def check_project(root, name, report):
     def network():
         return networks.validation_errors(networks.load_yaml(project / "model/network.yml"), networks.validator())
 
-    check("network.yml schema", network)
-
     def caches():
         from quantized_model import method_configs
         network = networks.load_network(project / "model/network.yml")
@@ -258,12 +293,10 @@ def check_project(root, name, report):
                 path = (project / settings[key]).resolve()
                 if not path.is_relative_to((project / "model").resolve()):
                     errors.append(f"network.{name}.{key} must refer to a file inside model/")
-                elif path.suffix not in suffixes or (not exclusion and (
+                elif path.suffix not in suffixes or (not metadata_only and (
                         not path.is_file() or path.stat().st_size == 0)):
                     errors.append(f"network.{name}.{key} must name an existing nonempty {' or '.join(sorted(suffixes))} file: {settings[key]}")
         return errors
-
-    check("Saved model paths" if exclusion else "Saved model graph and tensors", caches)
 
     def assets():
         from quantized_model import model_assets
@@ -273,15 +306,21 @@ def check_project(root, name, report):
         model_assets(project, network, 0)
         return []
 
-    if exclusion:
+    if standalone:
+        report.add(name, "Pre-Vela network configuration, weights and assets", skipped=reason)
+    else:
+        check("network.yml schema", network)
+        check("Saved model paths" if metadata_only else "Saved model graph and tensors", caches)
+
+    if metadata_only:
         def asset_paths():
             network = networks.load_network(project / "model/network.yml")
             return [f"Model asset {name} must remain inside model/" for name, asset in
                     network.get("assets", {}).items() if not (project / asset["file"]).resolve()
                     .is_relative_to((project / "model").resolve())]
         check("Model asset paths", asset_paths)
-        report.add(name, "Generated model binaries and asset layout", skipped=exclusion)
-    else:
+        report.add(name, "Generated model binaries and asset layout", skipped=reason)
+    elif not standalone:
         check("Model assets", assets)
     for path in sorted((project / "model").glob("*benchmark*.y*ml")):
         if path.suffix in {".yml", ".yaml"}:

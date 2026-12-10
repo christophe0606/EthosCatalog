@@ -15,6 +15,8 @@ public:
         void* buffer;
         uint32_t bufferSize;
         sdsId_t stream = nullptr;
+        /** Host flags that must be set when a pattern starts to open this recorder. */
+        uint32_t requiredFlags = 0;
     };
 
     SdsSession(Endpoint* playback, Endpoint* recorders, size_t recorderCount,
@@ -45,14 +47,32 @@ public:
 
     RecordingWrite recordingWrite(size_t index) { return RecordingWrite(*this, index); }
 
-    int32_t open() {
-        if (playbackStream()) return SDS_ERROR;
+    int32_t open(uint32_t flags = 0, uint32_t playbackFlagSettleMs = 0) {
+        if (playbackStream() || (recordingWriters_.load(std::memory_order_relaxed) & recordingEnabled)) {
+            return SDS_ERROR;
+        }
         for (size_t index = 0; index < recorderCount_; ++index) {
             if (recorderStream(index)) return SDS_ERROR;
         }
         timing_ = {};
-        if (playback_ && !openEndpoint(*playback_, sdsModeRead)) return SDS_ERROR;
+        patternFlags_ = flags;
+        if (playback_) {
+            if (!openEndpoint(*playback_, sdsModeRead)) return SDS_ERROR;
+            if (playbackFlagSettleMs) {
+                // SDSIO Server applies playlist step flags as it opens the input.
+                // It sends the resulting flags asynchronously, separately from OPEN.
+                const auto ticks = (uint64_t{playbackFlagSettleMs} * osKernelGetTickFreq() + 999) / 1000;
+                const auto status = ticks <= INT32_MAX && osDelay(static_cast<uint32_t>(ticks)) == osOK
+                    ? sdsExchange() : SDS_ERROR;
+                if (status != SDS_OK) {
+                    const auto cleanup = close();
+                    return cleanup == SDS_OK ? status : cleanup;
+                }
+                patternFlags_ = sdsFlags;
+            }
+        }
         for (size_t index = 0; index < recorderCount_; ++index) {
+            if (!recorderSelected(index)) continue;
             if (!openEndpoint(recorders_[index], sdsModeWrite)) {
                 const int32_t cleanup = close();
                 return cleanup == SDS_OK ? SDS_ERROR : cleanup;
@@ -75,9 +95,9 @@ public:
         return result == SDS_OK && playback_ ? closeEndpoint(*playback_) : result;
     }
 
-    int32_t startPattern() {
+    int32_t startPattern(uint32_t flags = 0, uint32_t playbackFlagSettleMs = 0) {
         sdsState = SDS_STATE_START;
-        const int32_t result = open();
+        const int32_t result = open(flags, playbackFlagSettleMs);
         if (result == SDS_OK) sdsState = SDS_STATE_ACTIVE;
         return result;
     }
@@ -94,6 +114,12 @@ public:
 
     bool hasPlayback() const { return playback_ != nullptr; }
     bool hasRecorder(size_t index) const { return index < recorderCount_; }
+    /** @brief Check selection on the application thread or while the playback graph is running. */
+    bool recorderSelected(size_t index) const {
+        if (!hasRecorder(index)) return false;
+        const auto required = recorders_[index].requiredFlags;
+        return (patternFlags_ & required) == required;
+    }
     sdsId_t playbackStream() const { return playback_ ? playback_->stream : nullptr; }
     sdsId_t recorderStream(size_t index) const {
         return hasRecorder(index) ? recorders_[index].stream : nullptr;
@@ -101,6 +127,7 @@ public:
     SdsPlaybackTiming& timing() { return timing_; }
     const SdsPlaybackTiming& timing() const { return timing_; }
     void endOfInput() { run_.endOfInput = true; }
+    bool stopRequested() const { return run_.stopRequested.load(); }
     uint32_t recordingSequence() const { return recordingSequence_; }
 
 private:
@@ -112,7 +139,9 @@ private:
         while (writers & recordingEnabled) {
             if (recordingWriters_.compare_exchange_weak(writers, writers + 1,
                     std::memory_order_acquire, std::memory_order_relaxed)) {
-                return recorders_[index].stream;
+                const auto stream = recorders_[index].stream;
+                if (!stream) recordingWriters_.fetch_sub(1, std::memory_order_acq_rel);
+                return stream;
             }
         }
         return nullptr;
@@ -135,6 +164,7 @@ private:
     size_t recorderCount_;
     StreamRunState& run_;
     SdsPlaybackTiming timing_{};
+    uint32_t patternFlags_ = 0;
     uint32_t recordingSequence_ = 0;
     // The high bit admits writes. The low bits count writes that must finish before close.
     std::atomic<uint32_t> recordingWriters_{0};

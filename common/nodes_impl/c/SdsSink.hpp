@@ -4,6 +4,7 @@
 
 #include "NodeSupport.hpp"
 #include "SdsSession.hpp"
+#include <atomic>
 
 template<typename IN, int inputSamples>
 class SdsSink : public GenericSink<IN, inputSamples> {
@@ -23,6 +24,13 @@ public:
 
     int run() final {
         if (session_ && !session_->hasPlayback()) return recordLiveBlock();
+        if (!recordingEnabled_.load(std::memory_order_relaxed) ||
+            (session_ && !session_->recorderSelected(recorderIndex_))) {
+            // The scheduler still expects this firing to consume one input block.
+            this->getReadBuffer();
+            lastStatus_ = SDS_OK;
+            return CG_SUCCESS;
+        }
         const auto stream = session_ ? session_->recorderStream(recorderIndex_) : params_.stream;
         if (!stream) return CG_BUFFER_ERROR;
         const auto& timing = *params_.timing;
@@ -47,6 +55,9 @@ public:
         lastStatus_ = SDS_OK;
     }
 
+    /** @brief Control subsequent writes without changing the stream or session state. */
+    void setRecordingEnabled(bool enabled) { recordingEnabled_.store(enabled, std::memory_order_relaxed); }
+
     int32_t lastSdsStatus() const { return lastStatus_; }
 
 private:
@@ -62,8 +73,9 @@ private:
             recordingSequence_ = session_->recordingSequence();
             recordTimeslot_ = 0;
         }
-        // A full or busy SDS ring must not stall the live graph. Keep its time gap.
-        lastStatus_ = sdsWrite(write.stream, recordTimeslot_, in, bytes_);
+        // A disabled sink or a busy SDS ring still takes one block of capture time.
+        lastStatus_ = recordingEnabled_.load(std::memory_order_relaxed)
+            ? sdsWrite(write.stream, recordTimeslot_, in, bytes_) : SDS_OK;
         recordTimeslot_ += periodMs_;
         return CG_SUCCESS;
     }
@@ -76,4 +88,5 @@ private:
     uint32_t recordTimeslot_ = 0;
     uint32_t recordingSequence_ = 0;
     int32_t lastStatus_ = SDS_OK;
+    std::atomic<bool> recordingEnabled_{true};
 };

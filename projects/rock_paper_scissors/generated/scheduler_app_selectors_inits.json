@@ -1,0 +1,36 @@
+{
+  "CameraCapture": {
+    "isTemplate": false,
+    "selectors": []
+  },
+  "SdsPictureSink": {
+    "isTemplate": false,
+    "selectors": [
+      "SEL_PICTURE_ID"
+    ]
+  },
+  "Rgb565CenterCrop": {
+    "isTemplate": false,
+    "selectors": []
+  },
+  "ImageFrameClock": {
+    "isTemplate": false,
+    "selectors": []
+  },
+  "RpsDisplay": {
+    "isTemplate": false,
+    "selectors": [
+      "SEL_PICTURE_ID"
+    ]
+  },
+  "RpsInference": {
+    "isTemplate": false,
+    "selectors": [
+      "SEL_PICTURE_ID"
+    ]
+  },
+  "Rgb565RotateClockwise": {
+    "isTemplate": false,
+    "selectors": []
+  }
+}

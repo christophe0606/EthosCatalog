@@ -1,0 +1,9 @@
+sds:
+  name: ModelNova classification probabilities
+  sample-frequency: 8.333333333333334
+  tick-frequency: 1000
+  content:
+    - {value: PAPER, type: float}
+    - {value: ROCK, type: float}
+    - {value: SCISSORS, type: float}
+    - {value: UNKNOWN, type: float}

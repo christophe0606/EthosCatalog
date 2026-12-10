@@ -5,7 +5,7 @@ from ._base import ProjectNode
 
 
 class SdsPictureSource(ProjectNode, BaseNode):
-    """Read one SDS picture on kDo and emit picture(timeslot, BufferPtr).
+    """Read one SDS picture on kDo and emit a typed image or legacy picture event.
 
     The second output emits pictureEnd, pictureError, and pictureDropped.
     `params` is the C++ expression for the application's SdsPictureSourceParams.

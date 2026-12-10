@@ -6,6 +6,7 @@
 #include "EventQueue.hpp"
 #include "IdentifiedNode.hpp"
 #include "SdsPictureEndpoint.hpp"
+#include <algorithm>
 
 class SdsPictureSource : public StreamNode, public ResettableStreamState {
 public:
@@ -22,6 +23,10 @@ public:
             osMemoryPoolGetBlockSize(params_.pool) < params_.poolBlockBytes(params_.pictureBytes, params_.format) ||
             (typed() && !image::valid(metadata(), params_.format, params_.pictureBytes))) {
             return CG_INIT_FAILURE;
+        }
+        if (params_.maxGapMs) {
+            const auto gapTicks = ticksForMs(params_.maxGapMs);
+            if (!gapTicks || gapTicks > INT32_MAX) return CG_INIT_FAILURE;
         }
         if (skipOnOverflow() && !discardPixels_) {
             if (osMemoryPoolGetCapacity(params_.pool) < 2) return CG_INIT_FAILURE;
@@ -73,7 +78,8 @@ public:
             if (status != CG_SUCCESS) return reportError(status);
         }
 
-        const auto timing = checkTimeslot(timeslot);
+        const auto timing = params_.maxGapMs ? paceRecorded(timeslot) : checkTimeslot(timeslot);
+        if (params_.maxGapMs && stopping()) return CG_SUCCESS;
         if (timing != CG_SUCCESS) {
             return reportError(timing, timing == CG_BUFFER_OVERFLOW && skipOnOverflow());
         }
@@ -114,6 +120,29 @@ private:
         return stream_buffer::lease(params_.pool);
     }
 
+    static uint64_t ticksForMs(uint32_t ms) {
+        return (uint64_t{ms} * osKernelGetTickFreq() + 999) / 1000;
+    }
+
+    /** @brief Bound recorded gaps and poll for stops while waiting to release a frame. */
+    cg_status paceRecorded(uint32_t timeslot) {
+        if (hasTimeslot_) {
+            // As in SdsSource, unsigned subtraction makes repeated timeslots immediate
+            // and bounds large gaps when a recording restarts at an earlier timeslot.
+            const auto intervalMs = std::min(timeslot - lastTimeslot_, params_.maxGapMs);
+            const auto release = previousRelease_ + static_cast<uint32_t>(ticksForMs(intervalMs));
+            for (auto remaining = sds_node_detail::ticksUntil(release); remaining > 0;
+                 remaining = sds_node_detail::ticksUntil(release)) {
+                if (stopping()) return CG_SUCCESS;
+                if (osDelay(static_cast<uint32_t>(std::min<int32_t>(remaining, 10))) != osOK) return CG_OS_ERROR;
+            }
+        }
+        previousRelease_ = osKernelGetTickCount();
+        lastTimeslot_ = timeslot;
+        hasTimeslot_ = true;
+        return CG_SUCCESS;
+    }
+
     cg_status checkTimeslot(uint32_t timeslot) {
         if (hasTimeslot_) {
             // Unsigned subtraction accepts a forward step across the 32-bit wrap.
@@ -147,6 +176,7 @@ private:
     const SdsPictureSourceParams params_;
     UniquePtr<std::byte> discardPixels_;
     uint32_t lastTimeslot_ = 0;
+    uint32_t previousRelease_ = 0;
     uint32_t sequence_ = 0;
     bool hasTimeslot_ = false;
     int32_t lastStatus_ = SDS_OK;
