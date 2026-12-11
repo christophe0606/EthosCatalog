@@ -3,7 +3,7 @@ layer:
   type: AI
   description: YOLO Fastest 192 face v4 (prequantized int8)
   packs:
-  - pack: PyTorch::ExecuTorch@1.4.1
+  - pack: PyTorch::ExecuTorch@1.6.0
   define:
   - ET_LOG_ENABLED: 0
   add-path:
@@ -14,7 +14,7 @@ layer:
   - component: Machine Learning:ExecuTorch:Kernel Registration
   - component: Machine Learning:ExecuTorch:Backend EthosU
   groups:
-  - group: Model YOLO Fastest 192 face v4 (prequantized int8)
+  - group: Model YOLO Fastest 192 face v4 prequantized int8
     files:
     - file: ./model_pte.c
     - file: ./model_pte.h

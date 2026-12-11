@@ -1,5 +1,5 @@
 solution:
-  created-for: CMSIS-Toolbox@2.14.1
+  created-for: CMSIS-Toolbox@2.15.0
   compiler: AC6
   packs:
     - pack: AlifSemiconductor::Ensemble@2.2.1

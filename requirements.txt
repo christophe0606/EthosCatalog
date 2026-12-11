@@ -1,8 +1,9 @@
 # Must match the PyTorch::ExecuTorch runtime pack pinned in the demo solutions.
-executorch==1.4.1
-torch==2.13.0
+executorch==1.6.0
+torch==2.15.0
 torchao==0.18.0
-ethos-u-vela==5.1.0
+# Vela, the Ethos-U compiler. Same pin as executorch's `ethos_u` extra.
+ethos-u-vela==5.2.0
 PyYAML==6.0.3
 jsonschema==4.26.0
 safetensors==0.6.2

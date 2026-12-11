@@ -105,8 +105,13 @@ def load_quantized_program(target, project_dir, network):
     import torch
     from safetensors import safe_open
     from safetensors.torch import load_file
-    # Register decomposed quantization operators before loading the saved graph.
+    # PT2 stores operator names. Register the ExecuTorch libraries before deserialization.
     import torchao.quantization.pt2e.quantize_pt2e  # noqa: F401
+    import executorch.kernels.quantized  # noqa: F401
+    import executorch.kernels.portable  # noqa: F401
+    import executorch.backends.cortex_m.ops.operators  # noqa: F401
+    import executorch.exir.passes.dim_order_ops_registry  # noqa: F401
+    import executorch.exir.passes._device_copy_ops_registry  # noqa: F401
     weights_file = project_dir / network["safetensors"]
     graph_file = project_dir / network["graph"]
     if not weights_file.is_file() or not graph_file.is_file():

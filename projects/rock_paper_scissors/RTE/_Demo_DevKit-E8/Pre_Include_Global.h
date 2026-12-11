@@ -13,10 +13,10 @@
 // enabling global pre includes
         #define ETHOSU85
         #define ETHOSU_ARCH u85
-/* PyTorch::Machine Learning:ExecuTorch:Backend EthosU@1.5.1 */
+/* PyTorch::Machine Learning:ExecuTorch:Backend EthosU@1.6.0 */
 #define EXECUTORCH_BUILD_ARM_BAREMETAL 1
         #define ET_USE_ETHOS_U_BACKEND 1
-/* PyTorch::Machine Learning:ExecuTorch:Runtime@1.5.1 */
+/* PyTorch::Machine Learning:ExecuTorch:Runtime@1.6.0 */
 /* ExecuTorch global configuration */
         #define C10_USING_CUSTOM_GENERATED_MACROS
         #define FLATBUFFERS_MAX_ALIGNMENT 1024

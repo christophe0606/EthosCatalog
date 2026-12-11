@@ -135,7 +135,7 @@ def main():
     layer = PROJECT / "ai_layer"
     generated = {"model_pte.c": c_array(primary, network),
                  "model_pte.h": header(network, primary, assets) + extra_header,
-                 "ai_layer.clayer.yml": clayer(network, runtime, operators, version)}
+                 "ai_layer.clayer.yml": clayer(network, runtime, operators, version, pack=pack)}
     if args.variant != "fully_accurate":
         report = {"project": project_file.relative_to(ROOT).as_posix(),
                   "config_sha256": sha256(config_path.read_bytes()).hexdigest(),

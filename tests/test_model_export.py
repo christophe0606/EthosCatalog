@@ -9,10 +9,48 @@ from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
-from create_ai_layer import components, export_model
+from create_ai_layer import clayer, components, export_model, operator_components, pack_operator_components
 
 
 class ModelExport(unittest.TestCase):
+    def test_new_operator_families_and_cmsis_nn_dependencies(self):
+        import yaml
+
+        (ROOT / "tmp").mkdir(exist_ok=True)
+        with tempfile.TemporaryDirectory(dir=ROOT / "tmp") as directory:
+            pack = Path(directory)
+            (pack / "fixture.pdsc").write_text("""<package>
+              <conditions>
+                <condition id="depthwise"><require condition="nn-kernel"/></condition>
+                <condition id="nn-kernel"><require condition="CMSIS-NN"/></condition>
+              </conditions>
+              <components>
+                <component Cgroup="ExecuTorch Operators" Csub="Portable device_copy"/>
+                <component Cgroup="ExecuTorch Operators" Csub="Portable native_batch_norm"/>
+                <component Cgroup="ExecuTorch Operators" Csub="Quantized dequantize"/>
+                <component Cgroup="ExecuTorch Operators" Csub="Cortex-M quantized_dw_conv2d" condition="depthwise"/>
+                <component Cgroup="ExecuTorch" Csub="Portable unrelated"/>
+              </components>
+            </package>""", encoding="utf-8")
+            available, required_nn = pack_operator_components(pack)
+            operators = operator_components([
+                "et_copy::_h2d_copy.out", "aten::_native_batch_norm_legit_no_training",
+                "quantized_decomposed::dequantize_per_token", "cortex_m::quantized_depthwise_conv2d",
+            ], available)
+            self.assertEqual(operators, ["Cortex-M quantized_dw_conv2d", "Portable device_copy",
+                                         "Portable native_batch_norm", "Quantized dequantize"])
+            self.assertEqual(required_nn, {"Cortex-M quantized_dw_conv2d"})
+            with self.assertRaisesRegex(ValueError, "aten::unrelated"):
+                operator_components(["aten::unrelated"], available)
+
+            layer = yaml.safe_load(clayer({"name": "Test"}, ["Runtime"], operators, "1.6.0", pack=pack))["layer"]
+            self.assertIn({"pack": "ARM::CMSIS-NN"}, layer["packs"])
+            self.assertIn({"component": "CMSIS:NN Lib"}, layer["components"])
+            self.assertIn({"ARM_NN_ENABLE_F32": 1}, layer["define"])
+            self.assertIn({"ARM_NN_ENABLE_F16": 1}, layer["define"])
+            layer = yaml.safe_load(clayer({"name": "Test"}, ["Runtime"], operators[1:], "1.6.0", pack=pack))["layer"]
+            self.assertEqual(layer["packs"], [{"pack": "PyTorch::ExecuTorch@1.6.0"}])
+
     def test_named_cpu_and_ethos_methods_survive_serialization(self):
         import torch
         from executorch.backends.arm.ethosu import EthosUCompileSpec
@@ -63,7 +101,7 @@ class ModelExport(unittest.TestCase):
                 pack.mkdir()
                 # Pack component names can differ from serialized operator names.
                 (pack / "fixture.pdsc").write_text("<components>" + "".join(
-                    f'<component Csub="{name}"/>' for name in
+                    f'<component Cgroup="ExecuTorch Operators" Csub="{name}"/>' for name in
                     ("Portable embedding", "Portable softmax", "Portable clone_dim_order",
                      "Portable clone", "Portable view_copy", "Portable adaptive_avg_pool2d",
                      "Quantized quantize", "Quantized dequantize")
@@ -109,7 +147,8 @@ class ModelExport(unittest.TestCase):
                 self.assertEqual(original['location'], 'inline')
                 for key in ('bytes', 'scratch_bytes', 'weight_bytes', 'command_bytes'):
                     self.assertEqual(stored[key], original[key])
-                (pack / "fixture.pdsc").write_text('<component Csub="Portable embedding"/>')
+                (pack / "fixture.pdsc").write_text(
+                    '<component Cgroup="ExecuTorch Operators" Csub="Portable embedding"/>')
                 with self.assertRaisesRegex(ValueError, "_softmax"):
                     components(payload, pack)
                 legacy, legacy_delegates = export_model(quantized, spec)

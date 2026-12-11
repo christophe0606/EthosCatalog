@@ -98,7 +98,7 @@ def select_variant(pte_path):
     }
     model_source = c_array(pte, network).encode("utf-8")
     model_header = header(network, pte, assets).encode("utf-8")
-    layer = clayer(network, runtime, operators, version).encode("utf-8")
+    layer = clayer(network, runtime, operators, version, pack=pack).encode("utf-8")
     test_data = fixture(PROJECT / graph_dir, MODEL_DIR / f"downloads/{CALIBRATION[0]}.wav").encode("ascii")
 
     replace_file(model_binary, pte)

@@ -90,13 +90,13 @@
 /* Keil::USB&MDK:Device@8.0.2 */
 #define RTE_USB_Device_0                /* USB Device 0 */
 
-/* PyTorch::Machine Learning:ExecuTorch:Backend EthosU@1.5.1 */
+/* PyTorch::Machine Learning:ExecuTorch:Backend EthosU@1.6.0 */
 #define RTE_ML_EXECUTORCH_BACKEND_ETHOS_U     /* ExecuTorch Ethos-U Backend (Cortex-M host) */
-/* PyTorch::Machine Learning:ExecuTorch:Kernel Registration@1.5.1 */
+/* PyTorch::Machine Learning:ExecuTorch:Kernel Registration@1.6.0 */
 #define RTE_ML_EXECUTORCH_KERNEL_REGISTRATION     /* ExecuTorch Kernel Registration */
-/* PyTorch::Machine Learning:ExecuTorch:Kernel Utils@1.5.1 */
+/* PyTorch::Machine Learning:ExecuTorch:Kernel Utils@1.6.0 */
 #define RTE_ML_EXECUTORCH_KERNEL_UTILS     /* ExecuTorch Kernel Utils */
-/* PyTorch::Machine Learning:ExecuTorch:Runtime@1.5.1 */
+/* PyTorch::Machine Learning:ExecuTorch:Runtime@1.6.0 */
 #define RTE_ML_EXECUTORCH_RUNTIME     /* ExecuTorch Runtime */
 
 

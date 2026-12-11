@@ -1,5 +1,5 @@
 solution:
-  created-for: CMSIS-Toolbox@2.14.1
+  created-for: CMSIS-Toolbox@2.15.0
   compiler: AC6
   packs:
     - pack: AlifSemiconductor::Ensemble@2.2.1
@@ -8,7 +8,7 @@ solution:
     - pack: ARM::CMSIS-STREAM
       path: ../../thirdparty/CMSIS-Stream
     - pack: ARM::CMSIS-Compiler@^2.1.0
-    - pack: PyTorch::ExecuTorch@1.4.1
+    - pack: PyTorch::ExecuTorch@1.6.0
     - pack: ARM::CMSIS-NN
     - pack: ARM::ethos-u-core-driver@1.26.5
   # Keep the catalog compiler controls with the standalone solution.

@@ -1,6 +1,5 @@
 # Install separately with uv pip install --no-deps, as in CMSIS-Executorch.
-# The Arm exporter requires this flatbuffers version; tosa-tools' declared
-# dependency would otherwise replace it.
-ml_dtypes==0.5.1
-flatbuffers==24.3.25
-tosa-tools==2026.5.0
+# Keep the workspace's NumPy and jsonschema versions for the Arm exporter.
+ml_dtypes == 0.5.3
+flatbuffers == 25.2.10
+tosa-tools == 2026.8.0

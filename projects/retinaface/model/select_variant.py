@@ -61,7 +61,7 @@ def select(variant):
     files = {
         LAYER / "model_pte.c": c_array(pte, network),
         LAYER / "model_pte.h": header(network, pte, {}),
-        LAYER / "ai_layer.clayer.yml": clayer(network, runtime, operators, version),
+        LAYER / "ai_layer.clayer.yml": clayer(network, runtime, operators, version, pack=pack),
         pte_path.with_name("generation.json"): json.dumps({
             "project": "projects/retinaface/retinaface.cproject.yml",
             "config_sha256": sha256(config_text.encode("utf-8")).hexdigest(),

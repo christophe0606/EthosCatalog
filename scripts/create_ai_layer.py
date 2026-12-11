@@ -20,6 +20,7 @@ import re
 import subprocess
 import sys
 import tempfile
+import xml.etree.ElementTree as ET
 import zlib
 
 from project_config import catalog_root, selected_project
@@ -28,6 +29,32 @@ from quantized_model import (cache_provenance, compile_spec, load_quantized_prog
 
 PACK = "PyTorch::ExecuTorch"
 SYMBOL = "model_pte"
+OPERATOR_FAMILIES = {
+    "aten": "Portable",
+    "dim_order_ops": "Portable",
+    "et_copy": "Portable",
+    "quantized_decomposed": "Quantized",
+    "cortex_m": "Cortex-M",
+}
+OPERATOR_ALIASES = {
+    "_softmax": "softmax",
+    "_adaptive_avg_pool2d": "adaptive_avg_pool2d",
+    "_clone_dim_order": "clone_dim_order",
+    "_to_dim_order_copy": "to_dim_order_copy",
+    "_native_batch_norm_legit": "native_batch_norm",
+    "_native_batch_norm_legit_no_training": "native_batch_norm",
+    "copy_": "copy",
+    "index_put_": "index_put",
+    "_h2d_copy": "device_copy",
+    "_d2h_copy": "device_copy",
+    "choose_qparams_per_token_asymmetric": "choose_qparams",
+    "quantize_per_token": "quantize",
+    "dequantize_per_token": "dequantize",
+    "embedding_2bit": "embedding2b",
+    "embedding_4bit": "embedding4b",
+    "quantized_depthwise_conv2d": "quantized_dw_conv2d",
+    "quantized_transpose_conv2d": "quantized_tr_conv2d",
+}
 
 
 def pack_root(solution_dir):
@@ -124,32 +151,51 @@ def export_model(program, spec, *, cpu_methods=(), inspection_callback=None,
     return bytes(output.buffer), delegated
 
 
-def components(pte, pack):
-    from executorch.exir._serialize._program import deserialize_pte_binary
-    available = set(re.findall(r'Csub="([^"]+)"', next(pack.glob("*.pdsc")).read_text()))
-    family = {"aten": "Portable", "quantized_decomposed": "Quantized", "cortex_m": "Cortex-M",
-              "dim_order_ops": "Portable"}
-    aliases = {"_softmax": "softmax", "_adaptive_avg_pool2d": "adaptive_avg_pool2d",
-               "_clone_dim_order": "clone_dim_order",
-               "_to_dim_order_copy": "to_dim_order_copy"}
-    program = deserialize_pte_binary(pte).program
-    required = {operator.name for plan in program.execution_plan for operator in plan.operators}
+def pack_operator_components(pack):
+    """Read the operator components and follow required conditions to CMSIS-NN."""
+    root = ET.parse(next(pack.glob("*.pdsc"))).getroot()
+    operators = {name: component.get("condition") for component in root.iter("component")
+                 if component.get("Cgroup") == "ExecuTorch Operators"
+                 and (name := component.get("Csub"))}
+    requirements = {condition.get("id"): {entry.get("condition") for entry in condition.findall("require")}
+                    for condition in root.iter("condition")}
+    cmsis_nn = {"CMSIS-NN"}
+    while dependent := {name for name, required in requirements.items() if required & cmsis_nn} - cmsis_nn:
+        cmsis_nn.update(dependent)
+    return set(operators), {name for name, condition in operators.items() if condition in cmsis_nn}
+
+
+def operator_components(required, available):
+    """Match serialized operator names to components listed in the pack manifest."""
     selected, unknown = set(), []
-    for name in sorted(required):
+    for name in sorted(set(required)):
         ns, _, op = name.partition("::")
-        if ns not in family:
+        if ns not in OPERATOR_FAMILIES:
             unknown.append(name)
             continue
-        candidates = [f"{family[ns]} {op}", f"{family[ns]} {aliases.get(op, op)}",
-                      f"{family[ns]} {re.sub(r'_(per_tensor|per_channel|byte|copy)$', '', op)}"]
-        match = next((c for c in candidates if c in available), None)
-        if match:
+        op = op.split(".", 1)[0]
+        family = OPERATOR_FAMILIES[ns]
+        alias = OPERATOR_ALIASES.get(op, op)
+        candidates = [op, alias, alias.lstrip("_"),
+                      re.sub(r"_(per_tensor|per_channel|byte|copy|nhwc)$", "", alias)]
+        if match := next((f"{family} {candidate}" for candidate in candidates
+                          if f"{family} {candidate}" in available), None):
             selected.add(match)
         else:
-            unknown.append(f"{ns}::{op}")
+            unknown.append(name)
     if unknown:
         raise ValueError(f"Runtime pack has no operator components for {unknown}")
-    return ["Runtime", "Kernel Utils", "Kernel Registration", "Backend EthosU"], sorted(selected)
+    return sorted(selected)
+
+
+def components(pte, pack):
+    from executorch.exir._serialize._program import deserialize_pte_binary
+
+    available, _ = pack_operator_components(pack)
+    program = deserialize_pte_binary(pte).program
+    required = {operator.name for plan in program.execution_plan for operator in plan.operators}
+    runtime = ["Runtime", "Kernel Utils", "Kernel Registration", "Backend EthosU"]
+    return runtime, operator_components(required, available)
 
 
 def c_array(pte, network):
@@ -193,7 +239,7 @@ extern const unsigned long {SYMBOL}_size;
 '''
 
 
-def clayer(network, runtime, operators, version):
+def clayer(network, runtime, operators, version, *, pack=None):
     import yaml
     # CMSIS-Toolbox turns group names into CMake targets; punctuation such as
     # commas produces an invalid target even though the YAML itself is valid.
@@ -212,6 +258,13 @@ def clayer(network, runtime, operators, version):
                             + operator_components),
              "groups": [{"group": group_name, "files": [{"file": f"./{name}"} for name in
                         ("model_pte.c", "model_pte.h")]}]}
+    if pack is not None and operators:
+        _, cmsis_nn = pack_operator_components(pack)
+        if cmsis_nn.intersection(operators):
+            layer["packs"].append({"pack": "ARM::CMSIS-NN"})
+            # CMSIS-NN's floating-point declarations need these in integer-only builds too.
+            layer["define"].extend([{"ARM_NN_ENABLE_F32": 1}, {"ARM_NN_ENABLE_F16": 1}])
+            layer["components"].append({"component": "CMSIS:NN Lib"})
     return "# Generated by scripts/create_ai_layer.py -- do not edit.\n" + yaml.safe_dump({"layer": layer}, sort_keys=False)
 
 
@@ -253,7 +306,7 @@ def main():
     model_path.write_bytes(pte)
     (layer_dir / "model_pte.c").write_text(model_source, encoding="utf-8", newline="\n")
     (layer_dir / "model_pte.h").write_text(model_header, encoding="utf-8", newline="\n")
-    (layer_dir / "ai_layer.clayer.yml").write_text(clayer(network, runtime, operators, version), encoding="utf-8", newline="\n")
+    (layer_dir / "ai_layer.clayer.yml").write_text(clayer(network, runtime, operators, version, pack=pack), encoding="utf-8", newline="\n")
     report = {"project": project_file.relative_to(catalog_root(solution_file)).as_posix(),
               "config_sha256": sha256(config_file), "pte_sha256": hashlib.sha256(pte).hexdigest(),
               **cache_provenance(project_file.parent, network),
