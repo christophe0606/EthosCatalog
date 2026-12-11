@@ -1,7 +1,7 @@
 {
   "project": "projects/zipformer_small/zipformer_small.cproject.yml",
   "config_sha256": "40e83b76a60e903395fe1403734c0f1a61431b60c530214c5cbe6d79c815952a",
-  "pte_sha256": "0d7b5553a737d342021804104ed31758f4b8afdeeb09a493b560778d273c924e",
+  "pte_sha256": "23f24a611183dec7714a1f9d05eccf0875d2d838a068a9e72b9fc430d992dd9f",
   "method_caches": {
     "encoder": {
       "graph_sha256": "b4330d480a124d15ff9dd8baa7457103b85651042124da7eb858d6bdc311126d",
@@ -18,11 +18,6 @@
   },
   "assets": {},
   "flash_ospi": true,
-  "vela": {
-    "ini": "../../.cmsis/ensemble_vela.ini",
-    "system_config": "Ethos_U85_SRAM_OSPI",
-    "memory_mode": "Shared_Sram"
-  },
   "extract_delegate_segments": false,
   "delegates": 15,
   "operators": [
@@ -34,5 +29,5 @@
     "Quantized dequantize",
     "Quantized quantize"
   ],
-  "pte_bytes": 20264880
+  "pte_bytes": 20107504
 }

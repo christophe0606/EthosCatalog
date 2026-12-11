@@ -1,7 +1,7 @@
 {
   "project": "projects/encodec/encodec.cproject.yml",
-  "config_sha256": "a4b637cb4f67a5597616f5dad17da04cf223a984d7a296e96ed542549109cb5f",
-  "pte_sha256": "26b6dacc0a8e02b42b9367872861d93d19692ab4bf59791794fb32d9de1fd4a3",
+  "config_sha256": "ab6a78719db10d15f4a6611b179257b8046edcedf9ff2ad68f537ce5b5be117d",
+  "pte_sha256": "816704e9f772b4d1e52328ed17a15d9c41d4f6ef41dd5cefc12de0d948bd2ff9",
   "method_caches": {
     "encode_front": {
       "graph_sha256": "3170f6082cb1bdc41c13f4c95aee5e67c0657584591d8f97b5708335ba2d39e0",
@@ -46,12 +46,6 @@
   },
   "assets": {},
   "flash_ospi": true,
-  "vela": {
-    "ini": "../../.cmsis/ensemble_vela.ini",
-    "system_config": "Ethos_U85_SRAM_OSPI",
-    "memory_mode": "Shared_Sram",
-    "optimise": "Size"
-  },
   "extract_delegate_segments": true,
   "delegates": 27,
   "operators": [
@@ -79,5 +73,5 @@
     "Quantized dequantize",
     "Quantized quantize"
   ],
-  "pte_bytes": 19720672
+  "pte_bytes": 19715408
 }

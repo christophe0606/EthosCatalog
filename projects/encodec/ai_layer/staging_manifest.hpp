@@ -6,19 +6,19 @@
 #include "staged_model_loader.hpp"
 
 namespace encodec {
-static_assert(MODEL_PTE_CRC32 == 0x6abf7173U, "Regenerate the staging manifest");
-inline constexpr std::array<std::size_t, 2> stagedBytes{1118464U, 4167904U};
-inline constexpr std::size_t programBytes = 86976U;
-inline constexpr std::size_t activationBytes = 1216512U;
-inline constexpr std::size_t tempBytes = 1409024U;
+static_assert(MODEL_PTE_CRC32 == 0xdff1cb1eU, "Regenerate the staging manifest");
+inline constexpr std::array<std::size_t, 2> stagedBytes{1124016U, 4167888U};
+inline constexpr std::size_t programBytes = 74624U;
+inline constexpr std::size_t activationBytes = 1213376U;
+inline constexpr std::size_t tempBytes = 1408288U;
 inline constexpr std::array<BackendSegment, 8> stagedSegments{{
-    {16866688U, 961248U, 1U}, // encode_hidden0
-    {17827968U, 947808U, 1U}, // encode_hidden1
-    {8217984U, 943232U, 1U}, // decode_hidden0
-    {9161216U, 903856U, 1U}, // decode_hidden1
-    {12473600U, 190304U, 0U}, // encode_front delegate 0
-    {12663936U, 522416U, 0U}, // encode_front delegate 1
-    {10984064U, 405728U, 0U}, // encode_back delegate 1
-    {6841600U, 411744U, 1U}, // decode_front delegate 1
+    {16861184U, 961248U, 1U}, // encode_hidden0
+    {17822464U, 947808U, 1U}, // encode_hidden1
+    {8206720U, 943232U, 1U}, // decode_hidden0
+    {9149952U, 903856U, 1U}, // decode_hidden1
+    {12462464U, 190896U, 0U}, // encode_front delegate 0
+    {12653440U, 527376U, 0U}, // encode_front delegate 1
+    {10972928U, 405712U, 0U}, // encode_back delegate 1
+    {6830336U, 411728U, 1U}, // decode_front delegate 1
 }};
 }

@@ -1,7 +1,7 @@
 {
   "project": "projects/handwriting_synthesis/handwriting_synthesis.cproject.yml",
-  "config_sha256": "c6a3dee32b058fb3531db7f0d2b4172026dd4ee2fd94a625fe6b4841d2fbf3a4",
-  "pte_sha256": "8991565f2c6ef468942789f458d6809f6879a1315c9610035b5e7a6f4390f3d3",
+  "config_sha256": "9c2d0c737713b4c95d810be625a87ffd1a65f89fe28bd1b908c84d654f628615",
+  "pte_sha256": "c2be2d992bbf4ca4ebfca3a3e3c724b4df64fe3fc503c6040caaa7addabc2639",
   "method_caches": {
     "lstm1": {
       "graph_sha256": "79ef865179803e03bd2cd9b996247323c0a1f5cf66094f6ea3c69177b35a34e1",
@@ -26,15 +26,11 @@
   },
   "assets": {},
   "flash_ospi": true,
-  "vela": {
-    "ini": "../../.cmsis/ensemble_vela.ini",
-    "system_config": "Ethos_U85_SRAM_OSPI",
-    "memory_mode": "Shared_Sram"
-  },
+  "extract_delegate_segments": false,
   "delegates": 5,
   "operators": [
     "Quantized dequantize",
     "Quantized quantize"
   ],
-  "pte_bytes": 3355648
+  "pte_bytes": 3354848
 }

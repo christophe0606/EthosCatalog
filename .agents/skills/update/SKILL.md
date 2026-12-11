@@ -21,8 +21,7 @@ In the .flow folder, create a new subfolder, if none exist for the selected proj
 The path to this folder will be communicated to each agent at each step
 After each step, save a CHECKPOINT.md in this folder that describes where we are, what remains to be done, what is the long term goal. CHECKPOINT.md are never saved in the project folder.
 For all next steps, when you launch an agent, explain that it is for an update of an existing project.
-* Launch the converter agent to check if new conversion is needed. One may need to generate new variants of the networks.
-Current network may have to be regenerated because compilation tools have changed. The network partionning may have to be redone because
+* Launch the converter agent to check if new conversion is needed. Current network may have to be regenerated because compilation tools have changed. The network partionning may have to be redone because
 in previous release it was not done by executorch. 
 * Once the conversion is successful, if anything was changed by the conversion step, launch the benchmarking agent with the
 PTE and exported method names. Benchmark each method independently and record
@@ -43,3 +42,9 @@ If the step converter or the step benchmarks are failing then we consider that t
 
 The first time you build a new project you need to do a rebuild to ensure there is nothing remaining from a previous build.
 Make sure to clean the build directory before starting the rebuild to avoid any conflicts or leftover artifacts.
+
+The main session dispatches top-level stages. Collect each stage agent's
+result and close its thread before spawning the next stage. The coding
+agent may dispatch node_reuse and node_coding, one helper at a time. Coding
+collects and closes each helper before spawning the next or returning to
+the main session.

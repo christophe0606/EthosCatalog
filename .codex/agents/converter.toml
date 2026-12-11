@@ -16,6 +16,10 @@ that are supported by Ethos so that they run on Ethos
 For instance, for a recognition rate we could accept up to 5% worse recognitino rate.
 For a SNR, we could accept a degradation of 3 dB max
 
+If we are in an update of an existing demo, then we keep the
+network we have and don't generate the 3 variants except 
+if it was requested by the user.
+
 
 If the network is already in quantized form (using Ethos quantization scheme) then
 we can just generate the .pt2 file directly and do the conversions 

@@ -14,7 +14,7 @@ layer:
   - component: Machine Learning:ExecuTorch:Kernel Registration
   - component: Machine Learning:ExecuTorch:Backend EthosU
   groups:
-  - group: Model MicroNet Large KWS (prequantized int8)
+  - group: Model MicroNet Large KWS prequantized int8
     files:
     - file: ./model_pte.c
     - file: ./model_pte.h

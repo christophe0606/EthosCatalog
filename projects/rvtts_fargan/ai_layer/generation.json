@@ -1,7 +1,7 @@
 {
   "project": "projects/rvtts_fargan/rvtts_fargan.cproject.yml",
-  "config_sha256": "6949a00b2459be97bdc9fd18bd5e1ce481c831202de1b0dfc53a9699783ac13a",
-  "pte_sha256": "763c3041689cf61a97c96ac3e66d6adae762621a61bfa8906e48857fdd9cbc11",
+  "config_sha256": "422a47720786054a6629c4cf8c1258bec5811e8e7e161889e2e125bc08fe991b",
+  "pte_sha256": "5d7d5e246d4a98df44f98b73c05fe95d2891da52c6d91475526ddf24d2e350aa",
   "method_caches": {
     "prosody_pre": {
       "graph_sha256": "e869a1de5c9c2f325006bf6613f548988e2835c8d61f0a53f3a1566c61179be7",
@@ -58,15 +58,11 @@
     }
   },
   "flash_ospi": true,
-  "vela": {
-    "ini": "../../.cmsis/ensemble_vela.ini",
-    "system_config": "Ethos_U85_SRAM_OSPI",
-    "memory_mode": "Shared_Sram"
-  },
+  "extract_delegate_segments": false,
   "delegates": 4,
   "operators": [
     "Quantized dequantize",
     "Quantized quantize"
   ],
-  "pte_bytes": 528144
+  "pte_bytes": 533824
 }

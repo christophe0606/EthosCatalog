@@ -36,7 +36,6 @@ BANDED_CONVOLUTIONS = (
 )
 SRAM_BANK_BYTES = 4 * 1024 * 1024
 ALIGNMENT = 32
-PAGE_BYTES = 4096
 VELA_RECORD = struct.Struct("<16sI12x")
 
 
@@ -101,8 +100,10 @@ def manifest(data):
     plans = [plan.non_const_buffer_sizes[1:] for plan in methods.values()]
     if any(len(plan) != 1 for plan in plans):
         raise ValueError("Expected one planned activation buffer per method")
-    arena = aligned(max(plan[0] for plan in plans), PAGE_BYTES)
-    temp = aligned(scratch_bytes + 32 * 1024, PAGE_BYTES)
+    # Match the runtime pools' alignas(32) without occupying extra SRAM pages.
+    # Keep the complete activation plan and the existing 32 KiB scratch margin.
+    arena = aligned(max(plan[0] for plan in plans), ALIGNMENT)
+    temp = aligned(scratch_bytes + 32 * 1024, ALIGNMENT)
     return segments, staging_bytes, header.program_size, arena, temp
 
 

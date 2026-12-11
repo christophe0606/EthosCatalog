@@ -1,7 +1,7 @@
 {
   "project": "projects/dtln_aec/dtln_aec.cproject.yml",
-  "config_sha256": "d1e4f37777ec15f21c26cea282f27d6bdffac57c472270c27dbdab242a383317",
-  "pte_sha256": "ae9ea923ac96fd7536e0b780b1df73ff9710171881ef91677868a7cabd6a91c7",
+  "config_sha256": "8657e6f2a5471938d290dfd9391795d0b1f14a6995c44b3c22edb465153524f3",
+  "pte_sha256": "087be0379903d73cf8c25febda71781ee683d2ba8d3342f031087471ffa1c0df",
   "method_caches": {
     "stage1": {
       "graph_sha256": "a71283c128e0330ab3cf1baa2ece49011f38fb9e21b03dc1e387faa85e06b401",
@@ -14,11 +14,6 @@
   },
   "assets": {},
   "flash_ospi": true,
-  "vela": {
-    "ini": "../../.cmsis/ensemble_vela.ini",
-    "system_config": "Ethos_U85_SRAM_OSPI",
-    "memory_mode": "Shared_Sram"
-  },
   "extract_delegate_segments": false,
   "delegates": 8,
   "operators": [
@@ -39,5 +34,5 @@
     "Quantized dequantize",
     "Quantized quantize"
   ],
-  "pte_bytes": 1742288
+  "pte_bytes": 1735888
 }

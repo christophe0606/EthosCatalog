@@ -4,4 +4,4 @@
 // Source PTE (fully_quantized): ai_layer/fully_quantized/fast_predictor/model.pte
 #include "model_pte.h"
 const unsigned char *const model_pte = (const unsigned char *)0xc0000000UL;
-const unsigned long model_pte_size = 20264880UL;
+const unsigned long model_pte_size = 20107504UL;

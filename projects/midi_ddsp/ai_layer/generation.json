@@ -1,7 +1,7 @@
 {
   "project": "projects/midi_ddsp/midi_ddsp.cproject.yml",
-  "config_sha256": "e0d5d7548888a0a621c941d4a81bf7b336332204e410bb99ce0cb4ed3a492dff",
-  "pte_sha256": "e1cf5cc94363f68cc76dec54347d75472d36b7e200b92be33e59c5e0355a1d52",
+  "config_sha256": "7309eb3c4a12a543e3fac9628a72d7e5672e2d3edf7c342a05ee73f2b74f4ca8",
+  "pte_sha256": "ac5bdf44317e434577943cfe81aae83c213c67a7ca87c448d9b43be97eaf9e5a",
   "method_caches": {
     "expression_forward": {
       "graph_sha256": "e996a740cc3ccf5da3af3c52db0bc95c5ccb22597f3f08cccc4f0d35b9570d79",
@@ -53,11 +53,6 @@
     }
   },
   "flash_ospi": true,
-  "vela": {
-    "ini": "../../.cmsis/ensemble_vela.ini",
-    "system_config": "Ethos_U85_SRAM_OSPI",
-    "memory_mode": "Shared_Sram"
-  },
   "extract_delegate_segments": true,
   "delegates": 38,
   "operators": [
@@ -70,5 +65,5 @@
     "Quantized dequantize",
     "Quantized quantize"
   ],
-  "pte_bytes": 6221424
+  "pte_bytes": 5413456
 }

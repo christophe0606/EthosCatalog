@@ -4,4 +4,4 @@
 // Source PTE (lower_accuracy): ai_layer/lower_accuracy_int8/model.pte
 #include "model_pte.h"
 const unsigned char *const model_pte = (const unsigned char *)0xc0000000UL;
-const unsigned long model_pte_size = 10714128UL;
+const unsigned long model_pte_size = 10711872UL;

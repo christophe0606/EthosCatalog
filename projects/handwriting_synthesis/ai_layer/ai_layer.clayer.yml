@@ -16,7 +16,7 @@ layer:
   - component: Machine Learning:ExecuTorch Operators:Quantized dequantize
   - component: Machine Learning:ExecuTorch Operators:Quantized quantize
   groups:
-  - group: Model Handwriting synthesis (pretrained Graves LSTM)
+  - group: Model Handwriting synthesis pretrained Graves LSTM
     files:
     - file: ./model_pte.c
     - file: ./model_pte.h
