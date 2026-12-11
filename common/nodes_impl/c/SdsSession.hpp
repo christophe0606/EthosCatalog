@@ -17,6 +17,8 @@ public:
         sdsId_t stream = nullptr;
         /** Host flags that must be set when a pattern starts to open this recorder. */
         uint32_t requiredFlags = 0;
+        /** Open this recorder only for live recording, when the session has no playback input. */
+        bool recordOnly = false;
     };
 
     SdsSession(Endpoint* playback, Endpoint* recorders, size_t recorderCount,
@@ -117,8 +119,9 @@ public:
     /** @brief Check selection on the application thread or while the playback graph is running. */
     bool recorderSelected(size_t index) const {
         if (!hasRecorder(index)) return false;
-        const auto required = recorders_[index].requiredFlags;
-        return (patternFlags_ & required) == required;
+        const auto& recorder = recorders_[index];
+        return !(recorder.recordOnly && hasPlayback()) &&
+            (patternFlags_ & recorder.requiredFlags) == recorder.requiredFlags;
     }
     sdsId_t playbackStream() const { return playback_ ? playback_->stream : nullptr; }
     sdsId_t recorderStream(size_t index) const {

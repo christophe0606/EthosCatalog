@@ -65,6 +65,8 @@ write retries. Wire the graph so each recorder's firings have the intended
 timestamp relationship to the source. For recording from a live peripheral,
 omit the playback endpoint and set each sink's `period_ms` to the duration
 of its block. Each recorder starts its timeslots at zero for each capture.
+Set `recordOnly` on a recorder's `SdsSession::Endpoint` to open that output
+only in Record mode. It defaults to `false`, which allows playback recordings.
 Without SDS endpoints, hardware setup can leave the service null
 and the runner starts immediately. The live source still has to provide the
 types, rates, and channels required by the rest of the graph.

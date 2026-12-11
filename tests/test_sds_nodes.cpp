@@ -828,22 +828,26 @@ private:
 };
 
 static void exerciseOptionalPlaybackRecorder() {
-    TestStream playback, output, extra;
+    TestStream playback, output, extra, liveOutput;
     constexpr uint32_t extraFlag = 1U << 5;
     constexpr uint32_t playing = SDS_FLAG_ALIVE | SDS_FLAG_START | SDS_FLAG_PLAYBACK;
     SdsSession::Endpoint replay{"Read", &playback, 1};
     SdsSession::Endpoint recorders[]{
-        {"Record", &output, 1}, {"Extra", &extra, 1, nullptr, extraFlag}
+        {"Record", &output, 1},
+        {"Extra", &extra, 1, nullptr, extraFlag},
+        {"Live", &liveOutput, 1, nullptr, 0, true}
     };
     StreamRunState run;
-    TestRunService service(&replay, recorders, 2, {50, extraFlag, false, 250});
+    TestRunService service(&replay, recorders, 3, {50, extraFlag, false, 250});
     initResults = {SDS_OK};
     assert(service.init(&run) == SDS_OK);
     auto& session = service.session();
-    int16_t outputStorage[4]{}, extraStorage[4]{};
-    FIFO<int16_t, 4> outputFifo(outputStorage), extraFifo(extraStorage);
+    int16_t outputStorage[4]{}, extraStorage[4]{}, liveStorage[4]{};
+    FIFO<int16_t, 4> outputFifo(outputStorage), extraFifo(extraStorage), liveFifo(liveStorage);
     SdsSink<int16_t, 2> sink(outputFifo, &session, 0, 0), extraSink(extraFifo, &session, 1, 0);
+    SdsSink<int16_t, 2> skippedSink(liveFifo, &session, 2, 0);
     assert(sink.init() == CG_SUCCESS && extraSink.init() == CG_SUCCESS);
+    assert(skippedSink.init() == CG_SUCCESS);
 
     for (const bool requested : {false, true, false}) {
         // The server can set or clear the playlist flag when playback input opens.
@@ -855,18 +859,31 @@ static void exerciseOptionalPlaybackRecorder() {
         assert(service.prepareRun() == CG_SUCCESS && sdsState == SDS_STATE_ACTIVE);
         assert(test_rtos::tick - started >= 250);
         assert(recorders[0].stream == &output && recorders[1].stream == (requested ? &extra : nullptr));
+        assert(!recorders[2].stream);
         hostFlags = {requested ? playing : playing | extraFlag};
         assert(service.poll() == CG_SUCCESS);
         session.timing() = {24, 0, 0, true};
         outputFifo.getWriteBuffer(2);
         extraFifo.getWriteBuffer(2);
+        liveFifo.getWriteBuffer(2);
         assert(sink.run() == CG_SUCCESS && extraSink.run() == CG_SUCCESS);
+        assert(skippedSink.run() == CG_SUCCESS && liveFifo.nbSamplesInFIFO() == 0);
         assert(outputFifo.nbSamplesInFIFO() == 0 && extraFifo.nbSamplesInFIFO() == 0);
         assert(service.finishRun(CG_SUCCESS) == CG_SUCCESS);
     }
     assert(output.records.size() == 3 && extra.records.size() == 1);
     assert(extra.records.front().timeslot == 24);
     service.uninit();
+
+    assert(liveOutput.attemptedTimeslots.empty());
+    SdsSession liveSession(nullptr, &recorders[2], 1, run);
+    SdsSink<int16_t, 2> liveSink(liveFifo, &liveSession, 0, 8);
+    assert(liveSink.init() == CG_SUCCESS && liveSession.open() == SDS_OK);
+    assert(liveSession.recorderStream(0) == &liveOutput);
+    liveFifo.getWriteBuffer(2);
+    assert(liveSink.run() == CG_SUCCESS && liveFifo.nbSamplesInFIFO() == 0);
+    assert((liveOutput.attemptedTimeslots == std::vector<uint32_t>{0}));
+    assert(liveSession.close() == SDS_OK);
 }
 
 static void exerciseRunService() {
