@@ -1,11 +1,70 @@
 sds:
   name: ModelNova classification result
-  description: ASCII label, class index and confidence in percent.
+  description: ASCII label packed into little-endian words, class index and confidence in percent.
   sample-frequency: 8.333333333333334
   tick-frequency: 1000
   content:
-    - {value: Label ASCII, type: uint8_t, dim-x: 100}
-    - {value: Class index, type: uint16_t}
-    - {value: Padding before confidence, type: uint8_t, dim-x: 2}
-    - {value: Confidence, type: float, unit: '%'}
-    - {value: Trailing padding, type: uint8_t, dim-x: 12}
+    # SDS Viewer 1.0.0 reads scalar fields. These words cover the 100-byte label.
+    - value: Label bytes 00-03
+      type: uint32_t
+    - value: Label bytes 04-07
+      type: uint32_t
+    - value: Label bytes 08-11
+      type: uint32_t
+    - value: Label bytes 12-15
+      type: uint32_t
+    - value: Label bytes 16-19
+      type: uint32_t
+    - value: Label bytes 20-23
+      type: uint32_t
+    - value: Label bytes 24-27
+      type: uint32_t
+    - value: Label bytes 28-31
+      type: uint32_t
+    - value: Label bytes 32-35
+      type: uint32_t
+    - value: Label bytes 36-39
+      type: uint32_t
+    - value: Label bytes 40-43
+      type: uint32_t
+    - value: Label bytes 44-47
+      type: uint32_t
+    - value: Label bytes 48-51
+      type: uint32_t
+    - value: Label bytes 52-55
+      type: uint32_t
+    - value: Label bytes 56-59
+      type: uint32_t
+    - value: Label bytes 60-63
+      type: uint32_t
+    - value: Label bytes 64-67
+      type: uint32_t
+    - value: Label bytes 68-71
+      type: uint32_t
+    - value: Label bytes 72-75
+      type: uint32_t
+    - value: Label bytes 76-79
+      type: uint32_t
+    - value: Label bytes 80-83
+      type: uint32_t
+    - value: Label bytes 84-87
+      type: uint32_t
+    - value: Label bytes 88-91
+      type: uint32_t
+    - value: Label bytes 92-95
+      type: uint32_t
+    - value: Label bytes 96-99
+      type: uint32_t
+    - value: Class index
+      type: uint16_t
+    - value: Padding before confidence
+      type: uint16_t
+    - value: Confidence
+      type: float
+      unit: '%'
+    - value: Trailing padding 0
+      type: uint32_t
+    - value: Trailing padding 1
+      type: uint32_t
+    - value: Trailing padding 2
+      type: uint32_t

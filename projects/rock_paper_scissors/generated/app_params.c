@@ -5,17 +5,9 @@
 AppParams appParams = {
     .hardware = {0},
     .run = 0,
-    .camera = {
-        .hw_ = {0},
-    },
-    .center_crop_resize = {
-        .width = 224,
-        .height = 224,
-    },
 };
 void app_params_set_hardware(const HardwareParams *params)
 {
     if (!params) return;
     appParams.hardware = *params;
-    appParams.camera.hw_ = *params;
 }

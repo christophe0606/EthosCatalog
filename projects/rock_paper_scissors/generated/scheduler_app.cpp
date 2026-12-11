@@ -99,21 +99,20 @@ Description of the scheduling.
 Internal ID identification for the nodes
 
 */
-#define CAMERA_INTERNAL_ID 0
-#define CAMERA_RECORD_INTERNAL_ID 1
-#define CENTER_CROP_RESIZE_INTERNAL_ID 2
-#define CLOCK_INTERNAL_ID 3
-#define DISPLAY_INTERNAL_ID 4
-#define INFERENCE_INTERNAL_ID 5
-#define ML_OUT_INTERNAL_ID 6
-#define ML_RAW_OUTPUT_INTERNAL_ID 7
-#define ML_RESULT_INTERNAL_ID 8
-#define ROTATE_CLOCKWISE_INTERNAL_ID 9
+#define CLOCK_INTERNAL_ID 0
+#define DISPLAY_INTERNAL_ID 1
+#define INFERENCE_INTERNAL_ID 2
+#define ML_OUT_INTERNAL_ID 3
+#define ML_RAW_OUTPUT_INTERNAL_ID 4
+#define ML_RESULT_INTERNAL_ID 5
+#define PLAYBACK_STOP_INTERNAL_ID 6
+#define REPLAY_INTERNAL_ID 7
 
 /* Initialize the selectors global IDs in each class */
-std::array<uint16_t,1> SdsPictureSink::selectors = {SEL_PICTURE_ID};
 std::array<uint16_t,1> RpsDisplay::selectors = {SEL_PICTURE_ID};
 std::array<uint16_t,1> RpsInference::selectors = {SEL_PICTURE_ID};
+std::array<uint16_t,1> SdsPictureSink::selectors = {SEL_PICTURE_ID};
+std::array<uint16_t,4> SdsPictureSource::selectors = {SEL_PICTURE_ID, SEL_PICTUREEND_ID, SEL_PICTUREERROR_ID, SEL_PICTUREDROPPED_ID};
 
 
 /***********
@@ -133,16 +132,14 @@ FIFO buffers
 
 
 typedef struct {
-    CameraCapture *camera;
-    SdsPictureSink *camera_record;
-    Rgb565CenterCrop *center_crop_resize;
     ImageFrameClock *clock;
     RpsDisplay *display;
     RpsInference *inference;
     SdsPictureSink *ml_out;
     SdsPictureSink *ml_raw_output;
     SdsPictureSink *ml_result;
-    Rgb565RotateClockwise *rotate_clockwise;
+    SdsPicturePlaybackStop *playback_stop;
+    SdsPictureSource *replay;
 } nodes_t;
 
 
@@ -171,24 +168,6 @@ int init_scheduler_app(void *evtQueue_,AppParams *params)
 
     CG_BEFORE_NODE_INIT;
     cg_status initError;
-
-    nodes.camera = new (std::nothrow) CameraCapture(evtQueue,params->camera);
-    if (nodes.camera==NULL)
-    {
-        return(CG_MEMORY_ALLOCATION_FAILURE);
-    }
-
-    nodes.camera_record = new (std::nothrow) SdsPictureSink(cameraRecorderParams);
-    if (nodes.camera_record==NULL)
-    {
-        return(CG_MEMORY_ALLOCATION_FAILURE);
-    }
-
-    nodes.center_crop_resize = new (std::nothrow) Rgb565CenterCrop(evtQueue,params->center_crop_resize,rpsInputPool,true);
-    if (nodes.center_crop_resize==NULL)
-    {
-        return(CG_MEMORY_ALLOCATION_FAILURE);
-    }
 
     nodes.clock = new (std::nothrow) ImageFrameClock(evtQueue);
     if (nodes.clock==NULL)
@@ -232,22 +211,28 @@ int init_scheduler_app(void *evtQueue_,AppParams *params)
         return(CG_MEMORY_ALLOCATION_FAILURE);
     }
 
-    nodes.rotate_clockwise = new (std::nothrow) Rgb565RotateClockwise(evtQueue,rpsRotatedCameraPool);
-    if (nodes.rotate_clockwise==NULL)
+    nodes.playback_stop = new (std::nothrow) SdsPicturePlaybackStop(params->hardware.sds);
+    if (nodes.playback_stop==NULL)
     {
         return(CG_MEMORY_ALLOCATION_FAILURE);
     }
-    identifiedNodes[STREAM_APP_ROTATE_CLOCKWISE_ID]=createStreamNode(*nodes.rotate_clockwise);
-    nodes.rotate_clockwise->setID(STREAM_APP_ROTATE_CLOCKWISE_ID);
+    identifiedNodes[STREAM_APP_PLAYBACK_STOP_ID]=createStreamNode(*nodes.playback_stop);
+    nodes.playback_stop->setID(STREAM_APP_PLAYBACK_STOP_ID);
+
+    nodes.replay = new (std::nothrow) SdsPictureSource(evtQueue,rpsReplayParams);
+    if (nodes.replay==NULL)
+    {
+        return(CG_MEMORY_ALLOCATION_FAILURE);
+    }
+    identifiedNodes[STREAM_APP_REPLAY_ID]=createStreamNode(*nodes.replay);
+    nodes.replay->setID(STREAM_APP_REPLAY_ID);
 
 
 /* Subscribe nodes for the event system*/
-    nodes.clock->subscribe(0,*nodes.camera,0);
-    nodes.camera->subscribe(0,*nodes.rotate_clockwise,0);
-    nodes.rotate_clockwise->subscribe(0,*nodes.camera_record,0);
-    nodes.rotate_clockwise->subscribe(0,*nodes.center_crop_resize,0);
-    nodes.center_crop_resize->subscribe(0,*nodes.inference,0);
-    nodes.center_crop_resize->subscribe(0,*nodes.display,0);
+    nodes.clock->subscribe(0,*nodes.replay,0);
+    nodes.replay->subscribe(1,*nodes.playback_stop,0);
+    nodes.replay->subscribe(0,*nodes.inference,0);
+    nodes.replay->subscribe(0,*nodes.display,0);
     nodes.inference->subscribe(0,*nodes.ml_out,0);
     nodes.inference->subscribe(1,*nodes.ml_result,0);
     nodes.inference->subscribe(2,*nodes.ml_raw_output,0);
@@ -255,18 +240,6 @@ int init_scheduler_app(void *evtQueue_,AppParams *params)
     nodes.display->subscribe(0,*nodes.clock,0);
 
     initError = CG_SUCCESS;
-    initError = nodes.camera->init();
-    if (initError != CG_SUCCESS)
-        return(initError);
-
-    initError = nodes.camera_record->init();
-    if (initError != CG_SUCCESS)
-        return(initError);
-
-    initError = nodes.center_crop_resize->init();
-    if (initError != CG_SUCCESS)
-        return(initError);
-
     initError = nodes.clock->init();
     if (initError != CG_SUCCESS)
         return(initError);
@@ -291,7 +264,11 @@ int init_scheduler_app(void *evtQueue_,AppParams *params)
     if (initError != CG_SUCCESS)
         return(initError);
 
-    initError = nodes.rotate_clockwise->init();
+    initError = nodes.playback_stop->init();
+    if (initError != CG_SUCCESS)
+        return(initError);
+
+    initError = nodes.replay->init();
     if (initError != CG_SUCCESS)
         return(initError);
 
@@ -305,21 +282,6 @@ int init_scheduler_app(void *evtQueue_,AppParams *params)
 void free_scheduler_app()
 {
 
-    if (nodes.camera!=NULL)
-    {
-        delete nodes.camera;
-        nodes.camera = nullptr;
-    }
-    if (nodes.camera_record!=NULL)
-    {
-        delete nodes.camera_record;
-        nodes.camera_record = nullptr;
-    }
-    if (nodes.center_crop_resize!=NULL)
-    {
-        delete nodes.center_crop_resize;
-        nodes.center_crop_resize = nullptr;
-    }
     if (nodes.clock!=NULL)
     {
         delete nodes.clock;
@@ -350,10 +312,15 @@ void free_scheduler_app()
         delete nodes.ml_result;
         nodes.ml_result = nullptr;
     }
-    if (nodes.rotate_clockwise!=NULL)
+    if (nodes.playback_stop!=NULL)
     {
-        delete nodes.rotate_clockwise;
-        nodes.rotate_clockwise = nullptr;
+        delete nodes.playback_stop;
+        nodes.playback_stop = nullptr;
+    }
+    if (nodes.replay!=NULL)
+    {
+        delete nodes.replay;
+        nodes.replay = nullptr;
     }
 }
 

@@ -1,18 +1,4 @@
 {
-  "CameraCapture": {
-    "isTemplate": false,
-    "selectors": []
-  },
-  "SdsPictureSink": {
-    "isTemplate": false,
-    "selectors": [
-      "SEL_PICTURE_ID"
-    ]
-  },
-  "Rgb565CenterCrop": {
-    "isTemplate": false,
-    "selectors": []
-  },
   "ImageFrameClock": {
     "isTemplate": false,
     "selectors": []
@@ -29,8 +15,23 @@
       "SEL_PICTURE_ID"
     ]
   },
-  "Rgb565RotateClockwise": {
+  "SdsPictureSink": {
+    "isTemplate": false,
+    "selectors": [
+      "SEL_PICTURE_ID"
+    ]
+  },
+  "SdsPicturePlaybackStop": {
     "isTemplate": false,
     "selectors": []
+  },
+  "SdsPictureSource": {
+    "isTemplate": false,
+    "selectors": [
+      "SEL_PICTURE_ID",
+      "SEL_PICTUREEND_ID",
+      "SEL_PICTUREERROR_ID",
+      "SEL_PICTUREDROPPED_ID"
+    ]
   }
 }

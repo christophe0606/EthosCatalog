@@ -2,5 +2,6 @@
   "clock": 0,
   "display": 1,
   "inference": 2,
-  "rotate_clockwise": 3
+  "playback_stop": 3,
+  "replay": 4
 }

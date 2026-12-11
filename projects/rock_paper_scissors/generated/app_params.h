@@ -11,20 +11,10 @@ extern "C" {
 #include <stdint.h>
 #include "app_sizes.h"
 #include "hardware_params.h"
-typedef struct {
-    HardwareParams hw_;
-} CameraCaptureParams;
-
-typedef struct {
-    int32_t width;
-    int32_t height;
-} Rgb565CenterCropParams;
 
 typedef struct {
     HardwareParams hardware;
     struct StreamRunState *run;
-    CameraCaptureParams camera;
-    Rgb565CenterCropParams center_crop_resize;
 } AppParams;
 extern AppParams appParams;
 void app_params_set_hardware(const HardwareParams *params);
