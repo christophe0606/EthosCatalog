@@ -57,21 +57,21 @@ inference [label=<
 ml_out [label=<
 <TABLE color="#8B4513" bgcolor="white" BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="4">
   <TR>
-    <TD ALIGN="CENTER" PORT="i"><FONT COLOR="#8B4513" POINT-SIZE="14.0">ml_out<BR/>(SdsPictureSink)</FONT></TD>
+    <TD ALIGN="CENTER" PORT="i"><FONT COLOR="#8B4513" POINT-SIZE="14.0">ml_out<BR/>(SdsEventSink)</FONT></TD>
   </TR>
 </TABLE>>];
 
 ml_raw_output [label=<
 <TABLE color="#8B4513" bgcolor="white" BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="4">
   <TR>
-    <TD ALIGN="CENTER" PORT="i"><FONT COLOR="#8B4513" POINT-SIZE="14.0">ml_raw_output<BR/>(SdsPictureSink)</FONT></TD>
+    <TD ALIGN="CENTER" PORT="i"><FONT COLOR="#8B4513" POINT-SIZE="14.0">ml_raw_output<BR/>(SdsEventSink)</FONT></TD>
   </TR>
 </TABLE>>];
 
 ml_result [label=<
 <TABLE color="#8B4513" bgcolor="white" BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="4">
   <TR>
-    <TD ALIGN="CENTER" PORT="i"><FONT COLOR="#8B4513" POINT-SIZE="14.0">ml_result<BR/>(SdsPictureSink)</FONT></TD>
+    <TD ALIGN="CENTER" PORT="i"><FONT COLOR="#8B4513" POINT-SIZE="14.0">ml_result<BR/>(SdsEventSink)</FONT></TD>
   </TR>
 </TABLE>>];
 

@@ -73,10 +73,12 @@ int SdsRunService::prepareRun()
         } else {
             sdsState = SDS_STATE_CONNECTED;
             if ((flags & SDS_FLAG_START) && !resetting) {
-                if (!(flags & SDS_FLAG_PLAYBACK)) {
+                const bool liveRecording = !(flags & SDS_FLAG_PLAYBACK);
+                if (liveRecording && !config_.allowLiveRecording) {
                     sdsFlagsModify(0, SDS_FLAG_START);
                 } else {
-                    const int status = session_->startPattern(flags, config_.playbackFlagSettleMs);
+                    const int status =
+                        session_->startPattern(flags, config_.playbackFlagSettleMs, liveRecording);
                     if (status == SDS_OK) {
                         onRunStarted();
                         return CG_SUCCESS;
@@ -98,8 +100,10 @@ int SdsRunService::poll()
     const uint32_t flags = sdsFlags;
     onHostFlags(flags);
     if (ioError) return CG_BUFFER_ERROR;
-    constexpr uint32_t running = SDS_FLAG_ALIVE | SDS_FLAG_START | SDS_FLAG_PLAYBACK;
-    return (flags & running) != running || (flags & stopFlags)
+    constexpr uint32_t running = SDS_FLAG_ALIVE | SDS_FLAG_START;
+    const bool playbackRequested = (flags & SDS_FLAG_PLAYBACK) != 0;
+    return (flags & running) != running || (flags & stopFlags) ||
+        playbackRequested != session_->playingBack()
         ? CG_STOP_SCHEDULER : CG_SUCCESS;
 }
 

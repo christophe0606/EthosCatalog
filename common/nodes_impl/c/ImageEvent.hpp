@@ -34,13 +34,7 @@ inline bool valid(const Metadata& meta, uint32_t format, uint32_t payloadBytes) 
 
 template<typename Read>
 cg_status readBuffer(const BufferPtr& buffer, Read read) {
-    if (!buffer) return CG_BUFFER_ERROR;
-    bool lockError = false;
-    const auto status = buffer.lock_shared(lockError, [&](const RawBuffer& raw) {
-        const auto* data = raw.buffer();
-        return data ? read(data, raw.buf_size) : CG_BUFFER_ERROR;
-    });
-    return lockError ? CG_OS_ERROR : status;
+    return stream_buffer::read(buffer, read);
 }
 
 template<typename Write>

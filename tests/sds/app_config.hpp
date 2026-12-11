@@ -13,4 +13,4 @@
 extern SdsSourceParams replayParams;
 extern SdsSinkParams recordParams;
 extern SdsPictureSourceParams pictureReplayParams;
-extern SdsPictureSinkParams pictureRecordParams;
+extern SdsEventSinkParams pictureRecordParams;

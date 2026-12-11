@@ -8,6 +8,6 @@
 extern SdsPictureSinkParams cameraRecorderParams;
 extern osMemoryPoolId_t rpsRotatedCameraPool;
 extern SdsPictureSourceParams rpsReplayParams;
-extern SdsPictureSinkParams rpsRecorderParams[3];
+extern SdsEventSinkParams rpsRecorderParams[3];
 extern osMemoryPoolId_t rpsInputPool;
 extern osMemoryPoolId_t rpsOutputPool;

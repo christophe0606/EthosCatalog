@@ -13,7 +13,7 @@
 #endif
 
 SdsPictureSourceParams rpsReplayParams;
-SdsPictureSinkParams rpsRecorderParams[3];
+SdsEventSinkParams rpsRecorderParams[3];
 SdsPictureSinkParams cameraRecorderParams;
 osMemoryPoolId_t rpsInputPool;
 osMemoryPoolId_t rpsOutputPool;

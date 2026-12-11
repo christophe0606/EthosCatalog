@@ -12,7 +12,7 @@ volatile SpanDemoStats spanDemoStats;
 }
 
 SdsPictureSourceParams spanReplayParams;
-SdsPictureSinkParams spanRecordParams;
+SdsEventSinkParams spanRecordParams;
 
 void SpanPlayback::fail(int32_t status) {
     int32_t expected = CG_SUCCESS;

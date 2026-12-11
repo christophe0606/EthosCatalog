@@ -23,7 +23,7 @@ public:
     }
 
     int run() final {
-        if (session_ && !session_->hasPlayback()) return recordLiveBlock();
+        if (session_ && !session_->playingBack()) return recordLiveBlock();
         if (!recordingEnabled_.load(std::memory_order_relaxed) ||
             (session_ && !session_->recorderSelected(recorderIndex_))) {
             // The scheduler still expects this firing to consume one input block.
@@ -74,8 +74,9 @@ private:
             recordTimeslot_ = 0;
         }
         // A disabled sink or a busy SDS ring still takes one block of capture time.
+        const auto timeslot = periodMs_ ? recordTimeslot_ : session_->timing().timeslot;
         lastStatus_ = recordingEnabled_.load(std::memory_order_relaxed)
-            ? sdsWrite(write.stream, recordTimeslot_, in, bytes_) : SDS_OK;
+            ? sdsWrite(write.stream, timeslot, in, bytes_) : SDS_OK;
         recordTimeslot_ += periodMs_;
         return CG_SUCCESS;
     }

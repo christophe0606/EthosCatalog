@@ -108,7 +108,6 @@ Internal ID identification for the nodes
 
 /* Initialize the selectors global IDs in each class */
 std::array<uint16_t,1> SpanDisplay::selectors = {SEL_PICTURE_ID};
-std::array<uint16_t,1> SdsPictureSink::selectors = {SEL_PICTURE_ID};
 std::array<uint16_t,4> SdsPictureSource::selectors = {SEL_PICTURE_ID, SEL_PICTUREEND_ID, SEL_PICTUREERROR_ID, SEL_PICTUREDROPPED_ID};
 std::array<uint16_t,3> SpanStitch::selectors = {SEL_TILERESULT_ID, SEL_PICTURE_ID, SEL_NEXTTILE_ID};
 std::array<uint16_t,6> SpanTiles::selectors = {SEL_PICTURE_ID, SEL_PICTUREEND_ID, SEL_PICTUREERROR_ID, SEL_PICTUREDROPPED_ID, SEL_NEXTTILE_ID, SEL_TILE_ID};
@@ -133,7 +132,7 @@ FIFO buffers
 
 typedef struct {
     SpanDisplay *lcd;
-    SdsPictureSink *record;
+    SdsEventSink *record;
     SdsPictureSource *replay;
     SpanStitch *stitch;
     SpanTiles *tiles;
@@ -175,7 +174,7 @@ int init_scheduler_app(void *evtQueue_,AppParams *params)
     identifiedNodes[STREAM_APP_LCD_ID]=createStreamNode(*nodes.lcd);
     nodes.lcd->setID(STREAM_APP_LCD_ID);
 
-    nodes.record = new (std::nothrow) SdsPictureSink(spanRecordParams);
+    nodes.record = new (std::nothrow) SdsEventSink(spanRecordParams);
     if (nodes.record==NULL)
     {
         return(CG_MEMORY_ALLOCATION_FAILURE);
@@ -263,26 +262,32 @@ void free_scheduler_app()
     if (nodes.lcd!=NULL)
     {
         delete nodes.lcd;
+        nodes.lcd = nullptr;
     }
     if (nodes.record!=NULL)
     {
         delete nodes.record;
+        nodes.record = nullptr;
     }
     if (nodes.replay!=NULL)
     {
         delete nodes.replay;
+        nodes.replay = nullptr;
     }
     if (nodes.stitch!=NULL)
     {
         delete nodes.stitch;
+        nodes.stitch = nullptr;
     }
     if (nodes.tiles!=NULL)
     {
         delete nodes.tiles;
+        nodes.tiles = nullptr;
     }
     if (nodes.upscale!=NULL)
     {
         delete nodes.upscale;
+        nodes.upscale = nullptr;
     }
 }
 

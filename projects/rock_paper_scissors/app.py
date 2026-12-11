@@ -13,7 +13,7 @@ sys.path.insert(0, str(PROJECT.parents[1]))
 from cmsis_stream.cg.scheduler import Graph
 from common.nodes import (
     CameraCapture, ImageFrameClock, Rgb565CenterCrop, Rgb565RotateClockwise,
-    SdsPicturePlaybackStop, SdsPictureSink, SdsPictureSource,
+    SdsEventSink, SdsPicturePlaybackStop, SdsPictureSink, SdsPictureSource,
 )
 from common.stream_graph import DRIVER_COLOR, GraphStyle, configuration, graph_variant_requested, mk_app
 from projects.rock_paper_scissors.nodes import RpsDisplay, RpsInference
@@ -25,7 +25,7 @@ def connect_classification(graph, frames, clock):
     graph.connect(frames, inference["iev0"])
     graph.connect(frames, display["iev0"])
     for index, name in enumerate(("ml_out", "ml_result", "ml_raw_output")):
-        recorder = SdsPictureSink(name, f"rpsRecorderParams[{index}]")
+        recorder = SdsEventSink(name, f"rpsRecorderParams[{index}]")
         graph.connect(inference[f"oev{index}"], recorder["iev0"])
     graph.connect(inference["oev1"], display["iev1"])
     graph.connect(display["oev0"], clock["iev0"])

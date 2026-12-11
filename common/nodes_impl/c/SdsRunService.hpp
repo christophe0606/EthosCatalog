@@ -16,6 +16,8 @@ public:
         bool retryOpenFailure = true;
         /** Optional wait after opening playback input, then sample the server's playlist flags. */
         uint32_t playbackFlagSettleMs = 0;
+        /** Accept Record as a separate run when the graph has sources with live inputs. */
+        bool allowLiveRecording = false;
     };
 
     SdsRunService(SdsSession::Endpoint* playback, SdsSession::Endpoint* recorders,

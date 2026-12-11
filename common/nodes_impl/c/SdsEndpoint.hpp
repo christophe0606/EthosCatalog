@@ -5,8 +5,11 @@
 #include "cg_enums.h"
 #include "cmsis_os2.h"
 #include "sds.h"
+#include <cstddef>
 #include <cstdint>
 #include <type_traits>
+
+class SdsSession;
 
 // Shared by a replay source and its capture sink on the same graph thread.
 struct SdsPlaybackTiming {
@@ -33,6 +36,16 @@ struct SdsRecordedPlayback {
 struct SdsSinkParams {
     sdsId_t stream = nullptr;
     const SdsPlaybackTiming* timing = nullptr;
+};
+
+/** @brief Bind a timestamped event sink to a direct stream or a session recorder. */
+struct SdsEventSinkParams {
+    sdsId_t stream = nullptr;
+    /** Expected payload size. Zero takes the size from each event buffer. */
+    uint32_t recordBytes = 0;
+    uint32_t timeoutTicks = 0;
+    SdsSession* session = nullptr;
+    std::size_t recorderIndex = 0;
 };
 
 namespace sds_node_detail {

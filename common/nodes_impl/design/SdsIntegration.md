@@ -48,7 +48,7 @@ from the graph topology:
 | `STREAM_APP_USES_SDS_PLAYBACK` | An SDS source |
 | `STREAM_APP_USES_SDS_RECORDER` | An SDS sink |
 | `STREAM_APP_SDS_RECORD_ONLY` | An SDS sink and no SDS source |
-| `STREAM_APP_USES_SDS_SESSION` | An SDS endpoint bound through generated `AppParams.hardware.sds` |
+| `STREAM_APP_USES_SDS_SESSION` | A node uses a shared SDS session |
 
 Hardware setup places the session in `HardwareParams.sds`. Each endpoint
 needs a stable host stream name and a buffer large enough for a full SDS
@@ -84,8 +84,36 @@ writing. Active sinks attempt one write per record so SDS backpressure
 cannot stall the live graph. The timeslots retain gaps when records are
 skipped.
 
-Use a graph with a live input for this mode. A graph that depends on an SDS
-source waits for a playback start because that source must supply its inputs.
+## Record and Playback with the same graph
+
+Keep the session's playback endpoint and set
+`SdsRunService::Config::allowLiveRecording = true` when the graph uses
+`SDSCamera` or `SDSMicrophone`. The service waits for a host command. Playback
+opens the input recording and uses its timestamps. Record opens the selected
+outputs and takes input from the live source. The runner parks the graph at the
+end of either run and resets the graph before starting the next run. Generate
+the graph with `run_control=True` and pass the same run state to the runner
+and session.
+
+- `SDSCamera("capture", "cameraParams")` accepts the same `kDo` requests as
+  `SdsPictureSource`. Set the session, camera session, and typed image layout
+  in `SDSCameraParams`. The recording and live camera must have matching
+  format, dimensions and stride. Initialize the camera without speculative
+  capture so the first frame belongs to the current recording. The first
+  captured frame has timeslot zero. On Playback EOF the camera source
+  requests graph completion. Its second output publishes playback status.
+- `SDSMicrophone("microphone", samples, "microphoneParams")` produces mono
+  signed 16-bit PCM. Set the session, capture sample rate and hardware block
+  size in `SDSMicrophoneParams`. The project provides the start, read and stop
+  functions. Start must prepare a fresh capture. Stop must release the device
+  and discard queued hardware samples. The node discards its partial block
+  when parked and calculates timeslots from the sample count starting at zero.
+
+Point both the source and sinks at the same session. Set a typed picture
+sink's `preserveSourceTimeslot` to keep the camera timeslot. An audio sink
+with `period_ms=0` uses the microphone timeslot. Set an explicit period when
+one sink write represents a different number of samples than one source firing.
+Use a separate named output endpoint to save live input for subsequent replay.
 
 ## What `run_control` enables
 
@@ -167,18 +195,19 @@ to the shared constructor forms.
 
 ## Picture playback and recording
 
-Use `SdsPictureSource` to replay frames on the event thread and
-`SdsPictureSink` to record frames from an event producer. For direct replay
-and capture, connect the source's picture output to the sink. The two
-parameter names below refer to C++ objects visible to the generated scheduler.
+Use `SdsPictureSource` to replay frames on the event thread.
+`SdsPictureSink` records typed image events with a configured image format.
+For direct replay and capture of timestamped buffers, connect the source's
+opaque picture output to `SdsEventSink`. The two parameter names below refer
+to C++ objects visible to the generated scheduler.
 
 ```python
 from cmsis_stream.cg.scheduler import Graph
-from common.nodes import SdsPictureSink, SdsPictureSource
+from common.nodes import SdsEventSink, SdsPictureSource
 
 graph = Graph()
 replay = SdsPictureSource("replay", "pictureReplayParams", identified=True)
-record = SdsPictureSink("record", "pictureRecordParams")
+record = SdsEventSink("record", "eventRecordParams")
 graph.connect(replay["oev0"], record["iev0"])
 ```
 
@@ -193,8 +222,8 @@ graph.connect(replay["oev0"], record["iev0"])
 
 Initialize the transport and open the required SDS streams before initializing
 the graph. Supply the input handle and image pool in `SdsPictureSourceParams`,
-and the output handle in `SdsPictureSinkParams`. Set each endpoint's
-`pictureBytes` to its exact pixel payload size. The producer, consumer, and
+and the output handle in `SdsEventSinkParams`. Set the source's `pictureBytes`
+and the sink's `recordBytes` to the pixel payload size. The producer, consumer, and
 host format must agree on pixel format, dimensions, and stride at that
 endpoint. Size each SDS stream buffer for a complete record and its header.
 

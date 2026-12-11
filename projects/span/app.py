@@ -9,7 +9,7 @@ PROJECT = Path(__file__).resolve().parent
 sys.path.insert(0, str(PROJECT.parents[1]))
 
 from cmsis_stream.cg.scheduler import Graph
-from common.nodes import SdsPictureSink, SdsPictureSource
+from common.nodes import SdsEventSink, SdsPictureSource
 from common.stream_graph import DRIVER_COLOR, GraphStyle, configuration, graph_only_requested, mk_app
 from projects.span.nodes import SpanDisplay, SpanStitch, SpanTiles, SpanUpscale
 
@@ -20,7 +20,7 @@ def make_graph():
     tiles = SpanTiles("tiles")
     upscale = SpanUpscale("upscale")
     stitch = SpanStitch("stitch")
-    record = SdsPictureSink("record", "spanRecordParams", identified=True)
+    record = SdsEventSink("record", "spanRecordParams", identified=True)
     display = SpanDisplay("lcd")
     graph.connect(replay["oev0"], tiles["iev0"])
     graph.connect(replay["oev1"], tiles["iev1"])
@@ -50,4 +50,5 @@ if __name__ == "__main__":
         source_notice="// Copyright 2026 Arm Limited and/or its affiliates.\n"
                       "// SPDX-License-Identifier: Apache-2.0\n",
         graph_only=graph_only_requested(),
+        flat_json=True,
     )

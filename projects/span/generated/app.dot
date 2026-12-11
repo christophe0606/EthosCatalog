@@ -21,7 +21,7 @@ lcd [label=<
 record [label=<
 <TABLE color="#8B4513" bgcolor="white" BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="4">
   <TR>
-    <TD ALIGN="CENTER" PORT="i"><FONT COLOR="#8B4513" POINT-SIZE="14.0">record<BR/>(SdsPictureSink)</FONT></TD>
+    <TD ALIGN="CENTER" PORT="i"><FONT COLOR="#8B4513" POINT-SIZE="14.0">record<BR/>(SdsEventSink)</FONT></TD>
   </TR>
 </TABLE>>];
 

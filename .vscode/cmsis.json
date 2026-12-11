@@ -16,6 +16,10 @@
         "projects/rock_paper_scissors/rock_paper_scissors": {
             "activeTargetType": "DevKit-E8",
             "DevKit-E8": 0
+        },
+        "projects/span/span": {
+            "activeTargetType": "DevKit-E8",
+            "DevKit-E8": 0
         }
     }
 }

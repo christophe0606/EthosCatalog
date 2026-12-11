@@ -3,43 +3,54 @@
 See [SDS integration](SdsIntegration.md) for how the picture endpoints fit
 into the shared Stream lifecycle.
 
-`SdsPictureSink(name, params, identified=False)` accepts
-`picture(uint32_t timeslot, BufferPtr pixels)` on `iev0` and writes one SDS
-record per event. Its Python `params` argument is a C++ expression for the
-application's `SdsPictureSinkParams`. Declare that parameter object in
+## Recording timestamped buffers
+
+Use `SdsEventSink(name, params)` for an event with the arguments
+`(uint32_t timeslot, BufferPtr payload)`. The sink uses the event's timeslot
+and writes the full buffer as one SDS record. The selector and payload
+contents are independent of the recording. Configure the stream, or session
+and recorder index, in `SdsEventSinkParams` from
+[SdsEndpoint.hpp](../c/SdsEndpoint.hpp). Set `recordBytes` to enforce a fixed
+size. With the default of zero, each record uses the size of its buffer.
+Size the SDS ring for the largest record plus its header. Set
+`block_done=True` to post `kDo` after a block has been handled.
+
+## Typed image events
+
+`SdsPictureSink(name, params, identified=False)` accepts typed
+`kValue` image events on `iev0`. Its Python `params` argument is a C++
+expression for the application's `SdsPictureSinkParams`. Declare that parameter object in
 `app_config.hpp` after including `SdsPictureEndpoint.hpp`.
 [Python description](../../nodes/SdsPictureSink.py) ·
 [C++ implementation](../c/SdsPictureSink.hpp) ·
 [Parameters](../c/SdsPictureEndpoint.hpp)
 
-For replay and recording in the same graph, connect the picture output to
-the sink and route the source's status output to the playback controller.
+For replay and recording in the same graph, configure the source to send
+typed image events and route its status output to the playback controller.
 
 ```python
 graph.connect(source["oev0"], sink["iev0"])
 ```
 
 The application opens the write stream before graph initialization and sizes
-its SDS stream buffer for a complete picture including the SDS header. Set
-`pictureBytes` to the exact payload size. The producing node and the SDS
-recording configuration must agree on the pixel format, dimensions, and
-stride. Close the write stream after recording so SDS can flush the capture.
+its SDS stream buffer for a complete record including the SDS header. Set
+`pictureBytes` to the exact pixel payload size and set `format` to the matching
+image format. The producer and recording configuration must agree on pixel
+format, dimensions, and stride. Close the write stream after recording so SDS can
+flush the capture.
 
 ## Payload and ownership
 
-The sink checks the event selector, payload types, and buffer size. It holds
-a shared lock while passing the existing pixel address directly to
-`sdsWrite()`. Each output record preserves its event's timeslot. The sink
-does not keep a reference after the write attempt finishes. If the event
-came from `SdsPictureSource`, the last reference returns the block to the
-source's configured pool. Other producers can send the same event type with
+The recorder holds a shared lock while passing the existing payload address
+directly to `sdsWrite()` and releases its reference when the write attempt
+finishes. If the event came from `SdsPictureSource`, the last reference
+returns the block to the source's configured pool. Other producers can use
 their own CMSIS Stream `BufferPtr` storage.
 
 ## Continuous recording
 
 For a graph with a live picture producer, set `session` and `recorderIndex`
-to use a record-only `SdsSession`. With a specified `format`, the sink
-accepts the standard `kValue` image event. It writes the pixels and uses
+to use a record-only `SdsSession`. The sink writes the pixels and uses
 the image's capture time relative to the first frame of that recording as
 the SDS timeslot in milliseconds. An idle sink releases the event without
 writing. While recording, it attempts one write per frame and reports the
@@ -48,8 +59,8 @@ raw SDS result through `lastSdsStatus()`.
 Set `preserveSourceTimeslot = true` to write `image::Metadata::timeslot`
 verbatim for live typed images. Use it when other streams, such as model
 outputs, already carry the same source timestamp. Starting or restarting a
-recording leaves those timestamps intact. Opaque records always use the
-timeslot supplied in the event.
+recording leaves those timestamps intact. `SdsEventSink` always takes its
+timeslot from the input event.
 
 Use `frame_done=True` in a camera-only recorder graph to route the sink's
 `kDo` notification to the frame clock. This requests the next capture
@@ -64,11 +75,10 @@ the sink. Both controls are optional and sinks start enabled.
 ## Write backpressure during playback
 
 To record an event payload alongside a shared SDS playback session, set
-`session` and `recorderIndex`, leave `format` unspecified, and send
-`picture(uint32_t timeslot, BufferPtr payload)`. Set `pictureBytes` to the
-payload size, including for non-image data such as inference results. The
-sink looks up the current selected recorder for each event and discards the
-payload if the pattern did not select that recorder.
+`session` and `recorderIndex`. The sink looks up the selected recorder for
+each event and discards the payload if the pattern did not select it. The
+image adapter takes the timeslot and pixel address from typed image events
+in Playback mode.
 
 The sink allows `timeoutTicks` for a write. Zero makes one SDS attempt.
 It retries `SDS_NO_SPACE` and `SDS_ERROR` from a potentially busy stream lock

@@ -25,6 +25,9 @@ from .OverlapAdd import OverlapAdd
 from .PreservingFFT import PreservingFFT
 from .SdsSource import SdsSource
 from .SdsSink import SdsSink
+from .SdsEventSink import SdsEventSink
 from .SdsPictureSource import SdsPictureSource
+from .SDSCamera import SDSCamera
+from .SDSMicrophone import SDSMicrophone
 from .SdsPictureSink import SdsPictureSink
 from .SdsPicturePlaybackStop import SdsPicturePlaybackStop

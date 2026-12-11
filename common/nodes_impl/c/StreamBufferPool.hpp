@@ -8,7 +8,20 @@
 
 namespace stream_buffer {
 using arm_cmsis_stream::BufferPtr;
+using arm_cmsis_stream::RawBuffer;
 using arm_cmsis_stream::UniquePtr;
+
+/** @brief Read the payload under a shared lock without copying or retaining it. */
+template<typename Read>
+cg_status read(const BufferPtr& buffer, Read&& readPayload) {
+    if (!buffer) return CG_BUFFER_ERROR;
+    bool lockError = false;
+    const auto status = buffer.lock_shared(lockError, [&](const RawBuffer& raw) {
+        const auto* data = raw.buffer();
+        return data ? readPayload(data, raw.buf_size) : CG_BUFFER_ERROR;
+    });
+    return lockError ? CG_OS_ERROR : status;
+}
 
 constexpr uint32_t blockBytes(uint32_t payloadBytes) {
     return (payloadBytes + 2 * sizeof(osMemoryPoolId_t) - 1) & ~(sizeof(osMemoryPoolId_t) - 1);

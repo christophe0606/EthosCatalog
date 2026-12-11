@@ -20,7 +20,7 @@ public:
         : GenericSource<OUT, outputSamples>(out), params_{nullptr, session ? &session->timing() : nullptr},
           session_(session), recorded_(recorded) {}
 
-    cg_status init() final {
+    cg_status init() override {
         if (!(session_ ? session_->hasPlayback() : params_.stream != nullptr) || !params_.timing) {
             return CG_INIT_FAILURE;
         }
@@ -53,12 +53,27 @@ public:
         return CG_SUCCESS;
     }
 
-    int run() final {
+    int run() override {
         // A synchronous source must publish a complete block on success.
         if (!(sdsFlags & SDS_FLAG_PLAYBACK)) {
             // A host mode change can arrive before the service parks the graph.
             return recorded_.maxGapMs ? CG_STOP_SCHEDULER : CG_BUFFER_ERROR;
         }
+        return playBlock();
+    }
+
+    // Bind a new recording after initialization, while the scheduler is stopped or paused.
+    void bindStream(sdsId_t stream) {
+        params_.stream = stream;
+        lastStatus_ = SDS_OK;
+        *params_.timing = {};
+    }
+
+    int32_t lastSdsStatus() const { return lastStatus_; }
+
+protected:
+    /** @brief Read a block when the run service has already selected Playback. */
+    int playBlock() {
         const auto stream = session_ ? session_->playbackStream() : params_.stream;
         if (!stream) return CG_BUFFER_ERROR;
         auto& timing = *params_.timing;
@@ -106,15 +121,6 @@ public:
         timing.started = true;
         return CG_SUCCESS;
     }
-
-    // Bind a new recording after initialization, while the scheduler is stopped or paused.
-    void bindStream(sdsId_t stream) {
-        params_.stream = stream;
-        lastStatus_ = SDS_OK;
-        *params_.timing = {};
-    }
-
-    int32_t lastSdsStatus() const { return lastStatus_; }
 
 private:
     static uint64_t ticksForMs(uint32_t ms) {

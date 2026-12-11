@@ -5,11 +5,9 @@
       "SEL_PICTURE_ID"
     ]
   },
-  "SdsPictureSink": {
+  "SdsEventSink": {
     "isTemplate": false,
-    "selectors": [
-      "SEL_PICTURE_ID"
-    ]
+    "selectors": []
   },
   "SdsPictureSource": {
     "isTemplate": false,

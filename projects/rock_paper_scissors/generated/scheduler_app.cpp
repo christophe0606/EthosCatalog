@@ -111,7 +111,6 @@ Internal ID identification for the nodes
 /* Initialize the selectors global IDs in each class */
 std::array<uint16_t,1> RpsDisplay::selectors = {SEL_PICTURE_ID};
 std::array<uint16_t,1> RpsInference::selectors = {SEL_PICTURE_ID};
-std::array<uint16_t,1> SdsPictureSink::selectors = {SEL_PICTURE_ID};
 std::array<uint16_t,4> SdsPictureSource::selectors = {SEL_PICTURE_ID, SEL_PICTUREEND_ID, SEL_PICTUREERROR_ID, SEL_PICTUREDROPPED_ID};
 
 
@@ -135,9 +134,9 @@ typedef struct {
     ImageFrameClock *clock;
     RpsDisplay *display;
     RpsInference *inference;
-    SdsPictureSink *ml_out;
-    SdsPictureSink *ml_raw_output;
-    SdsPictureSink *ml_result;
+    SdsEventSink *ml_out;
+    SdsEventSink *ml_raw_output;
+    SdsEventSink *ml_result;
     SdsPicturePlaybackStop *playback_stop;
     SdsPictureSource *replay;
 } nodes_t;
@@ -193,19 +192,19 @@ int init_scheduler_app(void *evtQueue_,AppParams *params)
     identifiedNodes[STREAM_APP_INFERENCE_ID]=createStreamNode(*nodes.inference);
     nodes.inference->setID(STREAM_APP_INFERENCE_ID);
 
-    nodes.ml_out = new (std::nothrow) SdsPictureSink(rpsRecorderParams[0]);
+    nodes.ml_out = new (std::nothrow) SdsEventSink(rpsRecorderParams[0]);
     if (nodes.ml_out==NULL)
     {
         return(CG_MEMORY_ALLOCATION_FAILURE);
     }
 
-    nodes.ml_raw_output = new (std::nothrow) SdsPictureSink(rpsRecorderParams[2]);
+    nodes.ml_raw_output = new (std::nothrow) SdsEventSink(rpsRecorderParams[2]);
     if (nodes.ml_raw_output==NULL)
     {
         return(CG_MEMORY_ALLOCATION_FAILURE);
     }
 
-    nodes.ml_result = new (std::nothrow) SdsPictureSink(rpsRecorderParams[1]);
+    nodes.ml_result = new (std::nothrow) SdsEventSink(rpsRecorderParams[1]);
     if (nodes.ml_result==NULL)
     {
         return(CG_MEMORY_ALLOCATION_FAILURE);

@@ -40,10 +40,11 @@ struct SdsPictureSinkParams {
     sdsId_t stream = nullptr;
     uint32_t pictureBytes = 0;
     uint32_t timeoutTicks = 0;
-    // Optional session. Playback routes opaque payloads to the selected recorder.
+    // Optional session. Playback routes payloads to the selected recorder.
     // A record-only session supplies a handle only while recording is active.
     SdsSession* session = nullptr;
     size_t recorderIndex = 0;
+    /** Image format expected on the input event. */
     ImageFormat format = IMAGE_FORMAT_UNSPECIFIED;
     /** Use the source timeslot for typed live images instead of timing from the first recorded frame. */
     bool preserveSourceTimeslot = false;

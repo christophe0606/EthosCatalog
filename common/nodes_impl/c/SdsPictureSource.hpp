@@ -6,6 +6,7 @@
 #include "EventQueue.hpp"
 #include "IdentifiedNode.hpp"
 #include "SdsPictureEndpoint.hpp"
+#include "SdsSession.hpp"
 #include <algorithm>
 
 class SdsPictureSource : public StreamNode, public ResettableStreamState {
@@ -14,10 +15,11 @@ public:
     static std::array<uint16_t, 4> selectors;
 
     SdsPictureSource(EventQueue* queue, const SdsPictureSourceParams& params)
-        : queue_(queue), pictures_(queue), status_(queue), params_(params) {}
+        : SdsPictureSource(queue, params, nullptr, selectors) {}
 
-    cg_status init() final {
-        if (!queue_ || !stream() || !params_.pool || !params_.pictureBytes ||
+    cg_status init() override {
+        if (!queue_ || !(session_ ? session_->hasPlayback() : stream() != nullptr) ||
+            !params_.pool || !params_.pictureBytes ||
             params_.pictureBytes > INT32_MAX || params_.timeoutTicks > INT32_MAX ||
             params_.framesPerSecond > 1000 ||
             osMemoryPoolGetBlockSize(params_.pool) < params_.poolBlockBytes(params_.pictureBytes, params_.format) ||
@@ -37,7 +39,7 @@ public:
         return CG_SUCCESS;
     }
 
-    void resetState() final {
+    void resetState() override {
         hasTimeslot_ = false;
         lastStatus_ = SDS_OK;
         sequence_ = 0;
@@ -48,7 +50,7 @@ public:
         if (port == 1) status_.subscribe(dst, dstPort);
     }
 
-    cg_status processEvent(int port, Event&& event) final {
+    cg_status processEvent(int port, Event&& event) override {
         lastStatus_ = SDS_OK;
         if (port != 0 || event.event_id != kDo) return reportError(CG_BUFFER_ERROR);
         const auto handle = stream();
@@ -70,7 +72,7 @@ public:
             lastStatus_ = sdsRead(handle, &timeslot, data, params_.pictureBytes);
             if (lastStatus_ == static_cast<int32_t>(params_.pictureBytes)) break;
             if (lastStatus_ == SDS_EOS) {
-                if (status_.sendAsync(kNormalPriority, selectors[pictureEnd]) || stopping()) return CG_SUCCESS;
+                if (status_.sendAsync(kNormalPriority, selectors_[pictureEnd]) || stopping()) return CG_SUCCESS;
                 return reportError(CG_EVENT_QUEUE_FULL);
             }
             const auto status = sds_node_detail::waitToRetry(
@@ -91,8 +93,28 @@ public:
         }
         const uint32_t bytes = params_.pictureBytes + (typed() ? sizeof(image::Metadata) : 0);
         auto buffer = BufferPtr::create_with(bytes, std::move(pixels));
+        return publishPicture(std::move(buffer), timeslot);
+    }
+
+    int32_t lastSdsStatus() const { return lastStatus_; }
+
+protected:
+    SdsPictureSource(EventQueue* queue, const SdsPictureSourceParams& params,
+                     SdsSession* session, const std::array<uint16_t, 4>& eventSelectors)
+        : queue_(queue), pictures_(queue), status_(queue), params_(params),
+          session_(session), selectors_(eventSelectors) {}
+
+    const SdsPictureSourceParams& pictureParams() const { return params_; }
+
+    bool stopping() const {
+        return queue_->mustPause() || (session_ && session_->stopRequested()) ||
+            (params_.stopRequested && params_.stopRequested->load());
+    }
+
+    /** @brief Publish an image from either a replay buffer or a live camera lease. */
+    cg_status publishPicture(BufferPtr buffer, uint32_t timeslot) {
         if (!buffer) return reportError(CG_MEMORY_ALLOCATION_FAILURE);
-        Event output(typed() ? kValue : selectors[picture], kNormalPriority,
+        Event output(typed() ? kValue : selectors_[picture], kNormalPriority,
                      typed() ? static_cast<uint32_t>(params_.format) : timeslot, std::move(buffer));
         if (!output) return reportError(CG_MEMORY_ALLOCATION_FAILURE);
         if (!pictures_.sendAsync(std::move(output)) && !stopping()) {
@@ -101,12 +123,18 @@ public:
         return CG_SUCCESS;
     }
 
-    int32_t lastSdsStatus() const { return lastStatus_; }
+    cg_status reportError(cg_status error, bool skipped = false) {
+        const auto selector = selectors_[skipped ? pictureDropped : pictureError];
+        const auto status = static_cast<int32_t>(error);
+        // Direct delivery works when the picture queue is full and before a fatal return pauses it.
+        status_.sendSync(kHighPriority, selector, status);
+        EventQueue::callSyncHandler(nodeID(), Event(selector, kHighPriority, status));
+        return skipped || params_.statusHandlesErrors ? CG_SUCCESS : error;
+    }
 
 private:
-    sdsId_t stream() const { return params_.streamHandle ? *params_.streamHandle : params_.stream; }
-    bool stopping() const {
-        return queue_->mustPause() || (params_.stopRequested && params_.stopRequested->load());
+    sdsId_t stream() const {
+        return session_ ? session_->playbackStream() : params_.streamHandle ? *params_.streamHandle : params_.stream;
     }
     bool skipOnOverflow() const { return params_.overflowPolicy == SdsPictureOverflowPolicy::Skip; }
     bool typed() const { return params_.format != IMAGE_FORMAT_UNSPECIFIED; }
@@ -161,19 +189,12 @@ private:
         return CG_SUCCESS;
     }
 
-    cg_status reportError(cg_status error, bool skipped = false) {
-        const auto selector = selectors[skipped ? pictureDropped : pictureError];
-        const auto status = static_cast<int32_t>(error);
-        // Direct delivery works when the picture queue is full and before a fatal return pauses it.
-        status_.sendSync(kHighPriority, selector, status);
-        EventQueue::callSyncHandler(nodeID(), Event(selector, kHighPriority, status));
-        return skipped || params_.statusHandlesErrors ? CG_SUCCESS : error;
-    }
-
     EventQueue* const queue_;
     EventOutput pictures_;
     EventOutput status_;
     const SdsPictureSourceParams params_;
+    SdsSession* const session_;
+    const std::array<uint16_t, 4>& selectors_;
     UniquePtr<std::byte> discardPixels_;
     uint32_t lastTimeslot_ = 0;
     uint32_t previousRelease_ = 0;

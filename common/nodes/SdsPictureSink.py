@@ -5,7 +5,7 @@ from ._base import ProjectNode
 
 
 class SdsPictureSink(ProjectNode, BaseNode):
-    """Record opaque payloads or typed images as SDS records.
+    """Record the pixel payload of typed image events.
 
     `params` is the C++ expression for the application's SdsPictureSinkParams.
     With `frame_done=True`, oev0 posts kDo after each frame is handled.
@@ -14,7 +14,7 @@ class SdsPictureSink(ProjectNode, BaseNode):
     usesSdsRecorder = True
 
     def __init__(self, name, params, *, identified=False, frame_done=False):
-        super().__init__(name, identified=identified, selectors=["picture"])
+        super().__init__(name, identified=identified)
         self.addEventInput()
         if frame_done:
             self.addEventOutput()

@@ -11,4 +11,4 @@
 #define CG_BEFORE_NODE_INIT nodes = {}
 
 extern SdsPictureSourceParams spanReplayParams;
-extern SdsPictureSinkParams spanRecordParams;
+extern SdsEventSinkParams spanRecordParams;
