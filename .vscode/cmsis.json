@@ -1,6 +1,6 @@
 {
-    "activeSolution": "../projects/object_detection/object_detection.csolution.yml",
-    "activeTarget": "DevKit-E8@Release",
+    "activeSolution": "../projects/dtln_aec/dtln_aec.csolution.yml",
+    "activeTarget": "DevKit-E8@Debug",
     "targetSet": {
         "board/flash/loader/FlashLoader": {
             "activeTargetType": "DevKit-E8"
@@ -18,6 +18,10 @@
             "DevKit-E8": 0
         },
         "projects/span/span": {
+            "activeTargetType": "DevKit-E8",
+            "DevKit-E8": 0
+        },
+        "projects/dtln_aec/dtln_aec": {
             "activeTargetType": "DevKit-E8",
             "DevKit-E8": 0
         }

@@ -24,7 +24,7 @@
             "type": "cmsis-csolution.pyocd",
             "command": "pyocd",
             "options": {
-                "cwd": "${workspaceFolder}/projects/object_detection"
+                "cwd": "${workspaceFolder}/projects/dtln_aec"
             },
             "problemMatcher": [],
             "args": [
@@ -41,7 +41,7 @@
             "type": "cmsis-csolution.pyocd",
             "command": "pyocd",
             "options": {
-                "cwd": "${workspaceFolder}/projects/object_detection"
+                "cwd": "${workspaceFolder}/projects/dtln_aec"
             },
             "problemMatcher": [],
             "args": [
@@ -57,7 +57,7 @@
             "type": "cmsis-csolution.pyocd",
             "command": "pyocd",
             "options": {
-                "cwd": "${workspaceFolder}/projects/object_detection"
+                "cwd": "${workspaceFolder}/projects/dtln_aec"
             },
             "args": [
                 "gdbserver",
@@ -217,7 +217,7 @@
             "type": "shell",
             "command": "pyocd",
             "options": {
-                "cwd": "${workspaceFolder}/projects/object_detection",
+                "cwd": "${workspaceFolder}/projects/dtln_aec",
                 "shell": {
                     "executable": "cmd.exe",
                     "args": [

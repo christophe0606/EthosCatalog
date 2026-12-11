@@ -1,5 +1,5 @@
 CompileFlags:
-  CompilationDatabase: c:\Users\chrfav01\benchresults\EthosCatalog\out\dtln_aec\DevKit-E8\Release
+  CompilationDatabase: c:\Users\chrfav01\benchresults\EthosCatalog\out\dtln_aec\DevKit-E8\Debug
   Remove:
     - -ffp-mode=full
 
@@ -9,7 +9,7 @@ If:
 CompileFlags:
   Add:
     - -include
-    - c:\Users\chrfav01\benchresults\EthosCatalog\out\dtln_aec\DevKit-E8\Release\compile_macros_c.h
+    - c:\Users\chrfav01\benchresults\EthosCatalog\out\dtln_aec\DevKit-E8\Debug\compile_macros_c.h
 
 ---
 If:
@@ -17,4 +17,4 @@ If:
 CompileFlags:
   Add:
     - -include
-    - c:\Users\chrfav01\benchresults\EthosCatalog\out\dtln_aec\DevKit-E8\Release\compile_macros_cxx.h
+    - c:\Users\chrfav01\benchresults\EthosCatalog\out\dtln_aec\DevKit-E8\Debug\compile_macros_cxx.h
