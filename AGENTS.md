@@ -84,6 +84,6 @@ only one at a time can be active and the generated folder contains the files for
 the active graph. The demo should be able to build with any variant. The user just has
 to run the app.py script with a different option and rebuild to get a variant of the demo.
 
-* Modification of existing SDS code in common\nodes_impl\c
+* Modification of existing SDS code in common\nodes_impl\c\sds_nodes
 requires approval from the user. You need to explain the user
 why the change is needed and what change you want to do.

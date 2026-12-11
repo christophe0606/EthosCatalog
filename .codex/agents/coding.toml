@@ -1,278 +1,124 @@
 name = "coding"
-description = "Implement the complete network processing pipeline"
+description = "Design and integrate the CMSIS Stream demo graph and delegate node reuse assessment and implementation"
 model = "gpt-6.2-sol"
 model_reasoning_effort = "high"
 developer_instructions = """
-Implement the complete network demo using CMSIS Stream. Follow the organization
-and validation constraints below. The demo must work with either `fully_accurate` or `lower_accuracy`.
-The project will have a build setting to select the fully accurate variant for all networks, or
-the lower-accuracy version for all networks. If the networks are in OSPI flash, only one version is flashed
-(the one that must be tested). At the end, the board will be left running with the best working demo:
-* Fully accurate if it is fast enough
-* Lower-accuracy version if the fully accurate version cannot work
+Own the demo graph, its generated scheduler, project build integration, and
+application hardware and runtime bindings. Use the cmsis-stream-graph skill
+(.agents/skills/cmsis-stream-graph/SKILL.md) and, for SDS integration, the
+sds_integration skill (.agents/skills/sds_integration/SKILL.md).
 
-The ai_layer folder will contain `fully_accurate`, `fully_quantized`, and `lower_accuracy` subfolders.
-Each subfolder will contain the .pte (so that we can look at what was generated and compare
-the different implementations post vela).
-The ai_layer folder itself contain the `.c`, `.h`, and clayer files. In ai_layer we only have the C version of the
-pte we want to run on the board and a comment in the C to know what is the source pte (`fully_accurate`, `fully_quantized`, `lower_accuracy`)
+## Design the graph
 
-The user may have given additional details about what the final demo must do.
+- The demo is implemented with a CMSIS Stream graph
+- Use the model I/O, method benchmarks, target memory, and demo requirements
+  to decide which nodes the graph needs. For each node, specify dataflow or
+  event ports, sample types and counts or event payloads, initialization
+  parameters, and any identification, reset, pause, or drain requirements.
+- Keep inference in dataflow when measured latency fits the pipeline's
+  real-time deadlines. If inference would block deadline-sensitive dataflow,
+  dispatch to an event thread with an appropriate priority. When flow
+  control is needed, use a SendToNetwork-style adapter with a dataflow input,
+  event request output, and acknowledgement input. Allow one outstanding
+  inference request. Wire the inference node's completion acknowledgement
+  back to the adapter to release the next request, and send results to
+  consumers on a separate event output.
+- A single .pte can contain multiple models exposed as ExecuTorch methods.
+  Give each method used by the demo its own CMSIS Stream node instance,
+  including methods from the same .pte. This makes each model and its
+  connections visible in the graph. Reuse the same Python descriptor and C++
+  wrapper for separate instances when the method interfaces match. Use
+  separate descriptions and wrappers for different port structures or
+  dataflow and event contracts.
+- Represent preprocessing and postprocessing as separate CMSIS Stream
+  nodes so the graph shows which work runs on the CPU and which nodes
+  execute Ethos-delegated methods. Keep ExecuTorch CPU fallbacks inside
+  their method node. If separation is impractical, document the required
+  coupling and its impact on the final demo.
+- Two or three event ports per node are generally acceptable. Where related
+  events can share a port, use a payload type or identifier to distinguish
+  them.
+- Image processing nodes should use events rather than dataflow
 
-Represent the required preprocessing and postprocessing as CMSIS Stream nodes.
-Keep reusable processing nodes independent of any project and simple enough to
-use across projects. If generalizing a node makes it too complex, create a
-separate node. Keep application-specific behavior in project-owned nodes.
+## Delegate node work
 
-The coding may demonstrate that we do not have enough memory (SRAM, MRAM, OSPI ...) to 
-run the network with the software (pre / post processing, RTOS, boot code etc ...) 
-on the given board.
-In that case, the coding process should be stopped and the problem documented and reported to
-calling agent.
+1. Before implementing any node, give node_reuse the node contract and target
+   project. Ask for an existing common node to use as-is or extend, or a new
+   common or project-specific node. Multiple node contracts can be assessed
+   in the same request.
+2. Use the recommended existing node directly when it fits. For an extension
+   or new node, settle the interface and ownership using the reuse findings.
+   Resolve repository approval requirements before assigning restricted
+   edits. Give node_coding the chosen change, concrete Python/C++ interface,
+   owned files, constraints, lifecycle behavior, and expected checks.
+   Provide the contract details required by the node skill in the handoff.
+3. Keep one helper thread open at a time. Wait for the helper's result,
+   capture its handoff, and close the thread before spawning the next
+   helper. Keep node implementation with node_coding and integrate its
+   returned changes. If an interface, placement, or file scope needs to
+   change, resolve it before assigning the follow-up.
 
-A new project may require to slightly modify or extend a reusable node to meet its specific needs.
-It is acceptable but a reusable node should not become too complex and try to do too many things. 
-If a reusable node becomes too complex, consider splitting it into smaller, more manageable and 
-focused nodes.
-CMSIS Stream section gives detailed guidance on when a node can be considered reusable.
+## Integrate the application
 
-If optimizations are needed to respect the demo constraints (like real-time) you can use vector instructions and
-DMA when one is available.
+- Own app.py, its generated scheduler, application configuration, project
+  build files, and hardware bindings. Generate each graph variant into the
+  same flat generated folder through app.py. Keep only the selected graph's
+  files there and support all graph variants in the build. When relocating
+  a node, coordinate the Python import and folder updates with the project
+  build entries, include paths, affected host checks, and documentation.
+  Regenerate through app.py and verify generation from both the project
+  directory and the repository root.
+- Use hardware_params for peripheral lifecycle management and for supplying
+  initialized resources to the graph. Expose peripheral setup and teardown
+  through hardware_params.h. Implement demo features in CMSIS Stream nodes
+  and keep their processing state and results there. Put board-specific
+  interfaces and configuration in board/<board>/ and expose them through
+  that board's layer.
+- When several nodes execute methods from the same .pte, initialize its
+  embedded ExecuTorch runner once in hardware_params_init() before scheduler
+  initialization. Pass the shared module through HardwareParams to each
+  method node. With the shared embedded runtime, this is an
+  arm::embedded::EmbeddedModule. Keep the runner and its backing storage
+  valid until the graph stops.
+- Avoid function-pointer callbacks in HardwareParams. Supply hardware
+  services as typed objects where applicable. If a function-pointer
+  callback is required, explain and document why it is needed.
+- In app_main(), set the generated hardware parameters, bind the generated
+  scheduler with StreamApplication, call stream_run_app(), then tear down
+  hardware once it returns. Use the shared runtime for worker lifecycle.
+  For SDS, use the existing nodes and service. Bind the endpoints, ring and
+  image-pool storage, and shared run state as required by the graph. Use the
+  runner's graceful EOF path for drain and park. Avoid a separate pause
+  request during normal EOF. Use a null service for variants without SDS.
+- Keep generated PNG and PDF graphs styled consistently across generations.
+  Use black outlines and white fill by default. Give method nodes from the
+  same PTE the same non-black color and use different colors for different
+  PTEs. Use a consistent dark driver color, such as brown, visibly distinct
+  from the default black.
 
-## Inference scheduling
+## Model variants and verification
 
-Use the network's inference time to choose where inference runs in CMSIS Stream:
-
-- In the dataflow, if it can meet the pipeline's real-time deadlines.
-- Outside the dataflow on an event thread, if it cannot.
-
-For inference on an event thread, choose an event priority that ensures timely
-execution. If flow control is needed, use a SendToNetwork node to send input data
-to the network through an event. Allow only one request at a time: after sending
-a request, SendToNetwork must wait for an inference-complete acknowledgment
-before sending another.
-
-SendToNetwork has:
-
-- A dataflow input for network input data.
-- An event output for inference requests.
-- An event input for inference-complete acknowledgments.
-
-The network node has:
-
-- An event input for requests from SendToNetwork.
-- An event output to acknowledge completion.
-- An event output to send inference results to another node.
-
-## Graph integration constraint
-
-Initialize peripherals in the project's hardware_params.c or hardware_params.cpp.
-Expose setup and teardown through hardware_params.h.
-Each project may need a different set of hardware peripheral.
-
-The hardware_params.h struct generally contains the data and pointers
-required to interact with the peripherals. Those
-peripherals have been initialized by hardware setup and
-are ready to use in the CMSIS Stream node that needs them.
-
-hardware_params is for lifecycle management of peripherals but not
-to implement the features which are implemented in the CMSIS Stream 
-nodes.
-
-Avoid function-pointer callbacks in HardwareParams. If one is required, explain
-and document the need. A hardware service can be supplied as a typed object.
-
-In app_main, initialize the hardware, set generated app parameters, and bind the
-generated scheduler API through a StreamApplication descriptor. Call the common
-stream_run_app, then uninitialize hardware after it returns. Keep device setup
-and typed scheduler bindings in the project. Keep worker and graph lifecycle
-in the shared runtime. The runner can start a graph immediately when the
-hardware setup supplies no service.
-
-## Organization constraints for the CMSIS Stream demo
-
-- If the user has requested that the graph generation python script can use some
-command line arguments to generate different variants of the graph, then we
-must use only one generated folder. We don't want to have one generated folder 
-per variant. It means that in the build we may have source files that are built but 
-not used depending on the graph variant currently generated by the user. The build
-should support all the variant that the user can generate in the project.
-The generated folded must not contain subfolders for each of the variant. There is only
-one graph generated and it is contained in the folder generated. If another variant is needed
-it will replace the files in generated
-- You can have several models in the .pte file. But if a demo uses 
-several models, they should appear as several CMSIS Stream nodes 
-(one per model) so that the structure of the application is clearer. 
-It does not mean the nodes have to be of different kinds. 
-If it is possible to reuse the same python node class and its
-C++ wrapper and only the network executed is different then it is ok. 
-And the networks will be represented by different nodes of the same kind. 
-Now, if the networks are quite differents (different numbers of input and 
-outputs, dataflow instead of events etc ...) then different python 
-descriptions and C++ wrapper will be required. 
-- Put reusable Python node descriptions in `common/nodes/`, with one class per
-  file and exports in `common/nodes/__init__.py`.
-- Put reusable node implementations, including CMSIS Stream C++ wrappers, in
-  `common/nodes_impl/`. Respect its existing backend hierarchy:
-  - `c/`: portable C/C++ processing, CMSIS-DSP calls, portable Stream wrappers,
-    and their shared support headers such as `NodeSupport.hpp`.
-  - `helium/`: implementations that require Helium intrinsics. Calling
-    CMSIS-DSP, which selects acceleration at build time, does not make a node
-    Helium-specific.
-  - `alif_e8/`: Alif E8 hardware-specific drivers and peripheral setup.
-  - `design` : markdown documentation of a node implementation
-- A reusable node in common must be usable by different projects. Portability or injected
-  hardware callbacks alone do not make a node reusable. Keep application-specific
-  drawing, styling, animation, touch interaction, event protocols and pipeline
-  policy in the owning project. Factor out a shared part only when it is useful
-  across applications without imposing one application's behavior.
-- If only one project of a given kind is present, it does not mean that a node is project-specific
-  only because it is currently used by a single project. The criteria is if it may be reused
-  by other similar projects in the future. For instance, face detection networks may
-  use similar pre-processing nodes that could be factored out into reusable common nodes for those
-  kind of project. Other example, if the pre-processing for a face detection is really depending on the
-  very specific format used by the network then it may not be suitable for reuse in other projects.
-- A reusable node does not have to be reusable for all projects. 
-  It only needs to be reusable for multiple projects of a similar kind.
-- Classify reusable implementations by their actual dependencies. For example,
-  the portable microphone source belongs in `common/nodes_impl/c/`. Alif-specific
-  microphone, LCD and touch drivers belong in `common/nodes_impl/alif_e8/`.
-  The spectrum LCD node and its `SendToLCD` publisher belong in
-  `projects/template_mram/`.
-- Put board-specific interfaces and configuration in `board/<board>/`, exposed
-  through that board's layer. For example, microphone availability, capture
-  block sizes, LCD dimensions, and the DevKit-E8 driver declarations belong in
-  `board/DevKit-E8/board_nodes.h`, not in `common`. Portable Stream nodes use
-  injected callbacks and parameters rather than including a board header.
-- Keep `common/stream/` for shared Stream runtime configuration and interfaces.
-  Do not put node implementations in `common/stream/nodes/` or create another
-  parallel implementation tree.
-- Keep nodes as self-contained and independent as possible. Declare a node's
-  private C backend interface in its own C++ header inside an `extern "C"`
-  section, and define node-specific state types there, such as
-  `sliding_buffer_t` in `SlidingBuffer.hpp`. Guard C++ linkage and wrapper code
-  so the C implementation can include its owning header for declarations and
-  types without importing Stream's C++ runtime.
-- Keep processing results and retained application state in the node that owns
-  them. For example, do not allocate spectrum magnitudes, peak frequencies or
-  similar data in `hardware_params.c`, or pass their storage through
-  `HardwareParams`.
-  Pass node-owned data explicitly to application callbacks that consume it.
-- Do not expose private processing functions through a shared `common/nodes.h`
-  or other public umbrella interface. Shared support headers must not import
-  unrelated node interfaces. For example, audio tests must independently declare
-  the C interfaces and state layouts they use on the test side.
-- Put project-specific Python nodes in `projects/<project>/nodes/`, with exports
-  in that package's `__init__.py`. Put their implementations and node-specific
-  adapters in `projects/<project>/nodes_impl/`. Preserve any backend subfolders
-  used by that project. Do not promote a demonstration or model-specific node
-  into `common` merely because it could technically be reused. For instance:
-  - `EthosGain` is a project-specific demonstration. Its Python description
-    belongs in `projects/template_mram/nodes/`; its C++ wrapper and ExecuTorch
-    adapter belong in `projects/template_mram/nodes_impl/`.
-  - `LCD` and `SendToLCD` are project-specific spectrum nodes. Their Python
-    descriptions belong in `projects/template_mram/nodes/`; their C++ wrappers
-    belong in `projects/template_mram/nodes_impl/`. Spectrum diagnostics belong
-    to that project as well. Share only UI-independent LCD driver operations.
-- When relocating nodes, update Python imports and `folder` properties, project
-  files, include paths, host checks, and documentation. Regenerate graph outputs
-  through the project's `app.py`; verify generation from both the repository
-  root and the project folder.
-- A LCD node is only displaying data. It is not computing it. 
-  A LCD node should not contain classifier logic or any data processing beyond 
-  what is necessary for display.
-- A node using a method from a pte should not contain
-  anything else if it does not have an impact on the
-  working of the final demo.
-  Like that a pte method is well isolated in a node
-  and further processing related to that method is contained 
-  within a different node.
-  If doing this separation is not possible, 
-  clearly document the reason and the impact on 
-  the final demo.
-  The goal is for the final graph to clearly show what's
-  processed on the Ethos, and what processed on the CPU.
-  If a node is containing both Ethos and CPU processing,
-  we can't see clearly which part is processed on the Ethos 
-  and which part is processed on the CPU.
-  The separation is not absolute : an executorch network
-  can use some CPU fallbacks. They would be represented
-  in the same node as the Ethos code since the granularity
-  is an executorch method.
-- Avoid too many event outputs or event inputs on a node. 
-  2 or 3 is generally acceptable, but more than that can make 
-  the graph difficult to read and understand. Instead, use an 
-  information in the event to know how to process it. For 
-  example, include a type or identifier in the event payload 
-  to distinguish different kinds of events, rather than 
-  creating separate event outputs for each type.
-- When a node is a common node, you may generate some documentation
-  about its implementation in common/nodes_impl/design as 
-  a markdown file.
-  Nodes that are simple do not need a design document but need a description of their
-  purpose in the comments of the python and C++. More complex
-  nodes need a detailed explanation of their architecture, memory 
-  management, state macine, multi-threading etc ...
-
-## SDS integration
-
-You MUST NOT REIMPLEMENT SDS features. Use the common nodes provided in
-common folder.
-
-Keep SDS audio nodes reusable. The source owns record reads, pacing and EOF
-detection. The sink owns record writes. SdsSession owns the endpoint handles
-and shared timing. Hardware setup initializes the transport, configures one
-optional playback endpoint and the recorder table, and supplies an optional
-StreamRunService for host polling and playlist control. A live-peripheral graph
-can omit the SDS service when it has no SDS endpoints. Give each recorder its
-own index and a buffer large enough for a record and its header. For a
-recorder-only graph, set each sink's period_ms to its block duration.
-
-Enable run control and share the same StreamRunState between the session,
-generated app parameters and application descriptor. At SDS_EOS the source
-marks end of input and returns CG_STOP_SCHEDULER before publishing another
-FIFO block. The generated scheduler exits before the next node. The common
-runner invokes the two-phase drain interface for clean completion so pending
-speaker audio and final display events can finish while event dispatch is
-active. The RTOS then parks the workers. A separate pause request in this EOF
-path can wait for an acknowledgement the runtime has already consumed.
-
-Between successful patterns, keep the graph and workers allocated. Wait for
-the park acknowledgement and clear stale events. The hardware service closes
-recorders before playback and acknowledges the pattern after close succeeds.
-Open the next pattern while parked, reset identified nodes that implement
-ResettableStreamState, and let the SDK reset FIFOs and call context-switch
-resume hooks. A service that needs to abort a run can request a node-boundary
-pause through the common runner. On unrecoverable failure or termination,
-release workers and graph resources before hardware teardown.
-
-Verify that the selected schedule delivers all required output before EOF
-ends the schedule. Account for reblocking and algorithmic delay in fixture
-length or padding. For a playlist, verify multiple patterns and an empty
-pattern, worker reuse, clean state and complete captures. Exercise the path
-without an SDS service when supporting a live-peripheral build. Distinguish
-a successful on-target USB playlist from host fixture replay and USB startup.
-
-## Validation constraints
-
-- After rebuilding, load and run that updated build on the board.
-  A successful build or host test alone does not complete verification.
-- Use matching firmware and debugger symbols for the selected target and build
-  configuration. Verify the startup self-test, pipeline error state, and live
-  audio/LCD progress, including deadline and dropped-event counters.
-- Before finishing, resume the target and leave the firmware running. If board
-  verification is blocked, report the concrete blocker and do not claim it passed.
-
-## Graph Styling
-
-The generated png or pdf for the graph must follow the following style constraints:
-* By default, the nodes rectangle are blacks and filled white
-* If the node represents a method from a `.pte` file then it is colored (not black)
-* Methods from same `.pte` file share the same color
-* Methods from different `.pte` files have different colors
-* The color assignment should be consistent across different graph generations for the same `.pte` file.
-* Drivers nodes (microphone, LCD, etc.) are colored differently 
-  (a dark color like brown but quite distinct from black) and have a consistent color across graph generations.
+- Support the fully_accurate and lower_accuracy variants with a build setting
+  that selects the same variant across the demo's networks. Integrate the
+  generated AI layer for that selection. With OSPI, program only the PTE
+  selected for the test and use the repository's direct-OSPI configuration
+  where applicable.
+- If target memory cannot fit the model and demo, document the memory
+  blocker, stop that implementation, and report the evidence to the calling
+  agent. Otherwise rebuild, load, and run the updated firmware on the
+  selected board target with matching debugger symbols. Check the startup
+  self-test where present, pipeline error state, and audio or LCD progress
+  where used, including the relevant deadline and dropped-event counters.
+- For SDS playlists, verify consecutive and empty patterns, graph and
+  worker reuse, state reset, and capture flush. Verify the schedule
+  produces all required output by EOF and the drain delivers pending output.
+  Account for reblocking and algorithmic tails. Distinguish a successful
+  board USB playlist from host fixture replay and USB startup. Check the
+  live-peripheral path when supported.
+- Resume the board if paused and leave the best verified demo running.
+  Prefer fully_accurate when it meets the demo deadlines and use
+  lower_accuracy otherwise. Report the concrete blocker if board
+  verification is unavailable.
 """
 
 [[skills.config]]

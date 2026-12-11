@@ -84,9 +84,6 @@ The length is also generally passed as argument of the constructor if the port c
 For a node-specific parameter structure, use
 `self.addVariableArg(f"params->{name}")` after defining the ports. For shared
 hardware, use the graph generator's shared-hardware binding where available.
-The shared SDS audio constructors take the session from
-`params->hardware.sds` and pass fixed graph settings such as the recorder
-index as literal constructor arguments.
 
 If the port is an event port, it can be defined with:
 `self.addEventInput()` or `self.addEventOutput()`
@@ -247,29 +244,9 @@ optional C interface tables.
 - Implement `ContextSwitch::pause()` and `resume()` to quiesce and restart a
   peripheral or node across a graph pause.
 - Implement `ResettableStreamState::resetState()` when the node owns history
-  that must be cleared between independent patterns. The runner calls it while
+  that must be cleared between independent graph runs. The runner calls it while
   the graph is parked. The SDK resets the graph FIFOs on resume.
 - Implement `DrainableStreamOutput::beginDrain()` and `waitForDrain()` when
   already-produced output must finish on clean completion. Start final output
   in the first phase and use a bounded wait in the second. The runner starts
   all drains before waiting and keeps event dispatch active until they finish.
-
-## SDS endpoints
-
-In the shared-session audio path, `SdsSource` owns record reads, pacing,
-timeslot validation, and EOF detection. When `sdsRead()` reports `SDS_EOS`,
-mark end of input in the shared run state and return `CG_STOP_SCHEDULER`
-before advancing the write FIFO. The scheduler exits before the next firing.
-`SdsSink` advances its read FIFO after SDS accepts a complete record.
-Use bounded retries for transport backpressure.
-
-The session owns stream handles and shared timing. Hardware setup supplies
-the transport and its application-thread service. Opening and closing
-patterns, host polling, and requesting graph resume belong to that service
-and the runner. The source and sink use the current handles from the session
-on each firing. Use the reset interface for private state that needs a reset
-beyond reopening the session and resetting FIFOs.
-
-SDS picture nodes use event input and output ports. Their controller clocks
-requests and responds to completion or error events. Keep the stream and
-memory pool alive through the delivery and release of outstanding buffers.

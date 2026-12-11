@@ -75,7 +75,7 @@ The graph generator writes `app_params.h` and `app_params.c`. A node that
 declares `params` gets a parameter structure. A node that declares
 `needsHardware` gets a `HardwareParams hw_` member in that structure. A shared
 peripheral can use `AppParams.hardware` through the generator's shared-hardware
-option. The SDS audio nodes use this path for `params->hardware.sds`.
+option.
 `app_params_set_hardware()` populates both kinds of hardware bindings before
 scheduler initialization. With run control enabled, set `appParams.run`
 separately. Graph constants and feature flags are generated in `app_sizes.h`.
@@ -178,37 +178,10 @@ runtime memory, worker startup and teardown, and resume. A graph without
 a hardware service starts immediately. A configured service can prepare,
 poll, and finish successive runs on the application thread.
 
-For a pattern transition, wait for the workers to park before closing
-endpoints, clearing stale events, or resetting private node state. Resume
+Between graph runs, wait for the workers to park before releasing resources,
+clearing stale events, or resetting private node state. Resume
 through the SDK so it resets FIFOs and invokes the node resume hooks. The
 generated initializer establishes the initial FIFO state.
-
-## SDS audio integration
-
-Use the shared-session constructors for `SdsSource` and `SdsSink` when using the
-common runner. Configure an optional named playback stream and the named
-recorders in hardware setup. Give each recorder a distinct zero-based index
-and a buffer that holds at least one complete record plus its header. For
-recording without playback, set a positive `period_ms` matching each
-recorder's block duration. The graph generator exposes feature flags
-`STREAM_APP_USES_SDS_SESSION`, `STREAM_APP_USES_SDS_PLAYBACK`, and
-`STREAM_APP_USES_SDS_RECORDER` for optional hardware setup.
-
-Use one `StreamRunState` for the session, app parameters, and runner. With a
-shared session, the source marks end of input on `SDS_EOS` and returns
-`CG_STOP_SCHEDULER` before committing another block. The runner can drain
-already-produced output while the event worker is active. The RTOS then
-parks both workers. The hardware service waits for the runner's park
-acknowledgement before closing recorders and playback, and opens the next
-pattern while the graph remains allocated. An extra external pause during
-that stop sequence can wait for an acknowledgement the runtime has consumed.
-
-The source owns dataflow I/O and pacing. The session owns stream handles.
-Hardware setup initializes the transport and its service owns host polling
-and pattern policy.
-A graph without shared SDS endpoints can skip SDS hardware setup and run with
-a null service. Picture endpoints use event-driven requests and explicit SDS
-parameters, with their event controller managing the stream and pool lifetime.
 
 # Styling
 

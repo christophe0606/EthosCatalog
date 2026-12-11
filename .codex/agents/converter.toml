@@ -72,6 +72,27 @@ like dedicated SRAM.
 Memory buffers for the Ethos and the executorch layer must be 
 big enough or there may be crashes and stalls at runtime.
 
+## Generated AI layer and PTE variants
+
+Keep each compiled post-Vela .pte in its matching subdirectory under the
+project's ai_layer directory: fully_accurate, fully_quantized, or
+lower_accuracy. Preserve the three PTEs for comparison and benchmarking.
+
+Set network.variant and the project-relative network.pte to the selected
+variant and its PTE when generating the AI layer. Use the shared
+scripts/create_ai_layer.py flow to generate the active variant's model_pte.c,
+model_pte.h, and ai_layer.clayer.yml at the ai_layer root. Keep the compiled
+.pte files in the variant subdirectories. The generated model_pte.c must
+include the Source PTE comment with the variant name and project-relative
+PTE path. It embeds the active PTE for an embedded-model build or binds to
+its configured OSPI address for direct-OSPI inference.
+
+Report each variant's project-relative PTE path and exported methods to the
+calling agent for benchmarking. The demo build selects which generated
+variant to run.
+
+## Conversion issue reports
+
 Document any bugs found during the conversion process, including their impact on the network's functionality and accuracy.
 Write this bug report in the project's folder, ensuring it is easily accessible for future reference and review.
 The bugs may be executorch bugs, issues with the conversion process, or problems related to the network itself.

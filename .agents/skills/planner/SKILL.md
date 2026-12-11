@@ -31,3 +31,9 @@ If the step converter or the step benchmarks are failing then we consider that t
 
 The first time you build a new project you need to do a rebuild to ensure there is nothing remaining from a previous build.
 Make sure to clean the build directory before starting the rebuild to avoid any conflicts or leftover artifacts.
+
+The main session dispatches top-level stages. Collect each stage agent's
+result and close its thread before spawning the next stage. The coding
+agent may dispatch node_reuse and node_coding, one helper at a time. Coding
+collects and closes each helper before spawning the next or returning to
+the main session.
