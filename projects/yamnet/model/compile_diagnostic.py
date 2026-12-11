@@ -26,16 +26,9 @@ def main():
     flags = [f'--{name.replace("_", "-")}' for name, value in vars(args).items() if value]
     assert flags, 'Choose at least one scheduling diagnostic flag'
     import create_ai_layer
-    from executorch.backends.arm.ethosu import EthosUCompileSpec
-
-    def spec(solution, project, network):
-        vela = network['vela']
-        return EthosUCompileSpec(
-            target=f"{solution['mlops']['npu']['type'].lower()}-{solution['mlops']['npu']['macs']}",
-            system_config=vela['system_config'], memory_mode=vela['memory_mode'],
-            config_ini=str((project / vela['ini']).resolve()), extra_flags=flags)
-
-    create_ai_layer.compile_spec = spec
+    spec = create_ai_layer.compile_spec(HERE.parent / 'yamnet.csolution.yml')
+    if not set(flags).issubset(spec.compiler_flags):
+        parser.error('Set these diagnostic flags in mlops.vela.misc and regenerate the CMSIS MLOps file')
     tempfile.tempdir = str(ROOT / 'tmp')
     sys.argv = [sys.argv[0], '--project', 'yamnet']
     create_ai_layer.main()

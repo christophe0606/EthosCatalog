@@ -14,6 +14,7 @@ PROJECT = Path(__file__).resolve().parents[1]
 ROOT = PROJECT.parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 from create_ai_layer import c_array, clayer, components, executorch_pack, header
+from project_config import model_inputs_record
 from quantized_model import cache_provenance
 from validate_networks import load_network, validation_errors, validator
 
@@ -52,12 +53,14 @@ def select(variant):
     if errors:
         raise ValueError("\n".join(errors))
     provenance = cache_provenance(PROJECT, network)
-    solution = yaml.safe_load((ROOT / "projects/retinaface/retinaface.csolution.yml").read_text(encoding="utf-8"))["solution"]
+    solution_file = PROJECT / "retinaface.csolution.yml"
+    solution = yaml.safe_load(solution_file.read_text(encoding="utf-8"))["solution"]
     version, pack = executorch_pack(solution, ROOT)
     runtime, operators = components(pte, pack)
     config_text = yaml.safe_dump(settings, sort_keys=False)
     if not network["flash_ospi"] or len(pte) > network["ospi"]["size"]:
         raise ValueError("Expected a PTE that fits the OSPI partition")
+    solution_data = model_inputs_record(solution_file, PROJECT, network, CONFIG)
     files = {
         LAYER / "model_pte.c": c_array(pte, network),
         LAYER / "model_pte.h": header(network, pte, {}),
@@ -69,7 +72,6 @@ def select(variant):
             **provenance,
             "assets": {},
             "flash_ospi": True,
-            "vela": network["vela"],
             "extract_delegate_segments": False,
             "alloc_graph_input": False,
             **({"quantized_inputs": [0]} if quantized_input else {}),
@@ -81,6 +83,7 @@ def select(variant):
     }
     for path, content in files.items():
         path.write_text(content, encoding="utf-8", newline="\n")
+    solution_file.write_bytes(solution_data)
     print(f"Selected {variant}, {len(pte)} PTE bytes, SHA256 {digest}")
 
 

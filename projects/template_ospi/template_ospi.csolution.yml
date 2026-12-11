@@ -131,3 +131,11 @@ solution:
     npu:
       type: Ethos-U85
       macs: 256
+    vela:
+      system: Ethos_U85_SRAM_OSPI
+      memory: Shared_Sram
+    model:
+      input:
+        - name: forward
+          file: model/model_quantized.pt2
+          safetensors: model/model_quantized.safetensors

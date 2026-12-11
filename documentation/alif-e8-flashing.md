@@ -183,13 +183,11 @@ been exercised with the supplied template on DevKit-E8.
 
     The VS Code alternative is **Terminal > Run Task > Model: Create AI layer**.
     Confirm that `[ai_layer] selected project:` names `template_ospi.cproject.yml`.
-    The layer and PTE are in `projects/template_ospi/ai_layer/`. Generate them
-    once and regenerate only after model, quantization, Vela or storage changes;
-    switching target sets preserves this project's layer. The model-only flash
-    generator reads this same project-local PTE.
-    If the model or quantization policy changed, use **Model: Requantize and
-    create AI layer**, or run `uv run scripts/create_ai_layer.py --quantize`
-    instead.
+    The layer and PTE are in `projects/template_ospi/ai_layer/`. The generator
+    reuses the PTE if present. Archive it and refresh the CMSIS MLOps file before
+    regenerating with new Vela settings. If the model or quantization policy
+    changed, archive the PTE and use **Model: Requantize and create AI layer**.
+    The model-only flash generator reads the same project-local PTE.
 11. Run **CMSIS: Build Solution** from the Command Palette. Wait for success.
 12. Open the generated `out/template_ospi+DevKit-E8.cbuild-run.yml`. Confirm that
     its `programming` list contains an algorithm whose `start` and `size` cover

@@ -59,7 +59,7 @@ def main():
     parser.add_argument("--solution", type=Path, default=DEFAULT_SOLUTION)
     parser.add_argument("--project", default="rvtts_fargan")
     args = parser.parse_args()
-    _, solution, project, config, network = selected_project(args.solution, args.project)
+    solution_file, _, project, config, network = selected_project(args.solution, args.project)
     if project.parent != HERE.parent:
         parser.error("This quantizer owns rvtts_fargan")
     torch.set_num_threads(1)
@@ -82,7 +82,7 @@ def main():
     from executorch.backends.arm.quantizer import EthosUQuantizer, get_symmetric_a16w8_quantization_config
     from torchao.quantization.pt2e.quantize_pt2e import prepare_pt2e, convert_pt2e
     from torchao.quantization.pt2e.observer import MinMaxObserver
-    spec = compile_spec(solution, project.parent, network)
+    spec = compile_spec(solution_file)
     quantized, method_metrics, fixtures = {}, {}, {}
     header = [(SHARED / "model_test_data.h").read_text(), "#include <stdint.h>",
               "#define RVTTS_FARGAN_STATE 964", "#define RVTTS_FARGAN_INPUT 996", "#define RVTTS_FARGAN_OUTPUT 1124"]

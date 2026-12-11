@@ -116,7 +116,7 @@ def main():
     parser.add_argument('--solution', type=Path, default=DEFAULT_SOLUTION)
     parser.add_argument('--project', default='dtln_aec')
     args = parser.parse_args()
-    _, solution, project, config, network = selected_project(args.solution, args.project)
+    solution_file, _, project, config, network = selected_project(args.solution, args.project)
     assert project.parent == MODEL.parent
     torch.set_num_threads(1)
     references = [interpreter(s) for s in (1, 2)]
@@ -127,7 +127,7 @@ def main():
     from torchao.quantization.pt2e.quantize_pt2e import prepare_pt2e, convert_pt2e
     from torchao.quantization.pt2e.observer import MinMaxObserver
     from dataclasses import replace
-    spec = compile_spec(solution, project.parent, network)
+    spec = compile_spec(solution_file)
     examples = [(torch.ones(1, 1, width)*.01, torch.zeros(1, 2, 128, 2), torch.ones(1, 1, width)*.02) for width in (257, 512)]
     qconfig = get_symmetric_a16w8_quantization_config(epsilon=2**-24)
     activation = replace(qconfig.input_activation, observer_or_fake_quant_ctr=MinMaxObserver.with_args(eps=2**-24))

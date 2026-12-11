@@ -3,11 +3,10 @@
 # SPDX-License-Identifier: Apache-2.0
 """Generate project-local ai_layer for the application selected in the CMSIS UI.
 
-Run with `uv run scripts/create_ai_layer.py [--quantize]`.
-First-run quantization and --quantize call the script configured in the selected
-project's model/network.yml. That project owns model loading, calibration and
-quantization policy. This script compiles the saved quantized graph/weights
-with Vela and emits the project's layer; it never generates firmware test data.
+Run CMSIS setup or build first, then `uv run scripts/create_ai_layer.py [--quantize]`.
+MLOps names the quantized graphs and optional weights. The script lowers them
+with Vela when the selected PTE is missing. --quantize also refreshes the caches
+through the project's quantizer before lowering a missing PTE.
 """
 from __future__ import annotations
 
@@ -24,8 +23,8 @@ import xml.etree.ElementTree as ET
 import zlib
 
 from project_config import catalog_root, selected_project
-from quantized_model import (cache_provenance, compile_spec, load_quantized_program,
-                             method_configs, model_assets, primary_pte_path, sha256)
+from quantized_model import (cache_provenance, compile_spec, load_mlops, load_quantized_program,
+                             method_configs, model_assets, primary_pte_path, sha256, vela_provenance)
 
 PACK = "PyTorch::ExecuTorch"
 SYMBOL = "model_pte"
@@ -92,7 +91,8 @@ def prepare_quantized_model(solution_file, project_file, network, force=False):
     """Call the selected project's quantizer on first use or explicit request."""
     project_dir = project_file.parent
     caches = method_configs(network)
-    if force or any(not (project_dir / settings["safetensors"]).is_file() for settings in caches.values()):
+    if force or any(not (project_dir / settings[key]).is_file() for settings in caches.values()
+                    for key in ("graph", "safetensors") if key in settings):
         script = project_dir / network["quantize"]
         if not script.is_file():
             raise ValueError(f"Project quantization script does not exist: {script}")
@@ -100,6 +100,97 @@ def prepare_quantized_model(solution_file, project_file, network, force=False):
         subprocess.run([sys.executable, str(script), "--solution", str(solution_file),
                         "--project", str(project_file)],
                        cwd=project_dir, check=True)
+
+
+def external_network(solution_file, solution, project_dir, network, *, require_files=True):
+    """Use CMSIS-generated MLOps to select the method caches for conversion."""
+    declared = solution["mlops"].get("model", {}).get("input")
+    inputs = load_mlops(solution_file).get("model", {}).get("input")
+    if declared != inputs:
+        raise ValueError(f"Stale model inputs for {solution_file.name}. Run CMSIS setup or build.")
+    if not isinstance(inputs, list) or not inputs:
+        raise ValueError("mlops.model.input must be a non-empty list of quantized PT2 inputs")
+    methods = {}
+    names = set()
+    assets = {name: (project_dir / asset["file"]).resolve() for name, asset in network.get("assets", {}).items()
+              if Path(asset["file"]).suffix == ".pte"}
+    for item in inputs:
+        name = item["name"]
+        if not isinstance(name, str) or not re.fullmatch(r"[A-Za-z_][A-Za-z_0-9]*", name) or name in names:
+            raise ValueError(f"Invalid or duplicate MLOps method name: {name!r}")
+        names.add(name)
+        if Path(item["file"]).suffix == ".pte":
+            path = (solution_file.parent / item["file"]).resolve()
+            if set(item) != {"name", "file"} or path != assets.pop(name, None) or not path.is_file():
+                raise ValueError(f"{name}: expected the existing precompiled PTE declared as an asset: {path}")
+            continue
+        if set(item) - {"name", "file", "safetensors", "cpu"}:
+            raise ValueError(f"{name}: expected file, optional safetensors and optional cpu")
+        settings = {}
+        for field, key, extension in (("file", "graph", ".pt2"), ("safetensors", "safetensors", ".safetensors")):
+            if field == "safetensors" and field not in item:
+                continue
+            path = (solution_file.parent / item[field]).resolve()
+            if path.suffix != extension or not path.is_relative_to(project_dir):
+                raise ValueError(f"{name}: expected a {extension} input inside {project_dir}: {path}")
+            if require_files and not path.is_file():
+                raise ValueError(f"{name}: missing quantized input {path}. Run the project quantizer first.")
+            settings[key] = path.relative_to(project_dir).as_posix()
+        if "cpu" in item:
+            settings["delegate"] = False
+        methods[name] = settings
+    if assets:
+        raise ValueError(f"Missing precompiled inputs in mlops.model.input: {', '.join(assets)}")
+    if not methods:
+        raise ValueError("No quantized PT2 inputs declared in mlops.model.input")
+    network = {key: value for key, value in network.items() if key not in {"graph", "safetensors", "methods"}}
+    if methods.keys() == {"forward"} and methods["forward"].get("delegate", True):
+        network.update(methods["forward"])
+    else:
+        network["methods"] = methods
+    return network
+
+
+def network_record(config_file, network, vela):
+    """Update Vela and cache provenance while preserving unrelated YAML and comments."""
+    import yaml
+
+    original = config_file.read_bytes()
+    text = original.decode("utf-8")
+    newline = "\r\n" if "\r\n" in text else "\n"
+    fields = ("graph", "safetensors", "methods", "vela")
+    desired = {**network, "vela": vela}
+    document = yaml.safe_load(text)
+    previous = document["network"]
+    node = next(value for key, value in yaml.compose(text).value if key.value == "network")
+    if any(key.start_mark.column != 2 for key, _ in node.value) or node.flow_style:
+        document["network"] = desired
+        return yaml.safe_dump(document, sort_keys=False).replace("\n", newline).encode("utf-8")
+    lines = text.splitlines(keepends=True)
+    network_end = node.end_mark.line + bool(node.end_mark.column)
+    existing = {key.value: (index, key) for index, (key, _) in enumerate(node.value)}
+    edits = []
+    for field in fields:
+        if previous.get(field) == desired.get(field):
+            continue
+        block = ""
+        if field in desired:
+            block = "".join("  " + line + newline
+                            for line in yaml.safe_dump({field: desired[field]}, sort_keys=False).splitlines())
+        if field in existing:
+            index, key = existing[field]
+            start = key.start_mark.line
+            end = node.value[index + 1][0].start_mark.line if index + 1 < len(node.value) else network_end
+            while end > start + 1 and (not lines[end - 1].strip() or lines[end - 1].lstrip().startswith("#")):
+                end -= 1
+            edits.append((start, end, block))
+        else:
+            edits.append((network_end, network_end, block))
+    for start, end, block in sorted(edits, reverse=True):
+        if start == len(lines) and lines and not lines[-1].endswith(("\r", "\n")):
+            lines[-1] += newline
+        lines[start:end] = [block]
+    return "".join(lines).encode("utf-8")
 
 
 def export_model(program, spec, *, cpu_methods=(), inspection_callback=None,
@@ -268,50 +359,86 @@ def clayer(network, runtime, operators, version, *, pack=None):
     return "# Generated by scripts/create_ai_layer.py -- do not edit.\n" + yaml.safe_dump({"layer": layer}, sort_keys=False)
 
 
+def layer_bindings(pte, project_dir, network, version, pack):
+    """Build firmware bindings for the primary PTE and its archived PTE assets."""
+    runtime, operators = components(pte, pack)
+    assets = model_assets(project_dir, network, len(pte))
+    for asset in assets.values():
+        path = project_dir / asset["file"]
+        if path.suffix == ".pte":
+            _, asset_operators = components(path.read_bytes(), pack)
+            operators = sorted(set(operators).union(asset_operators))
+    files = {"model_pte.c": c_array(pte, network), "model_pte.h": header(network, pte, assets),
+             "ai_layer.clayer.yml": clayer(network, runtime, operators, version, pack=pack)}
+    return files, assets, operators
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("mlops", nargs="?", type=Path, help="Legacy path used only to locate the csolution; .cbuild-mlops.yml contents are not read")
+    parser.add_argument("mlops", nargs="?", type=Path, help="Generated .cbuild-mlops.yml for the demo solution")
     parser.add_argument("--solution", type=Path, help="Demo solution; defaults to the named project or active CMSIS solution")
     parser.add_argument("--project", help="Application name or cproject path; default: CMSIS UI selection")
-    parser.add_argument("--quantize", action="store_true", help="Call the selected project quantization script to replace its cache")
+    parser.add_argument("--quantize", action="store_true", help="Refresh project quantization caches before lowering a missing PTE")
     args = parser.parse_args()
     if args.mlops:
         if not args.mlops.name.endswith(".cbuild-mlops.yml"):
             parser.error("positional path must end with .cbuild-mlops.yml")
+        if args.solution:
+            parser.error("specify either the generated MLOps file or --solution")
         args.solution = args.mlops.with_name(args.mlops.name.replace(".cbuild-mlops.yml", ".csolution.yml"))
     solution_file, solution, project_file, config_file, network = selected_project(args.solution, args.project)
     print(f"[ai_layer] selected project: {project_file}", flush=True)
+    project_dir = project_file.parent
+    layer_dir = project_dir / "ai_layer"
+    model_path = primary_pte_path(project_dir, network)
+    if model_path.is_file():
+        if args.quantize:
+            parser.error(f"Archive the existing PTE before refreshing its quantization caches: {model_path}")
+        missing = [name for name in ("model_pte.c", "model_pte.h", "ai_layer.clayer.yml")
+                   if not (layer_dir / name).is_file()]
+        if missing:
+            version, pack = executorch_pack(solution, solution_file.parent)
+            bindings, _, _ = layer_bindings(model_path.read_bytes(), project_dir, network, version, pack)
+            for name in missing:
+                (layer_dir / name).write_text(bindings[name], encoding="utf-8", newline="\n")
+        print(f"[ai_layer] reused existing PTE: {model_path}", flush=True)
+        return
     version, pack = executorch_pack(solution, solution_file.parent)
-    prepare_quantized_model(solution_file, project_file, network, args.quantize)
-    spec = compile_spec(solution, project_file.parent, network)
+    spec = compile_spec(solution_file)
+    vela = vela_provenance(spec, project_dir)
+    if args.quantize:
+        external = external_network(solution_file, solution, project_dir, network, require_files=False)
+        if method_configs(external) != method_configs(network):
+            parser.error("MLOps selects different caches from the project quantizer. Run the external quantizer separately.")
+        prepare_quantized_model(solution_file, project_file, network, force=True)
+        _, _, _, _, network = selected_project(solution_file, args.project)
+    network = external_network(solution_file, solution, project_dir, network)
     backend_options = {"extract_delegate_segments": network.get("extract_delegate_segments", False),
                        "alloc_graph_input": network.get("alloc_graph_input", True),
                        "quantized_inputs": network.get("quantized_inputs", ())}
     if "methods" in network:
         settings = method_configs(network)
-        programs = {name: load_quantized_program(spec.target, project_file.parent, method)
+        programs = {name: load_quantized_program(spec.target, project_dir, method)
                     for name, method in settings.items()}
         cpu_methods = [name for name, method in settings.items() if not method.get("delegate", True)]
         pte, delegated = export_model(programs, spec, cpu_methods=cpu_methods, **backend_options)
     else:
-        program = load_quantized_program(spec.target, project_file.parent, network)
+        program = load_quantized_program(spec.target, project_dir, network)
         pte, delegated = export_model(program, spec, **backend_options)
-    runtime, operators = components(pte, pack)
-    assets = model_assets(project_file.parent, network, len(pte))
-    model_source = c_array(pte, network)
-    model_header = header(network, pte, assets)
-    layer_dir = project_file.parent / "ai_layer"
-    model_path = primary_pte_path(project_file.parent, network)
+    bindings, assets, operators = layer_bindings(pte, project_dir, network, version, pack)
+    config_bytes = network_record(config_file, network, vela)
     model_path.parent.mkdir(parents=True, exist_ok=True)
-    model_path.write_bytes(pte)
-    (layer_dir / "model_pte.c").write_text(model_source, encoding="utf-8", newline="\n")
-    (layer_dir / "model_pte.h").write_text(model_header, encoding="utf-8", newline="\n")
-    (layer_dir / "ai_layer.clayer.yml").write_text(clayer(network, runtime, operators, version, pack=pack), encoding="utf-8", newline="\n")
+    with model_path.open("xb") as stream:
+        stream.write(pte)
+    for name, content in bindings.items():
+        (layer_dir / name).write_text(content, encoding="utf-8", newline="\n")
+    if config_bytes != config_file.read_bytes():
+        config_file.write_bytes(config_bytes)
     report = {"project": project_file.relative_to(catalog_root(solution_file)).as_posix(),
               "config_sha256": sha256(config_file), "pte_sha256": hashlib.sha256(pte).hexdigest(),
-              **cache_provenance(project_file.parent, network),
+              **cache_provenance(project_dir, network),
               "assets": assets,
-              "flash_ospi": network["flash_ospi"], "vela": network["vela"],
+              "flash_ospi": network["flash_ospi"],
               "extract_delegate_segments": network.get("extract_delegate_segments", False),
               "delegates": delegated, "operators": operators, "pte_bytes": len(pte)}
     if not backend_options["alloc_graph_input"]:

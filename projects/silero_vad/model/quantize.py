@@ -30,12 +30,12 @@ def main():
     parser.add_argument('--solution',type=Path,default=DEFAULT_SOLUTION)
     parser.add_argument('--project',default='silero_vad')
     args=parser.parse_args()
-    _,solution,project,_,network=selected_project(args.solution,args.project)
+    solution_file,_,project,_,network=selected_project(args.solution,args.project)
     assert project.parent==Path(__file__).resolve().parents[1]
     torch.set_num_threads(1)
     from executorch.backends.arm.quantizer import EthosUQuantizer,get_symmetric_a16w8_quantization_config
     from torchao.quantization.pt2e.quantize_pt2e import prepare_pt2e,convert_pt2e
-    spec=compile_spec(solution,project.parent,network)
+    spec=compile_spec(solution_file)
     model=SileroVAD().eval(); source=torch.jit.load(str(Path(__file__).parent/'upstream/silero_vad.jit')).eval()
     audio=waveform(); split=len(audio)//2
     samples=list(frames(audio[:split])); example=(samples[0],torch.zeros(1,128),torch.zeros(1,128))

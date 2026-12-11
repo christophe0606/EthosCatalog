@@ -58,10 +58,10 @@ def compile_candidate(destination,batch):
     if (validation['candidate_graph_sha256']!=sha(destination/'precondition_quantized.pt2') or
             validation.get('candidate_safetensors_sha256')!=sha(destination/'precondition_quantized.safetensors')):
         raise ValueError('Candidate graph/weights changed or lack hash validation; rerun validation')
-    _,solution,project,_,network=selected_project(DEFAULT_SOLUTION,'midi_ddsp')
+    solution_file,_,project,_,network=selected_project(DEFAULT_SOLUTION,'midi_ddsp')
     settings={**network,'graph':os.path.relpath(destination/'precondition_quantized.pt2',project.parent),
               'safetensors':os.path.relpath(destination/'precondition_quantized.safetensors',project.parent)}
-    spec=compile_spec(solution,project.parent,network)
+    spec=compile_spec(solution_file)
     program=load_quantized_program(spec.target,project.parent,settings)
     scratch=ROOT/'tmp/midi-ddsp-batch'
     scratch.mkdir(parents=True,exist_ok=True)

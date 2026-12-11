@@ -8,7 +8,6 @@ from pathlib import Path
 import sys
 
 import torch
-import yaml
 from executorch.backends.arm.quantizer.arm_quantizer_utils import NodeFinder
 
 from model import BLOCK_SAMPLES, BOOKS, FRAMES, load_codec, run_stages, staged_methods
@@ -176,10 +175,10 @@ def main():
     args = parser.parse_args()
     if args.project and args.project.resolve().parent != PROJECT:
         parser.error("--project must point to the EnCodec cproject")
-    solution = yaml.safe_load(args.solution.read_text(encoding="utf-8"))["solution"]
+    solution_file = args.solution
     network = load_network(PROJECT / "model/network.yml")
     torch.set_num_threads(4)
-    save_models(compile_spec(solution, PROJECT, network), network, args.checkpoint)
+    save_models(compile_spec(solution_file), network, args.checkpoint)
 
 
 if __name__ == "__main__":

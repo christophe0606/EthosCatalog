@@ -73,7 +73,7 @@ def main():
     parser.add_argument("--frames", type=int, default=8)
     parser.add_argument("--lower", action="store_true")
     parser.add_argument("--policy", choices=["linear_a16w8", "global_int8"], default="linear_a16w8")
-    parser.add_argument("--memory-mode", choices=["Shared_Sram", "Dedicated_Sram"], default="Shared_Sram")
+    parser.add_argument("--memory-mode", choices=["Shared_Sram", "Dedicated_Sram"], help="Require this memory mode in the solution MLOps")
     args = parser.parse_args()
     torch.set_num_threads(4)
     artifacts = LOCAL / "artifacts"; artifacts.mkdir(exist_ok=True)
@@ -81,10 +81,12 @@ def main():
     tempfile.tempdir = str(compile_temp.resolve())
     faulthandler.enable()
     faulthandler.dump_traceback_later(60, repeat=True)
-    solution = yaml.safe_load(args.solution.read_text())["solution"]
     network = yaml.safe_load((LOCAL / "network.yml").read_text())["network"]
-    network["vela"]["memory_mode"] = args.memory_mode
-    spec = compile_spec(solution, LOCAL.parent, network)
+    spec = compile_spec(args.solution)
+    memory_mode = next(flag.split("=", 1)[1] for flag in spec.compiler_flags if flag.startswith("--memory-mode="))
+    if args.memory_mode and args.memory_mode != memory_mode:
+        parser.error(f"Set mlops.vela.memory to {args.memory_mode} and regenerate the CMSIS MLOps file")
+    args.memory_mode = memory_mode
     report = dict(status="running", target=spec.target, memory_mode=args.memory_mode,
                   calibration="generated normalized English text, default voice and recurrent q8 inference states",
                   random_seed=20261021, source_quantization="GGML Q8_0 + BF16; not Ethos quantization",

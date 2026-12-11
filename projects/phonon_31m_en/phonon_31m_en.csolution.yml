@@ -131,3 +131,18 @@ solution:
     npu:
       type: Ethos-U85
       macs: 256
+    vela:
+      system: Ethos_U85_SRAM_OSPI
+      memory: Dedicated_Sram
+    model:
+      input:
+        - name: backbone
+          file: model/backbone_quantized.pt2
+          safetensors: model/backbone_quantized.safetensors
+        - name: synthesize
+          file: model/synthesize_quantized.pt2
+          safetensors: model/synthesize_quantized.safetensors
+        - name: text_embedding
+          file: model/text_embedding_quantized.pt2
+          safetensors: model/text_embedding_quantized.safetensors
+          cpu: Cortex-M55

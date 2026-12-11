@@ -58,7 +58,7 @@ def main():
     parser.add_argument('--solution', type=Path, default=DEFAULT_SOLUTION)
     parser.add_argument('--project', default='rnnoise')
     args = parser.parse_args()
-    _, solution, project, _, network = selected_project(args.solution, args.project)
+    solution_file, _, project, _, network = selected_project(args.solution, args.project)
     assert project.parent == Path(__file__).resolve().parents[1]
     torch.set_num_threads(1)
     model = RNNoise().eval()
@@ -66,7 +66,7 @@ def main():
     program = torch.export.export(model, inputs)
     annotations = annotate_prequantized(program)
     (project.parent / 'model/conversion_annotations.json').write_text(json.dumps(annotations, indent=2) + '\n')
-    spec = compile_spec(solution, project.parent, network)
+    spec = compile_spec(solution_file)
     save_quantized_program(program, spec.target, project.parent, network)
     print('Original RNNoise int8 weights/scales imported; no PTQ performed.', flush=True)
 

@@ -47,7 +47,7 @@ by the working template and handwriting projects.
    ```
 
    The Python exporter and C++ runtime must use matching ExecuTorch versions;
-   the demo solutions specify 1.4.1. The setup script installs `requirements.txt`,
+   the demo solutions specify 1.6.0. The setup script installs `requirements.txt`,
    installs `requirements-arm-tosa.txt` with `--no-deps`, and checks the Arm
    quantizer import. `setup_venv.ps1` runs the same script; on Linux or macOS,
    you can use `./setup_venv.sh --uv --python 3.13`.
@@ -111,7 +111,7 @@ project directory, one level above `model/`.
 | `extract_delegate_segments` | Optional boolean, default `false`: store delegate payloads as separately loadable segments in the same PTE |
 | `assets` | Optional OSPI binaries with project-relative `file` and integer `address`; bounded, nonoverlapping and hash checked |
 | `flash_ospi` | Whether to program the model separately in OSPI flash |
-| `vela.ini`, `vela.system_config`, `vela.memory_mode` | Vela compiler and memory configuration |
+| `vela` | Recorded Vela settings for the generated or archived PTE |
 | `quantized_inputs` | Optional forward input indices supplied as quantized tensors. The PTE exposes their quantization parameters as configuration values. |
 
 OSPI projects also define `ospi.address` and `ospi.size` for their reserved model
@@ -158,8 +158,15 @@ command exits nonzero if any file fails, so it can also be used in CI.
 See [project-local layer validation](ai-layer-validation.md) for the regeneration,
 build and board checks covering this layout.
 
+Define `mlops.npu` and `mlops.vela` in the demo's `.csolution.yml`. The Vela
+node selects a system with `system`, a memory mode with `memory`, and optional
+flags with `misc`. CMSIS resolves the INI from the device pack unless `ini`
+specifies a custom file. Run CMSIS setup or build
+to generate the `.cbuild-mlops.yml`, then pass it to the generator. For example:
+
 ```powershell
-uv run scripts/create_ai_layer.py
+cbuild setup projects/object_detection/object_detection.csolution.yml --active DevKit-E8@Release --packs
+uv run scripts/create_ai_layer.py projects/object_detection/object_detection.cbuild-mlops.yml
 ```
 
 Pass `--project <name>` to generate a project's layer independently of the UI
@@ -172,15 +179,16 @@ Get-ChildItem projects/*/*.cproject.yml | ForEach-Object {
 }
 ```
 
-On the first run, the script calls the selected project's `quantize` script with
-`--solution` and `--project`. That script owns model loading, calibration,
-preprocessing and quantization or import policy. It saves quantized tensors in
-`.safetensors` and the exported graph in `.pt2` before Vela compilation. Keep
-both cache files together: tensors alone do not describe the network operations.
+Declare the demo's inputs in `mlops.model.input`. Each quantized method has
+`name` and `file` for its `.pt2`, with optional `safetensors` for split caches.
+Use `forward` for a single-method model and mark CPU-only methods with `cpu`.
+A `.pte` entry identifies a precompiled model or a companion PTE asset.
 
-When a cache exists, the exporter reuses it without importing the original model
-or calling the project quantizer. To replace it after changing the model,
-calibration data or quantization policy, run:
+The generator reuses an existing PTE and restores any missing firmware bindings.
+When the PTE is absent, it lowers the quantized inputs from the generated MLOps
+file. To change the model, quantization or Vela settings, archive the selected
+PTE first. Run the external quantizer separately, or use `--quantize` to refresh
+the caches through the project's quantizer before lowering:
 
 ```powershell
 uv run scripts/create_ai_layer.py --quantize
@@ -193,10 +201,10 @@ only after its model, quantization, Vela or storage settings change. Switching
 projects does not require regeneration. Check the project in the script output
 and in `projects/<project>/ai_layer/generation.json` before building.
 
-The generator reads the NPU configuration from the solution's `mlops.npu` node
-and the model settings from the selected project. The cproject identifies
-its generated layer. A legacy `.cbuild-mlops.yml` argument only locates the
-matching solution; its contents are not used.
+After a successful export, the generator records the effective Vela settings in
+the project's `model/network.yml`. Keep archived variants' network settings with
+their original PTEs. The existing generation manifest binds the PTE and its
+inputs to their hashes for build and flash verification.
 
 ### Generate the Stream graph and build
 
@@ -276,8 +284,8 @@ Complete the [tool setup](#set-up-the-tools) first. The example below creates
    calibration policy belongs to the project.
 3. Edit `projects/my_network/model/network.yml`. Set `network.name` and
    `network.variant` for the configured version. Review
-   the project-relative `model`, `quantize`, `safetensors`, `graph` and `vela.ini`
-   paths. Choose Vela settings that match the model's memory placement. Keep
+   the project-relative `model`, `quantize`, `safetensors` and `graph` paths.
+   Choose `mlops.vela` settings in the solution that match the model's memory placement. Keep
    model sources and caches inside the project. For MRAM, use `flash_ospi: false`;
    for OSPI, retain `flash_ospi: true` and a reserved `ospi` partition.
 4. Adapt `app_main.cpp`, the nodes in `nodes/` and `nodes_impl/`, and the graph in
@@ -303,7 +311,8 @@ Complete the [tool setup](#set-up-the-tools) first. The example below creates
 7. In VS Code, right-click `my_network.csolution.yml` and choose
    **CMSIS: Select as Active Solution**. In **CMSIS: Manage Solution Settings**,
    select the release target set, which contains `project-context: my_network.Release`.
-8. Replace the copied quantized caches and generate the new graph:
+8. Run CMSIS setup to generate the MLOps file, then replace the copied
+   quantized caches and generate the new graph:
 
    ```powershell
    uv run scripts/create_ai_layer.py --project my_network --quantize
@@ -323,9 +332,9 @@ Complete the [tool setup](#set-up-the-tools) first. The example below creates
     `model/benchmark.yml` with your application's own [benchmark records](#benchmark-records)
     and record the context `my_network.Release+DevKit-E8` for that build.
 
-After changing the model or quantization policy, regenerate the AI layer with
-`--quantize` and rebuild. For Vela or storage changes, regenerate without
-`--quantize`. Other projects retain their generated layers and can be built
+After changing the model or quantization policy, archive the PTE and use
+`--quantize` to regenerate before rebuilding. For Vela changes, refresh CMSIS
+MLOps and generate from the saved quantized caches. Other projects can be built
 without regenerating them.
 
 Reusable Python node descriptions live in `common/nodes/`; implementations live

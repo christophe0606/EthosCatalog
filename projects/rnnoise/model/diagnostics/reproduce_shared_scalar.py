@@ -35,8 +35,8 @@ def main():
                    for shape, i in zip(module.INPUT_SHAPES, model.inputs))
     program = torch.export.export(model, inputs)
     annotate_prequantized(program)
-    _, solution, project, _, network = selected_project(DEFAULT_SOLUTION, 'rnnoise')
-    spec = compile_spec(solution, project.parent, network)
+    solution_file, _, project, _, network = selected_project(DEFAULT_SOLUTION, 'rnnoise')
+    spec = compile_spec(solution_file)
     pte, delegates = export_model(program, spec)
     print(f'Compilation succeeded: {len(pte)} bytes, {delegates} delegates; '
           'the recorded failure did not reproduce in this environment.')

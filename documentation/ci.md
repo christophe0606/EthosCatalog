@@ -91,7 +91,9 @@ cache automatically on a fresh runner.
 There is one sequential build loop, with no compiler or project matrix:
 
 1. Run the project's `app.py` to regenerate its Stream graph.
-2. Run `scripts/create_ai_layer.py --solution <demo-solution>` to generate its AI layer.
+2. Run CMSIS setup to generate `.cbuild-mlops.yml`, then run
+   `scripts/create_ai_layer.py --solution <demo-solution>`. This reuses existing
+   PTEs and lowers the declared quantized inputs when the selected PTE is missing.
 3. Build the demo solution with `--active <target>@<set>` and CLANG for each target set.
 4. Move to the next project and generate its project-local AI layer. Previously
    generated project layers remain available; switching projects does not replace them.

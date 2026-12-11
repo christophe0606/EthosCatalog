@@ -72,7 +72,7 @@ def vela_estimates(artifact, pte_sha256):
     summary = Path(f"evidence/vela_{artifact}.csv")
     with (MODEL / summary).open(newline="", encoding="utf-8") as file:
         estimate = next(csv.DictReader(file))
-    config = {**load_network(MODEL / "network.yml")["vela"],
+    config = {"ini": load_network(MODEL / "network.yml")["vela"]["ini"],
               "system_config": estimate["system_config"], "memory_mode": estimate["memory_mode"]}
     duration = float(estimate["inference_time"])
     bandwidth = {}

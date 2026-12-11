@@ -52,7 +52,7 @@ class NetworkSchema(unittest.TestCase):
             invalid["network"][key] = value
             self.assertTrue(self.errors(invalid))
         for methods in ({}, {"bad-name": network["methods"]["backbone"]},
-                        {"bad": {"graph": "model/x.pt2"}},
+                        {"bad": {"safetensors": "model/x.safetensors"}},
                         {"bad": {**network["methods"]["backbone"], "delegate": "false"}}):
             invalid = deepcopy(document)
             invalid["network"]["methods"] = methods
@@ -85,7 +85,7 @@ class NetworkSchema(unittest.TestCase):
     def test_required_fields(self):
         records = [
             ((), ("network",)),
-            (("network",), ("name", "variant", "model", "quantize", "quantization", "safetensors", "graph", "flash_ospi", "vela")),
+            (("network",), ("name", "variant", "model", "quantize", "quantization", "graph", "flash_ospi")),
             (("network", "quantization"), ("type", "quantization", "error")),
             (("network", "vela"), ("ini", "system_config", "memory_mode")),
             (("network", "ospi"), ("address", "size")),

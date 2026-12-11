@@ -1,6 +1,6 @@
 $schema: https://json-schema.org/draft/2020-12/schema
 title: EthosCatalog network configuration
-description: Project-owned model sources, quantization provenance, quantized caches, model storage and Vela configuration.
+description: Project-owned model sources, quantization provenance, quantized caches and model storage.
 type: object
 additionalProperties: false
 required:
@@ -16,9 +16,8 @@ properties:
     - quantize
     - quantization
     - flash_ospi
-    - vela
     oneOf:
-    - required: [graph, safetensors]
+    - required: [graph]
       not:
         required: [methods]
     - required: [methods]
@@ -84,7 +83,7 @@ properties:
         additionalProperties:
           type: object
           additionalProperties: false
-          required: [graph, safetensors]
+          required: [graph]
           properties:
             graph:
               $ref: '#/$defs/text'
@@ -152,6 +151,7 @@ properties:
             description: Optional CMSIS processor name; the model flash script defaults to M55_HP.
       vela:
         type: object
+        description: Settings used for the generated or archived PTE. New exports update these settings from the CMSIS solution.
         additionalProperties: false
         required:
         - ini
@@ -170,6 +170,10 @@ properties:
           optimise:
             enum: [Performance, Size]
             description: Optional Vela scheduling strategy.
+          extra_flags:
+            type: array
+            items:
+              $ref: '#/$defs/text'
     dependentSchemas:
       quantized_inputs:
         not:

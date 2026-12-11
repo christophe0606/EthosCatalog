@@ -79,9 +79,13 @@ Ethos-U85 delegates and stage2 runs five. The generated
 
 Run these from the repository root in the configured Python environment.
 TensorFlow 2.20 is needed for source TFLite validation and weight extraction.
+Run the quantizer when the saved stage caches need to be rebuilt. The AI layer
+generator takes both stage inputs from the generated MLOps file.
 
 ```powershell
-.venv/Scripts/python.exe scripts/create_ai_layer.py --project dtln_aec --quantize
+cbuild setup projects/dtln_aec/dtln_aec.csolution.yml --active DevKit-E8@Release --packs
+.venv/Scripts/python.exe projects/dtln_aec/model/quantize.py
+.venv/Scripts/python.exe scripts/create_ai_layer.py projects/dtln_aec/dtln_aec.cbuild-mlops.yml
 .venv/Scripts/python.exe projects/dtln_aec/model/generate_integer_fixtures.py
 .venv/Scripts/python.exe projects/dtln_aec/model/validate_conversion.py
 .venv/Scripts/python.exe scripts/validate_networks.py projects/dtln_aec/model/network.yml

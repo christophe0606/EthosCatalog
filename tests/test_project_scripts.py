@@ -16,8 +16,8 @@ import yaml
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 from create_ai_layer import c_array, header, prepare_quantized_model
-from quantized_model import cache_provenance, compile_spec, load_quantized_program, model_assets, sha256
-from project_config import demo_solution, selected_project
+from quantized_model import cache_provenance, compile_spec, load_quantized_program, mlops_path, model_assets, sha256
+from project_config import demo_solution, model_inputs_record, selected_project
 import create_ai_layer
 
 
@@ -32,6 +32,21 @@ class ProjectScripts(unittest.TestCase):
             layers = [item["layer"] for item in project["layers"] if item.get("type") == "AI"]
             self.assertEqual(layers, ["ai_layer/ai_layer.clayer.yml"], str(project_file))
 
+    def test_all_demo_solutions_declare_their_model_inputs(self):
+        for solution_file in sorted((ROOT / "projects").glob("*/*.csolution.yml")):
+            with self.subTest(solution=solution_file.name):
+                solution = yaml.safe_load(solution_file.read_bytes())["solution"]
+                model = solution["mlops"]["model"]
+                self.assertTrue(model["input"])
+                directory = solution_file.parent
+                config = directory / model.get("network", "model/network.yml")
+                if not config.is_file():
+                    self.assertTrue(all(Path(item["file"]).suffix == ".pte" for item in model["input"]))
+                    continue
+                network = yaml.safe_load(config.read_bytes())["network"]
+                expected = yaml.safe_load(model_inputs_record(solution_file, directory, network, config))
+                self.assertEqual(model, expected["solution"]["mlops"]["model"])
+
     def setUp(self):
         (ROOT / "tmp").mkdir(exist_ok=True)
         self.temp = tempfile.TemporaryDirectory(prefix="project-tests-", dir=ROOT / "tmp")
@@ -42,7 +57,9 @@ class ProjectScripts(unittest.TestCase):
         (self.project / "another.cproject.yml").write_text("project: {}\n")
         self.solution = {
             "projects": [{"project": "projects/another/another.cproject.yml"}],
-            "mlops": {"npu": {"type": "Ethos-U85", "macs": 256}},
+            "mlops": {"npu": {"type": "Ethos-U85", "macs": 256},
+                      "vela": {"ini": str(ROOT / ".cmsis/ensemble_vela.ini"),
+                               "system": "Ethos_U85_SRAM_MRAM", "memory": "Shared_Sram"}},
         }
         self.network = deepcopy(yaml.safe_load((ROOT / "projects/template_mram/model/network.yml").read_text())["network"])
         self.network["name"] = "AnotherNetwork"
@@ -58,6 +75,22 @@ class ProjectScripts(unittest.TestCase):
     def write_config(self):
         self.solution_file.write_text(yaml.safe_dump({"solution": self.solution}))
         self.config_file.write_text(yaml.safe_dump({"network": self.network}))
+        mlops = self.solution["mlops"]
+        vela = mlops["vela"]
+        mlops_path(self.solution_file).write_text(yaml.safe_dump({"cbuild-mlops": {
+            "npu": mlops["npu"], "model": mlops.get("model", {}),
+            "vela": {"ini": vela.get("ini", ".cmsis/ensemble_vela.ini"), "options": "--accelerator-config ethos-u85-256 "
+                     f"--system-config {vela['system']} --memory-mode {vela['memory']}"},
+        }}))
+
+    def select_model_inputs(self, project_dir):
+        inputs = [{"name": "forward",
+                   "file": (project_dir / self.network["graph"]).relative_to(self.solution_file.parent).as_posix(),
+                   "safetensors": (project_dir / self.network["safetensors"]).relative_to(self.solution_file.parent).as_posix()}]
+        inputs.extend({"name": name, "file": (project_dir / asset["file"]).relative_to(self.solution_file.parent).as_posix()}
+                      for name, asset in self.network.get("assets", {}).items() if Path(asset["file"]).suffix == ".pte")
+        self.solution["mlops"]["model"] = {"input": inputs}
+        self.write_config()
 
     def add_project(self, name, application=True):
         project = self.root / f"projects/{name}/{name}.cproject.yml"
@@ -245,6 +278,7 @@ class ProjectScripts(unittest.TestCase):
 
     def test_ai_generation_uses_selected_project_with_multiple_listed(self):
         second = self.add_project("second")
+        self.select_model_inputs(second.parent)
         original_layer = self.project / "ai_layer"
         original_layer.mkdir()
         (original_layer / "model.pte").write_bytes(b"first project PTE")
@@ -255,6 +289,7 @@ class ProjectScripts(unittest.TestCase):
               patch.object(create_ai_layer, "executorch_pack", return_value=("1.4.1", self.root)),
               patch.object(create_ai_layer, "prepare_quantized_model"),
               patch.object(create_ai_layer, "compile_spec"),
+              patch.object(create_ai_layer, "vela_provenance", return_value=self.network["vela"]),
               patch.object(create_ai_layer, "load_quantized_program"),
               patch.object(create_ai_layer, "export_model", return_value=(b"second PTE", 1)),
               patch.object(create_ai_layer, "components", return_value=(["Runtime"], []))):
@@ -267,6 +302,39 @@ class ProjectScripts(unittest.TestCase):
         self.assertEqual(yaml.safe_load((layer / "ai_layer.clayer.yml").read_text())["layer"]["description"], "second")
         self.assertFalse((self.project / self.network["safetensors"]).exists())
         self.assertEqual((original_layer / "model.pte").read_bytes(), b"first project PTE")
+
+    def test_existing_pte_skips_lowering_and_preserves_bindings_and_provenance(self):
+        layer = self.project / "ai_layer"
+        layer.mkdir()
+        originals = {name: f"original {name}".encode() for name in (
+            "model.pte", "model_pte.c", "model_pte.h", "ai_layer.clayer.yml", "generation.json")}
+        for name, content in originals.items():
+            (layer / name).write_bytes(content)
+        original_config = self.config_file.read_bytes()
+        with (patch.object(sys, "argv", ["create_ai_layer.py", "--solution", str(self.solution_file)]),
+              patch.object(create_ai_layer, "compile_spec") as compile_spec,
+              patch.object(create_ai_layer, "external_network") as external_network,
+              patch.object(create_ai_layer, "export_model") as export_model):
+            create_ai_layer.main()
+        for mock in (compile_spec, external_network, export_model):
+            mock.assert_not_called()
+        self.assertEqual({name: (layer / name).read_bytes() for name in originals}, originals)
+        self.assertEqual(self.config_file.read_bytes(), original_config)
+
+    def test_variant_selection_records_the_active_model_inputs_and_configuration(self):
+        self.select_model_inputs(self.project)
+        original = self.solution_file.read_bytes()
+        variant = {**self.network, "variant": "lower_accuracy", "graph": "model/alternate.pt2",
+                   "safetensors": "model/alternate.safetensors"}
+        variant_config = self.project / "model/alternate.yml"
+        variant_config.write_text(yaml.safe_dump({"network": variant}))
+        self.solution_file.write_bytes(model_inputs_record(self.solution_file, self.project, variant, variant_config))
+        _, solution, _, selected_config, network = selected_project(self.solution_file)
+        self.assertEqual(selected_config, variant_config)
+        self.assertEqual(network, variant)
+        self.assertEqual(solution["mlops"]["model"]["input"][0]["file"], "projects/another/model/alternate.pt2")
+        base = model_inputs_record(self.solution_file, self.project, self.network, self.config_file)
+        self.assertEqual(yaml.safe_load(base), yaml.safe_load(original))
 
     def test_mram_skips_programming_and_embeds_model(self):
         result = self.flash_script("--output", self.root / "unused.yml")
@@ -334,12 +402,13 @@ class ProjectScripts(unittest.TestCase):
         companion = self.project / self.network["assets"]["sr2"]["file"]
         companion.parent.mkdir()
         companion.write_bytes(b"companion PTE")
-        self.write_config()
+        self.select_model_inputs(self.project)
         with (patch.object(sys, "argv", ["create_ai_layer.py", "--solution", str(self.solution_file),
                                         "--project", "another"]),
               patch.object(create_ai_layer, "executorch_pack", return_value=("1.4.1", self.root)),
               patch.object(create_ai_layer, "prepare_quantized_model"),
               patch.object(create_ai_layer, "compile_spec"),
+              patch.object(create_ai_layer, "vela_provenance", return_value=self.network["vela"]),
               patch.object(create_ai_layer, "load_quantized_program"),
               patch.object(create_ai_layer, "export_model", return_value=(b"selected PTE", 1)),
               patch.object(create_ai_layer, "components", return_value=(["Runtime"], []))):
@@ -499,6 +568,7 @@ with marker.open("a") as calls:
 cache = project / "model/model_quantized.safetensors"
 cache.parent.mkdir(exist_ok=True)
 cache.write_bytes(b"project-owned quantization")
+cache.with_suffix(".pt2").write_bytes(b"quantized graph")
 ''')
         marker = self.project / "calls.txt"
         project_file = self.project / "another.cproject.yml"
@@ -511,6 +581,34 @@ cache.write_bytes(b"project-owned quantization")
         self.assertEqual(len(marker.read_text().splitlines()), 1)
         prepare_quantized_model(self.solution_file, project_file, self.network, force=True)
         self.assertEqual(len(marker.read_text().splitlines()), 2)
+
+    def test_external_mlops_input_and_vela_record(self):
+        self.solution["mlops"]["model"] = {"input": [{
+            "name": "forward", "file": "projects/another/model/imported.pt2",
+        }]}
+        self.write_config()
+        (self.project / "model/imported.pt2").touch()
+        with self.config_file.open("a") as stream:
+            stream.write("# Keep this project note.\n")
+        network = create_ai_layer.external_network(self.solution_file, self.solution, self.project, self.network)
+        self.assertEqual(network["graph"], "model/imported.pt2")
+        self.assertNotIn("safetensors", network)
+        vela = {**self.network["vela"], "system_config": "New_System"}
+        config = create_ai_layer.network_record(self.config_file, network, vela).decode()
+        self.assertIn("# Keep this project note.", config)
+        self.assertEqual(yaml.safe_load(config)["network"], {**network, "vela": vela})
+        self.solution["mlops"]["model"]["input"][0]["file"] = "different.pt2"
+        with self.assertRaisesRegex(ValueError, "Stale model inputs"):
+            create_ai_layer.external_network(self.solution_file, self.solution, self.project, self.network)
+
+    def test_compile_spec_uses_the_ini_resolved_by_cmsis_without_an_override(self):
+        self.solution["mlops"]["vela"].pop("ini")
+        self.write_config()
+        ini = self.root / ".cmsis/ensemble_vela.ini"
+        ini.parent.mkdir()
+        ini.write_bytes((ROOT / ".cmsis/ensemble_vela.ini").read_bytes())
+        spec = compile_spec(self.solution_file)
+        self.assertIn(f"--config={ini.resolve()}", spec.compiler_flags)
 
     def test_project_quantization_and_cache_reuse_leave_test_data_untouched(self):
         import torch
@@ -528,7 +626,7 @@ cache.write_bytes(b"project-owned quantization")
         source = model_dir / "model.py"
         original = (ROOT / "projects/template_mram/model/model.py").read_text()
         source.write_text(original)
-        spec = compile_spec(self.solution, self.project, self.network)
+        spec = compile_spec(self.solution_file)
         quantizer.quantize_model(spec, self.project, self.network)
         program = load_quantized_program(spec.target, self.project, self.network)
         sample = quantizer.calibration_inputs()[0]

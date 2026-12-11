@@ -76,10 +76,10 @@ def main():
     parser.add_argument("--solution", type=Path, default=DEFAULT_SOLUTION)
     parser.add_argument("--project", help="Application name or cproject path; default: CMSIS UI selection")
     args = parser.parse_args()
-    _, solution, project, _, network = selected_project(args.solution, args.project)
+    solution_file, _, project, _, network = selected_project(args.solution, args.project)
     if project.parent != Path(__file__).resolve().parents[1]:
         parser.error("This quantizer belongs to its MRAM template project; select that project first")
-    quantize_model(compile_spec(solution, project.parent, network), project.parent, network)
+    quantize_model(compile_spec(solution_file), project.parent, network)
 
 
 if __name__ == "__main__":

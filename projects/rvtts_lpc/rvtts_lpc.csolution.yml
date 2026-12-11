@@ -129,3 +129,20 @@ solution:
     npu:
       type: Ethos-U85
       macs: 256
+    vela:
+      system: Ethos_U85_SRAM_OSPI
+      memory: Shared_Sram
+    model:
+      input:
+        - name: prosody_pre
+          file: model/prosody_pre_quantized.pt2
+          safetensors: model/prosody_pre_quantized.safetensors
+        - name: prosody_gru
+          file: model/prosody_gru_quantized.pt2
+          safetensors: model/prosody_gru_quantized.safetensors
+        - name: prosody_head
+          file: model/prosody_head_quantized.pt2
+          safetensors: model/prosody_head_quantized.safetensors
+        - name: acoustic
+          file: model/acoustic_quantized.pt2
+          safetensors: model/acoustic_quantized.safetensors

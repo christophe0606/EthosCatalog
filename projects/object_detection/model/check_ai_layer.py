@@ -13,7 +13,7 @@ import tempfile
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / 'scripts'))
 from project_config import selected_project
-from quantized_model import sha256
+from quantized_model import mlops_path, sha256
 from create_ai_layer import executorch_pack, prepare_quantized_model
 
 
@@ -35,6 +35,7 @@ def main():
         shutil.copyfile(project, model_dir.parent / project.name)
         temp_solution = model_dir.parent / solution_file.name
         shutil.copyfile(solution_file, temp_solution)
+        shutil.copyfile(mlops_path(solution_file), mlops_path(temp_solution))
         (temp / '.cmsis').mkdir()
         shutil.copyfile(ROOT / '.cmsis/ensemble_vela.ini', temp / '.cmsis/ensemble_vela.ini')
         (temp / 'scripts').mkdir()
@@ -45,11 +46,9 @@ def main():
         # Vela's Python tempfile writer needs a writable directory in restricted
         # Windows sessions; keep every transient file inside the workspace.
         env = dict(os.environ, CMSIS_PACK_ROOT=str(pack.parents[2]), TEMP=str(ROOT/'tmp'), TMP=str(ROOT/'tmp'))
-        # The real CLI generates all layer files here, including the --quantize
-        # subprocess. The original project ai_layer and CMSIS selection are untouched.
+        # Exercise the generated MLOps file and the externally quantized caches.
         subprocess.run([sys.executable, str(ROOT / 'scripts/create_ai_layer.py'),
-                        '--solution', str(temp_solution),
-                        '--project', 'object_detection', '--quantize'], cwd=temp, env=env, check=True)
+                        str(mlops_path(temp_solution)), '--project', 'object_detection'], cwd=temp, env=env, check=True)
         layer = temp / 'projects/object_detection/ai_layer'
         assert not (temp / 'ai_layer').exists()
         generated = json.loads((layer / 'generation.json').read_text())
@@ -59,7 +58,7 @@ def main():
         for name in ('model_pte.c', 'model_pte.h', 'ai_layer.clayer.yml'):
             assert (layer / name).stat().st_size > 0
         copied = {key: sha256(model_dir.parent / network[key]) for key in before}
-        assert copied == before, 'The --quantize hook modified the imported cache'
+        assert copied == before, 'The imported caches changed during lowering'
     after = {key: sha256(project.parent / network[key]) for key in before}
     assert before == after
     report = {'project': 'object_detection', 'target': 'ethos-u85-256',

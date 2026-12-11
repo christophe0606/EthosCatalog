@@ -14,7 +14,6 @@ import shutil
 import struct
 import sys
 import numpy as np
-import yaml
 
 ROOT=Path(__file__).resolve().parents[3]
 MODEL=Path(__file__).resolve().parent
@@ -28,9 +27,9 @@ def main():
     work=ROOT/'tmp/object_detection_vela';work.mkdir(parents=True,exist_ok=True)
     os.environ['TEMP']=str(ROOT/'tmp');os.environ['TMP']=str(ROOT/'tmp')
     network=load_network(MODEL/'network.yml')
-    solution=yaml.safe_load((ROOT / 'projects/object_detection/object_detection.csolution.yml').read_text())['solution']
-    program=load_quantized_program('ethos-u85-256',MODEL.parent,network)
-    spec=compile_spec(solution,MODEL.parent,network).dump_intermediate_artifacts_to(str(work))
+    solution_file = ROOT / 'projects/object_detection/object_detection.csolution.yml'
+    spec=compile_spec(solution_file).dump_intermediate_artifacts_to(str(work))
+    program=load_quantized_program(spec.target,MODEL.parent,network)
     pte,delegates=export_model(program,spec);assert delegates==1
     summaries=list(work.rglob('*summary*.csv'));assert len(summaries)==1
     shutil.copyfile(summaries[0],MODEL/'benchmark_vela_summary.csv')

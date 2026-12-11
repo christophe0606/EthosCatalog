@@ -76,14 +76,17 @@ def inspect_edge(edge):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--memory-mode", choices=["Shared_Sram", "Dedicated_Sram"], default="Shared_Sram")
+    parser.add_argument("--memory-mode", choices=["Shared_Sram", "Dedicated_Sram"], help="Require this memory mode in the solution MLOps")
     args = parser.parse_args()
     torch.set_num_threads(4)
     output = LOCAL / "artifacts" / "staged"; output.mkdir(parents=True, exist_ok=True)
     temp = output / "tmp"; temp.mkdir(exist_ok=True); tempfile.tempdir = str(temp.resolve())
     network = yaml.safe_load((LOCAL / "network.yml").read_text())["network"]
-    network["vela"]["memory_mode"] = args.memory_mode
-    spec = compile_spec(yaml.safe_load((ROOT / "projects/phonon_31m_en/phonon_31m_en.csolution.yml").read_text())["solution"], LOCAL.parent, network)
+    spec = compile_spec(LOCAL.parent / "phonon_31m_en.csolution.yml")
+    memory_mode = next(flag.split("=", 1)[1] for flag in spec.compiler_flags if flag.startswith("--memory-mode="))
+    if args.memory_mode and args.memory_mode != memory_mode:
+        parser.error(f"Set mlops.vela.memory to {args.memory_mode} and regenerate the CMSIS MLOps file")
+    args.memory_mode = memory_mode
     spec.dump_intermediate_artifacts_to(str(output / args.memory_mode))
     methods = {name: load_quantized_program(spec.target, LOCAL.parent,
         dict(network, graph=f"model/{name}_quantized.pt2", safetensors=f"model/{name}_quantized.safetensors"))

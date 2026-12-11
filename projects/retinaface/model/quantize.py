@@ -28,9 +28,6 @@ from project_config import selected_project
 from quantized_model import compile_spec, save_quantized_program
 
 VARIANTS = ("fully_accurate", "fully_quantized", "lower_accuracy")
-NPU = {"mlops": {"npu": {"type": "Ethos-U85", "macs": 256}}}
-VELA = {"ini": "../../.cmsis/ensemble_vela.ini", "system_config": "Ethos_U85_SRAM_OSPI",
-        "memory_mode": "Shared_Sram"}
 
 
 def image_tensor(image):
@@ -235,11 +232,11 @@ def lower(program, spec, output, report, *, alloc_graph_input=False, quantized_i
     (output / "model.pte").write_bytes(pte)
 
 
-def run(args, solution, network, output):
+def run(args, solution_file, network, output):
     torch.set_num_threads(args.threads)
     output.mkdir(parents=True, exist_ok=True)
     tempfile.tempdir = str(output)
-    spec = compile_spec(solution, PROJECT, network)
+    spec = compile_spec(solution_file)
     if args.lower:
         intermediates = output / "vela"
         intermediates.mkdir(exist_ok=True)
@@ -279,18 +276,18 @@ def main():
     parser.add_argument("--solution", type=Path)
     args = parser.parse_args()
     output = (args.output or ROOT / ".flow/retinaface/exports" / args.variant).resolve()
-    solution = NPU
-    network = {"variant": args.variant, "vela": VELA, "model": "model/model.py",
+    solution_file = args.solution or PROJECT / "retinaface.csolution.yml"
+    network = {"variant": args.variant, "model": "model/model.py",
                "quantize": "model/quantize.py", "graph": output / "model.pt2",
                "safetensors": output / "model.safetensors"}
     if args.project:
         if args.solution is None:
             parser.error("--project requires --solution")
-        _, solution, project, _, network = selected_project(args.solution, args.project)
+        solution_file, _, project, _, network = selected_project(args.solution, args.project)
         if project.parent != PROJECT:
             parser.error("Select the RetinaFace project")
     with torch.no_grad():
-        run(args, solution, network, output)
+        run(args, solution_file, network, output)
 
 
 if __name__ == "__main__":

@@ -131,3 +131,32 @@ solution:
     npu:
       type: Ethos-U85
       macs: 256
+    vela:
+      system: Ethos_U85_SRAM_OSPI
+      memory: Shared_Sram
+    model:
+      input:
+        - name: expression_forward
+          file: model/expression_forward_quantized.pt2
+          safetensors: model/expression_forward_quantized.safetensors
+        - name: expression_backward
+          file: model/expression_backward_quantized.pt2
+          safetensors: model/expression_backward_quantized.safetensors
+        - name: expression_step
+          file: model/expression_step_quantized.pt2
+          safetensors: model/expression_step_quantized.safetensors
+        - name: precondition
+          file: model/precondition_quantized.pt2
+          safetensors: model/precondition_quantized.safetensors
+        - name: context_forward
+          file: model/context_forward_quantized.pt2
+          safetensors: model/context_forward_quantized.safetensors
+        - name: context_backward
+          file: model/context_backward_quantized.pt2
+          safetensors: model/context_backward_quantized.safetensors
+        - name: pitch_step
+          file: model/pitch_step_quantized.pt2
+          safetensors: model/pitch_step_quantized.safetensors
+        - name: harmonic
+          file: model/harmonic_quantized.pt2
+          safetensors: model/harmonic_quantized.safetensors

@@ -12,7 +12,7 @@ import tempfile
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / 'scripts'))
 from project_config import selected_project
-from quantized_model import sha256
+from quantized_model import mlops_path, sha256
 from create_ai_layer import executorch_pack, prepare_quantized_model
 
 
@@ -34,6 +34,7 @@ def main():
         shutil.copyfile(project, model_dir.parent / project.name)
         temp_solution = model_dir.parent / solution_file.name
         shutil.copyfile(solution_file, temp_solution)
+        shutil.copyfile(mlops_path(solution_file), mlops_path(temp_solution))
         (temp / '.cmsis').mkdir()
         shutil.copyfile(ROOT / '.cmsis/ensemble_vela.ini', temp / '.cmsis/ensemble_vela.ini')
         (temp / 'scripts').mkdir()

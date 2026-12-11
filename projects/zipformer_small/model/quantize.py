@@ -147,7 +147,7 @@ def main():
     args = parser.parse_args()
     if args.fast_predictor_only and (args.variant or args.time_major_pointwise or args.lower):
         parser.error("--fast-predictor-only works directly on the saved A8 predictor cache")
-    _, solution, project, _, network = selected_project(args.solution, args.project)
+    solution_file, _, project, _, network = selected_project(args.solution, args.project)
     if project.parent != PROJECT:
         parser.error("This quantizer only supports the Zipformer-small project")
     variant = args.variant or network["variant"]
@@ -160,7 +160,7 @@ def main():
             stem = (output / name).relative_to(PROJECT)
             config.update(graph=str(stem.with_suffix(".pt2")),
                           safetensors=str(stem.with_suffix(".safetensors")))
-    spec = compile_spec(solution, PROJECT, network)
+    spec = compile_spec(solution_file)
     torch.set_num_threads(args.threads)
     if args.fast_predictor_only:
         regenerate_fast_predictor(configs["predictor"], spec)

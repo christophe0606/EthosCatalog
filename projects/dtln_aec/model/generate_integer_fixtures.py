@@ -77,10 +77,10 @@ def main():
     parser.add_argument("--board-captures-dir", type=Path,
                         help="Optional directory containing board_sram_stage1.json and stage2.json")
     args = parser.parse_args()
-    _, solution, project, config, network = selected_project(project="dtln_aec")
+    solution_file, _, project, config, network = selected_project(project="dtln_aec")
     assert project.parent == MODEL.parent
     torch.set_num_threads(1)
-    spec = compile_spec(solution, project.parent, network)
+    spec = compile_spec(solution_file)
     fixtures_path = MODEL / "method_fixtures.npz"
     fixtures = np.load(fixtures_path)
     manifest = json.loads((project.parent / "ai_layer/generation.json").read_text())

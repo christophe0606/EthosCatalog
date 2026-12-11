@@ -23,6 +23,42 @@ def demo_solution(project_dir):
     return project_dir / f"{project_dir.name}.csolution.yml"
 
 
+def model_inputs_record(solution_file, project_dir, network, config_file):
+    """Keep the solution's model inputs in sync when a variant is selected."""
+    text = solution_file.read_bytes().decode("utf-8")
+    record = yaml.safe_load(text)["solution"]["mlops"]["model"]
+    inputs = []
+    for name, settings in method_configs(network).items():
+        item = {"name": name,
+                "file": (project_dir / settings["graph"]).relative_to(solution_file.parent).as_posix()}
+        if "safetensors" in settings:
+            item["safetensors"] = (project_dir / settings["safetensors"]).relative_to(solution_file.parent).as_posix()
+        if not settings.get("delegate", True):
+            item["cpu"] = "Cortex-M55"
+        inputs.append(item)
+    inputs.extend({"name": name, "file": (project_dir / asset["file"]).relative_to(solution_file.parent).as_posix()}
+                  for name, asset in network.get("assets", {}).items() if Path(asset["file"]).suffix == ".pte")
+    record["input"] = inputs
+    if config_file == project_dir / "model/network.yml":
+        record.pop("network", None)
+    else:
+        record["network"] = config_file.relative_to(solution_file.parent).as_posix()
+
+    node = yaml.compose(text)
+    for key in ("solution", "mlops"):
+        node = next(value for child, value in node.value if child.value == key)
+    key, value = next((key, value) for key, value in node.value if key.value == "model")
+    lines = text.splitlines(keepends=True)
+    start, end = key.start_mark.line, value.end_mark.line
+    if value.end_mark.index == len(text):
+        end = len(lines)
+    while end > start + 1 and (not lines[end - 1].strip() or lines[end - 1].lstrip().startswith("#")):
+        end -= 1
+    newline = "\r\n" if "\r\n" in text else "\n"
+    lines[start:end] = ["    " + line + newline for line in yaml.safe_dump({"model": record}, sort_keys=False).splitlines()]
+    return "".join(lines).encode("utf-8")
+
+
 def catalog_root(solution_file):
     """Keep generated manifests and output paths relative to the catalog."""
     directory = solution_file.parent
@@ -118,17 +154,18 @@ def selected_project(solution_file=DEFAULT_SOLUTION, project=None):
     if not project_file.is_file():
         raise ValueError(f"Selected project does not exist: {project_file}")
     config_file = project_file.parent / "model/network.yml"
+    if model_config := solution.get("mlops", {}).get("model", {}).get("network"):
+        config_file = (solution_file.parent / model_config).resolve()
+        if not config_file.is_relative_to(project_file.parent / "model"):
+            raise ValueError(f"{solution_file}: mlops.model.network must stay inside the selected project's model directory")
     network = load_network(config_file)
     primary_pte_path(project_file.parent, network)
     paths = {key: network[key] for key in ("model", "quantize")}
     for name, settings in method_configs(network).items():
-        paths.update({f"{name}.{key}": settings[key] for key in ("graph", "safetensors")})
+        paths.update({f"{name}.{key}": settings[key] for key in ("graph", "safetensors") if key in settings})
     paths.update({f"assets.{name}.file": asset["file"] for name, asset in network.get("assets", {}).items()})
     for key, value in paths.items():
         path = (project_file.parent / value).resolve()
         if not path.is_relative_to(project_file.parent):
             raise ValueError(f"{config_file}: {key} must remain inside its project")
-    vela = network["vela"]
-    if not (project_file.parent / vela["ini"]).is_file():
-        raise ValueError(f"{config_file}: Vela ini does not exist")
     return solution_file, solution, project_file, config_file, network

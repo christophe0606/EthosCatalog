@@ -87,8 +87,8 @@ def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--solution',type=Path,default=DEFAULT_SOLUTION);parser.add_argument('--project',default='midi_ddsp')
     parser.add_argument('--tag',help='Diagnostic cache tag; do not update network.yml')
-    args=parser.parse_args();_,solution,project,_,network=selected_project(args.solution,args.project)
-    quantize_model(compile_spec(solution,project.parent,network),project.parent,network,args.tag)
+    args=parser.parse_args();solution_file,_,project,_,network=selected_project(args.solution,args.project)
+    quantize_model(compile_spec(solution_file),project.parent,network,args.tag)
 
 
 if __name__=='__main__':main()

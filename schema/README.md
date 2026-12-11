@@ -19,11 +19,13 @@ valid files and reports errors with the file and YAML property path to stderr.
 It exits with status 0 when every file passes, 1 for invalid or unreadable files,
 and 2 for command usage errors or an empty scan.
 
-The `network` mapping requires `name`, `variant`, `model`, `quantize`, `quantization`,
-`flash_ospi` and `vela`, plus either a `safetensors`/`graph` pair or `methods`.
-Configuration text fields must
-contain a non-whitespace character. `vela` requires `ini`, `system_config` and
-`memory_mode`. Unknown configuration keys are rejected outside the unrestricted
+The `network` mapping requires `name`, `variant`, `model`, `quantize`, `quantization`
+and `flash_ospi`, plus either `graph` or `methods`. A graph may have companion
+`safetensors` weights. Text fields must contain a non-whitespace character.
+The optional `vela` record requires `ini`, `system_config` and `memory_mode`.
+It describes the settings used to produce the PTE. Edit the solution's
+`mlops.vela` to change the settings for the next export.
+Unknown configuration keys are rejected outside the unrestricted
 `quantization.error` value. Duplicate and non-string YAML mapping keys are rejected.
 
 `network.variant` identifies the configured version. Use `fully_accurate` for

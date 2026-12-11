@@ -153,7 +153,7 @@ def main():
     parser.add_argument("--max-frames", type=int, default=96)
     parser.add_argument("--flow-capacity", type=int, default=512,
                         help="Voice+text+generation token capacity; no context may be truncated")
-    parser.add_argument("--memory-mode", choices=["Shared_Sram", "Dedicated_Sram"], default="Shared_Sram")
+    parser.add_argument("--memory-mode", choices=["Shared_Sram", "Dedicated_Sram"], help="Require this memory mode in the solution MLOps")
     args = parser.parse_args()
     project_dir = args.project.resolve()
     if project_dir.is_file():
@@ -164,10 +164,12 @@ def main():
     output = LOCAL / "artifacts" / "staged"; output.mkdir(parents=True, exist_ok=True)
     compile_temp = output / "tmp"; compile_temp.mkdir(exist_ok=True)
     tempfile.tempdir = str(compile_temp.resolve())
-    solution = yaml.safe_load(args.solution.read_text())["solution"]
     network = yaml.safe_load((LOCAL / "network.yml").read_text())["network"]
-    network["vela"]["memory_mode"] = args.memory_mode
-    spec = compile_spec(solution, LOCAL.parent, network)
+    spec = compile_spec(args.solution)
+    memory_mode = next(flag.split("=", 1)[1] for flag in spec.compiler_flags if flag.startswith("--memory-mode="))
+    if args.memory_mode and args.memory_mode != memory_mode:
+        parser.error(f"Set mlops.vela.memory to {args.memory_mode} and regenerate the CMSIS MLOps file")
+    args.memory_mode = memory_mode
     spec.dump_intermediate_artifacts_to(str(output / args.memory_mode))
     report = dict(status="in_progress", quality_accepted=False, hardware_realtime_verified=False,
                   policy="linear+conv a16w8; float attention, masks, normalization and state; per-tensor transpose weights",

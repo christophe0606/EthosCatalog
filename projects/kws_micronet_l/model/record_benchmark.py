@@ -95,7 +95,8 @@ def main():
     (MODEL / "board_validation.json").write_text(json.dumps(detail, indent=2)+"\n", encoding="utf-8")
     with (MODEL / "benchmark_vela_summary.csv").open(newline="") as file:
         estimate = next(csv.DictReader(file))
-    config = load_network(MODEL / "network.yml")["vela"]
+    recorded_vela = load_network(MODEL / "network.yml")["vela"]
+    config = {key: recorded_vela[key] for key in ("ini", "system_config", "memory_mode")}
     bandwidth = {}
     for key, memory, prefix in (("sram", "SRAM0", "sram"), ("weights", "MRAM", "off_chip_flash")):
         total = int(estimate[prefix+"_total_bytes"])

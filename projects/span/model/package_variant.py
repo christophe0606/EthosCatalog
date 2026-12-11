@@ -14,6 +14,7 @@ import yaml
 from add_scale2 import PROJECT, ROOT, SCALE2_OFFSET, check_program
 from create_ai_layer import c_array, clayer, components, executorch_pack, header
 from create_model_flash import matches_config_hash, prepare_model_flash
+from project_config import model_inputs_record
 from quantized_model import cache_provenance, model_assets, primary_pte_path
 from validate_networks import load_network
 
@@ -127,6 +128,7 @@ def main():
     solution_file = ROOT / "projects/span/span.csolution.yml"
     project_file = PROJECT / "span.cproject.yml"
     solution = yaml.safe_load(solution_file.read_text(encoding="utf-8"))["solution"]
+    solution_data = model_inputs_record(solution_file, PROJECT, network, config_path)
     version, pack = executorch_pack(solution, ROOT)
     runtime, primary_operators = components(primary, pack)
     _, sr2_operators = components(sr2, pack)
@@ -137,6 +139,7 @@ def main():
                  "model_pte.h": header(network, primary, assets) + extra_header,
                  "ai_layer.clayer.yml": clayer(network, runtime, operators, version, pack=pack)}
     if args.variant != "fully_accurate":
+        config_path.write_text(yaml.safe_dump({"network": network}, sort_keys=False), encoding="utf-8", newline="\n")
         report = {"project": project_file.relative_to(ROOT).as_posix(),
                   "config_sha256": sha256(config_path.read_bytes()).hexdigest(),
                   "pte_sha256": sha256(primary).hexdigest(), **cache_provenance(PROJECT, network),
@@ -144,6 +147,7 @@ def main():
         model.with_name("generation.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     for name, content in generated.items():
         (layer / name).write_text(content, encoding="utf-8", newline="\n")
+    solution_file.write_bytes(solution_data)
     print(f"Selected {args.variant} in {layer.relative_to(ROOT)}")
     if args.run:
         output = args.output or ROOT / "out" / f"span-{args.variant}-model.cbuild-run.yml"

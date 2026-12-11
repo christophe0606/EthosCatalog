@@ -21,7 +21,7 @@ from torchao.quantization.pt2e.quantize_pt2e import convert_pt2e, prepare_pt2e
 
 from inspect_pte import inspect_pte
 from portable_windows import WindowAttention
-from quantize import (PROJECT, ROOT, VELA, compare_outputs, compile_spec, export_model,
+from quantize import (PROJECT, ROOT, compare_outputs, compile_spec, export_model,
                       fixture_tiles, load_model, save_quantized_program)
 from project_config import DEFAULT_SOLUTION, selected_project
 from quantized_model import cache_provenance
@@ -147,7 +147,7 @@ def main():
         if (args.scale or args.output or args.variant or args.limit_stages != 8 or args.delegate_attention or
                 args.safe_esa or args.extract_delegate_segments):
             parser.error("Select either the configured project or an explicit diagnostic export")
-        _, solution, project, _, network = selected_project(args.solution or DEFAULT_SOLUTION, args.project)
+        solution_file, _, project, _, network = selected_project(args.solution or DEFAULT_SOLUTION, args.project)
         if project.parent != PROJECT:
             parser.error("This quantizer belongs to the SPAN project")
         args.variant = network["variant"]
@@ -166,8 +166,7 @@ def main():
     else:
         if args.scale is None or args.output is None:
             parser.error("An explicit diagnostic export requires --scale and --output")
-        solution = {"mlops": {"npu": {"type": "Ethos-U85", "macs": 256}}}
-        network = {"vela": VELA}
+        solution_file = PROJECT / "span.csolution.yml"
         args.variant = args.variant or "fully_accurate"
     args.output = args.output.resolve()
     args.output.mkdir(parents=True, exist_ok=True)
@@ -183,7 +182,7 @@ def main():
         tag += "_safe_esa"
     if args.variant != "fully_accurate":
         tag += f"_{args.variant}"
-    spec = compile_spec(solution, PROJECT, network)
+    spec = compile_spec(solution_file)
     model = load_model(args.scale, serial_attention=True, delegated_attention=args.delegate_attention,
                        safe_esa=args.safe_esa)
     original = load_model(args.scale)

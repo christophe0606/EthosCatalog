@@ -167,3 +167,34 @@ solution:
     npu:
       type: Ethos-U85
       macs: 256
+    vela:
+      system: Ethos_U85_SRAM_OSPI
+      memory: Shared_Sram
+    model:
+      input:
+        - name: stem
+          file: model/exports/span_x3_tile21_staged_8_attention_safe_esa_stem.pt2
+          safetensors: model/exports/span_x3_tile21_staged_8_attention_safe_esa_stem.safetensors
+        - name: sptb_0
+          file: model/exports/span_x3_tile21_staged_8_attention_safe_esa_sptb_0.pt2
+          safetensors: model/exports/span_x3_tile21_staged_8_attention_safe_esa_sptb_0.safetensors
+        - name: sptb_1
+          file: model/exports/span_x3_tile21_staged_8_attention_safe_esa_sptb_1.pt2
+          safetensors: model/exports/span_x3_tile21_staged_8_attention_safe_esa_sptb_1.safetensors
+        - name: sptb_2
+          file: model/exports/span_x3_tile21_staged_8_attention_safe_esa_sptb_2.pt2
+          safetensors: model/exports/span_x3_tile21_staged_8_attention_safe_esa_sptb_2.safetensors
+        - name: sptb_3
+          file: model/exports/span_x3_tile21_staged_8_attention_safe_esa_sptb_3.pt2
+          safetensors: model/exports/span_x3_tile21_staged_8_attention_safe_esa_sptb_3.safetensors
+        - name: sptb_4
+          file: model/exports/span_x3_tile21_staged_8_attention_safe_esa_sptb_4.pt2
+          safetensors: model/exports/span_x3_tile21_staged_8_attention_safe_esa_sptb_4.safetensors
+        - name: sptb_5
+          file: model/exports/span_x3_tile21_staged_8_attention_safe_esa_sptb_5.pt2
+          safetensors: model/exports/span_x3_tile21_staged_8_attention_safe_esa_sptb_5.safetensors
+        - name: tail
+          file: model/exports/span_x3_tile21_staged_8_attention_safe_esa_tail.pt2
+          safetensors: model/exports/span_x3_tile21_staged_8_attention_safe_esa_tail.safetensors
+        - name: sr2
+          file: ai_layer/fully_accurate/span_x2.pte

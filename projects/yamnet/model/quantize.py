@@ -46,12 +46,12 @@ def main():
     if args.fixtures_only:
         write_firmware_fixtures(np.load(HERE/'evaluation_reference.npz'),np.load(HERE/'evaluation_quantized.npz')['scores'],args.firmware_cases)
         return
-    _,solution,project,_,network=selected_project(args.solution,args.project)
+    solution_file,_,project,_,network=selected_project(args.solution,args.project)
     assert project.parent==HERE.parent
     torch.set_num_threads(1)
     from executorch.backends.arm.quantizer import EthosUQuantizer, get_symmetric_a16w8_quantization_config, get_symmetric_quantization_config
     from torchao.quantization.pt2e.quantize_pt2e import prepare_pt2e, convert_pt2e
-    spec=compile_spec(solution,project.parent,network)
+    spec=compile_spec(solution_file)
     calib=np.load(HERE/'calibration_reference.npz'); evaluation=np.load(HERE/'evaluation_reference.npz')
     model=YAMNet(depthwise_implementation=args.depthwise_implementation).eval()
     with torch.no_grad():

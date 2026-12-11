@@ -301,9 +301,11 @@ class CIProjects(unittest.TestCase):
             ("Environment", "Build environment"),
             ("Environment", "Compiler toolchains"),
             ("first", "ExecuTorch runtime pack"),
-            ("first", "Generate CMSIS Stream graph"), ("first", "Generate project AI layer"),
+            ("first", "Generate CMSIS Stream graph"), ("first", "Generate CMSIS MLOps"),
+            ("first", "Generate project AI layer"),
             ("first", "LLVM build: Board@Release"),
-            ("second", "Generate CMSIS Stream graph"), ("second", "Generate project AI layer"),
+            ("second", "Generate CMSIS Stream graph"), ("second", "Generate CMSIS MLOps"),
+            ("second", "Generate project AI layer"),
             ("second", "LLVM build: Board@Release"),
         ])
         for project, label, args in calls:

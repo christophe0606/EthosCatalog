@@ -290,6 +290,8 @@ def check_project(root, name, report):
         errors = []
         for name, settings in method_configs(network).items():
             for key, suffixes in (("graph", {".pt2"}), ("safetensors", {".safetensors", ".safetensor"})):
+                if key not in settings:
+                    continue
                 path = (project / settings[key]).resolve()
                 if not path.is_relative_to((project / "model").resolve()):
                     errors.append(f"network.{name}.{key} must refer to a file inside model/")
@@ -423,7 +425,10 @@ def build(root, names, report):
         # Keep CI builds sequential; each cproject references its own AI layer.
         graph_ok = command(root, report, name, "Generate CMSIS Stream graph",
                            [sys.executable, cproject.parent / "app.py"])
-        layer_ok = command(root, report, name, "Generate project AI layer",
+        mlops_ok = command(root, report, name, "Generate CMSIS MLOps",
+                           ["cbuild", "setup", solution_path.relative_to(root), "--active", targets[0],
+                            "--toolchain", "CLANG", "--packs"])
+        layer_ok = mlops_ok and command(root, report, name, "Generate project AI layer",
                            [sys.executable, root / "scripts/create_ai_layer.py",
                             "--solution", solution_path, "--project", cproject])
         if not graph_ok or not layer_ok:

@@ -14,12 +14,11 @@ from pathlib import Path
 import struct
 import sys
 import numpy as np
-import yaml
 
 ROOT=Path(__file__).resolve().parents[3]
 MODEL=Path(__file__).resolve().parent
 sys.path.insert(0,str(ROOT/'scripts'))
-from quantized_model import compile_spec, load_quantized_program, sha256
+from quantized_model import compile_spec, load_quantized_program, sha256, vela_provenance
 from create_ai_layer import export_model
 from validate_networks import load_network
 
@@ -28,8 +27,10 @@ def main():
     work=ROOT/'tmp/yamnet_vela';work.mkdir(parents=True,exist_ok=True)
     os.environ['TEMP']=str(ROOT/'tmp');os.environ['TMP']=str(ROOT/'tmp')
     network=load_network(MODEL/'network.yml')
-    solution=yaml.safe_load((ROOT / 'projects/yamnet/yamnet.csolution.yml').read_text())['solution']
-    program=load_quantized_program('ethos-u85-256',MODEL.parent,network)
+    solution_file = ROOT / 'projects/yamnet/yamnet.csolution.yml'
+    spec=compile_spec(solution_file)
+    system_config=vela_provenance(spec,MODEL.parent)['system_config']
+    program=load_quantized_program(spec.target,MODEL.parent,network)
     data=(MODEL.parent/'ai_layer/model.pte').read_bytes()
     # Give each automatically generated delegate its own retained compiler CSV.
     # This wraps the public compiler call only for evidence collection; it does
@@ -49,14 +50,14 @@ def main():
             streams[name]={'bytes':len(payload),'sha256':hashlib.sha256(payload).hexdigest()}
         blocks.append({'delegate':index,'pte_offset':offset,'stream_bytes':len(binary),
                        'stream_sha256':hashlib.sha256(binary).hexdigest(),'identical':True,'blocks':streams})
-        summaries=list(folder.glob('output/*summary_'+network['vela']['system_config']+'.csv'))
+        summaries=list(folder.glob('output/*summary_'+system_config+'.csv'))
         assert len(summaries)==1
         with summaries[0].open(newline='') as source:
             rows.extend({'delegate':index,**row} for row in csv.DictReader(source))
         return binary
     backend.vela_compile=capture
     try:
-        pte,delegates=export_model(program,compile_spec(solution,MODEL.parent,network))
+        pte,delegates=export_model(program,spec)
     finally:
         backend.vela_compile=original_compile
     assert delegates==len(blocks) and len({b['pte_offset'] for b in blocks})==delegates

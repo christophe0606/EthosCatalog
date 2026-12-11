@@ -137,3 +137,17 @@ solution:
     npu:
       type: Ethos-U85
       macs: 256
+    vela:
+      system: Ethos_U85_SRAM_OSPI
+      memory: Shared_Sram
+    model:
+      input:
+        - name: encoder
+          file: model/exports/fully_quantized/encoder.pt2
+          safetensors: model/exports/fully_quantized/encoder.safetensors
+        - name: predictor
+          file: model/exports/fast_predictor/predictor.pt2
+          safetensors: model/exports/fast_predictor/predictor.safetensors
+        - name: joiner
+          file: model/exports/fully_quantized/joiner.pt2
+          safetensors: model/exports/fully_quantized/joiner.safetensors

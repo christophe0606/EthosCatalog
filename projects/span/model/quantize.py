@@ -28,8 +28,6 @@ from create_ai_layer import export_model
 from project_config import DEFAULT_SOLUTION, selected_project
 from quantized_model import compile_spec, save_quantized_program
 
-VELA = {"ini": "../../.cmsis/ensemble_vela.ini", "system_config": "Ethos_U85_SRAM_OSPI",
-        "memory_mode": "Shared_Sram"}
 
 
 def load_fixture(path, scale, input_edge):
@@ -172,7 +170,7 @@ def main():
                 or args.portable_windows or args.serial_attention or args.legacy_quantizer or args.convolutions_only
                 or args.activation_bits != 8 or args.safe_esa):
             parser.error("Select either the configured project or explicit diagnostic options")
-        _, solution, project, _, project_network = selected_project(args.solution or DEFAULT_SOLUTION, args.project)
+        solution_file, _, project, _, project_network = selected_project(args.solution or DEFAULT_SOLUTION, args.project)
         if project.parent != PROJECT or "graph" not in project_network:
             parser.error("This quantizer belongs to the single-method SPAN project configuration")
         graph = Path(project_network["graph"])
@@ -189,7 +187,7 @@ def main():
             parser.error("Diagnostic export requires --scale and --input-edge")
         if args.output is None:
             args.output = MODEL_DIR / "diagnostics"
-        solution = {"mlops": {"npu": {"type": "Ethos-U85", "macs": 256}}}
+        solution_file = PROJECT / "span.csolution.yml"
     if args.input_edge < 16 or (not args.probe_synthetic and args.input_edge not in INPUT_EDGES[args.scale]):
         parser.error("Provide a supported frame edge, or use --probe-synthetic with an edge of at least 16")
     if args.tile_edge is not None and (args.probe_synthetic or args.tile_edge < 21 or args.tile_edge % 9 != 3
@@ -212,11 +210,10 @@ def main():
     stem += "_conv" if args.convolutions_only else ""
     stem += "_safe_esa" if args.safe_esa else ""
     network = {"model": "model/model.py", "quantize": "model/quantize.py",
-               "graph": args.output / f"{stem}.pt2", "safetensors": args.output / f"{stem}.safetensors",
-               "vela": VELA}
+               "graph": args.output / f"{stem}.pt2", "safetensors": args.output / f"{stem}.safetensors"}
     if project_network is not None:
         network = project_network
-    spec = compile_spec(solution, project_dir, network)
+    spec = compile_spec(solution_file)
     report = {"scale": args.scale, "input_edge": args.input_edge,
               "output_edge": args.scale * args.input_edge, "synthetic_probe": args.probe_synthetic,
               "portable_windows": args.portable_windows, "serial_attention": args.serial_attention,

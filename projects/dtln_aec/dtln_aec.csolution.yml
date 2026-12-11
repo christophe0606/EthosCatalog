@@ -147,3 +147,14 @@ solution:
     npu:
       type: Ethos-U85
       macs: 256
+    vela:
+      system: Ethos_U85_SRAM_OSPI
+      memory: Shared_Sram
+    model:
+      input:
+        - name: stage1
+          file: model/stage1_quantized.pt2
+          safetensors: model/stage1_quantized.safetensors
+        - name: stage2
+          file: model/stage2_quantized.pt2
+          safetensors: model/stage2_quantized.safetensors

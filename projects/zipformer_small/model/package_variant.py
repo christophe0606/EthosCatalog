@@ -19,7 +19,7 @@ ROOT = PROJECT.parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 
 from create_ai_layer import c_array, clayer, components, executorch_pack, header
-from project_config import catalog_root, selected_project
+from project_config import catalog_root, model_inputs_record, selected_project
 from quantized_model import cache_provenance, model_assets, primary_pte_path
 from validate_networks import validation_errors, validator
 
@@ -83,6 +83,7 @@ def select_variant(pte_path):
     assets = model_assets(PROJECT, network, len(pte))
     model_binary = primary_pte_path(PROJECT, network)
     config_data = yaml.safe_dump(config, sort_keys=False).encode("utf-8")
+    solution_data = model_inputs_record(solution_file, PROJECT, network, config_file)
     manifest = {
         "project": project_file.relative_to(catalog_root(solution_file)).as_posix(),
         "config_sha256": hashlib.sha256(config_data).hexdigest(),
@@ -90,7 +91,6 @@ def select_variant(pte_path):
         **provenance,
         "assets": assets,
         "flash_ospi": network["flash_ospi"],
-        "vela": network["vela"],
         "extract_delegate_segments": network.get("extract_delegate_segments", False),
         "delegates": sum(method["delegates"] for method in report["methods"].values()),
         "operators": operators,
@@ -108,6 +108,7 @@ def select_variant(pte_path):
     replace_file(PROJECT / "ai_layer/ai_layer.clayer.yml", layer)
     replace_file(MODEL_DIR / "model_test_data.hpp", test_data)
     replace_file(config_file, config_data)
+    replace_file(solution_file, solution_data)
     print(f"Selected {variant} at {model_binary.relative_to(PROJECT).as_posix()} ({digest})")
 
 

@@ -98,3 +98,15 @@ solution:
   output-dirs:
     outdir: ../../out/$Project$/$TargetType$/$BuildType$
     tmpdir: ../../tmp/rock_paper_scissors
+  mlops:
+    description: rock_paper_scissors on Alif DevKit-E8
+    npu:
+      type: Ethos-U85
+      macs: 256
+    vela:
+      system: Ethos_U85_SRAM_MRAM
+      memory: Shared_Sram
+    model:
+      input:
+        - name: forward
+          file: ai_layer/model.pte

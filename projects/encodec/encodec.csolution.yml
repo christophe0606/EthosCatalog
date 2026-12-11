@@ -137,3 +137,39 @@ solution:
     npu:
       type: Ethos-U85
       macs: 256
+    vela:
+      system: Ethos_U85_SRAM_OSPI
+      memory: Shared_Sram
+      misc: --optimise=Size
+    model:
+      input:
+        - name: encode_front
+          file: model/cache/encode_front.pt2
+          safetensors: model/cache/encode_front.safetensors
+        - name: encode_hidden0
+          file: model/cache/encode_hidden0.pt2
+          safetensors: model/cache/encode_hidden0.safetensors
+        - name: encode_project1
+          file: model/cache/encode_project1.pt2
+          safetensors: model/cache/encode_project1.safetensors
+        - name: encode_hidden1
+          file: model/cache/encode_hidden1.pt2
+          safetensors: model/cache/encode_hidden1.safetensors
+        - name: encode_back
+          file: model/cache/encode_back.pt2
+          safetensors: model/cache/encode_back.safetensors
+        - name: decode_front
+          file: model/cache/decode_front.pt2
+          safetensors: model/cache/decode_front.safetensors
+        - name: decode_hidden0
+          file: model/cache/decode_hidden0.pt2
+          safetensors: model/cache/decode_hidden0.safetensors
+        - name: decode_project1
+          file: model/cache/decode_project1.pt2
+          safetensors: model/cache/decode_project1.safetensors
+        - name: decode_hidden1
+          file: model/cache/decode_hidden1.pt2
+          safetensors: model/cache/decode_hidden1.safetensors
+        - name: decode_back
+          file: model/cache/decode_back.pt2
+          safetensors: model/cache/decode_back.safetensors

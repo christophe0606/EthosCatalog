@@ -38,7 +38,7 @@ def main():
     parser.add_argument('--solution',type=Path,default=DEFAULT_SOLUTION)
     parser.add_argument('--project',default='handwriting_synthesis')
     args=parser.parse_args()
-    _,solution,project,config,network=selected_project(args.solution,args.project)
+    solution_file,_,project,config,network=selected_project(args.solution,args.project)
     if project.parent!=Path(__file__).resolve().parents[1]:
         parser.error('This quantizer owns handwriting_synthesis only')
     torch.set_num_threads(1); torch.manual_seed(17)
@@ -58,7 +58,7 @@ def main():
     from torchao.quantization.pt2e.quantize_pt2e import convert_pt2e,prepare_pt2e
     from torchao.quantization.pt2e.observer import MinMaxObserver
     from dataclasses import replace
-    spec=compile_spec(solution,project.parent,network)
+    spec=compile_spec(solution_file)
     quantized_models={}; metrics={}; fixtures={}
     for name,model in models.items():
         samples=calibration[name]; example=(samples[0],)

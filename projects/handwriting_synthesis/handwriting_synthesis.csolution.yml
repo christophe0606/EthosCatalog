@@ -129,3 +129,23 @@ solution:
     npu:
       type: Ethos-U85
       macs: 256
+    vela:
+      system: Ethos_U85_SRAM_OSPI
+      memory: Shared_Sram
+    model:
+      input:
+        - name: lstm1
+          file: model/lstm1_quantized.pt2
+          safetensors: model/lstm1_quantized.safetensors
+        - name: attention
+          file: model/attention_quantized.pt2
+          safetensors: model/attention_quantized.safetensors
+        - name: lstm2
+          file: model/lstm2_quantized.pt2
+          safetensors: model/lstm2_quantized.safetensors
+        - name: lstm3
+          file: model/lstm3_quantized.pt2
+          safetensors: model/lstm3_quantized.safetensors
+        - name: gmm
+          file: model/gmm_quantized.pt2
+          safetensors: model/gmm_quantized.safetensors
