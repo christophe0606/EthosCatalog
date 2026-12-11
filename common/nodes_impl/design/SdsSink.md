@@ -12,7 +12,7 @@ Each record contains `inputSamples * sizeof(IN)` bytes. The sink uses the
 most recently published source timeslot for its record and the next source
 release tick for its retry deadline. In the host reblocking test, each
 output combines two source blocks and uses the second block's timeslot.
-[Sink](../c/SdsSink.hpp) ·
+[Sink](../c/sds_nodes/SdsSink.hpp) ·
 [Source timing](SdsSource.md)
 
 The generated synchronous schedule provides a full input block at each

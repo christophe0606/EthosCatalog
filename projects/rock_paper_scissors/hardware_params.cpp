@@ -3,7 +3,7 @@
 #include "rps_config.hpp"
 #include "nodes_impl/rps_display.hpp"
 #include "nodes_impl/rps_model.hpp"
-#include "SdsRunService.hpp"
+#include "sds_nodes/SdsRunService.hpp"
 #include "board_nodes.h"
 #include <iterator>
 

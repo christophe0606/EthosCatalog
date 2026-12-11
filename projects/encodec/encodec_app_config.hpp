@@ -7,7 +7,7 @@
 } while (0)
 
 #include "../../common/stream/app_config.hpp"
-#include "SdsEndpoint.hpp"
+#include "sds_nodes/SdsEndpoint.hpp"
 #include "stream_init.hpp"
 
 extern SdsSourceParams encodecReplayParams;

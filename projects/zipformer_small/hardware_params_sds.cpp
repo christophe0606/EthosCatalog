@@ -6,7 +6,7 @@
 #include "hardware_params.h"
 #include "RTE_Components.h"
 #include CMSIS_device_header
-#include "SdsSession.hpp"
+#include "sds_nodes/SdsSession.hpp"
 #include "sdsio_client.h"
 #include "stream_init.hpp"
 

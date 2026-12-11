@@ -6,10 +6,10 @@ into the shared Stream lifecycle.
 `SdsPictureSource(name, params, identified=False)` reads one fixed-size SDS
 picture per request. The Python `params` argument is a C++ expression for the
 application's `SdsPictureSourceParams`. Declare the parameter object in
-`app_config.hpp` after including `SdsPictureEndpoint.hpp`.
+`app_config.hpp` after including `sds_nodes/SdsPictureEndpoint.hpp`.
 [Python description](../../nodes/SdsPictureSource.py) ·
-[C++ implementation](../c/SdsPictureSource.hpp) ·
-[Parameters](../c/SdsPictureEndpoint.hpp)
+[C++ implementation](../c/sds_nodes/SdsPictureSource.hpp) ·
+[Parameters](../c/sds_nodes/SdsPictureEndpoint.hpp)
 
 | Port | Event | Delivery |
 | --- | --- | --- |

@@ -15,3 +15,6 @@ class ProjectNode:
 
     def parameters(self):
         self.addVariableArg(f"params->{self.nodeName}")
+
+
+SDS_NODE_FOLDER = f"{ProjectNode.folder}/sds_nodes"

@@ -39,7 +39,7 @@ def run_test(args, sds_include):
         "thirdparty/CMSIS-Stream/platform", "thirdparty/CMSIS-Stream/platform/posix_runtime",
     )]]
     binary = output / ("test_sds_nodes.exe" if os.name == "nt" else "test_sds_nodes")
-    sources = [ROOT / "tests/test_sds_nodes.cpp", ROOT / "common/nodes_impl/c/SdsRunService.cpp",
+    sources = [ROOT / "tests/test_sds_nodes.cpp", ROOT / "common/nodes_impl/c/sds_nodes/SdsRunService.cpp",
                output / "scheduler_app.cpp"]
     if args.vcvars:
         batch = output / "compile.cmd"

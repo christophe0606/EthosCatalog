@@ -1,7 +1,7 @@
 # Copyright 2026 Arm Limited and/or its affiliates.
 # SPDX-License-Identifier: Apache-2.0
 from cmsis_stream.cg.scheduler import GenericSink
-from ._base import ProjectNode, sample_count
+from ._base import ProjectNode, SDS_NODE_FOLDER, sample_count
 
 
 class SdsSink(ProjectNode, GenericSink):
@@ -13,6 +13,7 @@ class SdsSink(ProjectNode, GenericSink):
     expression selects the caller-supplied SdsSinkParams constructor.
     """
 
+    folder = SDS_NODE_FOLDER
     usesSdsRecorder = True
 
     def __init__(self, name, the_type, samples, params=None, *, recorder=0,

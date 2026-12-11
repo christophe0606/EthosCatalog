@@ -2,7 +2,7 @@
 #pragma once
 
 #include "app_params.h"
-#include "SdsPictureEndpoint.hpp"
+#include "sds_nodes/SdsPictureEndpoint.hpp"
 
 #if defined(_MSC_VER)
 #define __PRETTY_FUNCTION__ __FUNCSIG__

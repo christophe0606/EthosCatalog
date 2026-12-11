@@ -5,7 +5,7 @@
 #ifdef STREAM_APP_USES_SDS
 #include "hardware_params.h"
 
-#include "SdsRunService.hpp"
+#include "sds_nodes/SdsRunService.hpp"
 #include "cmsis_os2.h"
 #include "nodes_impl/retinaface_image.h"
 #include "retinaface_image_config.hpp"

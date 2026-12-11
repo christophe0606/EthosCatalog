@@ -78,7 +78,7 @@ project:
       for-context: [.ReleaseDemo]
       files:
         - file: hardware_params_sds.cpp
-        - file: ../../common/nodes_impl/c/SdsRunService.cpp
+        - file: ../../common/nodes_impl/c/sds_nodes/SdsRunService.cpp
           add-path: [$Pack(ARM::SDS)$/sds/sdsio/client]
         - file: sds_usb_tx.c
           add-path: [$Pack(ARM::SDS)$/sds/sdsio/client]

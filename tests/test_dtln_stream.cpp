@@ -6,7 +6,7 @@
 #include "DtlnMethod.hpp"
 #include "peripherals.hpp"
 #include "scheduler_app.h"
-#include "SdsSession.hpp"
+#include "sds_nodes/SdsSession.hpp"
 #include "stream_init.hpp"
 #include "waveform_display.hpp"
 #include <array>
@@ -121,6 +121,8 @@ static unsigned clipsOnThread;
 static unsigned clipsOnEventThread;
 volatile uint32_t sdsFlags;
 volatile uint32_t sdsState;
+
+extern "C" int32_t sdsExchange() { return SDS_OK; }
 
 extern "C" void sdsFlagsModify(uint32_t set, uint32_t clear) {
     sdsFlags = (sdsFlags | set) & ~clear;

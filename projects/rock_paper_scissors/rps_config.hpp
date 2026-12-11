@@ -3,7 +3,7 @@
 #pragma once
 
 #include "../../common/stream/app_config.hpp"
-#include "SdsPictureEndpoint.hpp"
+#include "sds_nodes/SdsPictureEndpoint.hpp"
 
 extern SdsPictureSinkParams cameraRecorderParams;
 extern osMemoryPoolId_t rpsRotatedCameraPool;

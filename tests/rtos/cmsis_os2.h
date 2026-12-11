@@ -11,8 +11,6 @@ inline uint32_t wakeLatency;
 enum osStatus_t { osOK, osError };
 
 using osMemoryPoolId_t = void*;
-using osEventFlagsId_t = void*;
-using osThreadId_t = void*;
 struct osMemoryPoolAttr_t {
     const char* name;
     void* mp_mem;

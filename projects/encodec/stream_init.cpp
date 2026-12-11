@@ -1,8 +1,8 @@
 // Copyright 2026 Arm Limited and/or its affiliates.
 // SPDX-License-Identifier: Apache-2.0
 #include "encodec_app_config.hpp"
-#include "SdsSink.hpp"
-#include "SdsSource.hpp"
+#include "sds_nodes/SdsSink.hpp"
+#include "sds_nodes/SdsSource.hpp"
 #include "codec_runtime.hpp"
 #include "nodes_impl/WaveformCapture.hpp"
 #include "scheduler_app.h"

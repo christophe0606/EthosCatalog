@@ -10,7 +10,7 @@ Use `SdsEventSink(name, params)` for an event with the arguments
 and writes the full buffer as one SDS record. The selector and payload
 contents are independent of the recording. Configure the stream, or session
 and recorder index, in `SdsEventSinkParams` from
-[SdsEndpoint.hpp](../c/SdsEndpoint.hpp). Set `recordBytes` to enforce a fixed
+[SdsEndpoint.hpp](../c/sds_nodes/SdsEndpoint.hpp). Set `recordBytes` to enforce a fixed
 size. With the default of zero, each record uses the size of its buffer.
 Size the SDS ring for the largest record plus its header. Set
 `block_done=True` to post `kDo` after a block has been handled.
@@ -20,10 +20,10 @@ Size the SDS ring for the largest record plus its header. Set
 `SdsPictureSink(name, params, identified=False)` accepts typed
 `kValue` image events on `iev0`. Its Python `params` argument is a C++
 expression for the application's `SdsPictureSinkParams`. Declare that parameter object in
-`app_config.hpp` after including `SdsPictureEndpoint.hpp`.
+`app_config.hpp` after including `sds_nodes/SdsPictureEndpoint.hpp`.
 [Python description](../../nodes/SdsPictureSink.py) ·
-[C++ implementation](../c/SdsPictureSink.hpp) ·
-[Parameters](../c/SdsPictureEndpoint.hpp)
+[C++ implementation](../c/sds_nodes/SdsPictureSink.hpp) ·
+[Parameters](../c/sds_nodes/SdsPictureEndpoint.hpp)
 
 For replay and recording in the same graph, configure the source to send
 typed image events and route its status output to the playback controller.

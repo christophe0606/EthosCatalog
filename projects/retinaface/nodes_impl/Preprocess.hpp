@@ -6,8 +6,8 @@
 #include "ImageEvent.hpp"
 #include "retinaface_model.hpp"
 #ifdef STREAM_APP_USES_SDS_PLAYBACK
-#include "SdsPictureSource.hpp"
-#include "SdsSession.hpp"
+#include "sds_nodes/SdsPictureSource.hpp"
+#include "sds_nodes/SdsSession.hpp"
 #endif
 
 class Preprocess : public StreamNode {

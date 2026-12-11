@@ -1,12 +1,13 @@
 # Copyright 2026 Arm Limited and/or its affiliates.
 # SPDX-License-Identifier: Apache-2.0
 from cmsis_stream.cg.scheduler import CType, GenericSource, SINT16
-from ._base import ProjectNode, sample_count
+from ._base import ProjectNode, SDS_NODE_FOLDER, sample_count
 
 
 class SDSMicrophone(ProjectNode, GenericSource):
     """Publish a block of mono PCM from SDS Playback or live microphone Record."""
 
+    folder = SDS_NODE_FOLDER
     usesSdsPlayback = True
     usesSdsSession = True
 

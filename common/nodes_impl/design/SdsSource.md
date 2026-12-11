@@ -10,8 +10,8 @@ must divide `outputSamples`. At initialization the source checks that the
 record period is a whole number of SDS milliseconds and a positive whole
 number of RTOS ticks within the signed deadline range. It then clears the
 shared timing. The payload contains `outputSamples * sizeof(OUT)` bytes.
-[Source](../c/SdsSource.hpp) ·
-[Shared session](../c/SdsSession.hpp)
+[Source](../c/sds_nodes/SdsSource.hpp) ·
+[Shared session](../c/sds_nodes/SdsSession.hpp)
 
 The session opens a new read handle and clears the shared timing between
 patterns while the graph is paused. The node looks up the current handle

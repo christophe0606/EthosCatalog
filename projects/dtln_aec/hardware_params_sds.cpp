@@ -3,7 +3,7 @@
 #include "hardware_params.h"
 #include "app_sizes.h"
 #ifdef STREAM_APP_USES_SDS_SESSION
-#include "SdsRunService.hpp"
+#include "sds_nodes/SdsRunService.hpp"
 #include "nodes_impl/waveform_display.hpp"
 #include <cstdio>
 #include <iterator>

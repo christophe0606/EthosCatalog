@@ -57,6 +57,7 @@ def generate(graph_only=False):
         style=GraphStyle({"encoder": "#3A6088", "decoder": "#3A6088", "lcd": DRIVER_COLOR}),
         source_notice=NOTICE,
         graph_only=graph_only,
+        flat_json=True,
     )
 
 

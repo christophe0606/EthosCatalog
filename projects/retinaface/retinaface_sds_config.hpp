@@ -3,7 +3,7 @@
 #pragma once
 
 #include "../../common/stream/app_config.hpp"
-#include "SdsPictureEndpoint.hpp"
+#include "sds_nodes/SdsPictureEndpoint.hpp"
 
 inline constexpr uint32_t retinaface_sds_timeout_seconds = 5;
 extern SdsPictureSourceParams retinafaceReplayParams;

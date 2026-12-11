@@ -315,51 +315,63 @@ void free_scheduler_app()
     if (fifos.fifo0!=NULL)
     {
        delete fifos.fifo0;
+       fifos.fifo0 = nullptr;
     }
     if (fifos.fifo1!=NULL)
     {
        delete fifos.fifo1;
+       fifos.fifo1 = nullptr;
     }
     if (fifos.fifo2!=NULL)
     {
        delete fifos.fifo2;
+       fifos.fifo2 = nullptr;
     }
     if (fifos.fifo3!=NULL)
     {
        delete fifos.fifo3;
+       fifos.fifo3 = nullptr;
     }
     if (fifos.fifo4!=NULL)
     {
        delete fifos.fifo4;
+       fifos.fifo4 = nullptr;
     }
 
     if (nodes.decoder!=NULL)
     {
         delete nodes.decoder;
+        nodes.decoder = nullptr;
     }
     if (nodes.dup0!=NULL)
     {
         delete nodes.dup0;
+        nodes.dup0 = nullptr;
     }
     if (nodes.encoder!=NULL)
     {
         delete nodes.encoder;
+        nodes.encoder = nullptr;
     }
     if (nodes.sds_sink!=NULL)
     {
         delete nodes.sds_sink;
+        nodes.sds_sink = nullptr;
     }
     if (nodes.sds_source!=NULL)
     {
         delete nodes.sds_source;
+        nodes.sds_source = nullptr;
     }
     if (nodes.waveform!=NULL)
     {
         delete nodes.waveform;
+        nodes.waveform = nullptr;
     }
     if (nodes.lcd!=NULL)
     {
         delete nodes.lcd;
+        nodes.lcd = nullptr;
     }
 }
 

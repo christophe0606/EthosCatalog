@@ -61,7 +61,7 @@ def main():
         style=GraphStyle({'microphone': DRIVER_COLOR, 'sds_source': DRIVER_COLOR,
                           'encoder': '#00796B', 'predictor': '#00796B',
                           'joiner': '#00796B', 'lcd': DRIVER_COLOR}),
-        graph_only=graph_only, run_control=True, variant=variant,
+        graph_only=graph_only, run_control=True, variant=variant, flat_json=True,
     )
 
 

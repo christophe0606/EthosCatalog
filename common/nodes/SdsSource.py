@@ -1,7 +1,7 @@
 # Copyright 2026 Arm Limited and/or its affiliates.
 # SPDX-License-Identifier: Apache-2.0
 from cmsis_stream.cg.scheduler import GenericSource
-from ._base import ProjectNode, sample_count
+from ._base import ProjectNode, SDS_NODE_FOLDER, sample_count
 
 
 class SdsSource(ProjectNode, GenericSource):
@@ -13,6 +13,7 @@ class SdsSource(ProjectNode, GenericSource):
     Use `max_gap_ms` instead of a sample rate for timestamp-paced records.
     """
 
+    folder = SDS_NODE_FOLDER
     usesSdsPlayback = True
 
     def __init__(self, name, the_type, samples, params=None, *, sample_rate=None,

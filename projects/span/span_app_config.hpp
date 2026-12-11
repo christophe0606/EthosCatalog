@@ -4,7 +4,7 @@
 
 // Use a unique filename so the generated scheduler finds SPAN's hooks.
 #include "../../common/stream/app_config.hpp"
-#include "SdsPictureEndpoint.hpp"
+#include "sds_nodes/SdsPictureEndpoint.hpp"
 
 // The generated free function deletes nodes. Clear their old addresses before
 // allocating a fresh graph so that partial initialization can be rolled back.

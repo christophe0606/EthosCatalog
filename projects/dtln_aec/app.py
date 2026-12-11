@@ -84,6 +84,7 @@ def generate(graph_only=False):
         source_notice=NOTICE,
         graph_only=graph_only,
         run_control=True,
+        flat_json=True,
     )
 
 

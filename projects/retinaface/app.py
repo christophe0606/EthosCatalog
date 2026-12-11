@@ -55,7 +55,7 @@ def main():
                       "// SPDX-License-Identifier: Apache-2.0\n",
         style=GraphStyle({"capture": DRIVER_COLOR, "display": DRIVER_COLOR, "record": DRIVER_COLOR,
                               "inference": "#7353A5"}),
-        graph_only=graph_only, run_control=True, variant=mode)
+        graph_only=graph_only, run_control=True, variant=mode, flat_json=True)
 
 
 if __name__ == "__main__":

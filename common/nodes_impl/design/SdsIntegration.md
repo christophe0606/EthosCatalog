@@ -16,7 +16,7 @@ the SDS service from its hardware setup. For images, use the event-driven
 | `SdsSource` and `SdsSink` | Transfer whole records on the dataflow thread. The source owns pacing, timeslot validation, and detection of end of input. Each sink owns its write attempts and, in record-only mode, its timeslot counter. |
 | Common `stream_run_app()` | Own the scheduler, event queue, and worker lifecycle. Coordinate pause acknowledgement, node reset, resume, optional output drain, and safe teardown. |
 
-[Shared session](../c/SdsSession.hpp) · [Runner API](../../stream/stream_init.hpp) · [DTLN hardware example](../../../projects/dtln_aec/hardware_params_sds.cpp)
+[Shared session](../c/sds_nodes/SdsSession.hpp) · [Runner API](../../stream/stream_init.hpp) · [DTLN hardware example](../../../projects/dtln_aec/hardware_params_sds.cpp)
 
 ## Enable audio endpoints in a graph
 
