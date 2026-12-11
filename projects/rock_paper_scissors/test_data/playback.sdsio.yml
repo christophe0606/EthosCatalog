@@ -19,4 +19,4 @@ sdsio:
     - step: "Test 1: ML_In.rock.1.sds + ML_In.rock.2.sds + ML_In.rock.3.sds"
       labels: ["rock.1", "rock.2", "rock.3"]
     - step: "Test 2: Paper.png + Rock.png + Scissors.png"
-      labels: ["dataset.paper", "dataset.rock", "dataset.scissors"]
+      labels: ["dataset.paper.0", "dataset.rock.0", "dataset.scissors.0"]

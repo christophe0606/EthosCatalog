@@ -58,7 +58,8 @@ def stage_fixtures(recordings, dataset):
 
     timeslot = 0
     for name, pixels in zip(IMAGE_NAMES, images):
-        path = WORKDIR / f"ML_In.dataset.{name.lower()}.sds"
+        # The VS Code SDS view requires a numeric suffix on each recording label.
+        path = WORKDIR / f"ML_In.dataset.{name.lower()}.0.sds"
         with path.open("wb") as stream:
             # Give each image a visible hold and keep timeslots continuous
             # across labels so output captures split at the same boundaries.
