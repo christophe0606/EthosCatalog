@@ -196,7 +196,7 @@ int init_scheduler_app(void *evtQueue_,AppParams *params)
     identifiedNodes[STREAM_APP_LOG_MEL_ID]=createStreamNode(*nodes.log_mel);
     nodes.log_mel->setID(STREAM_APP_LOG_MEL_ID);
 
-    nodes.sds_source = new (std::nothrow) SdsSource<int16_t,160>(*(fifos.fifo0),params->hardware.sds,16000,160);
+    nodes.sds_source = new (std::nothrow) SdsSource<int16_t,160>(*(fifos.fifo0),params->sds_source);
     if (nodes.sds_source==NULL)
     {
         return(CG_MEMORY_ALLOCATION_FAILURE);

@@ -18,10 +18,10 @@ description: Integrate the shared SDS implementation into a new EthosCatalog CMS
 
 1. In the demo's hardware setup, create a `SdsSession::Endpoint` for each stream. Supply `name`, `buffer`, and `bufferSize` in bytes. Leave `stream` null initially. Match the names in the SDSIO host configuration. Give each endpoint its own ring, large enough for its largest complete payload plus the SDS record header (two `uint32_t` fields). Allow extra capacity for refill or drain latency. USB chunking still requires room for the whole record in the ring.
 2. Construct `SdsRunService(playback, recorders, recorderCount, config)` and call `init(&run)` from application-side hardware setup. Check for `SDS_OK` before taking `&service.session()`. The service owns the `SdsSession` and handles transport setup and teardown. Playback-capable setup initializes the transport up front. With no playback endpoint, it defers transport initialization to polling so live workers start without waiting for USB.
-3. Put `&service.session()` in `HardwareParams.sds` for nodes that use shared hardware. All SDS node settings and resource handles must be supplied through `AppParams`. Hardware setup owns the service, endpoints, rings, and pools and supplies their handles to the application. Generate controlled dataflow graphs with `mk_app(..., run_control=True)` and give `appParams.run`, `StreamApplication::run`, and `service.init()` the same `StreamRunState`. For event-only graphs, supply that state to the runner and service. Enable `run_control` if the application uses the generated `appParams.run` field.
+3. Put `&service.session()` in `HardwareParams.sds`. Managed SDS descriptors declare `needsHardware` and read the session through the generated `hw_.sds`. Every SDS node setting and resource handle comes through `AppParams`. Hardware setup owns the service, endpoints, rings, and pools. Give `app_params_set_run_state()`, `StreamApplication::run`, and `service.init()` the same `StreamRunState` when the graph uses run state. Nodes that declare `needsStreamRunState` receive it through `run_` in their own C settings. Enable `mk_app(..., run_control=True)` for scheduler pause or finish checks.
 4. Call `app_params_set_hardware()` and populate any runtime SDS node fields in `appParams` before initializing the scheduler. Populate `StreamApplication` with the generated init, free, scheduler, FIFO reset, and identified-node lookup, plus the identified-node count and schedule length. Call `stream_run_app(app, &service)` on the application thread. Keep the run state, service, endpoint table, rings, and referenced handle slots alive until it returns. Then call `service.uninit()` and clear the demo's SDS pointers. Keep image pools alive until all queued and retained `BufferPtr` references have been released.
 
-The graph generator emits `STREAM_APP_USES_SDS`, `STREAM_APP_USES_SDS_PLAYBACK`, `STREAM_APP_USES_SDS_RECORDER`, and `STREAM_APP_SDS_RECORD_ONLY` in `app_sizes.h` according to graph topology. `STREAM_APP_USES_SDS_SESSION` depends on the node declarations. Picture or event nodes can receive a session or its handle slot from `AppParams` regardless of that macro. Use the topology flags or selected variant to gate hardware setup for these graphs.
+The graph generator emits `STREAM_APP_USES_SDS`, `STREAM_APP_USES_SDS_PLAYBACK`, `STREAM_APP_USES_SDS_RECORDER`, and `STREAM_APP_SDS_RECORD_ONLY` in `app_sizes.h` according to graph topology. `STREAM_APP_USES_SDS_SESSION` identifies graphs with session-backed nodes. Use the topology flags or selected variant to gate hardware setup.
 
 On DevKit-E8, use `ARM::SDS@3.1.0` and the USB SDSIO layer in the demo build. Compile `SdsRunService.cpp` with the SDSIO client headers. Use the shared board SDS USB transmit wrapper with DMA-visible staging and the compiler's linker wrapping mechanism.
 
@@ -46,37 +46,34 @@ On DevKit-E8, use `ARM::SDS@3.1.0` and the USB SDSIO layer in the demo build. Co
 
 ## Configure the graph nodes
 
-Import the graph nodes from `common.nodes`. `SdsEndpoint.hpp` defines `SdsPlaybackTiming`, `SdsSourceParams`, `SdsSinkParams`, `SdsRecordedPlayback`, and `SdsEventSinkParams`. `SdsPictureEndpoint.hpp` defines the picture parameter structs. SDS records contain raw payload bytes with size and time framing. Match the host's type, byte order, channel or image layout, and millisecond timeslots to each endpoint.
+Import the graph nodes from `common.nodes`. `SdsAppParams.h` defines their C settings structs. SDS records contain raw payload bytes with size and time framing. Match the host's type, byte order, channel or image layout, and millisecond timeslots to each endpoint.
 
-When a descriptor takes a C++ `params` expression, bind it to the
-scheduler's `AppParams *params`, for example `params->capture` or a typed
-object constructed from that member's fields. Never declare a standalone
-global or file-scope static node parameter object in hardware setup or expose
-one through an application configuration header. For typed fields, follow the
-[graph skill's parameter guidance](../cmsis-stream-graph/SKILL.md#generated-application-parameters).
+Instantiate SDS nodes with their instance name and any port or settings
+options. Each descriptor uses `self.parameters()` so the scheduler passes
+one C-compatible settings struct directly to the constructor. Use
+`direct=True` for an application-managed
+stream and populate the node's handle fields before scheduler initialization.
 
 ### Dataflow blocks and audio
 
-Use the shared-session constructors with the common runner. Bind the session
-through `params->hardware.sds` and read settings such as `recorder` and
-`period_ms` from the node's `AppParams` member. Adapt legacy descriptors that
-emit those settings as constructor literals, subject to repository approval
-requirements for changes to existing SDS code.
+Use the default session bindings with the common runner. The descriptors put
+the scalar values supplied by the graph in the generated node members and
+bind the session through `hw_.sds`.
 
 - Use `SdsSource(name, type, samples, sample_rate=..., frames_per_record=...)` on dataflow port `o`. Each firing reads `samples * sizeof(type)` bytes. `samples` counts all values and `frames_per_record` counts samples per channel. The frame count must divide the sample count, and the period must be a positive whole number of milliseconds and RTOS ticks. The source validates the timeslot step and paces the graph. A stereo 16 kHz block of 128 frames uses `samples=256` and advances by 8 ms.
-- For fixed-size records at variable intervals, use `SdsSource(name, type, samples, max_gap_ms=...)` with a positive cap in place of the rate and frame arguments. It preserves the recorded timeslots and caps the wait between releases. The C++ `SdsRecordedPlayback` also exposes `readTimeoutMs` (default `2000`) and `writeTimeoutMs` (default `500`) for the read and downstream write windows.
+- For fixed-size records at variable intervals, use `SdsSource(name, type, samples, max_gap_ms=...)` with a positive cap in place of the rate and frame arguments. It preserves the recorded timeslots and caps the wait between releases. `SdsSourceRecordedSettings` also exposes `readTimeoutMs` (default `2000`) and `writeTimeoutMs` (default `500`) for the read and downstream write windows.
 - Use `SdsSink(name, type, samples, recorder=..., period_ms=...)` on dataflow port `i`. In replay it uses the source's latest `timing.timeslot` and retries through `timing.nextReleaseTick`. For an enabled playback or direct-handle sink that is writing, advance the input FIFO only after SDS accepts a full record. A disabled sink or an unselected playback recorder still consumes its input. Schedule each write after its intended source block. For continuous live recording, set a positive `period_ms` matching the sink block duration. The sink starts at zero for each capture and advances even if a write is dropped. In dual-mode live microphone recording, `period_ms=0` uses the source timeslot. Use an explicit period if the sink writes a different block duration.
-- The direct-handle constructors take a C++ `params` expression bound to `AppParams`. `SdsSourceParams` has `stream`, mutable `timing`, `sampleRate`, and `framesPerRecord`. `SdsSinkParams` takes the output `stream` and a pointer to the same timing. Open direct handles before scheduler initialization and call `bindStream()` only while parked. Use the session constructors for host-managed runs.
+- With `direct=True`, initialize the source and sink node members' `stream` and `timing` from the open handles and their shared timing state. Supply `sample_rate` and `frames_per_record` to the source descriptor. Open direct handles before scheduler initialization and call `bindStream()` only while parked. Use the session constructors for host-managed runs.
 - When `SdsSource` gets `SDS_EOS` from `sdsRead()`, it returns `CG_STOP_SCHEDULER` before advancing its output FIFO. It marks `endOfInput` in the shared run state when it uses a session. The scheduler exits before the next firing. Verify the schedule has already delivered the final block to its sinks. Reblocking or an algorithmic tail may need padding or explicit final processing. Output drain handles buffers the graph has already produced.
 
 ### Picture replay
 
-`SdsPictureSource(name, params, identified=True)` reads one record on `iev0` per `kDo`. Populate its `AppParams` member before initializing the graph and use that member to supply `SdsPictureSourceParams`.
+`SdsPictureSource(name, identified=True)` reads one record on `iev0` per `kDo`. Populate its `AppParams` member before initializing the graph.
 
 | Parameters | Set them for the endpoint |
 | --- | --- |
-| `streamHandle`, `stream`, `stopRequested` | For session-managed replay, set `streamHandle = &playbackEndpoint.stream` and `stopRequested = &run.stopRequested`. The service opens the first handle before node init and updates the slot while parked. Use `stream` for a fixed open handle. Keep the source identified for timestamp reset between patterns. |
-| `pool`, `pictureBytes` | Supply a CMSIS-RTOS2 memory pool and exact payload size. Allocate blocks of at least `SdsPictureSourceParams::poolBlockBytes(pictureBytes, format)`. Allow for every queued or retained frame, plus a reserved discard block with `Skip`. |
+| Stream and stop state | The default binding takes the playback handle slot from `hw_.sds` and the stop flag from `run_`. The service opens the first handle before node init and updates the slot while parked. With `direct=True`, fill `stream` for a fixed handle or `streamHandle` for a slot. Keep the source identified for timestamp reset between patterns. |
+| `pool`, `pictureBytes` | Supply a CMSIS-RTOS2 memory pool and exact payload size. Allocate blocks of at least `sdsPicturePoolBlockBytes(pictureBytes, format)`. Allow for every queued or retained frame, plus a reserved discard block with `Skip`. |
 | `format`, `width`, `height` | Set the image layout for typed `kValue(format, BufferPtr)` events on `oev0`. The replay header uses packed stride `width * bytesPerPixel(format)`. With `IMAGE_FORMAT_UNSPECIFIED`, `oev0` sends `picture(timeslot, BufferPtr)` with opaque bytes. |
 | `timeoutTicks` | Bound read retries in RTOS ticks. Zero makes one attempt. |
 | `framesPerSecond`, `maxGapMs` | With `maxGapMs=0`, the `kDo` cadence sets playback speed. Nonzero fps validates intervals from the floor to the ceiling of `1000 / fps` milliseconds. Zero fps checks timestamp order. For recorded-time pacing, set a positive `maxGapMs`, leave fps zero, and request the next frame after the current one is handled. |
@@ -88,15 +85,15 @@ Start requests when the graph is ready. Use a frame clock or controller with one
 
 | Sink | Event and parameters |
 | --- | --- |
-| `SdsPictureSink(name, params, frame_done=...)` | Accepts typed `kValue(format, BufferPtr)` on `iev0`. Set `SdsPictureSinkParams::format` and `pictureBytes` to match the pixels. It writes the pixel payload. Replay preserves the input image timeslot. Live capture times are relative to the first recorded frame unless `preserveSourceTimeslot = true`, which keeps the image metadata timeslot for alignment with other streams. |
-| `SdsEventSink(name, params, block_done=...)` | Accepts `(uint32_t timeslot, BufferPtr payload)` on `iev0`, including opaque replay pictures or timestamped inference results. It preserves the incoming timeslot. Set `SdsEventSinkParams::recordBytes` to enforce a fixed payload size or leave zero to use each buffer's size. |
+| `SdsPictureSink(name, frame_done=...)` | Accepts typed `kValue(format, BufferPtr)` on `iev0`. Set its generated `format` and `pictureBytes` to match the pixels. It writes the pixel payload. Replay preserves the input image timeslot. Use `preserve_source_timeslot=True` to preserve it during live capture for alignment with other streams. |
+| `SdsEventSink(name, block_done=...)` | Accepts `(uint32_t timeslot, BufferPtr payload)` on `iev0`, including opaque replay pictures or timestamped inference results. It preserves the incoming timeslot. Set its generated `recordBytes` to enforce a fixed payload size or leave zero to use each buffer's size. |
 
-For either sink, set `session` and `recorderIndex` for a session-managed output, or supply a fixed open `stream` for direct use. Use `timeoutTicks` for bounded playback or direct write retries. Live session writes make one attempt. Enable `frame_done` or `block_done` to expose `oev0` with `kDo` after handling an input, including while idle. Use this feedback when the sink drives the next capture.
+For either sink, supply `recorder` in the descriptor to select the session's recorder. With `direct=True`, fill the generated `stream` with the open handle. Use `timeoutTicks` for bounded playback or direct write retries. Live session writes make one attempt. Enable `frame_done` or `block_done` to expose `oev0` with `kDo` after handling an input, including while idle. Use this feedback when the sink drives the next capture.
 
 ### Sources that switch between live input and replay
 
-- `SDSCamera(name, params)` takes `SDSCameraParams` with `session`, `camera` (`CameraCaptureSession*`), and `playback` (`SdsPictureSourceParams`). Replay looks up the handle through the session. Use the picture source's `kDo` and status wiring. Camera and replay must share a typed format, dimensions, and stride. Start capture on demand so the first frame belongs to the current run. The first live frame has timeslot zero.
-- `SDSMicrophone(name, samples, params)` takes `SDSMicrophoneParams` with `session`, `microphone` (`MicrophoneInput` with hardware block size and start, read, and stop callbacks), `sampleRate`, and `playback` (`SdsRecordedPlayback`). It produces mono signed 16-bit PCM. Match replay and live sample rate and block size. Start fresh on each capture and discard queued hardware samples on stop. The node derives live timeslots from the sample count.
+- `SDSCamera(name)` binds `hw_.sds`, `hw_.camera` (`CameraCaptureSession*`), and `run_` automatically. Set the generated picture fields and use the picture source's `kDo` and status wiring. Camera and replay must share a typed format, dimensions, and stride. Start capture on demand so the first frame belongs to the current run. The first live frame has timeslot zero.
+- `SDSMicrophone(name, samples, sample_rate=...)` binds `hw_.sds` and `hw_.microphone` (`MicrophoneInput` with hardware block size and start, read, and stop callbacks). It produces mono signed 16-bit PCM. Match replay and live sample rate and block size. Start fresh on each capture and discard queued hardware samples on stop. The node derives live timeslots from the sample count.
 
 ## Verify the integration
 

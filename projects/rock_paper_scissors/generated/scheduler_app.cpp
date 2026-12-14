@@ -11,7 +11,7 @@ The support classes and code are covered by CMSIS-Stream license.
 
 
 #include <cstdint>
-#include "rps_config.hpp"
+#include "app_config.hpp"
 #include "stream_platform_config.hpp"
 #include "cg_enums.h"
 #include "StreamNode.hpp"
@@ -184,7 +184,7 @@ int init_scheduler_app(void *evtQueue_,AppParams *params)
     identifiedNodes[STREAM_APP_DISPLAY_ID]=createStreamNode(*nodes.display);
     nodes.display->setID(STREAM_APP_DISPLAY_ID);
 
-    nodes.inference = new (std::nothrow) RpsInference(evtQueue,params->hardware.model,rpsOutputPool);
+    nodes.inference = new (std::nothrow) RpsInference(evtQueue,params->inference);
     if (nodes.inference==NULL)
     {
         return(CG_MEMORY_ALLOCATION_FAILURE);
@@ -192,25 +192,25 @@ int init_scheduler_app(void *evtQueue_,AppParams *params)
     identifiedNodes[STREAM_APP_INFERENCE_ID]=createStreamNode(*nodes.inference);
     nodes.inference->setID(STREAM_APP_INFERENCE_ID);
 
-    nodes.ml_out = new (std::nothrow) SdsEventSink(rpsRecorderParams[0]);
+    nodes.ml_out = new (std::nothrow) SdsEventSink(params->ml_out);
     if (nodes.ml_out==NULL)
     {
         return(CG_MEMORY_ALLOCATION_FAILURE);
     }
 
-    nodes.ml_raw_output = new (std::nothrow) SdsEventSink(rpsRecorderParams[2]);
+    nodes.ml_raw_output = new (std::nothrow) SdsEventSink(params->ml_raw_output);
     if (nodes.ml_raw_output==NULL)
     {
         return(CG_MEMORY_ALLOCATION_FAILURE);
     }
 
-    nodes.ml_result = new (std::nothrow) SdsEventSink(rpsRecorderParams[1]);
+    nodes.ml_result = new (std::nothrow) SdsEventSink(params->ml_result);
     if (nodes.ml_result==NULL)
     {
         return(CG_MEMORY_ALLOCATION_FAILURE);
     }
 
-    nodes.playback_stop = new (std::nothrow) SdsPicturePlaybackStop(params->hardware.sds);
+    nodes.playback_stop = new (std::nothrow) SdsPicturePlaybackStop(params->playback_stop);
     if (nodes.playback_stop==NULL)
     {
         return(CG_MEMORY_ALLOCATION_FAILURE);
@@ -218,7 +218,7 @@ int init_scheduler_app(void *evtQueue_,AppParams *params)
     identifiedNodes[STREAM_APP_PLAYBACK_STOP_ID]=createStreamNode(*nodes.playback_stop);
     nodes.playback_stop->setID(STREAM_APP_PLAYBACK_STOP_ID);
 
-    nodes.replay = new (std::nothrow) SdsPictureSource(evtQueue,rpsReplayParams);
+    nodes.replay = new (std::nothrow) SdsPictureSource(evtQueue,params->replay);
     if (nodes.replay==NULL)
     {
         return(CG_MEMORY_ALLOCATION_FAILURE);

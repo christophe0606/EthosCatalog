@@ -9,6 +9,7 @@ extern "C" {
 #endif
 
 #include <stdint.h>
+#include <stddef.h>
 #include "app_sizes.h"
 #include "hardware_params.h"
 typedef struct {
@@ -18,10 +19,13 @@ typedef struct {
 typedef struct {
     int32_t width;
     int32_t height;
+    int32_t resize;
+    void* pool;
 } Rgb565CenterCropParams;
 
 typedef struct {
     HardwareParams hw_;
+    void* pool;
 } FaceDecodeParams;
 
 typedef struct {
@@ -30,12 +34,18 @@ typedef struct {
 } FaceDisplayParams;
 
 typedef struct {
+    void* pool;
+} Rgb888ToGrayInt8Params;
+
+typedef struct {
     HardwareParams hw_;
+    void* pool;
 } FaceInferenceParams;
 
 typedef struct {
     int32_t max_boxes;
     float iou_threshold;
+    void* pool;
 } NonMaximumSuppressionParams;
 
 typedef struct {
@@ -43,6 +53,7 @@ typedef struct {
     Rgb565CenterCropParams crop;
     FaceDecodeParams decode;
     FaceDisplayParams display;
+    Rgb888ToGrayInt8Params gray;
     FaceInferenceParams network;
     NonMaximumSuppressionParams nms;
 } AppParams;

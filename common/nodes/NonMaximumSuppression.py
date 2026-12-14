@@ -6,7 +6,10 @@ from ._base import ProjectNode, sample_count
 
 class NonMaximumSuppression(ProjectNode, BaseNode):
     """Stable score ordering and single-class IoU NMS; leaves boxes unclipped."""
-    def __init__(self, name, max_boxes, iou_threshold, pool):
+
+    params_c_types = {"pool": "void*"}
+
+    def __init__(self, name, max_boxes, iou_threshold):
         super().__init__(name, identified=False)
         if not math.isfinite(iou_threshold) or not 0 <= iou_threshold <= 1:
             raise ValueError("IoU threshold must be finite and in [0,1]")
@@ -16,4 +19,4 @@ class NonMaximumSuppression(ProjectNode, BaseNode):
         if max_boxes > (2**31-1)//20:
             raise ValueError("Box capacity is too large")
         self.parameters()
-        self.addVariableArg(pool)
+        self.addVariableArg(f"params->{name}.pool")

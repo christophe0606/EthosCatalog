@@ -6,10 +6,11 @@ from common.nodes._base import ProjectNode
 class Inference(ProjectNode, BaseNode):
     folder = "../nodes_impl"
     needsHardware = True
+    params_c_types = {"pool": "void*"}
 
-    def __init__(self, name, pool):
+    def __init__(self, name):
         super().__init__(name, identified=False)
         self.addEventInput()
         self.addEventOutput()
         self.parameters()
-        self.addVariableArg(pool)
+        self.addVariableArg(f"params->{name}.pool")

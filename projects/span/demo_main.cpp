@@ -11,9 +11,6 @@ extern "C" {
 volatile SpanDemoStats spanDemoStats;
 }
 
-SdsPictureSourceParams spanReplayParams;
-SdsEventSinkParams spanRecordParams;
-
 void SpanPlayback::fail(int32_t status) {
     int32_t expected = CG_SUCCESS;
     if (error.compare_exchange_strong(expected, status)) {
@@ -37,7 +34,7 @@ constexpr uint32_t recordHeader = 2 * sizeof(uint32_t);
 
 alignas(32) uint8_t replayBuffer[inputBytes + recordHeader + 1] __attribute__((section(".bss.span_frames")));
 alignas(32) uint8_t recordBuffer[outputBytes + recordHeader + 1] __attribute__((section(".bss.span_frames")));
-alignas(32) uint8_t inputPool[(SdsPictureSourceParams::poolBlockBytes(inputBytes) + 7U) & ~7U]
+alignas(32) uint8_t inputPool[(sdsPicturePoolBlockBytes(inputBytes) + 7U) & ~7U]
     __attribute__((section(".bss.span_frames")));
 std::atomic<bool> usbDataError{false};
 
@@ -120,14 +117,19 @@ int playClip(HardwareParams hardware, uint32_t flags, uint32_t pollTicks) {
     poolAttr.name = "SPAN replay frame";
     poolAttr.mp_mem = inputPool;
     poolAttr.mp_size = sizeof(inputPool);
-    const auto pool = osMemoryPoolNew(1, spanReplayParams.poolBlockBytes(bytesIn), &poolAttr);
+    const auto pool = osMemoryPoolNew(1, sdsPicturePoolBlockBytes(bytesIn), &poolAttr);
     const auto replay = pool ? sdsOpen("Span_In", sdsModeRead, replayBuffer, bytesIn + recordHeader + 1) : nullptr;
     const auto record = replay ? sdsOpen("Span_Out", sdsModeWrite, recordBuffer, bytesOut + recordHeader + 1) : nullptr;
 
     int result = CG_MEMORY_ALLOCATION_FAILURE;
     if (replay && record) {
-        spanReplayParams = {replay, pool, bytesIn, timeout};
-        spanRecordParams = {record, bytesOut, timeout};
+        appParams.replay.stream = replay;
+        appParams.replay.pool = pool;
+        appParams.replay.pictureBytes = bytesIn;
+        appParams.replay.timeoutTicks = timeout;
+        appParams.record.stream = record;
+        appParams.record.recordBytes = bytesOut;
+        appParams.record.timeoutTicks = timeout;
         sdsState = SDS_STATE_ACTIVE;
         result = span_stream_start(hardware);
         if (result == CG_SUCCESS) {
@@ -145,8 +147,8 @@ int playClip(HardwareParams hardware, uint32_t flags, uint32_t pollTicks) {
     const int recordClose = record ? sdsClose(record) : SDS_OK;
     const int replayClose = replay ? sdsClose(replay) : SDS_OK;
     if (pool) osMemoryPoolDelete(pool);
-    spanReplayParams = {};
-    spanRecordParams = {};
+    appParams.replay = {};
+    appParams.record = {};
     const int closeStatus = recordClose != SDS_OK ? recordClose : replayClose;
     if (closeStatus != SDS_OK) spanDemoStats.transport_error = closeStatus;
     else if (usbDataError.load()) spanDemoStats.transport_error = SDS_ERROR_IO;

@@ -9,20 +9,28 @@ AppParams appParams = {
     .crop = {
         .width = 192,
         .height = 192,
+        .resize = 0,
+        .pool = NULL,
     },
     .decode = {
         .hw_ = {0},
+        .pool = NULL,
     },
     .display = {
         .hw_ = {0},
         .period_ms = 200,
     },
+    .gray = {
+        .pool = NULL,
+    },
     .network = {
         .hw_ = {0},
+        .pool = NULL,
     },
     .nms = {
         .max_boxes = 540,
         .iou_threshold = 0.45f,
+        .pool = NULL,
     },
 };
 void app_params_set_hardware(const HardwareParams *params)

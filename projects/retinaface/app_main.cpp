@@ -13,7 +13,7 @@ int app_main(void)
     int result = hardware_params_init(&hardware);
     if (!result) {
         app_params_set_hardware(&hardware);
-        appParams.run = hardware.run;
+        app_params_set_run_state(hardware.run);
         const StreamApplication app{
             [](void* queue) { return init_scheduler_app(queue, &appParams); },
             free_scheduler_app, scheduler_app, reset_fifos_scheduler_app,

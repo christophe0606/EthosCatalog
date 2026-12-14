@@ -24,7 +24,7 @@ extern "C" int app_main(void) {
     int status = hardware_params_init(&hardware);
     if (!status) {
         app_params_set_hardware(&hardware);
-        appParams.run = &run;
+        app_params_set_run_state(&run);
         const StreamApplication app{
             initializeGraph, free_scheduler_app, scheduler_app, reset_fifos_scheduler_app,
             findNode, STREAM_APP_NB_IDENTIFIED_NODES, STREAM_APP_SCHED_LEN, &run

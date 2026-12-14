@@ -160,7 +160,7 @@ int init_scheduler_app(void *evtQueue_,AppParams *params)
     CG_BEFORE_NODE_INIT;
     cg_status initError;
 
-    nodes.capture = new (std::nothrow) SdsPictureSource(evtQueue,retinafaceReplayParams);
+    nodes.capture = new (std::nothrow) SdsPictureSource(evtQueue,params->capture);
     if (nodes.capture==NULL)
     {
         return(CG_MEMORY_ALLOCATION_FAILURE);
@@ -184,13 +184,13 @@ int init_scheduler_app(void *evtQueue_,AppParams *params)
     identifiedNodes[STREAM_APP_DISPLAY_ID]=createStreamNode(*nodes.display);
     nodes.display->setID(STREAM_APP_DISPLAY_ID);
 
-    nodes.inference = new (std::nothrow) Inference(evtQueue,params->inference,retinafaceBoxPool);
+    nodes.inference = new (std::nothrow) Inference(evtQueue,params->inference,params->inference.pool);
     if (nodes.inference==NULL)
     {
         return(CG_MEMORY_ALLOCATION_FAILURE);
     }
 
-    nodes.preprocess = new (std::nothrow) Preprocess(evtQueue,params->preprocess,retinafacePicturePool);
+    nodes.preprocess = new (std::nothrow) Preprocess(evtQueue,params->preprocess);
     if (nodes.preprocess==NULL)
     {
         return(CG_MEMORY_ALLOCATION_FAILURE);

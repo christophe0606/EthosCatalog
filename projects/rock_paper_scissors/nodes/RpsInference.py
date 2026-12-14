@@ -8,11 +8,11 @@ class RpsInference(ProjectNode, BaseNode):
     """Classify a typed RGB888 image and emit the three ModelNova payloads."""
 
     folder = "../nodes_impl"
-    needsSharedHardware = True
+    needsHardware = True
 
     def __init__(self, name):
         super().__init__(name, selectors=["picture"])
         self.addEventInput()
         self.addEventOutput(3)
-        self.addVariableArg("params->hardware.model")
-        self.addVariableArg("rpsOutputPool")
+        self.params.outputPool = None
+        self.parameters()

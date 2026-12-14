@@ -7,8 +7,10 @@ from ._base import ProjectNode
 class Rgb888ToGrayInt8(ProjectNode, BaseNode):
     """Publish a pooled grayscale image for the received RGB888 image."""
 
-    def __init__(self, name, pool):
+    params_c_types = {"pool": "void*"}
+
+    def __init__(self, name):
         super().__init__(name, identified=False)
         self.addEventInput()
         self.addEventOutput()
-        self.addVariableArg(pool)
+        self.addVariableArg(f"params->{name}.pool")

@@ -455,13 +455,13 @@ int init_scheduler_app(void *evtQueue_,AppParams *params)
     identifiedNodes[STREAM_APP_REFERENCE_WINDOW_ID]=createStreamNode(*nodes.reference_window);
     nodes.reference_window->setID(STREAM_APP_REFERENCE_WINDOW_ID);
 
-    nodes.sds_sink = new (std::nothrow) SdsSink<float,128>(*(fifos.fifo19),params->hardware.sds,0,8);
+    nodes.sds_sink = new (std::nothrow) SdsSink<float,128>(*(fifos.fifo19),params->sds_sink);
     if (nodes.sds_sink==NULL)
     {
         return(CG_MEMORY_ALLOCATION_FAILURE);
     }
 
-    nodes.sds_source = new (std::nothrow) SdsSource<float,256>(*(fifos.fifo0),params->hardware.sds,16000,128);
+    nodes.sds_source = new (std::nothrow) SdsSource<float,256>(*(fifos.fifo0),params->sds_source);
     if (nodes.sds_source==NULL)
     {
         return(CG_MEMORY_ALLOCATION_FAILURE);

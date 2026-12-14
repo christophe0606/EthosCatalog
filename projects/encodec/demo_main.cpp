@@ -7,9 +7,6 @@
 #include <atomic>
 #include <cstdio>
 
-SdsSourceParams encodecReplayParams;
-SdsSinkParams encodecRecordParams;
-
 namespace {
 constexpr std::size_t bufferSize = 16384;
 // The SDS host sends a heartbeat every 100 ms. The client clears ALIVE
@@ -39,8 +36,10 @@ int playClip(const HardwareParams& hardware, uint32_t pollTicks)
     const auto record = replay ? sdsOpen("Encodec_Out", sdsModeWrite, recordBuffer, sizeof(recordBuffer)) : nullptr;
     int result = CG_BUFFER_ERROR;
     if (replay && record) {
-        encodecReplayParams = {replay, &playback, encodec::sampleRate, encodec::blockSamples};
-        encodecRecordParams = {record, &playback};
+        appParams.sds_source.stream = replay;
+        appParams.sds_source.timing = &playback;
+        appParams.sds_sink.stream = record;
+        appParams.sds_sink.timing = &playback;
         sdsState = SDS_STATE_ACTIVE;
         result = encodec_stream_start(hardware);
         if (result == CG_SUCCESS) {
@@ -76,8 +75,10 @@ int playClip(const HardwareParams& hardware, uint32_t pollTicks)
     sdsState = SDS_STATE_STOP_REQ;
     const int recordClose = record ? sdsClose(record) : SDS_OK;
     const int replayClose = replay ? sdsClose(replay) : SDS_OK;
-    encodecReplayParams = {};
-    encodecRecordParams = {};
+    appParams.sds_source.stream = nullptr;
+    appParams.sds_source.timing = nullptr;
+    appParams.sds_sink.stream = nullptr;
+    appParams.sds_sink.timing = nullptr;
     const int closeError = recordClose != SDS_OK ? recordClose : replayClose;
     if (closeError) encodecDemoStats.transport_error = closeError;
     if (encodecDemoStats.transport_error && !result) result = CG_BUFFER_ERROR;

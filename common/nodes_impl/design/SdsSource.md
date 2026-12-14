@@ -4,8 +4,8 @@ See [SDS integration](SdsIntegration.md) for hardware setup, graph wiring, and
 the pattern lifecycle.
 
 `SdsSource<OUT, outputSamples>` transfers one complete SDS record into its graph
-output per firing. The constructor accepts a shared `SdsSession`, sample rate,
-and `framesPerRecord`. A frame is one sample per channel, so `framesPerRecord`
+output per firing. `SdsSourceSettings` supplies the session, shared run state,
+sample rate, and `framesPerRecord`. A frame is one sample per channel, so `framesPerRecord`
 must divide `outputSamples`. At initialization the source checks that the
 record period is a whole number of SDS milliseconds and a positive whole
 number of RTOS ticks within the signed deadline range. It then clears the
@@ -17,7 +17,7 @@ The session opens a new read handle and clears the shared timing between
 patterns while the graph is paused. The node looks up the current handle
 when it fires. On `SDS_EOS`, it marks end of input in the shared run state
 before returning `CG_STOP_SCHEDULER`. Callers using the explicit
-`SdsSourceParams` constructor provide the initial read handle and timing.
+`SdsSourceDirectSettings` constructor provide the initial read handle and timing.
 They can replace that handle and clear timing with `bindStream()` while paused.
 [DTLN pattern transition](../../../projects/dtln_aec/documentation/SDS_TESTS.md#reset-state-and-resume)
 
@@ -52,7 +52,7 @@ any required timeslot validation, and the pacing wait. If `sdsRead()` returns
 retains the most recent raw SDS result for diagnostics.
 
 For camera or other fixed-size records with variable intervals, the shared
-constructor accepts `SdsRecordedPlayback` and the Python node accepts
+constructor accepts `SdsSourceRecordedSettings` and the Python node accepts
 `max_gap_ms` in place of the sample rate and frame count. This mode preserves
 every wire timeslot, waits for its delta from the previous record, and bounds
 long gaps or backwards jumps to `max_gap_ms`. Its default SDS transfer

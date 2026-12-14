@@ -50,7 +50,11 @@ from the graph topology:
 | `STREAM_APP_SDS_RECORD_ONLY` | An SDS sink and no SDS source |
 | `STREAM_APP_USES_SDS_SESSION` | A node uses a shared SDS session |
 
-Hardware setup places the session in `HardwareParams.sds`. Each endpoint
+Hardware setup places the session in `HardwareParams.sds`. Session-backed
+descriptors declare `needsHardware` and bind through the generated `hw_.sds`.
+Nodes that need cancellation or completion declare `needsStreamRunState`
+and use `run_` in their C settings. A picture source obtains the current
+playback handle from the session. Each endpoint
 needs a stable host stream name and a buffer large enough for a full SDS
 record and its header. Keep the endpoint table, buffers, session, and run
 state alive until the runner returns. Call `app_params_set_hardware()` before
@@ -95,22 +99,22 @@ end of either run and resets the graph before starting the next run. Generate
 the graph with `run_control=True` and pass the same run state to the runner
 and session.
 
-- `SDSCamera("capture", "cameraParams")` accepts the same `kDo` requests as
-  `SdsPictureSource`. Set the session, camera session, and typed image layout
-  in `SDSCameraParams`. The recording and live camera must have matching
+- `SDSCamera("capture")` accepts the same `kDo` requests as
+  `SdsPictureSource`. Populate the typed layout in its generated settings and
+  supply the camera and session through `hw_`. The recording and live camera must have matching
   format, dimensions and stride. Initialize the camera without speculative
   capture so the first frame belongs to the current recording. The first
   captured frame has timeslot zero. On Playback EOF the camera source
   requests graph completion. Its second output publishes playback status.
-- `SDSMicrophone("microphone", samples, "microphoneParams")` produces mono
-  signed 16-bit PCM. Set the session, capture sample rate and hardware block
-  size in `SDSMicrophoneParams`. The project provides the start, read and stop
+- `SDSMicrophone("microphone", samples, sample_rate=rate)` produces mono
+  signed 16-bit PCM. Supply the session and microphone input through `hw_`.
+  The project provides the hardware block size and the start, read and stop
   functions. Start must prepare a fresh capture. Stop must release the device
   and discard queued hardware samples. The node discards its partial block
   when parked and calculates timeslots from the sample count starting at zero.
 
-Point both the source and sinks at the same session. Set a typed picture
-sink's `preserveSourceTimeslot` to keep the camera timeslot. An audio sink
+Point both the source and sinks at the same session. Use a typed picture
+sink's `preserve_source_timeslot=True` setting to keep the camera timeslot. An audio sink
 with `period_ms=0` uses the microphone timeslot. Set an explicit period when
 one sink write represents a different number of samples than one source firing.
 Use a separate named output endpoint to save live input for subsequent replay.
@@ -119,16 +123,17 @@ Use a separate named output endpoint to save live input for subsequent replay.
 
 `run_control` is an optional argument to the graph generator `mk_app()`.
 It defaults to `False`. With `run_control=True`, the generator adds the
-`appParams.run` pointer and enables scheduler checks that use a shared
-`StreamRunState`.
+`appParams.run_` pointer and enables scheduler checks that use a shared
+`StreamRunState`. A node that declares `needsStreamRunState` receives
+its own pointer independently of the scheduler checks.
 
 | Feature | Scheduler behavior |
 | --- | --- |
 | `stream_request_pause()` | With shared run state, stop before the next node fires. The RTOS parks the workers so the controller can reset and resume the graph. |
 | `stream_request_finish()` | Stop at the next iteration boundary and mark the run as gracefully complete. The common runner can then drain pending output before the RTOS parks the event worker. |
 
-Point `appParams.run` and `StreamApplication::run` at the **same**
-`StreamRunState` before starting the graph. If it uses `SdsSession`, give
+Pass the **same** `StreamRunState` to `app_params_set_run_state()` and
+`StreamApplication::run` before starting the graph. If it uses `SdsSession`, give
 the session that state too. The SDS source marks `endOfInput` there when it
 sees `SDS_EOS`, allowing the runner to recognize clean completion and drain
 outputs. The argument applies to any dataflow graph using the shared
@@ -185,11 +190,11 @@ handle samples and events the graph has already produced.
 
 ## Audio with explicit stream handles
 
-Applications that manage audio handles directly can still pass the explicit
-`SdsSourceParams` or `SdsSinkParams` C++ argument expression. They supply open
-handles and timing and use `bindStream()` while workers are parked. EnCodec
-is an example of this integration. The shared-session generator flags apply
-to the shared constructor forms.
+Applications that manage handles directly select `direct=True` and supply
+the open handles in their generated node settings. Audio nodes also share
+the timing object. Use `bindStream()` while workers are parked. EnCodec
+uses direct audio nodes, and SPAN uses direct picture and event nodes.
+Session-backed descriptors set the shared-session generator flag.
 
 [Audio source](SdsSource.md) · [Audio sink](SdsSink.md) · [EnCodec example](../../../projects/encodec/app.py)
 
@@ -206,8 +211,8 @@ from cmsis_stream.cg.scheduler import Graph
 from common.nodes import SdsEventSink, SdsPictureSource
 
 graph = Graph()
-replay = SdsPictureSource("replay", "pictureReplayParams", identified=True)
-record = SdsEventSink("record", "eventRecordParams")
+replay = SdsPictureSource("replay", direct=True, identified=True)
+record = SdsEventSink("record", direct=True)
 graph.connect(replay["oev0"], record["iev0"])
 ```
 
@@ -221,14 +226,14 @@ graph.connect(replay["oev0"], record["iev0"])
 ### Set up streams and buffers
 
 Initialize the transport and open the required SDS streams before initializing
-the graph. Supply the input handle and image pool in `SdsPictureSourceParams`,
-and the output handle in `SdsEventSinkParams`. Set the source's `pictureBytes`
+the graph. Supply the input handle and image pool in `SdsPictureSourceDirectSettings`,
+and the output handle in `SdsEventSinkDirectSettings`. Set the source's `pictureBytes`
 and the sink's `recordBytes` to the pixel payload size. The producer, consumer, and
 host format must agree on pixel format, dimensions, and stride at that
 endpoint. Size each SDS stream buffer for a complete record and its header.
 
 The source reads the pixels directly into an RTOS memory-pool block of at
-least `SdsPictureSourceParams::poolBlockBytes(pictureBytes)` bytes. The event's
+least `sdsPicturePoolBlockBytes(pictureBytes)` bytes. The event's
 `BufferPtr` returns that block to the pool after the final reference is
 released. Size the pool for the maximum number of queued or retained pictures,
 plus one reserved discard block when using `SdsPictureOverflowPolicy::Skip`.

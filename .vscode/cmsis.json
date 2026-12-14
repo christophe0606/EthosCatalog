@@ -1,5 +1,5 @@
 {
-    "activeSolution": "../projects/retinaface/retinaface.csolution.yml",
+    "activeSolution": "../projects/rock_paper_scissors/rock_paper_scissors.csolution.yml",
     "activeTarget": "DevKit-E8@Demo",
     "targetSet": {
         "board/flash/loader/FlashLoader": {

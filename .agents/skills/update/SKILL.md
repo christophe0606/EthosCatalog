@@ -36,11 +36,15 @@ projects and defined in common\stream etc ...
   arguments from the graph and node descriptors through the generated
   scheduler to `AppParams` and startup. Look for standalone global or
   file-scope static parameter objects, nodes that read global settings
-  directly, and fixed settings passed as constructor literals. Move those
+  directly, fixed settings passed as constructor literals, and node
+  settings split across multiple constructor arguments. Move those
   settings into generated per-node `AppParams` members and bind them through
   the scheduler's `AppParams *params`. Supply shared resource handles
-  through the appropriate `AppParams` hardware binding. Preserve defaults,
-  resource lifetimes, and behavior across runs. Follow the graph and SDS
+  through the generated `hw_` binding. Bind per-node `run_` fields using
+  `app_params_set_run_state()`. Update shared node descriptors to pass one
+  C-compatible configuration struct through `self.parameters()` and have
+  the node read its fields internally. Preserve defaults, resource lifetimes, and
+  behavior across runs. Follow the graph and SDS
   skills for typed parameters and repository approval rules for restricted
   source edits. Remove obsolete declarations and definitions, regenerate
   via `app.py`, and verify the generated bindings and build for each
@@ -48,8 +52,14 @@ projects and defined in common\stream etc ...
 * Launch the review agent with the last checkpoint file.
 When updating a project, the review should check if the
 implementation and networks are following the rules defined in the agents and the skills to detect anything that needs to be updated.
-For CMSIS Stream demos, include the generated `AppParams` bindings and
-their startup initialization in this review.
+For each supported CMSIS Stream graph variant, have the review agent inspect
+the Python descriptor, generated constructor call, and node implementation.
+Verify that each configured node receives exactly one C-compatible configuration struct
+from its `AppParams` member and reads its settings and resource handles
+from that struct. FIFO and event queue arguments are scheduler wiring.
+Check that startup supplies the expected field values. Record split
+configuration arguments, C++ parameter types, or generated adapters that
+bypass the C struct in the review findings.
 If the review agent finds no problems, consider the goal is reached. Otherwise, according to the problems found, you may have to restart the coding step,conversion step and benchmark steps with the feedback from the review.
 Run the final release version of the project on the board and let it run. 
 9 - Document all the findings in project folder : problems found during quantizations, performances issues, Ethos crashs etc ...

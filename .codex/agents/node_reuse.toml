@@ -21,6 +21,9 @@ implementations, and relevant callers, and cite repository paths and symbols.
   static parameter objects. Flag each bypass and state the AppParams
   binding or smallest compatible change required. Recommend reuse as-is
   only when the proposed binding satisfies the rule.
+  Check that the reusable node receives one C-compatible settings struct
+  directly and that its hardware and run-state dependencies use the struct's
+  hw_ and run_ fields as needed.
 - Recommend one of four outcomes for each node.
   - Reuse an existing common node as-is. Give the constructor, settings and
     wiring required by the graph.

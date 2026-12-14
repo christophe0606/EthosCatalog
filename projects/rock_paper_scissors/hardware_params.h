@@ -16,15 +16,15 @@ typedef struct RpsModel RpsModel;
 #endif
 
 typedef struct {
-    CameraCaptureSession* camera;
-    SdsSession* sds;
-    RpsModel* model;
-    StreamRunService* service;
+  CameraCaptureSession *camera;
+  SdsSession *sds;
+  RpsModel *model;
+  StreamRunService *service;
 } HardwareParams;
 
 #ifdef __cplusplus
 /** @brief Initialize application-owned endpoints for the selected graph. */
-int hardware_params_init(HardwareParams& hardware, StreamRunState& run);
+int hardware_params_init(HardwareParams &hardware, StreamRunState &run);
 
 /** @brief Release endpoints once the Stream workers have been stopped. */
 void hardware_params_uninit();

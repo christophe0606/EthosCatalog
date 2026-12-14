@@ -91,3 +91,6 @@ why the change is needed and what change you want to do.
 * If you ask a question to the user and does not get an answer, it means the user is not
 in front of the computer. Send him a notification to inform him an answer is expected and 
 then wait for his return.
+
+* Format all C and C++ headers and sources you create with
+uvx --from "clang-format==19.1.2" clang-format --style=file -i <the path to the file to format>

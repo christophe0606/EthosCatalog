@@ -23,6 +23,10 @@ based on measured bottlenecks and the target's CPU, memory and timing limits.
   interface. Never inject or read standalone global or file-scope static
   node settings or parameter objects. Report missing generator support or
   application initialization to coding.
+- Declare needsHardware and needsStreamRunState when applicable so the node
+  settings contain hw_ and run_ as needed. Bind one C-compatible struct
+  through parameters(). Keep C++ types and conversions inside the node
+  implementation.
 - Keep event inputs and outputs few so the graph stays readable. Two or
   three event ports are generally acceptable. For related events that can
   share a port, use a type or identifier in the payload so the receiver

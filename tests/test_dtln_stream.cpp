@@ -289,7 +289,7 @@ static void runGraph(uint32_t runtimeEvents = 0, bool sdsStop = false,
         STREAM_APP_NB_IDENTIFIED_NODES, STREAM_APP_SCHED_LEN, &run
     };
     app_params_set_hardware(&hardware);
-    appParams.run = &run;
+    app_params_set_run_state(&run);
     const auto expected = (runtimeEvents & STREAM_PAUSE_EVENT) && !(runtimeEvents & STREAM_DONE_EVENT)
         ? CG_PAUSED_SCHEDULER : CG_STOP_SCHEDULER;
     assert((expectedClipsOnThread ? stream_reset_and_resume() : stream_configure_and_start(app)) == CG_SUCCESS);

@@ -6,6 +6,7 @@
 #include "sds_nodes/SDSCamera.hpp"
 #include "sds_nodes/SDSMicrophone.hpp"
 #include "sds_nodes/SdsPictureSink.hpp"
+#include "sds_nodes/SdsPicturePlaybackStop.hpp"
 #include "sds_nodes/SdsPictureSource.hpp"
 #include "sds_nodes/SdsRunService.hpp"
 #include "sds_nodes/SdsSink.hpp"
@@ -125,10 +126,6 @@ extern "C" int32_t sdsWrite(sdsId_t id, uint32_t timeslot, const void* buffer, u
     return static_cast<int32_t>(size);
 }
 
-SdsSourceParams replayParams{};
-SdsSinkParams recordParams{};
-SdsPictureSourceParams pictureReplayParams{};
-SdsEventSinkParams pictureRecordParams{};
 
 std::pmr::synchronized_pool_resource pool;
 void* EventQueue::handlerData = nullptr;
@@ -137,11 +134,17 @@ std::atomic<bool> EventQueue::handlerReady_ = false;
 
 constexpr uint32_t pictureBytes = 8;
 struct TestPicturePool {
-    alignas(void*) std::byte blocks[2][SdsPictureSourceParams::poolBlockBytes(16, IMAGE_FORMAT_RGB565)];
+    alignas(void*) std::byte blocks[2][sdsPicturePoolBlockBytes(16, IMAGE_FORMAT_RGB565)];
     unsigned capacity = 1;
     unsigned inUse = 0;
     bool allocated[2]{};
 };
+
+static HardwareParams sdsHardware(SdsSession& session) {
+    HardwareParams result{};
+    result.sds = &session;
+    return result;
+}
 
 uint32_t osMemoryPoolGetBlockSize(osMemoryPoolId_t) { return sizeof(TestPicturePool::blocks[0]); }
 uint32_t osMemoryPoolGetCapacity(osMemoryPoolId_t pool) {
@@ -254,6 +257,7 @@ static void exerciseClockwiseImageRotation() {
 }
 
 static void exerciseScheduler() {
+    AppParams params{};
     sdsFlags = SDS_FLAG_ALIVE | SDS_FLAG_START | SDS_FLAG_PLAYBACK;
     TestStream replay, capture;
     for (int16_t i = 0; i < 4; ++i) {
@@ -264,8 +268,8 @@ static void exerciseScheduler() {
     capture.errors = {SDS_NO_SPACE};
     test_rtos::tick = 0;
     SdsPlaybackTiming timing;
-    replayParams = {&replay, &timing, 250, 2};
-    recordParams = {&capture, &timing};
+    params.replay = {250, 2, &replay, &timing};
+    params.record = {&capture, &timing};
 
     TestStream pictureReplay, pictureCapture;
     const std::array<uint16_t, 4> pixels{{1, 257, 42, 255}};
@@ -273,10 +277,11 @@ static void exerciseScheduler() {
     pictureReplay.add(4, pixels);
     TestPicturePool picturePool;
     TestPictureQueue queue;
-    pictureReplayParams = {&pictureReplay, &picturePool, pictureBytes, 2};
-    pictureRecordParams = {&pictureCapture, pictureBytes, 2};
-
-    AppParams params{};
+    params.picture_replay.stream = &pictureReplay;
+    params.picture_replay.pool = &picturePool;
+    params.picture_replay.pictureBytes = pictureBytes;
+    params.picture_replay.timeoutTicks = 2;
+    params.picture_record = {pictureBytes, 2, &pictureCapture};
     assert(init_scheduler_app(&queue, &params) == CG_SUCCESS);
     int error = CG_SUCCESS;
     assert(scheduler_app(&error) == 2);
@@ -321,7 +326,7 @@ static void exerciseScheduler() {
     pictureReplay.add(7, pixels);
     assert(request() == CG_SUCCESS);
     retained = retainPicture(queue.messages.front().event, 7);
-    SdsEventSink wrongSize({&pictureCapture, pictureBytes - 1});
+    SdsEventSink wrongSize(SdsEventSinkDirectSettings{pictureBytes - 1, 0, &pictureCapture});
     assert(wrongSize.processEvent(0, queue.messages.front().event.clone()) == CG_BUFFER_ERROR);
     pictureCapture.errors = {SDS_NO_SPACE, SDS_NO_SPACE, SDS_NO_SPACE};
     assert(sink.processEvent(0, queue.messages.front().event.clone()) == CG_BUFFER_OVERFLOW);
@@ -364,8 +369,13 @@ static void exercisePictureOverflow() {
         replay.add(slot, pixels);
     }
     {
-        SdsPictureSource source(&queue, {&replay, &imagePool, pictureBytes, 0, 30,
-                                       SdsPictureOverflowPolicy::Skip});
+        SdsPictureSourceDirectSettings params{};
+        params.stream = &replay;
+        params.pool = &imagePool;
+        params.pictureBytes = pictureBytes;
+        params.framesPerSecond = 30;
+        params.overflowPolicy = static_cast<uint32_t>(SdsPictureOverflowPolicy::Skip);
+        SdsPictureSource source(&queue, params);
         source.setID(13);
         source.subscribe(0, graphNotices, 0);
         source.subscribe(1, graphNotices, 0);
@@ -400,7 +410,12 @@ static void exercisePictureOverflow() {
 
     replay.add(0, pixels);
     replay.add(41, pixels);
-    SdsPictureSource source(&queue, {&replay, &imagePool, pictureBytes, 0, 25});
+    SdsPictureSourceDirectSettings params{};
+    params.stream = &replay;
+    params.pool = &imagePool;
+    params.pictureBytes = pictureBytes;
+    params.framesPerSecond = 25;
+    SdsPictureSource source(&queue, params);
     source.setID(13);
     source.subscribe(1, graphNotices, 0);
     assert(source.init() == CG_SUCCESS);
@@ -420,13 +435,11 @@ static void exercisePictureReplayLifecycle() {
     first.add(100, pixels);
     second.add(0, pixels);
     sdsId_t handle = &first;
-    std::atomic<bool> stopping{false};
-    SdsPictureSourceParams params{};
+    SdsPictureSourceDirectSettings params{};
     params.pool = &pool;
     params.pictureBytes = pictureBytes;
     params.streamHandle = &handle;
-    params.stopRequested = &stopping;
-    params.statusHandlesErrors = true;
+    params.statusHandlesErrors = 1;
     SdsPictureSource source(&queue, params);
     source.subscribe(0, notices, 0);
     source.subscribe(1, notices, 0);
@@ -438,11 +451,11 @@ static void exercisePictureReplayLifecycle() {
     queue.clear();
     assert(!pool.inUse);
 
-    stopping.store(true);
+    queue.pause();
     assert(request() == CG_SUCCESS && first.readCalls == 1 && queue.isEmpty());
     handle = &second;
     source.resetState();
-    stopping.store(false);
+    queue.resume();
     assert(request() == CG_SUCCESS && second.readCalls == 1 && pool.inUse);
     retainPicture(queue.messages.front().event, 0).reset();
     queue.clear();
@@ -455,13 +468,48 @@ static void exercisePictureReplayLifecycle() {
         SdsPictureSource::selectors[SdsPictureSource::pictureError], CG_BUFFER_UNDERFLOW));
 }
 
+static void exercisePictureRunState() {
+    TestStream replay;
+    SdsSession::Endpoint input{"Input", &replay, 1};
+    StreamRunState run;
+    SdsSession session(&input, nullptr, 0, run);
+    TestPicturePool pool;
+    TestPictureQueue queue;
+    SdsPictureSourceSettings params{};
+    params.hw_ = sdsHardware(session);
+    params.run_ = &run;
+    params.pool = &pool;
+    params.pictureBytes = pictureBytes;
+    SdsPictureSource source(&queue, params);
+    SdsPicturePlaybackStop stop({params.hw_, params.run_});
+    source.subscribe(1, stop, 0);
+    assert(session.open() == SDS_OK);
+    assert(source.init() == CG_SUCCESS && stop.init() == CG_SUCCESS);
+    const auto request = [&] { return source.processEvent(0, Event(kDo, kNormalPriority)); };
+
+    run.stopRequested = true;
+    assert(request() == CG_SUCCESS && replay.readCalls == 0 && queue.isEmpty());
+    run.stopRequested = false;
+    bool stopped = false;
+    EventQueue::setHandler(&stopped, [](int, void* arg, Event&& event) {
+        assert(event.event_id == kStopGraph);
+        *static_cast<bool*>(arg) = true;
+        return true;
+    });
+    assert(request() == CG_SUCCESS && replay.readCalls == 1 && source.lastSdsStatus() == SDS_EOS);
+    queue.execute();
+    assert(stopped && run.endOfInput);
+    EventQueue::setHandler(nullptr, nullptr);
+    assert(session.close() == SDS_OK);
+}
+
 static void exerciseRecordedPicturePacing() {
     TestStream replay;
     TestPicturePool pool;
     TestPictureQueue queue;
     PictureNotices notices;
     const std::array<uint8_t, 6> pixels{1, 2, 3, 4, 5, 6};
-    SdsPictureSourceParams params{};
+    SdsPictureSourceDirectSettings params{};
     params.stream = &replay;
     params.pool = &pool;
     params.pictureBytes = pixels.size();
@@ -503,9 +551,9 @@ static void exerciseSource() {
     float storage[4]{};
     FIFO<float, 4, 0, 1> output(storage);
     SdsPlaybackTiming timing;
-    SdsSource<float, 2> source(output, {&replay, &timing, 250, 2});
-    SdsSource<float, 2> unopened(output, {});
-    SdsSource<float, 2> fractionalPeriod(output, {&replay, &timing, 249, 2});
+    SdsSource<float, 2> source(output, SdsSourceDirectSettings{250, 2, &replay, &timing});
+    SdsSource<float, 2> unopened(output, SdsSourceDirectSettings{});
+    SdsSource<float, 2> fractionalPeriod(output, SdsSourceDirectSettings{249, 2, &replay, &timing});
     assert(unopened.init() == CG_INIT_FAILURE && fractionalPeriod.init() == CG_INIT_FAILURE);
     assert(source.init() == CG_SUCCESS);
 
@@ -563,7 +611,7 @@ static void exerciseRecordedSource() {
     SdsSession session(&replay, nullptr, 0, run);
     int16_t storage[4]{};
     FIFO<int16_t, 4> output(storage);
-    SdsSource<int16_t, 2> source(output, &session, SdsRecordedPlayback{250});
+    SdsSource<int16_t, 2> source(output, SdsSourceRecordedSettings{sdsHardware(session), &run, 250, 2000, 500});
     assert(source.init() == CG_SUCCESS && session.open() == SDS_OK);
     sdsFlags = SDS_FLAG_PLAYBACK;
     test_rtos::tick = 1000;
@@ -591,8 +639,8 @@ static void exerciseSink() {
     uint16_t storage[4]{};
     FIFO<uint16_t, 4> input(storage);
     SdsPlaybackTiming timing{20, 28, 0, true};
-    SdsSink<uint16_t, 2> sink(input, {&capture, &timing});
-    SdsSink<uint16_t, 2> noClock(input, {&capture});
+    SdsSink<uint16_t, 2> sink(input, SdsSinkDirectSettings{&capture, &timing});
+    SdsSink<uint16_t, 2> noClock(input, SdsSinkDirectSettings{&capture, nullptr});
     assert(noClock.init() == CG_INIT_FAILURE && sink.init() == CG_SUCCESS);
     const std::array<uint16_t, 2> data{{12, 34}};
     std::copy(data.begin(), data.end(), input.getWriteBuffer(2));
@@ -617,6 +665,7 @@ static void exerciseSink() {
 }
 
 static void exerciseSharedSession() {
+    closeOrder.clear();
     TestStream playback, captureA, captureB;
     SdsSession::Endpoint replay{"Read", &playback, 1};
     SdsSession::Endpoint recorders[]{{"First", &captureA, 1}, {"Second", &captureB, 1}};
@@ -624,9 +673,10 @@ static void exerciseSharedSession() {
     SdsSession session(&replay, recorders, 2, run);
     int16_t sourceStorage[4]{}, sinkStorage[4]{};
     FIFO<int16_t, 4> sourceFifo(sourceStorage), sinkFifo(sinkStorage);
-    SdsSource<int16_t, 2> source(sourceFifo, &session, 250, 2);
-    SdsSink<int16_t, 2> sinkA(sourceFifo, &session, 0, 0);
-    SdsSink<int16_t, 2> sinkB(sinkFifo, &session, 1, 0);
+    const auto hardware = sdsHardware(session);
+    SdsSource<int16_t, 2> source(sourceFifo, SdsSourceSettings{hardware, &run, 250, 2});
+    SdsSink<int16_t, 2> sinkA(sourceFifo, SdsSinkSettings{hardware, &run, 0, 0});
+    SdsSink<int16_t, 2> sinkB(sinkFifo, SdsSinkSettings{hardware, &run, 1, 0});
     assert(source.init() == CG_SUCCESS && sinkA.init() == CG_SUCCESS && sinkB.init() == CG_SUCCESS);
     assert(session.open() == SDS_OK);
     const std::array<int16_t, 2> data{12, 34};
@@ -634,8 +684,15 @@ static void exerciseSharedSession() {
     sdsFlags = SDS_FLAG_ALIVE | SDS_FLAG_START;
     assert(source.run() == CG_BUFFER_ERROR && playback.readCalls == 0 && sourceFifo.nbSamplesInFIFO() == 0);
     sdsFlags |= SDS_FLAG_PLAYBACK;
+    run.stopRequested = true;
+    assert(source.run() == CG_STOP_SCHEDULER && playback.readCalls == 0);
+    run.stopRequested = false;
     assert(source.run() == CG_SUCCESS);
     std::copy(data.begin(), data.end(), sinkFifo.getWriteBuffer(2));
+    run.stopRequested = true;
+    assert(sinkA.run() == CG_STOP_SCHEDULER && sourceFifo.nbSamplesInFIFO() == 2 &&
+           captureA.attemptedTimeslots.empty());
+    run.stopRequested = false;
     assert(sinkA.run() == CG_SUCCESS && sinkB.run() == CG_SUCCESS);
     assert(captureA.records.front().timeslot == 24 && captureB.records.front().timeslot == 24);
     assert(source.run() == CG_STOP_SCHEDULER && run.endOfInput && sourceFifo.nbSamplesInFIFO() == 0);
@@ -647,7 +704,7 @@ static void exerciseSharedSession() {
     assert((closeOrder == std::vector<sdsId_t>{&captureA, &captureB, &captureA, &playback}));
 
     SdsSession recordOnly(nullptr, recorders, 1, run);
-    SdsSink<int16_t, 2> recorder(sinkFifo, &recordOnly, 0, 8);
+    SdsSink<int16_t, 2> recorder(sinkFifo, SdsSinkSettings{sdsHardware(recordOnly), &run, 0, 8});
     assert(recorder.init() == CG_SUCCESS);
     const auto writesBeforeRecording = captureA.attemptedTimeslots.size();
     std::copy(data.begin(), data.end(), sinkFifo.getWriteBuffer(2));
@@ -675,7 +732,7 @@ static void exerciseLivePictureSink() {
     constexpr uint32_t imageFlag = 1U << 5;
     SdsSession::Endpoint recorder{"Image", &output, 1, nullptr, imageFlag};
     SdsSession session(nullptr, &recorder, 1, run);
-    SdsPictureSink sink({nullptr, pictureBytes, 0, &session, 0, IMAGE_FORMAT_RGB565});
+    SdsPictureSink sink(SdsPictureSinkSettings{sdsHardware(session), pictureBytes, 0, IMAGE_FORMAT_RGB565, 0, 0});
     assert(sink.init() == CG_SUCCESS);
 
     const std::array<uint16_t, 4> pixels{{0x1234, 1, 2, 3}};
@@ -727,8 +784,8 @@ static void exerciseSourceTimeslotRecording() {
     StreamRunState run;
     SdsSession::Endpoint endpoints[]{{"Camera", &capture, 1}, {"Result", &output, 1}};
     SdsSession session(nullptr, endpoints, 2, run);
-    SdsPictureSink camera({nullptr, pictureBytes, 0, &session, 0, IMAGE_FORMAT_RGB565, true});
-    SdsEventSink result({nullptr, pictureBytes, 0, &session, 1});
+    SdsPictureSink camera(SdsPictureSinkSettings{sdsHardware(session), pictureBytes, 0, IMAGE_FORMAT_RGB565, 1, 0});
+    SdsEventSink result(SdsEventSinkSettings{sdsHardware(session), pictureBytes, 0, 1});
     assert(camera.init() == CG_SUCCESS && result.init() == CG_SUCCESS);
 
     const auto send = [&](uint32_t timeslot, uint32_t captureTick) {
@@ -771,7 +828,7 @@ static void exercisePlaybackEventSink() {
     SdsSession::Endpoint playback{"Input", &input, 1};
     SdsSession::Endpoint recorders[]{{"Primary", &primary, 1}, {"Extra", &extra, 1, nullptr, extraFlag}};
     SdsSession session(&playback, recorders, 2, run);
-    SdsEventSink sink({nullptr, pictureBytes, 2, &session, 1});
+    SdsEventSink sink(SdsEventSinkSettings{sdsHardware(session), pictureBytes, 2, 1});
     assert(sink.init() == CG_SUCCESS);
 
     const std::array<uint8_t, pictureBytes> payload{1, 2, 3, 4, 5, 6, 7, 8};
@@ -842,8 +899,10 @@ static void exerciseOptionalPlaybackRecorder() {
     auto& session = service.session();
     int16_t outputStorage[4]{}, extraStorage[4]{}, liveStorage[4]{};
     FIFO<int16_t, 4> outputFifo(outputStorage), extraFifo(extraStorage), liveFifo(liveStorage);
-    SdsSink<int16_t, 2> sink(outputFifo, &session, 0, 0), extraSink(extraFifo, &session, 1, 0);
-    SdsSink<int16_t, 2> skippedSink(liveFifo, &session, 2, 0);
+    const auto hardware = sdsHardware(session);
+    SdsSink<int16_t, 2> sink(outputFifo, SdsSinkSettings{hardware, &run, 0, 0});
+    SdsSink<int16_t, 2> extraSink(extraFifo, SdsSinkSettings{hardware, &run, 1, 0});
+    SdsSink<int16_t, 2> skippedSink(liveFifo, SdsSinkSettings{hardware, &run, 2, 0});
     assert(sink.init() == CG_SUCCESS && extraSink.init() == CG_SUCCESS);
     assert(skippedSink.init() == CG_SUCCESS);
 
@@ -875,7 +934,7 @@ static void exerciseOptionalPlaybackRecorder() {
 
     assert(liveOutput.attemptedTimeslots.empty());
     SdsSession liveSession(nullptr, &recorders[2], 1, run);
-    SdsSink<int16_t, 2> liveSink(liveFifo, &liveSession, 0, 8);
+    SdsSink<int16_t, 2> liveSink(liveFifo, SdsSinkSettings{sdsHardware(liveSession), &run, 0, 8});
     assert(liveSink.init() == CG_SUCCESS && liveSession.open() == SDS_OK);
     assert(liveSession.recorderStream(0) == &liveOutput);
     liveFifo.getWriteBuffer(2);
@@ -975,8 +1034,10 @@ static void exerciseSdsMicrophone() {
     };
     int16_t storage[4]{};
     FIFO<int16_t, 4> fifo(storage);
-    SDSMicrophone<int16_t, 2> source(fifo, {&session, microphone, 1000});
-    SdsSink<int16_t, 2> sink(fifo, &session, 1, 0);
+    auto hardware = sdsHardware(session);
+    hardware.microphone = microphone;
+    SDSMicrophone<int16_t, 2> source(fifo, SDSMicrophoneSettings{hardware, &run, 1000, 250, 2000, 500});
+    SdsSink<int16_t, 2> sink(fifo, SdsSinkSettings{hardware, &run, 1, 0});
     constexpr uint32_t recording = SDS_FLAG_ALIVE | SDS_FLAG_START;
     constexpr uint32_t playing = recording | SDS_FLAG_PLAYBACK;
     sdsState = SDS_STATE_INACTIVE;
@@ -1038,15 +1099,18 @@ static void exerciseSdsCamera() {
     TestPicturePool replayPool;
     TestPictureQueue queue;
     CameraCaptureSession camera;
-    SdsPictureSourceParams picture{};
+    SDSCameraSettings picture{};
+    picture.hw_ = sdsHardware(session);
+    picture.hw_.camera = &camera;
+    picture.run_ = &run;
     picture.pool = &replayPool;
     picture.pictureBytes = pictureBytes;
     picture.timeoutTicks = 2;
     picture.format = IMAGE_FORMAT_RGB565;
     picture.width = picture.height = 2;
-    SDSCamera source(&queue, {&session, &camera, picture});
-    SdsPictureSink sink({nullptr, pictureBytes, 2, &session, 0, picture.format, true});
-    SdsPictureSink unconfiguredSink({nullptr, pictureBytes, 2, &session, 0});
+    SDSCamera source(&queue, picture);
+    SdsPictureSink sink(SdsPictureSinkSettings{picture.hw_, pictureBytes, 2, picture.format, 1, 0});
+    SdsPictureSink unconfiguredSink(SdsPictureSinkSettings{picture.hw_, pictureBytes, 2, 0, 0, 0});
     assert(unconfiguredSink.init() == CG_INIT_FAILURE);
     assert(session.open(0, 0, true) == SDS_OK);
     assert(source.init() == CG_SUCCESS && sink.init() == CG_SUCCESS);
@@ -1090,7 +1154,7 @@ static void exerciseSdsEventSink() {
     SdsSession::Endpoint recorder{"Signal", &output, 1};
     StreamRunState run;
     SdsSession session(nullptr, &recorder, 1, run);
-    SdsEventSink sink({nullptr, 0, 0, &session});
+    SdsEventSink sink(SdsEventSinkSettings{sdsHardware(session), 0, 0, 0});
     TestPicturePool bufferPool;
     const std::array<uint8_t, 5> bytes{0xde, 0xad, 0, 0xbe, 0xef};
     const auto send = [&](uint32_t selector, uint32_t timeslot, uint32_t size) {
@@ -1120,6 +1184,7 @@ int main() {
     exerciseClockwiseImageRotation();
     exercisePictureOverflow();
     exercisePictureReplayLifecycle();
+    exercisePictureRunState();
     exerciseRecordedPicturePacing();
     exerciseSource();
     exerciseSink();

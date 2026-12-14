@@ -19,16 +19,16 @@ from projects.retinaface.nodes import Display, Inference, Preprocess
 def make_graph(sds=True, record=False):
     graph = Graph()
     clock = ImageFrameClock("clock")
-    capture = SdsPictureSource("capture", "retinafaceReplayParams", identified=True) if sds else CameraCapture("capture")
-    preprocess = Preprocess("preprocess", "retinafacePicturePool", sds=sds)
-    inference = Inference("inference", "retinafaceBoxPool")
+    capture = SdsPictureSource("capture", identified=True) if sds else CameraCapture("capture")
+    preprocess = Preprocess("preprocess", sds=sds)
+    inference = Inference("inference")
     display = Display("display")
     graph.connect(clock["oev0"], capture["iev0"])
     graph.connect(capture["oev0"], preprocess["iev0"])
     if sds:
         graph.connect(capture["oev1"], preprocess["iev1"])
     if record:
-        recorder = SdsPictureSink("record", "retinafaceRecordParams", identified=True)
+        recorder = SdsPictureSink("record", identified=True)
         graph.connect(preprocess["oev0"], recorder["iev0"])
     graph.connect(preprocess["oev0"], inference["iev0"])
     graph.connect(preprocess["oev0"], display["iev0"])

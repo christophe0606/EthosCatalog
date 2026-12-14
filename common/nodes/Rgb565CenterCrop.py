@@ -6,14 +6,16 @@ from ._base import ProjectNode, sample_count
 class Rgb565CenterCrop(ProjectNode, BaseNode):
     """Publish a packed RGB888 center crop, optionally resized to width and height."""
 
-    def __init__(self, name, width, height, pool, *, resize=False):
+
+    params_c_types = {"pool": "void*"}
+
+    def __init__(self, name, width, height, *, resize=False):
         super().__init__(name, identified=False)
         self.addEventInput()
         self.addEventOutput()
-        self.params = dict(width=sample_count(width), height=sample_count(height))
+        self.params = dict(width=sample_count(width), height=sample_count(height), resize=int(resize))
         if width * height > (2**31-1)//3:
             raise ValueError("RGB crop is too large")
         self.parameters()
-        self.addVariableArg(pool)
-        if resize:
-            self.addVariableArg("true")
+        self.addVariableArg(f"params->{name}.pool")
+        self.addVariableArg(f"params->{name}.resize != 0")

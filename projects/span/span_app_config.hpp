@@ -9,6 +9,3 @@
 // The generated free function deletes nodes. Clear their old addresses before
 // allocating a fresh graph so that partial initialization can be rolled back.
 #define CG_BEFORE_NODE_INIT nodes = {}
-
-extern SdsPictureSourceParams spanReplayParams;
-extern SdsEventSinkParams spanRecordParams;

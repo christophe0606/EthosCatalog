@@ -9,8 +9,3 @@
 #endif
 
 #define CG_BEFORE_BUFFER alignas(16)
-
-extern SdsSourceParams replayParams;
-extern SdsSinkParams recordParams;
-extern SdsPictureSourceParams pictureReplayParams;
-extern SdsEventSinkParams pictureRecordParams;

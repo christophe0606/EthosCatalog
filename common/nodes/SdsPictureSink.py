@@ -1,22 +1,30 @@
 # Copyright 2026 Arm Limited and/or its affiliates.
 # SPDX-License-Identifier: Apache-2.0
 from cmsis_stream.cg.scheduler import BaseNode
-from ._base import ProjectNode, SDS_NODE_FOLDER
+from ._sds import SdsConfiguredNode
 
 
-class SdsPictureSink(ProjectNode, BaseNode):
+class SdsPictureSink(SdsConfiguredNode, BaseNode):
     """Record the pixel payload of typed image events.
 
-    `params` is the C++ expression for the application's SdsPictureSinkParams.
     With `frame_done=True`, oev0 posts kDo after each frame is handled.
     """
 
-    folder = SDS_NODE_FOLDER
     usesSdsRecorder = True
 
-    def __init__(self, name, params, *, identified=False, frame_done=False):
+    def __init__(self, name, *, direct=False, identified=False, frame_done=False,
+                 recorder=0, preserve_source_timeslot=False):
         super().__init__(name, identified=identified)
         self.addEventInput()
         if frame_done:
             self.addEventOutput()
-        self.addVariableArg(params)
+        settings = {
+            "pictureBytes": ("uint32_t", 0),
+            "timeoutTicks": ("uint32_t", 0),
+            "format": ("uint32_t", 0),
+            "preserveSourceTimeslot": ("uint32_t", int(preserve_source_timeslot)),
+        }
+        if not direct:
+            settings["recorderIndex"] = ("size_t", recorder)
+        self.configure(settings, pointers={"stream": "void*"} if direct else None, direct=direct)
+        self.parameters()

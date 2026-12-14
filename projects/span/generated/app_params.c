@@ -6,6 +6,25 @@ AppParams appParams = {
     .lcd = {
         .hw_ = {0},
     },
+    .record = {
+        .recordBytes = 0,
+        .timeoutTicks = 0,
+        .stream = NULL,
+    },
+    .replay = {
+        .pictureBytes = 0,
+        .timeoutTicks = 0,
+        .framesPerSecond = 0,
+        .overflowPolicy = 0,
+        .statusHandlesErrors = 0,
+        .format = 0,
+        .width = 0,
+        .height = 0,
+        .maxGapMs = 0,
+        .pool = NULL,
+        .stream = NULL,
+        .streamHandle = NULL,
+    },
     .stitch = {
         .hw_ = {0},
     },

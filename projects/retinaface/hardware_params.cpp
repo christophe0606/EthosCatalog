@@ -26,9 +26,6 @@ void retinaface_sds_uninit(HardwareParams& hardware);
 extern "C" {
 volatile RetinaFaceStats retinaface_stats;
 }
-osMemoryPoolId_t retinafacePicturePool;
-osMemoryPoolId_t retinafaceBoxPool;
-
 namespace {
 constexpr unsigned preview_edge = 320;
 StreamRunState run;
@@ -69,9 +66,9 @@ extern "C" int hardware_params_init(HardwareParams* hardware)
     hardware->stats = &retinaface_stats;
     retinaface_stats.timer_hz = osKernelGetSysTimerFreq();
     retinaface_stats.tick_hz = osKernelGetTickFreq();
-    retinafacePicturePool = pictureStorage.init("RetinaFace RGB565");
-    retinafaceBoxPool = boxStorage.init("RetinaFace boxes");
-    if (!retinafacePicturePool || !retinafaceBoxPool) return CG_MEMORY_ALLOCATION_FAILURE;
+    appParams.preprocess.pool = pictureStorage.init("RetinaFace RGB565");
+    appParams.inference.pool = boxStorage.init("RetinaFace boxes");
+    if (!appParams.preprocess.pool || !appParams.inference.pool) return CG_MEMORY_ALLOCATION_FAILURE;
 #ifndef STREAM_APP_USES_SDS_PLAYBACK
     hardware->camera = &camera;
     const uint32_t tick_hz = osKernelGetTickFreq();
@@ -94,7 +91,7 @@ extern "C" void hardware_params_uninit(HardwareParams* hardware)
     retinaface_stats.source_status = camera.progress().status;
     camera.uninit();
 #endif
-    for (auto* pool : {&retinafacePicturePool, &retinafaceBoxPool}) {
+    for (auto* pool : {&appParams.preprocess.pool, &appParams.inference.pool}) {
         if (*pool) osMemoryPoolDelete(*pool);
         *pool = nullptr;
     }

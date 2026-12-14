@@ -9,15 +9,28 @@ extern "C" {
 #endif
 
 #include <stdint.h>
+#include <stddef.h>
 #include "app_sizes.h"
 #include "hardware_params.h"
+#include "../../../common/nodes_impl/c/sds_nodes/SdsAppParams.h"
+typedef struct {
+    HardwareParams hw_;
+    void* outputPool;
+} RpsInferenceParams;
 
 typedef struct {
-    HardwareParams hardware;
-    struct StreamRunState *run;
+    struct StreamRunState *run_;
+    RpsInferenceParams inference;
+    SdsEventSinkSettings ml_out;
+    SdsEventSinkSettings ml_raw_output;
+    SdsEventSinkSettings ml_result;
+    SdsPicturePlaybackStopParams playback_stop;
+    SdsPictureSourceSettings replay;
 } AppParams;
+
 extern AppParams appParams;
 void app_params_set_hardware(const HardwareParams *params);
+void app_params_set_run_state(struct StreamRunState *run);
 
 #ifdef __cplusplus
 }

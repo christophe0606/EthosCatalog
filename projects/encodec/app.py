@@ -25,10 +25,11 @@ NOTICE = (
 def make_graph():
     graph = Graph()
     audio = CType(F32)
-    source = SdsSource("sds_source", audio, BLOCK_SAMPLES, "encodecReplayParams", identified=True)
+    source = SdsSource("sds_source", audio, BLOCK_SAMPLES, direct=True,
+                       sample_rate=SAMPLE_RATE, frames_per_record=BLOCK_SAMPLES, identified=True)
     encoder = EnCodecEncoder("encoder", BLOCK_SAMPLES, BLOCK_CODES)
     decoder = EnCodecDecoder("decoder", BLOCK_CODES, BLOCK_SAMPLES)
-    sink = SdsSink("sds_sink", audio, BLOCK_SAMPLES, "encodecRecordParams", identified=True)
+    sink = SdsSink("sds_sink", audio, BLOCK_SAMPLES, direct=True, identified=True)
     capture = WaveformCapture("waveform", BLOCK_SAMPLES)
     display = WaveformDisplay("lcd")
     graph.connect(source.o, encoder.i)

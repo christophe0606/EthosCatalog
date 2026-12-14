@@ -18,10 +18,10 @@ from common.stream_graph import mk_app
 def run_test(args, sds_include):
     output = ROOT / "out" / "sds-tests" / "sync"
     sample_type = CType(SINT16)
-    replay = SdsSource("replay", sample_type, 2, "replayParams")
-    record = SdsSink("record", sample_type, 4, "recordParams")
-    picture_replay = SdsPictureSource("picture_replay", "pictureReplayParams", identified=True)
-    picture_record = SdsEventSink("picture_record", "pictureRecordParams", identified=True)
+    replay = SdsSource("replay", sample_type, 2, direct=True, sample_rate=250, frames_per_record=2)
+    record = SdsSink("record", sample_type, 4, direct=True)
+    picture_replay = SdsPictureSource("picture_replay", direct=True, identified=True)
+    picture_record = SdsEventSink("picture_record", direct=True, identified=True)
     graph = Graph()
     graph.connect(replay.o, record.i)
     graph.connect(picture_replay["oev0"], picture_record["iev0"])

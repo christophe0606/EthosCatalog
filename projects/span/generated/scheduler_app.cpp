@@ -174,7 +174,7 @@ int init_scheduler_app(void *evtQueue_,AppParams *params)
     identifiedNodes[STREAM_APP_LCD_ID]=createStreamNode(*nodes.lcd);
     nodes.lcd->setID(STREAM_APP_LCD_ID);
 
-    nodes.record = new (std::nothrow) SdsEventSink(spanRecordParams);
+    nodes.record = new (std::nothrow) SdsEventSink(params->record);
     if (nodes.record==NULL)
     {
         return(CG_MEMORY_ALLOCATION_FAILURE);
@@ -182,7 +182,7 @@ int init_scheduler_app(void *evtQueue_,AppParams *params)
     identifiedNodes[STREAM_APP_RECORD_ID]=createStreamNode(*nodes.record);
     nodes.record->setID(STREAM_APP_RECORD_ID);
 
-    nodes.replay = new (std::nothrow) SdsPictureSource(evtQueue,spanReplayParams);
+    nodes.replay = new (std::nothrow) SdsPictureSource(evtQueue,params->replay);
     if (nodes.replay==NULL)
     {
         return(CG_MEMORY_ALLOCATION_FAILURE);

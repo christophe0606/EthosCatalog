@@ -21,6 +21,11 @@ sds_integration skill (.agents/skills/sds_integration/SKILL.md).
   AppParams *params in the node contract and helper handoffs. Standalone
   global or file-scope static node settings and parameter objects are
   forbidden, including through raw C++ argument expressions.
+  Pass exactly one C-compatible configuration struct to each configured
+  node using parameters(). Constructor configuration must not use C++ types
+  or generated adapters. Declare dependencies so the node struct receives
+  hw_ and run_ as needed. Initialize them through app_params_set_hardware()
+  and app_params_set_run_state().
 - Keep inference in dataflow when measured latency fits the pipeline's
   real-time deadlines. If inference would block deadline-sensitive dataflow,
   dispatch to an event thread with an appropriate priority. When flow

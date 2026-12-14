@@ -9,8 +9,10 @@ extern "C" {
 #endif
 
 #include <stdint.h>
+#include <stddef.h>
 #include "app_sizes.h"
 #include "hardware_params.h"
+#include "../../../common/nodes_impl/c/sds_nodes/SdsAppParams.h"
 typedef struct {
     HardwareParams hw_;
 } SpanDisplayParams;
@@ -29,6 +31,8 @@ typedef struct {
 
 typedef struct {
     SpanDisplayParams lcd;
+    SdsEventSinkDirectSettings record;
+    SdsPictureSourceDirectSettings replay;
     SpanStitchParams stitch;
     SpanTilesParams tiles;
     SpanUpscaleParams upscale;

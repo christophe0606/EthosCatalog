@@ -2,20 +2,30 @@
 // SPDX-License-Identifier: Apache-2.0
 #pragma once
 
-#include "app_sizes.h"
+#include "app_params.h"
 #include "ImageEvent.hpp"
 #include "retinaface_model.hpp"
 #ifdef STREAM_APP_USES_SDS_PLAYBACK
+#include "StreamRunState.hpp"
 #include "sds_nodes/SdsPictureSource.hpp"
-#include "sds_nodes/SdsSession.hpp"
 #endif
 
 class Preprocess : public StreamNode {
 public:
-    Preprocess(EventQueue* queue, const PreprocessParams& params, osMemoryPoolId_t pool)
-        : output_(queue), hardware_(params.hw_), pool_(pool) {}
+    /** @brief Bind image resources and the shared replay state from AppParams. */
+    Preprocess(EventQueue* queue, const PreprocessParams& params)
+        : output_(queue), hardware_(params.hw_), pool_(params.pool)
+#ifdef STREAM_APP_USES_SDS_PLAYBACK
+        , run_(params.run_)
+#endif
+    {}
 
-    cg_status init() final { return pool_ && hardware_.stats ? CG_SUCCESS : CG_INIT_FAILURE; }
+    cg_status init() final {
+#ifdef STREAM_APP_USES_SDS_PLAYBACK
+        if (!run_) return CG_INIT_FAILURE;
+#endif
+        return pool_ && hardware_.stats ? CG_SUCCESS : CG_INIT_FAILURE;
+    }
     void subscribe(int, StreamNode& dst, int port) final { output_.subscribe(dst, port); }
 
     cg_status processEvent(int port, Event&& event) final {
@@ -31,7 +41,7 @@ private:
 #ifdef STREAM_APP_USES_SDS_PLAYBACK
     cg_status onSdsStatus(Event&& event) {
         if (event.event_id == SdsPictureSource::selectors[SdsPictureSource::pictureEnd]) {
-            hardware_.sds->endOfInput();
+            run_->endOfInput = true;
             hardware_.stats->source_status = SDS_EOS;
             return EventQueue::callSyncHandler(nodeID(), Event(kStopGraph, kNormalPriority))
                 ? CG_SUCCESS : CG_BUFFER_ERROR;
@@ -93,4 +103,7 @@ private:
     image::Output output_;
     HardwareParams hardware_;
     osMemoryPoolId_t pool_;
+#ifdef STREAM_APP_USES_SDS_PLAYBACK
+    StreamRunState* const run_;
+#endif
 };

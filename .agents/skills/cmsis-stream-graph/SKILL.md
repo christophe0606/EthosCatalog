@@ -45,8 +45,8 @@ mk_app(
 ```
 
 Enable `run_control` for a graph that supports external node-boundary pause
-or graceful finish at an iteration boundary. Set
-`appParams.run` and `StreamApplication::run` to the same `StreamRunState`.
+or graceful finish at an iteration boundary. Pass the same `StreamRunState`
+to `app_params_set_run_state()` and `StreamApplication::run`.
 
 ## AppNodes.hpp
 
@@ -74,38 +74,50 @@ by `stream_runtime_config.hpp`.
 The graph generator writes `app_params.h` and `app_params.c` and defines the
 global `AppParams appParams`. Every node's application-supplied parameters must
 be stored in `AppParams`, including fixed settings passed at construction.
-Generated constructor arguments for configuration must read from the
-scheduler's `AppParams *params` argument, for example `params->capture`.
+Each configured node gets one C-compatible struct as its constructor
+configuration argument. Pass the whole node struct directly from the
+scheduler's `AppParams *params`, for example `params->capture`. Keep C++
+types and conversions inside the node implementation.
+Never pass individual fields as separate configuration arguments.
 Never pass or read standalone global or file-scope static settings, parameter
 objects, or pointers to those objects. This rule also applies to raw C++
 expressions passed through `addVariableArg()`.
 
 Declare scalar settings in the node descriptor's `params` mapping. The
-generator produces a member named after the node instance, and the descriptor
-binds it with `self.addVariableArg(f"params->{name}")`. A node that declares
-`needsHardware` gets a `HardwareParams hw_` field in its generated member.
-Shared hardware can use `AppParams.hardware` through `needsSharedHardware`.
+generator produces a member named after the node instance. Bind it inside the
+descriptor with `self.parameters()`. Declare `needsHardware` whenever a node
+needs hardware by default. Its generated member includes `HardwareParams hw_`.
+The shared-hardware option uses the same spelling as `AppParams.hw_`.
+Declare `needsStreamRunState` when a node needs the shared run state. Its
+generated or shared C settings include `struct StreamRunState *run_`.
+The generator adds a graph-level `appParams.run_` only when `run_control`
+enables scheduler checks. The trailing underscores reserve these names
+while leaving `hw` and `run` available as node instance names.
 Hardware setup can own resources such as pools or sessions and supply their
 handles through `AppParams`. Keep node settings in the node's member.
 
-The current `params` mapping emits only `int32_t` and `float` fields. If a
-node needs a typed parameter object or another field type, add support in
-the generator for the required member and keep the generated C header
-compatible with C. A constructor can assemble a C++ parameter object from
-those fields. Make the change in the graph or generator source and regenerate
-through `app.py`.
+Declare defaults with attribute assignments such as `self.params.outputPool = None`
+or assign a mapping to `self.params`. The generator infers `int32_t` and `float`
+fields from numeric defaults. A `None` default declares a `void*` field
+initialized to `NULL`. Use `params_c_types` to specify another C-compatible
+type, including a more specific pointer type. Explicit pointer declarations
+also work by type alone. Firmware startup assigns runtime handles before
+scheduler initialization. Graph scripts
+keep pointer values and type declarations out of node call sites.
+Use `params_header` when the C-compatible struct is defined in a shared
+header. Regenerate through `app.py`.
 
-Call `app_params_set_hardware()` to populate hardware bindings. Fill any
-runtime fields in `appParams` before scheduler initialization. Set
-`appParams.run` when run control is enabled. Define topology, port types, and
+Call `app_params_set_hardware()` to populate hardware bindings. Call
+`app_params_set_run_state()` when run control is enabled or a node declares
+`needsStreamRunState`. It populates every declared `run_` binding. Fill
+any remaining runtime fields before scheduler initialization. Define topology, port types, and
 sample counts in the graph description. The scheduler provides FIFO and event
 queue arguments. Graph constants and feature flags are generated in
 `app_sizes.h`.
 
 For every supported graph variant, inspect the generated `AppParams` members
-and constructor calls in `scheduler_app.cpp`. Trace each application-supplied
-configuration argument to a field of `params` and check that startup provides
-the expected value.
+and constructor calls in `scheduler_app.cpp`. Verify that each configured
+node receives one struct and that startup provides the expected field values.
 
 ## hardware_params.h
 

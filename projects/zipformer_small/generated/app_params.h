@@ -9,8 +9,10 @@ extern "C" {
 #endif
 
 #include <stdint.h>
+#include <stddef.h>
 #include "app_sizes.h"
 #include "hardware_params.h"
+#include "../../../common/nodes_impl/c/sds_nodes/SdsAppParams.h"
 typedef struct {
     HardwareParams hw_;
 } FeatureSenderParams;
@@ -36,9 +38,9 @@ typedef struct {
 } StatelessPredictorParams;
 
 typedef struct {
-    HardwareParams hardware;
-    struct StreamRunState *run;
+    struct StreamRunState *run_;
     FeatureSenderParams log_mel;
+    SdsSourceSettings sds_source;
     StreamingEncoderParams encoder;
     TransducerDecoderParams greedy_decode;
     TransducerJoinerParams joiner;
@@ -47,6 +49,7 @@ typedef struct {
 } AppParams;
 extern AppParams appParams;
 void app_params_set_hardware(const HardwareParams *params);
+void app_params_set_run_state(struct StreamRunState *run);
 
 #ifdef __cplusplus
 }

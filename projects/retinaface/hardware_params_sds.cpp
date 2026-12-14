@@ -5,21 +5,17 @@
 #ifdef STREAM_APP_USES_SDS
 #include "hardware_params.h"
 
+#include "ImageFormat.h"
 #include "sds_nodes/SdsRunService.hpp"
 #include "cmsis_os2.h"
 #include "nodes_impl/retinaface_image.h"
 #include "retinaface_image_config.hpp"
-#include "retinaface_sds_config.hpp"
 #include <cstring>
 
 #ifdef STREAM_APP_USES_SDS_PLAYBACK
 extern "C" {
 RetinaFaceStats retinaface_last_playback_stats;
 }
-
-SdsPictureSourceParams retinafaceReplayParams;
-#else
-SdsPictureSinkParams retinafaceRecordParams;
 #endif
 
 namespace {
@@ -27,6 +23,7 @@ constexpr uint32_t pictureBytes = RETINAFACE_PIXELS * sizeof(uint16_t);
 alignas(32) uint8_t pictureRing[256 * 1024];
 static_assert(sizeof(pictureRing) >= pictureBytes + 2 * sizeof(uint32_t));
 #ifdef STREAM_APP_USES_SDS_PLAYBACK
+constexpr uint32_t replayTimeoutSeconds = 5;
 // SDS reassembles USB transfers into one complete record within the ring.
 // The picture pool is separate so the ring can refill during inference.
 SdsSession::Endpoint replay{"RetinaFace_In", pictureRing, sizeof(pictureRing)};
@@ -83,20 +80,16 @@ int retinaface_sds_init(HardwareParams& hardware)
     const int status = service.init(hardware.run);
     if (status != SDS_OK) return status;
 #ifdef STREAM_APP_USES_SDS_PLAYBACK
-    retinafaceReplayParams = {};
-    retinafaceReplayParams.pool = retinafacePicturePool;
-    retinafaceReplayParams.pictureBytes = pictureBytes;
-    retinafaceReplayParams.timeoutTicks = retinaface_sds_timeout_seconds * osKernelGetTickFreq();
-    retinafaceReplayParams.streamHandle = &replay.stream;
-    retinafaceReplayParams.stopRequested = &hardware.run->stopRequested;
-    retinafaceReplayParams.format = IMAGE_FORMAT_RGB565;
-    retinafaceReplayParams.width = RETINAFACE_EDGE;
-    retinafaceReplayParams.height = RETINAFACE_EDGE;
+    appParams.capture.pool = appParams.preprocess.pool;
+    appParams.capture.pictureBytes = pictureBytes;
+    appParams.capture.timeoutTicks = replayTimeoutSeconds * osKernelGetTickFreq();
+    appParams.capture.format = IMAGE_FORMAT_RGB565;
+    appParams.capture.width = RETINAFACE_EDGE;
+    appParams.capture.height = RETINAFACE_EDGE;
     service.bind(*hardware.stats);
 #else
-    retinafaceRecordParams.pictureBytes = pictureBytes;
-    retinafaceRecordParams.session = &service.session();
-    retinafaceRecordParams.format = IMAGE_FORMAT_RGB565;
+    appParams.record.pictureBytes = pictureBytes;
+    appParams.record.format = IMAGE_FORMAT_RGB565;
 #endif
     hardware.sds = &service.session();
     hardware.service = &service;
@@ -108,9 +101,9 @@ void retinaface_sds_uninit(HardwareParams& hardware)
     if (!hardware.sds) return;
     static_cast<SdsRunService*>(hardware.service)->uninit();
 #ifdef STREAM_APP_USES_SDS_PLAYBACK
-    retinafaceReplayParams = {};
+    appParams.capture = {};
 #else
-    retinafaceRecordParams = {};
+    appParams.record = {};
 #endif
     hardware.sds = nullptr;
     hardware.service = nullptr;

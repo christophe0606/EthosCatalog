@@ -82,12 +82,27 @@ Those types are generally passed as argument of the constructor if the port can 
 The length is also generally passed as argument of the constructor if the port can work with different lengths. If the length is fixed, it can be directly defined in the component description.
 
 Every node's application-supplied parameters must be stored in the generated
-`AppParams`. Declare scalar settings in `self.params` and bind the generated
-per-instance member with `self.addVariableArg(f"params->{name}")` after
-defining the ports. Use the graph generator's shared-hardware binding for
-shared resources. If an existing descriptor accepts a C++ expression for
-configuration, it must read its settings and resource handles from the
-scheduler's `AppParams *params`. Never use a standalone global or file-scope
+`AppParams`. Declare settings in `self.params` and bind the generated
+per-instance member with `self.parameters()` after defining the ports.
+A configured node must take exactly one configuration argument, a C-compatible struct
+containing all of its settings and resource bindings. Pass the whole member
+as `params-><node>`. The C or C++ implementation reads fields such as
+`hw_.model` from the struct. Keep C++ types, methods, and any conversion
+inside the implementation. Never spread settings across constructor
+arguments. The scheduler supplies FIFO and event queue arguments separately.
+Use a `None` default in `self.params` for a `void*` field initialized
+to `NULL`. `ProjectNode` provides a separate `self.params` for each instance,
+so the descriptor can write `self.params.outputPool = None` directly.
+Use `params_c_types` for a specific pointer type. A type-only declaration
+also initializes to `NULL`.
+Bind it inside the descriptor and have firmware startup assign the handle
+in `AppParams` before scheduler initialization.
+Declare `needsHardware` so the generator provides `hw_` in the node settings.
+Declare `needsStreamRunState` so the node struct includes
+`struct StreamRunState *run_`. Startup binds the shared state with
+`app_params_set_run_state()`. Always bind the full C struct with
+`self.parameters()`. Keep raw C++ expressions out of graph call sites.
+Never use a standalone global or file-scope
 static for node settings or pass a fixed setting directly as a constructor
 literal. For field types the generator does not support, follow the
 [graph skill's parameter guidance](../cmsis-stream-graph/SKILL.md#generated-application-parameters).
@@ -176,9 +191,9 @@ public:
 
 The `selectors` array template needs to be specialized somewhere so that an implementation of the template is generated,
 
-If the component needs application-supplied parameters, receive them from
-`AppParams` through the constructor, for example as a final parameter struct
-argument. Keep the node wrapper independent of the application's global
+If the component needs application-supplied parameters, receive them through
+one final parameter argument of a C-compatible struct type. Read the needed fields in the
+constructor. Keep the node wrapper independent of the application's global
 `appParams` and any other global configuration. The node can copy settings
 into its instance and owns its private processing state.
 

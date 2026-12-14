@@ -18,7 +18,7 @@ int app_main(void)
         error = hardware_params_init(&hardware);
         if (!error) {
             app_params_set_hardware(&hardware);
-            appParams.run = hardware.run;
+            app_params_set_run_state(hardware.run);
             const StreamApplication app{
                 [](void* queue) { return init_scheduler_app(queue, &appParams); },
                 free_scheduler_app,

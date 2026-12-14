@@ -9,8 +9,10 @@ extern "C" {
 #endif
 
 #include <stdint.h>
+#include <stddef.h>
 #include "app_sizes.h"
 #include "hardware_params.h"
+#include "../../../common/nodes_impl/c/sds_nodes/SdsAppParams.h"
 typedef struct {
     HardwareParams hw_;
 } SpeakerOutputParams;
@@ -29,8 +31,9 @@ typedef struct {
 } WaveformDisplayParams;
 
 typedef struct {
-    HardwareParams hardware;
-    struct StreamRunState *run;
+    struct StreamRunState *run_;
+    SdsSinkSettings sds_sink;
+    SdsSourceSettings sds_source;
     SpeakerOutputParams speaker;
     DtlnMethodParams stage1;
     DtlnMethodParams stage2;
@@ -39,6 +42,7 @@ typedef struct {
 } AppParams;
 extern AppParams appParams;
 void app_params_set_hardware(const HardwareParams *params);
+void app_params_set_run_state(struct StreamRunState *run);
 
 #ifdef __cplusplus
 }

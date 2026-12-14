@@ -167,16 +167,18 @@ records from timeslot zero for each new session.
 Open the session before starting or resuming scheduling. After the graph
 pauses, close the session to flush all recorders before closing playback.
 `startPattern()` and `finishPattern()` also update the SDS host state for
-playlist playback. Existing graphs can still supply an explicit C++ `params`
-expression of type `SdsSourceParams` or `SdsSinkParams` when they manage the
-stream handles themselves.
+playlist playback. Graphs that manage their own stream handles use
+`direct=True` and fill the handle and timing fields in
+`SdsSourceDirectSettings` and `SdsSinkDirectSettings` through `AppParams`.
 
-The session reports EOF through its `StreamRunState`. Use
-`mk_app(..., run_control=True)` and give the scheduler the same state through
-`appParams.run`. Setting `stopRequested` makes the scheduler exit at the next
-node boundary with `CG_STOP_SCHEDULER`, so the RTOS runtime can acknowledge
-both workers are parked. Reset run state while the workers are paused. The
-run-control state has no dependency on SDS.
+The source reports EOF through its shared `StreamRunState`. Before scheduler
+initialization, call `app_params_set_run_state()` with the same state passed
+to the runner and SDS session. The setter fills every requested node
+`run_` field. With `mk_app(..., run_control=True)`, it also fills the
+scheduler's `appParams.run_`. Setting `stopRequested` makes that scheduler
+exit at the next node boundary with `CG_STOP_SCHEDULER`, so the RTOS runtime
+can acknowledge both workers are parked. Reset run state while the workers
+are paused. The run-control state has no dependency on SDS.
 [ARM SDS stream lifecycle](https://arm-software.github.io/SDS-Framework/main/theory.html)
 
 The source calculates its release period from the number of frames per record

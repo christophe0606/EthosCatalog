@@ -25,7 +25,7 @@ def connect_classification(graph, frames, clock):
     graph.connect(frames, inference["iev0"])
     graph.connect(frames, display["iev0"])
     for index, name in enumerate(("ml_out", "ml_result", "ml_raw_output")):
-        recorder = SdsEventSink(name, f"rpsRecorderParams[{index}]")
+        recorder = SdsEventSink(name, recorder=index)
         graph.connect(inference[f"oev{index}"], recorder["iev0"])
     graph.connect(inference["oev1"], display["iev1"])
     graph.connect(display["oev0"], clock["iev0"])
@@ -34,7 +34,7 @@ def connect_classification(graph, frames, clock):
 def playback_graph():
     graph = Graph()
     clock = ImageFrameClock("clock")
-    replay = SdsPictureSource("replay", "rpsReplayParams", identified=True)
+    replay = SdsPictureSource("replay", identified=True, max_gap_ms=250)
     stop = SdsPicturePlaybackStop("playback_stop")
     graph.connect(clock["oev0"], replay["iev0"])
     graph.connect(replay["oev1"], stop["iev0"])
@@ -46,9 +46,9 @@ def recorder_graph():
     graph = Graph()
     clock = ImageFrameClock("clock")
     camera = CameraCapture("camera")
-    rotate = Rgb565RotateClockwise("rotate_clockwise", "rpsRotatedCameraPool")
-    camera_record = SdsPictureSink("camera_record", "cameraRecorderParams")
-    crop = Rgb565CenterCrop("center_crop_resize", 224, 224, "rpsInputPool", resize=True)
+    rotate = Rgb565RotateClockwise("rotate_clockwise")
+    camera_record = SdsPictureSink("camera_record", preserve_source_timeslot=True)
+    crop = Rgb565CenterCrop("center_crop_resize", 224, 224, resize=True)
     graph.connect(clock["oev0"], camera["iev0"])
     graph.connect(camera["oev0"], rotate["iev0"])
     graph.connect(rotate["oev0"], camera_record["iev0"])
@@ -63,14 +63,12 @@ def main():
     parser.add_argument("--mode", dest="variant", choices=modes, help="Graph to generate (default: playback).")
     mode, graph_only = graph_variant_requested(parser, GENERATED, variants=modes, default="playback")
     graph = playback_graph() if mode == "playback" else recorder_graph()
-    config = configuration()
-    config.appConfigCName = "rps_config.hpp"
     mk_app(graph, GENERATED, globals={}, runtime={
         "CMSISSTREAM_EVENT_QUEUE_LENGTH": 8,
         "CMSISSTREAM_EVT_THREAD_STACK_SIZE": 16384,
         "CMSISSTREAM_STREAM_THREAD_STACK_SIZE": 4096,
         "CMSISSTREAM_EVT_NORMAL_PRIORITY": "osPriorityNormal",
-    }, config=config, run_control=True, graph_only=graph_only, variant=mode, flat_json=True,
+    }, config=configuration(), run_control=True, graph_only=graph_only, variant=mode, flat_json=True,
         style=GraphStyle({"replay": DRIVER_COLOR, "display": DRIVER_COLOR, "inference": "#7353A5",
                           "ml_out": DRIVER_COLOR, "ml_result": DRIVER_COLOR, "ml_raw_output": DRIVER_COLOR,
                           "camera": DRIVER_COLOR, "camera_record": DRIVER_COLOR}),

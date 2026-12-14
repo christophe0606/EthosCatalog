@@ -9,13 +9,17 @@ extern "C" {
 #endif
 
 #include <stdint.h>
+#include <stddef.h>
 #include "app_sizes.h"
 #include "hardware_params.h"
+#include "../../../common/nodes_impl/c/sds_nodes/SdsAppParams.h"
 typedef struct {
     HardwareParams hw_;
 } WaveformDisplayParams;
 
 typedef struct {
+    SdsSinkDirectSettings sds_sink;
+    SdsSourceDirectSettings sds_source;
     WaveformDisplayParams lcd;
 } AppParams;
 extern AppParams appParams;

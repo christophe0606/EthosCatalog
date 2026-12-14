@@ -10,8 +10,6 @@
 #include "sds_nodes/SdsEndpoint.hpp"
 #include "stream_init.hpp"
 
-extern SdsSourceParams encodecReplayParams;
-extern SdsSinkParams encodecRecordParams;
 void encodecRecordCompletedBlock();
 
 #define CG_BEFORE_FIFO_INIT do { fifos = {}; nodes = {}; } while (0)

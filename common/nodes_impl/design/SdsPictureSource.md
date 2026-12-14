@@ -3,13 +3,12 @@
 See [SDS integration](SdsIntegration.md) for how the picture endpoints fit
 into the shared Stream lifecycle.
 
-`SdsPictureSource(name, params, identified=False)` reads one fixed-size SDS
-picture per request. The Python `params` argument is a C++ expression for the
-application's `SdsPictureSourceParams`. Declare the parameter object in
-`app_config.hpp` after including `sds_nodes/SdsPictureEndpoint.hpp`.
+`SdsPictureSource(name, identified=False)` reads one fixed-size SDS picture
+per request. Populate the node's C settings in `AppParams` before scheduler
+initialization. Use `direct=True` for an application-opened stream.
 [Python description](../../nodes/SdsPictureSource.py) ·
 [C++ implementation](../c/sds_nodes/SdsPictureSource.hpp) ·
-[Parameters](../c/sds_nodes/SdsPictureEndpoint.hpp)
+[Parameters](../c/sds_nodes/SdsAppParams.h)
 
 | Port | Event | Delivery |
 | --- | --- | --- |
@@ -94,16 +93,16 @@ half-range rule, or interval below the minimum returns `CG_BUFFER_ERROR`
 under either overflow policy. An otherwise valid forward step above the
 maximum is a timestamp gap and uses the overflow policy.
 
-A graph that reuses the source across playback sessions can supply
-`streamHandle`, an application-owned slot containing the current open
-stream. Rebind it while the graph is parked and reset the source so the
-next recording starts with a fresh timestamp baseline. If supplied,
-`stopRequested` cancels an outstanding request before the next SDS read.
+A direct-handle graph can supply `streamHandle`, an application-owned slot
+containing the current open stream. Rebind it while the graph is parked and
+reset the source for the next recording. With shared-session settings, the
+source reads the current handle from the session and checks
+`run_->stopRequested` to cancel outstanding reads and pacing waits.
 
 ## Pool ownership
 
 The application supplies a CMSIS-RTOS2 memory pool. Each block must hold at
-least `SdsPictureSourceParams::poolBlockBytes(pictureBytes)` bytes. The
+least `sdsPicturePoolBlockBytes(pictureBytes)` bytes. The
 leading bytes store the pool handle and the rest contain the image. The
 source passes the pixel address directly to `sdsRead()`. It wraps a valid
 record in a CMSIS Stream `BufferPtr` whose underlying `UniquePtr` has a

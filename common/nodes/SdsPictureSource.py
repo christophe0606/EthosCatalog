@@ -1,22 +1,37 @@
 # Copyright 2026 Arm Limited and/or its affiliates.
 # SPDX-License-Identifier: Apache-2.0
 from cmsis_stream.cg.scheduler import BaseNode
-from ._base import ProjectNode, SDS_NODE_FOLDER
+from ._sds import SdsConfiguredNode
 
 
-class SdsPictureSource(ProjectNode, BaseNode):
+class SdsPictureSource(SdsConfiguredNode, BaseNode):
     """Read one SDS picture on kDo and emit a typed image or legacy picture event.
 
     The second output emits pictureEnd, pictureError, and pictureDropped.
-    `params` is the C++ expression for the application's SdsPictureSourceParams.
+    By default the source uses the playback slot from the SDS session.
     """
 
-    folder = SDS_NODE_FOLDER
     usesSdsPlayback = True
 
-    def __init__(self, name, params, *, identified=False):
+    def __init__(self, name, *, direct=False, identified=False, max_gap_ms=0):
         super().__init__(name, identified=identified,
                          selectors=["picture", "pictureEnd", "pictureError", "pictureDropped"])
         self.addEventInput()
         self.addEventOutput(2)
-        self.addVariableArg(params)
+        settings = {
+            "pictureBytes": ("uint32_t", 0),
+            "timeoutTicks": ("uint32_t", 0),
+            "framesPerSecond": ("uint32_t", 0),
+            "overflowPolicy": ("uint32_t", 0),
+            "statusHandlesErrors": ("uint32_t", 0),
+            "format": ("uint32_t", 0),
+            "width": ("uint32_t", 0),
+            "height": ("uint32_t", 0),
+            "maxGapMs": ("uint32_t", max_gap_ms),
+        }
+        pointers = {"pool": "void*"}
+        if direct:
+            pointers.update(stream="void*", streamHandle="void* const*")
+        self.configure(settings, pointers=pointers, direct=direct)
+        self.needsStreamRunState = not direct
+        self.parameters()

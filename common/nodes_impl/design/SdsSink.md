@@ -48,7 +48,7 @@ playback input and sends them asynchronously. The service waits for the
 configured interval, then samples the flags before opening recorders.
 
 For playback, the session replaces its handles while the graph is paused.
-Each sink uses the current handle on its next firing. With the explicit `SdsSinkParams`
+Each sink uses the current handle on its next firing. With the explicit `SdsSinkDirectSettings`
 constructor, the caller supplies the handle and timing and uses
 `bindStream(sdsId_t)` to replace the handle while paused.
 [DTLN pattern transition](../../../projects/dtln_aec/documentation/SDS_TESTS.md#reset-state-and-resume)

@@ -20,8 +20,10 @@ def load_app(project):
 
 app = load_app('template_mram')
 ospi_app = load_app('template_ospi')
-from common.stream_graph import configuration
-from common.nodes import FFT, SlidingBuffer
+from cmsis_stream.cg.scheduler import BaseNode, CType, Graph, SINT16
+from common.stream_graph import configuration, mk_app
+from common.nodes import FFT, SdsEventSink, SdsSink, SdsSource, SlidingBuffer
+from common.nodes._base import ProjectNode
 
 
 class StreamGraph(unittest.TestCase):
@@ -68,6 +70,70 @@ class OSPIStreamGraph(StreamGraph):
 
 
 class GraphVariants(unittest.TestCase):
+    def test_project_node_parameter_defaults_are_instance_local(self):
+        first = ProjectNode()
+        second = ProjectNode()
+        first.params.outputPool = None
+        self.assertIsNone(first.params.outputPool)
+        self.assertFalse(hasattr(second.params, 'outputPool'))
+
+    def test_none_defaults_generate_null_pointer_settings(self):
+        class PointerSource(ProjectNode, BaseNode):
+            params_c_types = {'qualified': 'const uint8_t*', 'type_only': 'uint8_t*'}
+
+            def __init__(self, use_attributes):
+                super().__init__('source')
+                if use_attributes:
+                    self.params.outputPool = None
+                    self.params.qualified = None
+                    self.params.count = 2
+                    self.params.scale = 0.5
+                else:
+                    self.params = dict(outputPool=None, qualified=None, count=2, scale=0.5)
+                self.addEventOutput()
+                self.parameters()
+
+        for use_attributes in (False, True):
+            with self.subTest(use_attributes=use_attributes), TemporaryDirectory() as folder:
+                source = PointerSource(use_attributes)
+                sink = SdsEventSink('sink', direct=True)
+                graph = Graph()
+                graph.connect(source["oev0"], sink["iev0"])
+                output = Path(folder)
+                with patch('common.stream_graph.render_graph'):
+                    mk_app(graph, output, {}, {})
+                header = (output / 'app_params.h').read_text()
+                settings = (output / 'app_params.c').read_text()
+                for member in ('void* outputPool;', 'const uint8_t* qualified;', 'uint8_t* type_only;'):
+                    self.assertIn(f'    {member}', header)
+                for field in ('outputPool', 'qualified', 'type_only'):
+                    self.assertIn(f'.{field} = NULL,', settings)
+                self.assertIn('.count = 2,', settings)
+                self.assertIn('.scale = 0.5f,', settings)
+
+    def test_managed_sds_run_state_is_part_of_each_node_settings(self):
+        sample_type = CType(SINT16)
+        for run_control in (False, True):
+            with self.subTest(run_control=run_control), TemporaryDirectory() as folder:
+                source = SdsSource('source', sample_type, 2, sample_rate=250, frames_per_record=2)
+                sink = SdsSink('sink', sample_type, 2)
+                graph = Graph()
+                graph.connect(source.o, sink.i)
+                output = Path(folder)
+                with patch('common.stream_graph.render_graph'):
+                    mk_app(graph, output, {}, {}, run_control=run_control)
+                header = (output / 'app_params.h').read_text()
+                settings = (output / 'app_params.c').read_text()
+                scheduler = (output / 'scheduler_app.cpp').read_text()
+                self.assertIn('void app_params_set_run_state(struct StreamRunState *run);', header)
+                self.assertIn('appParams.source.run_ = run;', settings)
+                self.assertIn('appParams.sink.run_ = run;', settings)
+                self.assertEqual('appParams.run_ = run;' in settings, run_control)
+                self.assertEqual('struct StreamRunState *run_;' in header, run_control)
+                for name in ('source', 'sink'):
+                    self.assertIn(f',params->{name});', scheduler)
+                    self.assertNotIn(f'params->{name}.', scheduler)
+
     def test_redraw_uses_saved_variant_and_preserves_firmware_files(self):
         for project, options, variant, node, mismatch in (
             ('retinaface', ['--mode', 'record'], 'record', 'SdsPictureSink', ['--mode', 'camera']),

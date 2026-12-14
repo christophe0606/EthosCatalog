@@ -2,16 +2,8 @@
 // SPDX-License-Identifier: Apache-2.0
 #pragma once
 
+#include "MicrophoneInput.h"
 #include "NodeSupport.hpp"
-
-/** @brief Bind a board's mono PCM capture to CMSIS Stream. */
-struct MicrophoneInput {
-    int (*start)() = nullptr;
-    int (*read)(int16_t*) = nullptr;
-    size_t blockSamples = 0;
-    /** Stop capture and discard queued hardware samples before the next start. */
-    void (*stop)() = nullptr;
-};
 
 /** @brief Reblock microphone input without copying complete hardware blocks. */
 template<int outputSamples>

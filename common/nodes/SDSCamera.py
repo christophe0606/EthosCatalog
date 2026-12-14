@@ -6,8 +6,5 @@ from .SdsPictureSource import SdsPictureSource
 class SDSCamera(SdsPictureSource):
     """Publish a typed image on request from SDS Playback or live camera Record."""
 
-    usesSdsSession = True
-
-    def __init__(self, name, params):
-        """Bind an application-owned SDSCameraParams expression."""
-        super().__init__(name, params, identified=True)
+    def __init__(self, name, *, max_gap_ms=0):
+        super().__init__(name, identified=True, max_gap_ms=max_gap_ms)

@@ -16,11 +16,11 @@ from projects.span.nodes import SpanDisplay, SpanStitch, SpanTiles, SpanUpscale
 
 def make_graph():
     graph = Graph()
-    replay = SdsPictureSource("replay", "spanReplayParams", identified=True)
+    replay = SdsPictureSource("replay", direct=True, identified=True)
     tiles = SpanTiles("tiles")
     upscale = SpanUpscale("upscale")
     stitch = SpanStitch("stitch")
-    record = SdsEventSink("record", "spanRecordParams", identified=True)
+    record = SdsEventSink("record", direct=True, identified=True)
     display = SpanDisplay("lcd")
     graph.connect(replay["oev0"], tiles["iev0"])
     graph.connect(replay["oev1"], tiles["iev1"])

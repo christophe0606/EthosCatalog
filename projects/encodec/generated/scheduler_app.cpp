@@ -238,7 +238,7 @@ int init_scheduler_app(void *evtQueue_,AppParams *params)
     identifiedNodes[STREAM_APP_ENCODER_ID]=createStreamNode(*nodes.encoder);
     nodes.encoder->setID(STREAM_APP_ENCODER_ID);
 
-    nodes.sds_sink = new (std::nothrow) SdsSink<float,2880>(*(fifos.fifo1),encodecRecordParams);
+    nodes.sds_sink = new (std::nothrow) SdsSink<float,2880>(*(fifos.fifo1),params->sds_sink);
     if (nodes.sds_sink==NULL)
     {
         return(CG_MEMORY_ALLOCATION_FAILURE);
@@ -246,7 +246,7 @@ int init_scheduler_app(void *evtQueue_,AppParams *params)
     identifiedNodes[STREAM_APP_SDS_SINK_ID]=createStreamNode(*nodes.sds_sink);
     nodes.sds_sink->setID(STREAM_APP_SDS_SINK_ID);
 
-    nodes.sds_source = new (std::nothrow) SdsSource<float,2880>(*(fifos.fifo2),encodecReplayParams);
+    nodes.sds_source = new (std::nothrow) SdsSource<float,2880>(*(fifos.fifo2),params->sds_source);
     if (nodes.sds_source==NULL)
     {
         return(CG_MEMORY_ALLOCATION_FAILURE);

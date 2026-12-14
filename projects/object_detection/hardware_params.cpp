@@ -17,7 +17,6 @@ stream_buffer::PoolStorage<1, sizeof(image::Metadata) + 192 * 192> grayStorage
 stream_buffer::PoolStorage<1, 648 + 2592> headStorage;
 stream_buffer::PoolStorage<3, 540 * sizeof(ScoredBox)> boxStorage;
 }
-osMemoryPoolId_t detectionRgbPool, detectionGrayPool, detectionHeadPool, detectionBoxPool;
 
 extern "C" {
 StreamStats stream_stats;
@@ -34,11 +33,13 @@ int hardware_params_init(HardwareParams *params)
     // GT911 would retain its callback and prevent the sensor's completion flag.
     int error = lcd_init_display(framebuffers[0]);
     if (!error) {
-        detectionRgbPool = rgbStorage.init("Detector RGB888");
-        detectionGrayPool = grayStorage.init("Detector grayscale");
-        detectionHeadPool = headStorage.init("Detector outputs");
-        detectionBoxPool = boxStorage.init("Detector boxes");
-        if (!detectionRgbPool || !detectionGrayPool || !detectionHeadPool || !detectionBoxPool)
+        appParams.crop.pool = rgbStorage.init("Detector RGB888");
+        appParams.gray.pool = grayStorage.init("Detector grayscale");
+        appParams.network.pool = headStorage.init("Detector outputs");
+        // Decode and NMS share the same box pool across their event handoff.
+        appParams.decode.pool = boxStorage.init("Detector boxes");
+        appParams.nms.pool = appParams.decode.pool;
+        if (!appParams.crop.pool || !appParams.gray.pool || !appParams.network.pool || !appParams.decode.pool)
             error = CG_MEMORY_ALLOCATION_FAILURE;
     }
     if (!error) error = camera.init(camera_buffer, sizeof(camera_buffer), 2 * osKernelGetTickFreq());
@@ -48,7 +49,8 @@ int hardware_params_init(HardwareParams *params)
 void hardware_params_uninit(HardwareParams *params)
 {
     camera.uninit();
-    for (auto* pool : {&detectionRgbPool, &detectionGrayPool, &detectionHeadPool, &detectionBoxPool}) {
+    appParams.nms.pool = nullptr;
+    for (auto* pool : {&appParams.crop.pool, &appParams.gray.pool, &appParams.network.pool, &appParams.decode.pool}) {
         if (*pool) osMemoryPoolDelete(*pool);
         *pool = nullptr;
     }

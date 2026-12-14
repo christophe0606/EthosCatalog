@@ -4,7 +4,9 @@
 
 #include <cstdint>
 
-namespace arm::embedded { class EmbeddedModule; }
+namespace arm::embedded {
+class EmbeddedModule;
+}
 struct RpsModel;
 
 constexpr uint32_t RPS_IMAGE_EDGE = 224;
@@ -14,17 +16,23 @@ constexpr uint32_t RPS_RESULT_BYTES = 120;
 constexpr uint32_t RPS_RAW_OUTPUT_BYTES = 16;
 
 /** @brief Load and verify the fixed Ethos-U85 program. */
-int rps_load(RpsModel*& model);
-arm::embedded::EmbeddedModule& rps_module(RpsModel& model);
+int rps_load(RpsModel *&model);
+arm::embedded::EmbeddedModule &rps_module(RpsModel &model);
 
 /** @brief Normalize HWC RGB888 and quantize to planar NCHW signed int8. */
-void rps_prepare_input(const uint8_t* pixels, int8_t* input);
+void rps_prepare_input(const uint8_t *pixels, int8_t *input);
 
-/** @brief Invoke forward on an aligned input and copy the four signed logits. */
-int rps_forward(RpsModel& model, const int8_t* input, int8_t (&logits)[4], uint32_t* ticks = nullptr);
+/** @brief Invoke forward on an aligned input and copy the four signed logits.
+ */
+int rps_forward(RpsModel &model, const int8_t *input, int8_t (&logits)[4],
+                uint32_t *ticks = nullptr);
 
-/** @brief Format the scores, classification metadata and padded raw tensor for SDS. */
-void rps_format_outputs(const int8_t (&logits)[4], float* scores, uint8_t* result, uint8_t* rawOutput);
+/** @brief Format the scores, classification metadata and padded raw tensor for
+ * SDS. */
+void rps_format_outputs(const int8_t (&logits)[4], float *scores,
+                        uint8_t *result, uint8_t *rawOutput);
 
-/** @brief Run the complete RGB888 classification pipeline for one SDS record. */
-int rps_classify(RpsModel& model, const uint8_t* pixels, float* scores, uint8_t* result, uint8_t* rawOutput);
+/** @brief Run the complete RGB888 classification pipeline for one SDS record.
+ */
+int rps_classify(RpsModel &model, const uint8_t *pixels, float *scores,
+                 uint8_t *result, uint8_t *rawOutput);
