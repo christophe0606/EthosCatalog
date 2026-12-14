@@ -230,10 +230,10 @@ static void exerciseClockwiseImageRotation() {
     assert(rotate.init() == CG_SUCCESS);
     rotate.subscribe(0, destination, 0);
 
-    const image::Metadata source{3, 2, 8, 9, 100, 200, 300, 0};
+    const buffer::ImageMetadata source{3, 2, 8, 9, 100, 200, 300, 0};
     const std::array<uint16_t, 8> pixels{1, 2, 3, 0xffff, 4, 5, 6, 0xffff};
     auto input = stream_buffer::allocate(&inputPool, sizeof(source) + sizeof(pixels));
-    assert(image::writeBuffer(input, [&](std::byte* data, uint32_t) {
+    assert(buffer::writeBuffer(input, [&](std::byte* data, uint32_t) {
         std::memcpy(data, &source, sizeof(source));
         std::memcpy(data + sizeof(source), pixels.data(), sizeof(pixels));
         return CG_SUCCESS;
@@ -243,8 +243,8 @@ static void exerciseClockwiseImageRotation() {
     assert(!inputPool.inUse && outputPool.inUse == 1 && queue.messages.size() == 1);
 
     const std::array<uint16_t, 6> expected{4, 1, 5, 2, 6, 3};
-    assert(image::receive(std::move(queue.messages.front().event), IMAGE_FORMAT_RGB565, [&](BufferPtr result) {
-        return image::read(result, IMAGE_FORMAT_RGB565, [&](const image::Metadata& meta, const std::byte* data) {
+    assert(buffer::receiveImage(std::move(queue.messages.front().event), IMAGE_FORMAT_RGB565, [&](BufferPtr result) {
+        return buffer::readImage(result, IMAGE_FORMAT_RGB565, [&](const buffer::ImageMetadata& meta, const std::byte* data) {
             assert(meta.width == 2 && meta.height == 3 && meta.stride == 4);
             assert(meta.sequence == source.sequence && meta.timeslot == source.timeslot);
             assert(meta.started == source.started && meta.captureTick == source.captureTick);
@@ -525,8 +525,8 @@ static void exerciseRecordedPicturePacing() {
         replay.add(timeslot, pixels);
         assert(source.processEvent(0, Event(kDo, kNormalPriority)) == CG_SUCCESS);
         assert(test_rtos::tick == releaseTick && queue.messages.size() == 1);
-        assert(image::receive(std::move(queue.messages.front().event), IMAGE_FORMAT_RGB888, [&](BufferPtr frame) {
-            return image::read(frame, IMAGE_FORMAT_RGB888, [&](const image::Metadata& meta, const std::byte* data) {
+        assert(buffer::receiveImage(std::move(queue.messages.front().event), IMAGE_FORMAT_RGB888, [&](BufferPtr frame) {
+            return buffer::readImage(frame, IMAGE_FORMAT_RGB888, [&](const buffer::ImageMetadata& meta, const std::byte* data) {
                 assert(meta.timeslot == timeslot && meta.width == 2 && meta.height == 1 && meta.stride == 6);
                 assert(std::memcmp(data, pixels.data(), pixels.size()) == 0);
                 return CG_SUCCESS;
@@ -737,11 +737,11 @@ static void exerciseLivePictureSink() {
 
     const std::array<uint16_t, 4> pixels{{0x1234, 1, 2, 3}};
     const auto send = [&](uint32_t captureTick) {
-        constexpr uint32_t size = sizeof(image::Metadata) + pictureBytes;
+        constexpr uint32_t size = sizeof(buffer::ImageMetadata) + pictureBytes;
         auto frame = stream_buffer::allocate(&pool, size);
         assert(frame);
-        const image::Metadata metadata{2, 2, 4, 0, 0, 0, captureTick, 0};
-        assert(image::writeBuffer(frame, [&](std::byte* data, uint32_t) {
+        const buffer::ImageMetadata metadata{2, 2, 4, 0, 0, 0, captureTick, 0};
+        assert(buffer::writeBuffer(frame, [&](std::byte* data, uint32_t) {
             std::memcpy(data, &metadata, sizeof(metadata));
             std::memcpy(data + sizeof(metadata), pixels.data(), pictureBytes);
             return CG_SUCCESS;
@@ -789,9 +789,9 @@ static void exerciseSourceTimeslotRecording() {
     assert(camera.init() == CG_SUCCESS && result.init() == CG_SUCCESS);
 
     const auto send = [&](uint32_t timeslot, uint32_t captureTick) {
-        auto frame = stream_buffer::allocate(&pool, sizeof(image::Metadata) + pictureBytes);
-        const image::Metadata meta{2, 2, 4, 1, timeslot, 0, captureTick, 0};
-        assert(image::writeBuffer(frame, [&](std::byte* data, uint32_t) {
+        auto frame = stream_buffer::allocate(&pool, sizeof(buffer::ImageMetadata) + pictureBytes);
+        const buffer::ImageMetadata meta{2, 2, 4, 1, timeslot, 0, captureTick, 0};
+        assert(buffer::writeBuffer(frame, [&](std::byte* data, uint32_t) {
             std::memcpy(data, &meta, sizeof(meta));
             std::memset(data + sizeof(meta), 1, pictureBytes);
             return CG_SUCCESS;
@@ -799,7 +799,7 @@ static void exerciseSourceTimeslotRecording() {
         assert(camera.processEvent(0, Event(kValue, kNormalPriority,
             static_cast<uint32_t>(IMAGE_FORMAT_RGB565), std::move(frame))) == CG_SUCCESS);
         auto data = stream_buffer::allocate(&pool, pictureBytes);
-        assert(image::writeBuffer(data, [](std::byte* bytes, uint32_t size) {
+        assert(buffer::writeBuffer(data, [](std::byte* bytes, uint32_t size) {
             std::memset(bytes, 1, size);
             return CG_SUCCESS;
         }) == CG_SUCCESS);
@@ -835,7 +835,7 @@ static void exercisePlaybackEventSink() {
     const auto send = [&](uint32_t timeslot) {
         auto block = stream_buffer::allocate(&pool, pictureBytes);
         assert(block);
-        assert(image::writeBuffer(block, [&](std::byte* data, uint32_t) {
+        assert(buffer::writeBuffer(block, [&](std::byte* data, uint32_t) {
             std::memcpy(data, payload.data(), payload.size());
             return CG_SUCCESS;
         }) == CG_SUCCESS);
@@ -1080,10 +1080,10 @@ static TestPicturePool cameraPool;
 
 int CameraCaptureSession::acquire(BufferPtr& frame) {
     const auto tick = osKernelGetTickCount();
-    const image::Metadata meta{2, 2, 4, 12, tick, 17, tick, 0};
+    const buffer::ImageMetadata meta{2, 2, 4, 12, tick, 17, tick, 0};
     const std::array<uint16_t, 4> pixels{8, 9, 10, 11};
     frame = stream_buffer::allocate(&cameraPool, sizeof(meta) + sizeof(pixels));
-    return image::writeBuffer(frame, [&](std::byte* data, uint32_t) {
+    return buffer::writeBuffer(frame, [&](std::byte* data, uint32_t) {
         std::memcpy(data, &meta, sizeof(meta));
         std::memcpy(data + sizeof(meta), pixels.data(), sizeof(pixels));
         return CG_SUCCESS;
@@ -1159,7 +1159,7 @@ static void exerciseSdsEventSink() {
     const std::array<uint8_t, 5> bytes{0xde, 0xad, 0, 0xbe, 0xef};
     const auto send = [&](uint32_t selector, uint32_t timeslot, uint32_t size) {
         auto payload = stream_buffer::allocate(&bufferPool, size);
-        assert(image::writeBuffer(payload, [&](std::byte* data, uint32_t) {
+        assert(buffer::writeBuffer(payload, [&](std::byte* data, uint32_t) {
             std::memcpy(data, bytes.data(), size);
             return CG_SUCCESS;
         }) == CG_SUCCESS);

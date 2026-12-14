@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 #pragma once
 
-#include "ImageEvent.hpp"
+#include "BufferEvent.hpp"
 
 class ImageFrameClock : public StreamNode, public ContextSwitch {
 public:
@@ -15,5 +15,5 @@ public:
     }
 
 private:
-    image::Output capture_;
+    buffer::Output capture_;
 };

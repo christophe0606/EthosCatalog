@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 #pragma once
 
-#include "ImageEvent.hpp"
+#include "BufferEvent.hpp"
 #include "cmsis_os2.h"
 #include <atomic>
 
@@ -18,7 +18,7 @@ public:
     };
 
     static constexpr uint32_t storageBytes(uint32_t pixelBytes) {
-        return 32 + sizeof(image::Metadata) + pixelBytes;
+        return 32 + sizeof(buffer::ImageMetadata) + pixelBytes;
     }
 
     // A positive prefetch wait creates a worker. The caller owns the aligned

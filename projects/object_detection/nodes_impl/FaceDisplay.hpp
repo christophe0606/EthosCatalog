@@ -21,7 +21,7 @@ public:
 
     cg_status processEvent(int port, Event&& event) final {
         if (port == 0) {
-            return image::receive(std::move(event), IMAGE_FORMAT_RGB888,
+            return buffer::receiveImage(std::move(event), IMAGE_FORMAT_RGB888,
                                   [&](BufferPtr frame) { return holdPreview(std::move(frame)); });
         }
         if (port == 1) {
@@ -38,7 +38,7 @@ public:
 private:
     cg_status holdPreview(BufferPtr frame) {
         if (preview_) return CG_BUFFER_ERROR;
-        const auto status = image::read(frame, IMAGE_FORMAT_RGB888, [](const image::Metadata& meta, const std::byte*) {
+        const auto status = buffer::readImage(frame, IMAGE_FORMAT_RGB888, [](const buffer::ImageMetadata& meta, const std::byte*) {
             return meta.width == 192 && meta.height == 192 && meta.stride == 192 * 3 ? CG_SUCCESS : CG_BUFFER_ERROR;
         });
         if (status == CG_SUCCESS) preview_ = std::move(frame);
@@ -49,8 +49,8 @@ private:
         auto& stats = *hardware_.stats;
         uint32_t started = 0;
         auto* buffer = hardware_.framebuffers[next_];
-        const auto rendered = image::read(preview_, IMAGE_FORMAT_RGB888,
-            [&](const image::Metadata& meta, const std::byte* pixels) {
+        const auto rendered = buffer::readImage(preview_, IMAGE_FORMAT_RGB888,
+            [&](const buffer::ImageMetadata& meta, const std::byte* pixels) {
                 if (sequence != stats.frames_presented + 1 || meta.sequence != sequence) {
                     ++stats.ownership_errors;
                     return static_cast<cg_status>(-821);
@@ -81,7 +81,7 @@ private:
         return CG_SUCCESS;
     }
 
-    image::Output nextFrame_;
+    buffer::Output nextFrame_;
     HardwareParams hardware_;
     uint32_t periodMs_;
     unsigned next_ = 1;

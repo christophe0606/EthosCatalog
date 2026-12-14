@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 #pragma once
 
-#include "ImageEvent.hpp"
+#include "BufferEvent.hpp"
 #include "SdsEndpoint.hpp"
 
 enum class SdsPictureOverflowPolicy { Fail, Skip };
@@ -14,5 +14,5 @@ sdsPicturePoolBlockBytes(uint32_t pictureBytes,
                          ImageFormat format = IMAGE_FORMAT_UNSPECIFIED) {
   return stream_buffer::blockBytes(
       pictureBytes +
-      (format == IMAGE_FORMAT_UNSPECIFIED ? 0 : sizeof(image::Metadata)));
+      (format == IMAGE_FORMAT_UNSPECIFIED ? 0 : sizeof(buffer::ImageMetadata)));
 }

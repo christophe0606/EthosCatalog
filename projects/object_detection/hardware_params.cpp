@@ -10,9 +10,9 @@ alignas(32) std::byte camera_buffer[CameraCaptureSession::storageBytes(BOARD_CAM
     __attribute__((section(".bss.camera_frame_buf")));
 alignas(32) uint16_t framebuffers[2][LCD_PIXELS] __attribute__((section(".bss.lcd_frame_buf")));
 CameraCaptureSession camera;
-stream_buffer::PoolStorage<1, sizeof(image::Metadata) + 192 * 192 * 3> rgbStorage
+stream_buffer::PoolStorage<1, sizeof(buffer::ImageMetadata) + 192 * 192 * 3> rgbStorage
     __attribute__((section(".bss.ai_pool")));
-stream_buffer::PoolStorage<1, sizeof(image::Metadata) + 192 * 192> grayStorage
+stream_buffer::PoolStorage<1, sizeof(buffer::ImageMetadata) + 192 * 192> grayStorage
     __attribute__((section(".bss.ai_pool")));
 stream_buffer::PoolStorage<1, 648 + 2592> headStorage;
 stream_buffer::PoolStorage<3, 540 * sizeof(ScoredBox)> boxStorage;

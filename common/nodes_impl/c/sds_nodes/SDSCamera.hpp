@@ -51,17 +51,17 @@ public:
       return reportError(static_cast<cg_status>(captureStatus));
     // Rebase the header in the exclusive DMA lease before sending it to
     // consumers.
-    const auto status = image::writeBuffer(frame, [&](std::byte *data,
+    const auto status = buffer::writeBuffer(frame, [&](std::byte *data,
                                                       uint32_t size) {
-      image::Metadata meta{};
+      buffer::ImageMetadata meta{};
       const auto &playback = pictureParams();
       if (size < sizeof(meta) || size - sizeof(meta) != playback.pictureBytes)
         return CG_BUFFER_ERROR;
       std::memcpy(&meta, data, sizeof(meta));
       if (meta.width != playback.width || meta.height != playback.height ||
-          uint64_t{meta.width} * image::bytesPerPixel(pictureFormat()) !=
+          uint64_t{meta.width} * buffer::bytesPerPixel(pictureFormat()) !=
               meta.stride ||
-          !image::valid(meta, pictureFormat(), size - sizeof(meta)))
+          !buffer::isValidImage(meta, pictureFormat(), size - sizeof(meta)))
         return CG_BUFFER_ERROR;
       if (!sequence_)
         firstCaptureTick_ = meta.captureTick;

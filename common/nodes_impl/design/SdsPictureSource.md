@@ -19,7 +19,7 @@ initialization. Use `direct=True` for an application-opened stream.
 | `oev1` | `pictureError(int32_t status)` or `pictureDropped(int32_t status)` | Delivered directly to graph subscribers and the configured application handler |
 
 For typed image events, also supply the width and height. The source fills
-the header from [ImageEvent.hpp](../c/ImageEvent.hpp) and reads SDS directly
+the header from [BufferEvent.hpp](../c/BufferEvent.hpp) and reads SDS directly
 into the pixel area of the same pool block. The SDS record holds pixels as
 before. Allocate each block with `poolBlockBytes(pictureBytes, format)`.
 

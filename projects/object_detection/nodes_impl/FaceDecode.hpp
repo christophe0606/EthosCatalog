@@ -31,10 +31,10 @@ public:
             auto result = stream_buffer::allocate(pool_, FACE_MAX_CANDIDATES * sizeof(FaceBox));
             if (!result) return CG_MEMORY_ALLOCATION_FAILURE;
             uint32_t count = 0;
-            const auto status = image::readBuffer(heads, [&](const std::byte* bytes, uint32_t size) {
+            const auto status = buffer::readBuffer(heads, [&](const std::byte* bytes, uint32_t size) {
                 if (size != FaceInference::head0Bytes + FaceInference::head1Bytes) return CG_BUFFER_ERROR;
                 const auto* head = reinterpret_cast<const int8_t*>(bytes);
-                return image::writeBuffer(result, [&](std::byte* output, uint32_t) {
+                return buffer::writeBuffer(result, [&](std::byte* output, uint32_t) {
                     count = face_decode_candidates(head, head + FaceInference::head0Bytes,
                                                    reinterpret_cast<FaceBox*>(output));
                     ++stats_->decoded;
@@ -46,7 +46,7 @@ public:
     }
 
 private:
-    image::Output output_;
+    buffer::Output output_;
     StreamStats* stats_;
     osMemoryPoolId_t pool_;
 };

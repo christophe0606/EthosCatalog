@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 #pragma once
 
-#include "ImageEvent.hpp"
+#include "BufferEvent.hpp"
 #include "rps_display.hpp"
 #include "rps_model.hpp"
 
@@ -28,7 +28,7 @@ public:
 
   cg_status processEvent(int port, Event &&event) final {
     if (port == 0) {
-      return image::receive(std::move(event), IMAGE_FORMAT_RGB888,
+      return buffer::receiveImage(std::move(event), IMAGE_FORMAT_RGB888,
                             [&](BufferPtr frame) {
                               if (frame_ || !frame)
                                 return CG_BUFFER_ERROR;
@@ -50,7 +50,7 @@ private:
     // Release the result lock before reading the shared image buffer.
     uint8_t result[RPS_RESULT_BYTES];
     const auto status =
-        image::readBuffer(payload, [&](const std::byte *data, uint32_t bytes) {
+        buffer::readBuffer(payload, [&](const std::byte *data, uint32_t bytes) {
           if (bytes != sizeof(result))
             return CG_BUFFER_ERROR;
           std::memcpy(result, data, bytes);
@@ -58,9 +58,9 @@ private:
         });
     if (status != CG_SUCCESS)
       return status;
-    return image::read(
+    return buffer::readImage(
         frame_, IMAGE_FORMAT_RGB888,
-        [&](const image::Metadata &meta, const std::byte *pixels) {
+        [&](const buffer::ImageMetadata &meta, const std::byte *pixels) {
           if (meta.timeslot != timeslot || meta.width != RPS_IMAGE_EDGE ||
               meta.height != RPS_IMAGE_EDGE ||
               meta.stride != RPS_IMAGE_EDGE * 3)
@@ -70,6 +70,6 @@ private:
         });
   }
 
-  image::Output nextFrame_;
+  buffer::Output nextFrame_;
   BufferPtr frame_;
 };

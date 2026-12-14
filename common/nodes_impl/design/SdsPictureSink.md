@@ -54,7 +54,7 @@ the SDS timeslot in milliseconds. An idle sink releases the event without
 writing. While recording, it attempts one write per frame and reports the
 raw SDS result through `lastSdsStatus()`.
 
-Set `preserveSourceTimeslot = true` to write `image::Metadata::timeslot`
+Set `preserveSourceTimeslot = true` to write `buffer::ImageMetadata::timeslot`
 verbatim for live typed images. Use it when other streams, such as model
 outputs, already carry the same source timestamp. Starting or restarting a
 recording leaves those timestamps intact. `SdsEventSink` always takes its

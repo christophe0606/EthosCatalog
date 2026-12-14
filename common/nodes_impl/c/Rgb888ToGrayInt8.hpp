@@ -10,7 +10,7 @@ int rgb888_to_gray_int8(const uint8_t *src,uint32_t width,uint32_t height,uint32
 #ifdef __cplusplus
 }
 #ifndef CMSIS_STREAM_C_ONLY
-#include "ImageEvent.hpp"
+#include "BufferEvent.hpp"
 class Rgb888ToGrayInt8 : public StreamNode {
 public:
     /** @brief Bind the pool that owns the converted frames. */
@@ -22,17 +22,17 @@ public:
 
     cg_status processEvent(int port, Event&& event) final {
         if (port != 0) return CG_BUFFER_ERROR;
-        return image::receive(std::move(event), IMAGE_FORMAT_RGB888,
+        return buffer::receiveImage(std::move(event), IMAGE_FORMAT_RGB888,
                               [&](BufferPtr input) { return convert(input); });
     }
 
 private:
     cg_status convert(const BufferPtr& input) {
         BufferPtr result;
-        const auto status = image::read(input, IMAGE_FORMAT_RGB888, [&](image::Metadata meta, const std::byte* pixels) {
+        const auto status = buffer::readImage(input, IMAGE_FORMAT_RGB888, [&](buffer::ImageMetadata meta, const std::byte* pixels) {
             result = stream_buffer::allocate(pool_, sizeof(meta) + meta.width * meta.height);
             if (!result) return CG_MEMORY_ALLOCATION_FAILURE;
-            return image::writeBuffer(result, [&](std::byte* storage, uint32_t) {
+            return buffer::writeBuffer(result, [&](std::byte* storage, uint32_t) {
                 const auto error = rgb888_to_gray_int8(reinterpret_cast<const uint8_t*>(pixels),
                     meta.width, meta.height, meta.stride, reinterpret_cast<int8_t*>(storage + sizeof(meta)));
                 if (error) return CG_BUFFER_ERROR;
@@ -41,10 +41,10 @@ private:
                 return CG_SUCCESS;
             });
         });
-        return status == CG_SUCCESS ? output_.picture(IMAGE_FORMAT_GRAY_INT8, std::move(result)) : status;
+        return status == CG_SUCCESS ? output_.postImage(IMAGE_FORMAT_GRAY_INT8, std::move(result)) : status;
     }
 
-    image::Output output_;
+    buffer::Output output_;
     osMemoryPoolId_t pool_;
 };
 #endif

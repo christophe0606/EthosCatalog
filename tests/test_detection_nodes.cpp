@@ -144,8 +144,8 @@ int main()
 {
     alignas(32) static std::byte raw[CameraCaptureSession::storageBytes(BOARD_CAMERA_BYTES)];
     static uint16_t lcd0[LCD_PIXELS], lcd1[LCD_PIXELS];
-    static stream_buffer::PoolStorage<1, sizeof(image::Metadata) + 192 * 192 * 3> rgbStorage;
-    static stream_buffer::PoolStorage<1, sizeof(image::Metadata) + 192 * 192> grayStorage;
+    static stream_buffer::PoolStorage<1, sizeof(buffer::ImageMetadata) + 192 * 192 * 3> rgbStorage;
+    static stream_buffer::PoolStorage<1, sizeof(buffer::ImageMetadata) + 192 * 192> grayStorage;
     static stream_buffer::PoolStorage<1, FaceInference::head0Bytes + FaceInference::head1Bytes> headStorage;
     static stream_buffer::PoolStorage<3, FACE_MAX_CANDIDATES * sizeof(ScoredBox)> boxStorage;
     auto rgb = rgbStorage.init("RGB");
@@ -197,7 +197,7 @@ int main()
     queue.clear();
 
     // Format and size are checked independently of ownership.
-    auto wrong = stream_buffer::allocate(rgb, sizeof(image::Metadata) + 6);
+    auto wrong = stream_buffer::allocate(rgb, sizeof(buffer::ImageMetadata) + 6);
     assert(crop.processEvent(0, Event(kValue, kNormalPriority, uint32_t(IMAGE_FORMAT_RGB888), wrong)) ==
            CG_BUFFER_ERROR);
     assert(convert.processEvent(0, Event(kValue, kNormalPriority, uint32_t(IMAGE_FORMAT_RGB888), std::move(wrong))) ==

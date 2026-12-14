@@ -34,7 +34,7 @@ public:
         osMemoryPoolGetBlockSize(params_.pool) <
             sdsPicturePoolBlockBytes(params_.pictureBytes, pictureFormat()) ||
         (typed() &&
-         !image::valid(metadata(), pictureFormat(), params_.pictureBytes))) {
+         !buffer::isValidImage(metadata(), pictureFormat(), params_.pictureBytes))) {
       return CG_INIT_FAILURE;
     }
     if (params_.maxGapMs) {
@@ -81,7 +81,7 @@ public:
     if (poolExhausted && !discardPixels_)
       return reportError(CG_MEMORY_ALLOCATION_FAILURE);
     auto *const storage = poolExhausted ? discardPixels_.get() : pixels.get();
-    auto *const data = storage + (typed() ? sizeof(image::Metadata) : 0);
+    auto *const data = storage + (typed() ? sizeof(buffer::ImageMetadata) : 0);
 
     const auto captureTick = osKernelGetTickCount();
     const auto started = osKernelGetSysTimerCount();
@@ -121,7 +121,7 @@ public:
       std::memcpy(storage, &meta, sizeof(meta));
     }
     const uint32_t bytes =
-        params_.pictureBytes + (typed() ? sizeof(image::Metadata) : 0);
+        params_.pictureBytes + (typed() ? sizeof(buffer::ImageMetadata) : 0);
     auto buffer = BufferPtr::create_with(bytes, std::move(pixels));
     return publishPicture(std::move(buffer), timeslot);
   }
@@ -203,12 +203,12 @@ private:
            static_cast<uint32_t>(SdsPictureOverflowPolicy::Skip);
   }
   bool typed() const { return params_.format != IMAGE_FORMAT_UNSPECIFIED; }
-  image::Metadata metadata(uint32_t sequence = 0, uint32_t timeslot = 0,
+  buffer::ImageMetadata metadata(uint32_t sequence = 0, uint32_t timeslot = 0,
                            uint32_t started = 0,
                            uint32_t captureTick = 0) const {
     return {params_.width,
             params_.height,
-            params_.width * image::bytesPerPixel(pictureFormat()),
+            params_.width * buffer::bytesPerPixel(pictureFormat()),
             sequence,
             timeslot,
             started,

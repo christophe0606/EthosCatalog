@@ -15,15 +15,15 @@ public:
 
     cg_status processEvent(int port, Event&& event) final {
         if (port != 0) return CG_BUFFER_ERROR;
-        return image::receive(std::move(event), IMAGE_FORMAT_RGB565,
+        return buffer::receiveImage(std::move(event), IMAGE_FORMAT_RGB565,
                               [&](BufferPtr frame) { return infer(frame); });
     }
 
 private:
     cg_status infer(const BufferPtr& frame) {
         uint32_t sequence = 0;
-        const auto prepared = image::read(frame, IMAGE_FORMAT_RGB565,
-            [&](const image::Metadata& meta, const std::byte* pixels) {
+        const auto prepared = buffer::readImage(frame, IMAGE_FORMAT_RGB565,
+            [&](const buffer::ImageMetadata& meta, const std::byte* pixels) {
                 if (meta.width != RETINAFACE_EDGE || meta.height != RETINAFACE_EDGE ||
                     meta.stride != RETINAFACE_EDGE * 2) return CG_BUFFER_ERROR;
                 sequence = meta.sequence;
@@ -48,8 +48,8 @@ private:
         auto boxes = stream_buffer::allocate(pool_, bytes);
         if (!work || !boxes) return CG_MEMORY_ALLOCATION_FAILURE;
         uint32_t count = 0;
-        const auto decoded = image::writeBuffer(work, [&](std::byte* scratch, uint32_t) {
-            return image::writeBuffer(boxes, [&](std::byte* output, uint32_t) {
+        const auto decoded = buffer::writeBuffer(work, [&](std::byte* scratch, uint32_t) {
+            return buffer::writeBuffer(boxes, [&](std::byte* output, uint32_t) {
                 count = retinaface_decode(heads, reinterpret_cast<ScoredBox*>(scratch),
                                           reinterpret_cast<ScoredBox*>(output));
                 return CG_SUCCESS;
@@ -58,7 +58,7 @@ private:
         return decoded == CG_SUCCESS ? output_.post(kValue, sequence, count, std::move(boxes)) : decoded;
     }
 
-    image::Output output_;
+    buffer::Output output_;
     HardwareParams hardware_;
     osMemoryPoolId_t pool_;
 };

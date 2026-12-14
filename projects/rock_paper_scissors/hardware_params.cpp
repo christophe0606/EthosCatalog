@@ -1,6 +1,6 @@
 // Copyright 2026 Arm Limited and/or its affiliates.
 // SPDX-License-Identifier: Apache-2.0
-#include "ImageEvent.hpp"
+#include "BufferEvent.hpp"
 #include "app_config.hpp"
 #include "board_nodes.h"
 #include "nodes_impl/rps_display.hpp"
@@ -16,7 +16,7 @@
 namespace {
 constexpr uint32_t SDS_FLAG_RECORD_EXTRA_OUTPUTS = 1U << 5;
 // The recorder and display consume the shared model frame before the next crop.
-stream_buffer::PoolStorage<1, sizeof(image::Metadata) + RPS_IMAGE_BYTES>
+stream_buffer::PoolStorage<1, sizeof(buffer::ImageMetadata) + RPS_IMAGE_BYTES>
     inputStorage __attribute__((section(".bss.ai_pool")));
 stream_buffer::PoolStorage<3, RPS_RESULT_BYTES> outputStorage;
 alignas(32) uint8_t scoresRing[2048], resultRing[4096], rawRing[2048];
@@ -34,7 +34,7 @@ alignas(32) std::byte
     __attribute__((section(".bss.ai_pool")));
 // Keep CPU-only camera buffers in SRAM1 to leave SRAM0 for capture DMA and the
 // NPU.
-stream_buffer::PoolStorage<1, sizeof(image::Metadata) + BOARD_CAMERA_BYTES>
+stream_buffer::PoolStorage<1, sizeof(buffer::ImageMetadata) + BOARD_CAMERA_BYTES>
     rotatedStorage __attribute__((section(".bss.rps_camera")));
 alignas(32) uint8_t cameraRing[2 * BOARD_CAMERA_BYTES + 2048]
     __attribute__((section(".bss.rps_camera")));

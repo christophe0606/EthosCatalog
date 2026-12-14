@@ -3,7 +3,7 @@
 #pragma once
 
 #include "app_params.h"
-#include "ImageEvent.hpp"
+#include "BufferEvent.hpp"
 #include "retinaface_model.hpp"
 #ifdef STREAM_APP_USES_SDS_PLAYBACK
 #include "StreamRunState.hpp"
@@ -33,7 +33,7 @@ public:
         if (port == 1) return onSdsStatus(std::move(event));
 #endif
         if (port != 0) return CG_BUFFER_ERROR;
-        return image::receive(std::move(event), IMAGE_FORMAT_RGB565,
+        return buffer::receiveImage(std::move(event), IMAGE_FORMAT_RGB565,
                               [&](BufferPtr frame) { return handleFrame(std::move(frame)); });
     }
 
@@ -57,8 +57,8 @@ private:
 
     cg_status handleFrame(BufferPtr frame) {
         BufferPtr preview;
-        const auto status = image::read(frame, IMAGE_FORMAT_RGB565,
-            [&](image::Metadata meta, const std::byte* pixels) {
+        const auto status = buffer::readImage(frame, IMAGE_FORMAT_RGB565,
+            [&](buffer::ImageMetadata meta, const std::byte* pixels) {
                 auto& stats = *hardware_.stats;
 #ifdef STREAM_APP_USES_SDS_PLAYBACK
                 (void)pixels;
@@ -76,7 +76,7 @@ private:
                 if (meta.width != 640 || meta.height != 480 || meta.stride != 640 * 2) return CG_BUFFER_ERROR;
                 preview = stream_buffer::allocate(pool_, sizeof(meta) + RETINAFACE_PIXELS * sizeof(uint16_t));
                 if (!preview) return CG_MEMORY_ALLOCATION_FAILURE;
-                const auto converted = image::writeBuffer(preview, [&](std::byte* dest, uint32_t) {
+                const auto converted = buffer::writeBuffer(preview, [&](std::byte* dest, uint32_t) {
                     retinaface_camera_letterbox(reinterpret_cast<const uint16_t*>(pixels),
                                                reinterpret_cast<uint16_t*>(dest + sizeof(meta)));
                     meta.width = meta.height = RETINAFACE_EDGE;
@@ -97,10 +97,10 @@ private:
 #else
         frame.reset();  // Return the camera DMA buffer before invoking inference.
 #endif
-        return output_.picture(IMAGE_FORMAT_RGB565, std::move(preview));
+        return output_.postImage(IMAGE_FORMAT_RGB565, std::move(preview));
     }
 
-    image::Output output_;
+    buffer::Output output_;
     HardwareParams hardware_;
     osMemoryPoolId_t pool_;
 #ifdef STREAM_APP_USES_SDS_PLAYBACK

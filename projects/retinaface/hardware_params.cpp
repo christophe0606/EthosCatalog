@@ -9,7 +9,7 @@
 #include "cmsis_os2.h"
 #include "retinaface_model.hpp"
 #include "retinaface_image_config.hpp"
-#include "ImageEvent.hpp"
+#include "BufferEvent.hpp"
 #include "se_services_port.h"
 
 #include <cstring>
@@ -32,7 +32,7 @@ StreamRunState run;
 unsigned back_buffer = 1;
 alignas(32) uint16_t framebuffers[2][LCD_PIXELS] __attribute__((section(".bss.retinaface_app")));
 alignas(32) RetinaFaceInput input __attribute__((section(".bss.retinaface_app")));
-stream_buffer::PoolStorage<1, sizeof(image::Metadata) + RETINAFACE_PIXELS * sizeof(uint16_t)> pictureStorage
+stream_buffer::PoolStorage<1, sizeof(buffer::ImageMetadata) + RETINAFACE_PIXELS * sizeof(uint16_t)> pictureStorage
     __attribute__((section(".bss.ai_pool")));
 stream_buffer::PoolStorage<2, RETINAFACE_MAX_BOXES * sizeof(ScoredBox)> boxStorage
     __attribute__((section(".bss.retinaface_app")));

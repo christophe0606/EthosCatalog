@@ -8,4 +8,4 @@ the rows, and preserves the sequence and timestamps.
 Supply an application-owned CMSIS memory pool large enough for the image
 metadata and one packed RGB565 frame per outstanding output. The node reads
 the input stride when rotating and shares the resulting buffer with its
-subscribers. [Image event format](../c/ImageEvent.hpp)
+subscribers. [Image event format](../c/BufferEvent.hpp)

@@ -16,7 +16,7 @@ public:
 
     cg_status processEvent(int port, Event&& event) final {
         if (port == 0) {
-            return image::receive(std::move(event), IMAGE_FORMAT_RGB565,
+            return buffer::receiveImage(std::move(event), IMAGE_FORMAT_RGB565,
                                   [&](BufferPtr frame) { return holdPreview(std::move(frame)); });
         }
         if (port == 1) {
@@ -33,7 +33,7 @@ public:
 private:
     cg_status holdPreview(BufferPtr frame) {
         if (preview_) return CG_BUFFER_ERROR;
-        const auto status = image::read(frame, IMAGE_FORMAT_RGB565, [](const image::Metadata& meta, const std::byte*) {
+        const auto status = buffer::readImage(frame, IMAGE_FORMAT_RGB565, [](const buffer::ImageMetadata& meta, const std::byte*) {
             return meta.width == RETINAFACE_EDGE && meta.height == RETINAFACE_EDGE &&
                 meta.stride == RETINAFACE_EDGE * 2 ? CG_SUCCESS : CG_BUFFER_ERROR;
         });
@@ -45,8 +45,8 @@ private:
         auto& back = *hardware_.back_buffer;
         auto* framebuffer = hardware_.framebuffers[back];
         uint32_t started = 0;
-        const auto rendered = image::read(preview_, IMAGE_FORMAT_RGB565,
-            [&](const image::Metadata& meta, const std::byte* pixels) {
+        const auto rendered = buffer::readImage(preview_, IMAGE_FORMAT_RGB565,
+            [&](const buffer::ImageMetadata& meta, const std::byte* pixels) {
                 if (sequence != meta.sequence || count > RETINAFACE_MAX_BOXES) return CG_BUFFER_ERROR;
                 started = meta.started;
                 retinaface_render(framebuffer, reinterpret_cast<const uint16_t*>(pixels), boxes, count,
@@ -72,7 +72,7 @@ private:
         return CG_SUCCESS;
     }
 
-    image::Output nextFrame_;
+    buffer::Output nextFrame_;
     HardwareParams hardware_;
     BufferPtr preview_;
 };

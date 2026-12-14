@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 #pragma once
 
-#include "ImageEvent.hpp"
+#include "BufferEvent.hpp"
 #include "app_params.h"
 #include "rps_model.hpp"
 
@@ -16,8 +16,8 @@ public:
   /** @brief Bind the model and output pool from the generated node parameters.
    */
   RpsInference(EventQueue *queue, const RpsInferenceParams &params)
-      : outputs_{image::Output(queue), image::Output(queue),
-                 image::Output(queue)},
+      : outputs_{buffer::Output(queue), buffer::Output(queue),
+                 buffer::Output(queue)},
         model_(params.hw_.model), pool_(params.outputPool) {}
 
   cg_status init() final {
@@ -31,7 +31,7 @@ public:
   cg_status processEvent(int port, Event &&event) final {
     if (port != 0)
       return CG_BUFFER_ERROR;
-    return image::receive(std::move(event), IMAGE_FORMAT_RGB888,
+    return buffer::receiveImage(std::move(event), IMAGE_FORMAT_RGB888,
                           [&](BufferPtr frame) { return classify(frame); });
   }
 
@@ -41,9 +41,9 @@ private:
     uint8_t result[RPS_RESULT_BYTES];
     uint8_t raw[RPS_RAW_OUTPUT_BYTES];
     uint32_t timeslot = 0;
-    auto status = image::read(
+    auto status = buffer::readImage(
         frame, IMAGE_FORMAT_RGB888,
-        [&](const image::Metadata &meta, const std::byte *pixels) {
+        [&](const buffer::ImageMetadata &meta, const std::byte *pixels) {
           if (meta.width != RPS_IMAGE_EDGE || meta.height != RPS_IMAGE_EDGE ||
               meta.stride != RPS_IMAGE_EDGE * 3)
             return CG_BUFFER_ERROR;
@@ -66,13 +66,13 @@ private:
     return publish(outputs_[1], timeslot, result, sizeof(result));
   }
 
-  cg_status publish(image::Output &output, uint32_t timeslot, const void *data,
+  cg_status publish(buffer::Output &output, uint32_t timeslot, const void *data,
                     uint32_t bytes) {
     auto payload = stream_buffer::allocate(pool_, bytes);
     if (!payload)
       return CG_MEMORY_ALLOCATION_FAILURE;
     const auto status =
-        image::writeBuffer(payload, [&](std::byte *dest, uint32_t) {
+        buffer::writeBuffer(payload, [&](std::byte *dest, uint32_t) {
           std::memcpy(dest, data, bytes);
           return CG_SUCCESS;
         });
@@ -81,7 +81,7 @@ private:
                : status;
   }
 
-  image::Output outputs_[3];
+  buffer::Output outputs_[3];
   RpsModel *const model_;
   const osMemoryPoolId_t pool_;
 };

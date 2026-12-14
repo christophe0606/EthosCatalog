@@ -33,17 +33,17 @@ public:
         preserveSourceTimeslot_(params.preserveSourceTimeslot != 0) {}
 
   cg_status init() final {
-    if (!recordBytes_ || !image::bytesPerPixel(format_))
+    if (!recordBytes_ || !buffer::bytesPerPixel(format_))
       return CG_INIT_FAILURE;
     return SdsEventSink::init();
   }
 
 private:
   cg_status writeEvent(Event &&event, sdsId_t stream, bool live) final {
-    return image::receive(std::move(event), format_, [&](BufferPtr frame) {
-      return image::read(
+    return buffer::receiveImage(std::move(event), format_, [&](BufferPtr frame) {
+      return buffer::readImage(
           frame, format_,
-          [&](const image::Metadata &meta, const std::byte *pixels) {
+          [&](const buffer::ImageMetadata &meta, const std::byte *pixels) {
             const auto size = meta.stride * meta.height;
             if (size != recordBytes_)
               return CG_BUFFER_ERROR;
@@ -57,7 +57,7 @@ private:
 
   /** @brief Measure elapsed capture time from the first image of this
    * recording. */
-  uint32_t captureTimeslot(const image::Metadata &meta) {
+  uint32_t captureTimeslot(const buffer::ImageMetadata &meta) {
     const auto sequence = session_->recordingSequence();
     if (recordingSequence_ != sequence) {
       recordingSequence_ = sequence;

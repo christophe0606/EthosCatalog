@@ -21,7 +21,7 @@ public:
     cg_status processEvent(int port, Event&& event) final {
         if (port != 0) return CG_BUFFER_ERROR;
         record_camera_capture_stats();
-        return image::receive(std::move(event), IMAGE_FORMAT_GRAY_INT8,
+        return buffer::receiveImage(std::move(event), IMAGE_FORMAT_GRAY_INT8,
                               [&](BufferPtr input) { return infer(input); });
     }
 
@@ -30,14 +30,14 @@ private:
         auto heads = stream_buffer::allocate(pool_, head0Bytes + head1Bytes);
         if (!heads) return CG_MEMORY_ALLOCATION_FAILURE;
         uint32_t sequence = 0;
-        const auto status = image::read(input, IMAGE_FORMAT_GRAY_INT8, [&](const image::Metadata& meta, const std::byte* pixels) {
+        const auto status = buffer::readImage(input, IMAGE_FORMAT_GRAY_INT8, [&](const buffer::ImageMetadata& meta, const std::byte* pixels) {
             if (meta.width != 192 || meta.height != 192 || meta.stride != 192) return CG_BUFFER_ERROR;
             sequence = meta.sequence;
             auto& stats = *hardware_.stats;
             ++stats.cropped;
             ++stats.grayscaled;
             ++stats.preprocessed;
-            return image::writeBuffer(heads, [&](std::byte* bytes, uint32_t) {
+            return buffer::writeBuffer(heads, [&](std::byte* bytes, uint32_t) {
                 uint32_t ticks;
                 auto* output = reinterpret_cast<int8_t*>(bytes);
                 const int error = detection_forward(hardware_.module, reinterpret_cast<const int8_t*>(pixels),
@@ -51,7 +51,7 @@ private:
         return status == CG_SUCCESS ? output_.post(kValue, sequence, std::move(heads)) : status;
     }
 
-    image::Output output_;
+    buffer::Output output_;
     HardwareParams hardware_;
     osMemoryPoolId_t pool_;
 };

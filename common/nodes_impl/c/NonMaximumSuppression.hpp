@@ -41,8 +41,8 @@ public:
                 auto work = stream_buffer::allocate(pool_, bytes);
                 result = stream_buffer::allocate(pool_, bytes);
                 if (!work || !result) return CG_MEMORY_ALLOCATION_FAILURE;
-                return image::writeBuffer(work, [&](std::byte* scratch, uint32_t) {
-                    return image::writeBuffer(result, [&](std::byte* output, uint32_t) {
+                return buffer::writeBuffer(work, [&](std::byte* scratch, uint32_t) {
+                    return buffer::writeBuffer(result, [&](std::byte* output, uint32_t) {
                         return scored_box_nms(boxes, size, threshold_, reinterpret_cast<ScoredBox*>(scratch),
                             reinterpret_cast<ScoredBox*>(output), capacity_, &count) ? CG_BUFFER_ERROR : CG_SUCCESS;
                     });
@@ -52,7 +52,7 @@ public:
     }
 
 private:
-    image::Output output_;
+    buffer::Output output_;
     osMemoryPoolId_t pool_;
     int32_t capacity_;
     float threshold_;

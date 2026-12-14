@@ -18,10 +18,10 @@ public:
         if (port != 0 || event.event_id != kDo) return CG_BUFFER_ERROR;
         BufferPtr frame;
         const int status = camera_->acquire(frame);
-        return status ? static_cast<cg_status>(status) : frames_.picture(IMAGE_FORMAT_RGB565, std::move(frame));
+        return status ? static_cast<cg_status>(status) : frames_.postImage(IMAGE_FORMAT_RGB565, std::move(frame));
     }
 
 private:
     CameraCaptureSession* const camera_;
-    image::Output frames_;
+    buffer::Output frames_;
 };

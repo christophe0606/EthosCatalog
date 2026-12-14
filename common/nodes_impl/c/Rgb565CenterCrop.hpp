@@ -15,7 +15,7 @@ int rgb565_center_crop_resize(const uint16_t *src, uint32_t width, uint32_t heig
 #ifdef __cplusplus
 }
 #ifndef CMSIS_STREAM_C_ONLY
-#include "ImageEvent.hpp"
+#include "BufferEvent.hpp"
 class Rgb565CenterCrop : public StreamNode {
 public:
     /** @brief Bind the output pool, crop dimensions, and resize mode. */
@@ -31,16 +31,16 @@ public:
 
     cg_status processEvent(int port, Event&& event) final {
         if (port != 0) return CG_BUFFER_ERROR;
-        return image::receive(std::move(event), IMAGE_FORMAT_RGB565,
+        return buffer::receiveImage(std::move(event), IMAGE_FORMAT_RGB565,
                               [&](BufferPtr input) { return crop(input); });
     }
 
 private:
     cg_status crop(const BufferPtr& input) {
-        auto result = stream_buffer::allocate(pool_, sizeof(image::Metadata) + uint32_t(width_) * height_ * 3);
+        auto result = stream_buffer::allocate(pool_, sizeof(buffer::ImageMetadata) + uint32_t(width_) * height_ * 3);
         if (!result) return CG_MEMORY_ALLOCATION_FAILURE;
-        const auto status = image::read(input, IMAGE_FORMAT_RGB565, [&](image::Metadata meta, const std::byte* pixels) {
-            return image::writeBuffer(result, [&](std::byte* storage, uint32_t) {
+        const auto status = buffer::readImage(input, IMAGE_FORMAT_RGB565, [&](buffer::ImageMetadata meta, const std::byte* pixels) {
+            return buffer::writeBuffer(result, [&](std::byte* storage, uint32_t) {
                 const auto convert = resize_ ? rgb565_center_crop_resize : rgb565_center_crop;
                 const auto error = convert(reinterpret_cast<const uint16_t*>(pixels),
                     meta.width, meta.height, meta.stride / 2, width_, height_,
@@ -53,10 +53,10 @@ private:
                 return CG_SUCCESS;
             });
         });
-        return status == CG_SUCCESS ? output_.picture(IMAGE_FORMAT_RGB888, std::move(result)) : status;
+        return status == CG_SUCCESS ? output_.postImage(IMAGE_FORMAT_RGB888, std::move(result)) : status;
     }
 
-    image::Output output_;
+    buffer::Output output_;
     osMemoryPoolId_t pool_;
     int32_t width_, height_;
     bool resize_;

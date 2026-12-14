@@ -82,9 +82,11 @@ and polls touch. `lcd_init()` runs before audio starts, serializing enclave
 services and peripheral setup.
 
 Image events carry `uint32_t format` and `BufferPtr image`. `ImageFormat.h`
-defines the stable format IDs. `ImageEvent.hpp` defines the 32-byte header
+defines the stable format IDs. `BufferEvent.hpp` defines the 32-byte header
 followed by pixels in row order, with a byte stride, sequence and timestamps.
-Receivers check the format, geometry and byte count before reading pixels.
+`buffer::receiveImage` checks the event's format tag, and `buffer::readImage`
+validates the layout before exposing the pixels. `buffer::readBuffer` and
+`buffer::writeBuffer` expose the full byte buffer for raw payload access.
 Nodes that produce pixels receive a pool handle as an explicit node parameter.
 Pass the same handle to producers that need the same block size, and size the
 pool for their maximum simultaneous leases. `StreamBufferPool.hpp` returns
