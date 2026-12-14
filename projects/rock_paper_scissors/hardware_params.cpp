@@ -15,7 +15,7 @@
 
 namespace {
 constexpr uint32_t SDS_FLAG_RECORD_EXTRA_OUTPUTS = 1U << 5;
-// The display releases the shared model frame before requesting the next one.
+// The recorder and display consume the shared model frame before the next crop.
 stream_buffer::PoolStorage<1, sizeof(image::Metadata) + RPS_IMAGE_BYTES>
     inputStorage __attribute__((section(".bss.ai_pool")));
 stream_buffer::PoolStorage<3, RPS_RESULT_BYTES> outputStorage;
@@ -38,6 +38,9 @@ stream_buffer::PoolStorage<1, sizeof(image::Metadata) + BOARD_CAMERA_BYTES>
     rotatedStorage __attribute__((section(".bss.rps_camera")));
 alignas(32) uint8_t cameraRing[2 * BOARD_CAMERA_BYTES + 2048]
     __attribute__((section(".bss.rps_camera")));
+// Buffer two complete model-input frames, including their SDS record headers.
+alignas(32) uint8_t modelInputRing[2 * RPS_IMAGE_BYTES + 2048]
+    __attribute__((section(".bss.rps_camera")));
 CameraCaptureSession camera;
 #endif
 
@@ -49,6 +52,7 @@ SdsSession::Endpoint outputs[]{
      SDS_FLAG_RECORD_EXTRA_OUTPUTS},
 #ifndef STREAM_APP_USES_SDS_PLAYBACK
     {"Camera", cameraRing, sizeof(cameraRing)},
+    {"ML_In", modelInputRing, sizeof(modelInputRing)},
 #endif
 };
 
@@ -137,8 +141,9 @@ int hardware_params_init(HardwareParams &hardware, StreamRunState &run) {
   appParams.ml_raw_output.timeoutTicks = timeout;
 #ifndef STREAM_APP_USES_SDS_PLAYBACK
   appParams.camera_record.pictureBytes = BOARD_CAMERA_BYTES;
-  appParams.camera_record.recorderIndex = std::size(outputs) - 1;
   appParams.camera_record.format = IMAGE_FORMAT_RGB565;
+  appParams.ml_in.pictureBytes = RPS_IMAGE_BYTES;
+  appParams.ml_in.format = IMAGE_FORMAT_RGB888;
 #endif
   return SDS_OK;
 }

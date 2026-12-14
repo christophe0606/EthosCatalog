@@ -34,7 +34,7 @@ directory. Generating a mode replaces the previous demo graph.
 | Target set | Graph mode | Behavior |
 | --- | --- | --- |
 | `DevKit-E8@Demo` | `playback` (default) | Replays RGB888 frames, displays the frame and predicted class with confidence on the landscape LCD, and records `ML_Out`. Flag F also records `ML_Result` and `ML_RawOutput`. |
-| `DevKit-E8@Demo` | `recorder` | Classifies live camera frames and displays the class and confidence. When recording, it saves `Camera` and `ML_Out`. Flag F adds `ML_Result` and `ML_RawOutput`. |
+| `DevKit-E8@Demo` | `recorder` | Classifies live camera frames and displays the class and confidence. When recording, it saves `Camera`, `ML_In` and `ML_Out`. Flag F adds `ML_Result` and `ML_RawOutput`. |
 | `DevKit-E8@Benchmark` | | Measures `forward` and the exported quantization metadata accessors in isolation. |
 
 From the repository root, run `python projects/rock_paper_scissors/app.py --mode playback`
@@ -45,7 +45,8 @@ Both graphs share the inference, display and three model-output recorder nodes.
 They use the common CMSIS Stream image event throughout. Playback forwards
 the ModelNova RGB888 frame. Recorder mode rotates the camera frame and records
 the full RGB565 image. The shared `Rgb565CenterCrop` node resizes its centered
-square to 224 × 224 RGB888 for recognition. The display pairs that RGB888
+square to 224 × 224 RGB888. The inference node and the `ML_In` recorder receive
+the same crop. The display pairs that RGB888
 image with its classification, renders the overlay and requests the next frame.
 
 ## Play back a ModelNova recording
@@ -99,15 +100,19 @@ Generate the `recorder` graph, build and load `DevKit-E8@Demo`, then use
 to stop. The LCD shows live recognition even while recording is idle.
 The `Camera` stream stores the complete 480 × 640 RGB565 image after a
 90° clockwise rotation. The landscape LCD shows the square image used by the
-classifier, with its predicted class and confidence.
+classifier, with its predicted class and confidence. `ML_In` stores that
+224 × 224 RGB888 crop in the same format as the ModelNova playback files.
+Live captures go to `test_data/sds_record/`. Playback fixtures are read from
+`test_data/sds_run/`, so capturing `ML_In.0.sds` leaves the fixture of the same
+name intact.
 
 Set **Record extra outputs** with **F** before **R** to include metadata and
 raw logits alongside `ML_Out`. Camera and inference records use the original
 camera capture timestamps in milliseconds. Starting a recording leaves the
 source clock running. If USB cannot keep up, a sink drops records and
 preserves the timestamps of those it writes.
-Playback expects the separate ModelNova `ML_In` format.
-Use `test_data/verify_sds.py camera Camera.0.sds` to check the camera records.
+From `test_data/`, use `python verify_sds.py camera sds_record/Camera.0.sds`
+to check the camera records.
 
 See [model notes](model/CONVERSION.md) for the pinned program identity,
 quantization parameters and SDS payload formats. [DevKit-E8 validation](LIVE_VALIDATION.md)

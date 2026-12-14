@@ -47,12 +47,15 @@ def recorder_graph():
     clock = ImageFrameClock("clock")
     camera = CameraCapture("camera")
     rotate = Rgb565RotateClockwise("rotate_clockwise")
-    camera_record = SdsPictureSink("camera_record", preserve_source_timeslot=True)
     crop = Rgb565CenterCrop("center_crop_resize", 224, 224, resize=True)
+    # These indices follow the output endpoint table in hardware_params.cpp.
+    camera_record = SdsPictureSink("camera_record", recorder=3, preserve_source_timeslot=True)
+    ml_in = SdsPictureSink("ml_in", recorder=4, preserve_source_timeslot=True)
     graph.connect(clock["oev0"], camera["iev0"])
     graph.connect(camera["oev0"], rotate["iev0"])
     graph.connect(rotate["oev0"], camera_record["iev0"])
     graph.connect(rotate["oev0"], crop["iev0"])
+    graph.connect(crop["oev0"], ml_in["iev0"])
     connect_classification(graph, crop["oev0"], clock)
     return graph
 
@@ -71,7 +74,7 @@ def main():
     }, config=configuration(), run_control=True, graph_only=graph_only, variant=mode, flat_json=True,
         style=GraphStyle({"replay": DRIVER_COLOR, "display": DRIVER_COLOR, "inference": "#7353A5",
                           "ml_out": DRIVER_COLOR, "ml_result": DRIVER_COLOR, "ml_raw_output": DRIVER_COLOR,
-                          "camera": DRIVER_COLOR, "camera_record": DRIVER_COLOR}),
+                          "camera": DRIVER_COLOR, "camera_record": DRIVER_COLOR, "ml_in": DRIVER_COLOR}),
         source_notice="// Copyright 2026 Arm Limited and/or its affiliates.\n"
                       "// SPDX-License-Identifier: Apache-2.0\n")
 

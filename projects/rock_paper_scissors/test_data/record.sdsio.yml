@@ -1,10 +1,12 @@
 sdsio:
   interface:
     usb:
-  workdir: ./sds_run
+  workdir: ./sds_record
   metadir: .
   streams:
     - name: Camera
+      view: image
+    - name: ML_In
       view: image
     - name: ML_Out
       view: signal
