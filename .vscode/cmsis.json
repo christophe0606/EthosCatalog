@@ -1,6 +1,6 @@
 {
-    "activeSolution": "../projects/dtln_aec/dtln_aec.csolution.yml",
-    "activeTarget": "DevKit-E8@Debug",
+    "activeSolution": "../projects/retinaface/retinaface.csolution.yml",
+    "activeTarget": "DevKit-E8@Demo",
     "targetSet": {
         "board/flash/loader/FlashLoader": {
             "activeTargetType": "DevKit-E8"

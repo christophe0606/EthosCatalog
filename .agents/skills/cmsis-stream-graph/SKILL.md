@@ -71,14 +71,41 @@ by `stream_runtime_config.hpp`.
 
 ## Generated application parameters
 
-The graph generator writes `app_params.h` and `app_params.c`. A node that
-declares `params` gets a parameter structure. A node that declares
-`needsHardware` gets a `HardwareParams hw_` member in that structure. A shared
-peripheral can use `AppParams.hardware` through the generator's shared-hardware
-option.
-`app_params_set_hardware()` populates both kinds of hardware bindings before
-scheduler initialization. With run control enabled, set `appParams.run`
-separately. Graph constants and feature flags are generated in `app_sizes.h`.
+The graph generator writes `app_params.h` and `app_params.c` and defines the
+global `AppParams appParams`. Every node's application-supplied parameters must
+be stored in `AppParams`, including fixed settings passed at construction.
+Generated constructor arguments for configuration must read from the
+scheduler's `AppParams *params` argument, for example `params->capture`.
+Never pass or read standalone global or file-scope static settings, parameter
+objects, or pointers to those objects. This rule also applies to raw C++
+expressions passed through `addVariableArg()`.
+
+Declare scalar settings in the node descriptor's `params` mapping. The
+generator produces a member named after the node instance, and the descriptor
+binds it with `self.addVariableArg(f"params->{name}")`. A node that declares
+`needsHardware` gets a `HardwareParams hw_` field in its generated member.
+Shared hardware can use `AppParams.hardware` through `needsSharedHardware`.
+Hardware setup can own resources such as pools or sessions and supply their
+handles through `AppParams`. Keep node settings in the node's member.
+
+The current `params` mapping emits only `int32_t` and `float` fields. If a
+node needs a typed parameter object or another field type, add support in
+the generator for the required member and keep the generated C header
+compatible with C. A constructor can assemble a C++ parameter object from
+those fields. Make the change in the graph or generator source and regenerate
+through `app.py`.
+
+Call `app_params_set_hardware()` to populate hardware bindings. Fill any
+runtime fields in `appParams` before scheduler initialization. Set
+`appParams.run` when run control is enabled. Define topology, port types, and
+sample counts in the graph description. The scheduler provides FIFO and event
+queue arguments. Graph constants and feature flags are generated in
+`app_sizes.h`.
+
+For every supported graph variant, inspect the generated `AppParams` members
+and constructor calls in `scheduler_app.cpp`. Trace each application-supplied
+configuration argument to a field of `params` and check that startup provides
+the expected value.
 
 ## hardware_params.h
 

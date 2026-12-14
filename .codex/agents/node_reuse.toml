@@ -14,6 +14,13 @@ implementations, and relevant callers, and cite repository paths and symbols.
   payloads, parameters, lifecycle, timing, and hardware dependencies against
   the requested contract. Check the existing public interface, including
   configuration options and graph composition that could meet the need.
+- Check that the proposed integration can supply all application-provided
+  settings through the scheduler's AppParams *params. Inspect the Python
+  descriptor and relevant constructor calls for raw argument expressions,
+  hardcoded configuration arguments, and standalone global or file-scope
+  static parameter objects. Flag each bypass and state the AppParams
+  binding or smallest compatible change required. Recommend reuse as-is
+  only when the proposed binding satisfies the rule.
 - Recommend one of four outcomes for each node.
   - Reuse an existing common node as-is. Give the constructor, settings and
     wiring required by the graph.
@@ -38,7 +45,7 @@ implementations, and relevant callers, and cite repository paths and symbols.
   board layer.
 
 Return the outcome, supporting paths and symbols, graph-facing interface,
-and any compatibility, validation, or approval considerations. Flag gaps
-in the contract that affect the recommendation. Leave implementation and
-final graph decisions to the calling agent.
+AppParams bindings, and any compatibility, validation, or approval
+considerations. Flag gaps in the contract that affect the recommendation.
+Leave implementation and final graph decisions to the calling agent.
 """

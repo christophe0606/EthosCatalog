@@ -31,9 +31,25 @@ Benchmark again what was changed by the conversion step.
 any measured end-to-end timing and its scope so the agent can plan scheduling.
 The coding agent may have to change the demo if benchmarking has strongly changed. Other reasons for reworking the demo : integration rules for CMSIS Stream graph have changed (for instance related to peripheral lifecycle management), rule for CMSIS Stream nodes have changed, new constraint for memory buffers with CMSIS Stream, new SDS integration rules, stream_init is now common to all 
 projects and defined in common\stream etc ...
+* When updating a CMSIS Stream demo, have the coding agent audit node
+  configuration for every supported graph variant. Trace constructor
+  arguments from the graph and node descriptors through the generated
+  scheduler to `AppParams` and startup. Look for standalone global or
+  file-scope static parameter objects, nodes that read global settings
+  directly, and fixed settings passed as constructor literals. Move those
+  settings into generated per-node `AppParams` members and bind them through
+  the scheduler's `AppParams *params`. Supply shared resource handles
+  through the appropriate `AppParams` hardware binding. Preserve defaults,
+  resource lifetimes, and behavior across runs. Follow the graph and SDS
+  skills for typed parameters and repository approval rules for restricted
+  source edits. Remove obsolete declarations and definitions, regenerate
+  via `app.py`, and verify the generated bindings and build for each
+  supported variant.
 * Launch the review agent with the last checkpoint file.
 When updating a project, the review should check if the
 implementation and networks are following the rules defined in the agents and the skills to detect anything that needs to be updated.
+For CMSIS Stream demos, include the generated `AppParams` bindings and
+their startup initialization in this review.
 If the review agent finds no problems, consider the goal is reached. Otherwise, according to the problems found, you may have to restart the coding step,conversion step and benchmark steps with the feedback from the review.
 Run the final release version of the project on the board and let it run. 
 9 - Document all the findings in project folder : problems found during quantizations, performances issues, Ethos crashs etc ...

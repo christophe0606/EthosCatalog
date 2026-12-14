@@ -81,9 +81,16 @@ The type is defined with `CType(DT)` where `DT` as defined by CMSIS Stream can b
 Those types are generally passed as argument of the constructor if the port can work with different types. If the type is fixed, it can be directly defined in the component description.
 The length is also generally passed as argument of the constructor if the port can work with different lengths. If the length is fixed, it can be directly defined in the component description.
 
-For a node-specific parameter structure, use
-`self.addVariableArg(f"params->{name}")` after defining the ports. For shared
-hardware, use the graph generator's shared-hardware binding where available.
+Every node's application-supplied parameters must be stored in the generated
+`AppParams`. Declare scalar settings in `self.params` and bind the generated
+per-instance member with `self.addVariableArg(f"params->{name}")` after
+defining the ports. Use the graph generator's shared-hardware binding for
+shared resources. If an existing descriptor accepts a C++ expression for
+configuration, it must read its settings and resource handles from the
+scheduler's `AppParams *params`. Never use a standalone global or file-scope
+static for node settings or pass a fixed setting directly as a constructor
+literal. For field types the generator does not support, follow the
+[graph skill's parameter guidance](../cmsis-stream-graph/SKILL.md#generated-application-parameters).
 
 If the port is an event port, it can be defined with:
 `self.addEventInput()` or `self.addEventOutput()`
@@ -169,9 +176,14 @@ public:
 
 The `selectors` array template needs to be specialized somewhere so that an implementation of the template is generated,
 
-If the component needs any parameter, it can take as last argument of the constructor a parameter struct. For instance:
+If the component needs application-supplied parameters, receive them from
+`AppParams` through the constructor, for example as a final parameter struct
+argument. Keep the node wrapper independent of the application's global
+`appParams` and any other global configuration. The node can copy settings
+into its instance and owns its private processing state.
+
 ```C++
-  DebugSource(FIFOBase<IN> &src, emptySourceParams_t &params)
+  DebugSource(FIFOBase<IN> &src, const DebugSourceParams &params)
 ```
 
 If the component has any input event port, it must implement the processEvent method:

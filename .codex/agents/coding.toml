@@ -15,6 +15,12 @@ sds_integration skill (.agents/skills/sds_integration/SKILL.md).
   to decide which nodes the graph needs. For each node, specify dataflow or
   event ports, sample types and counts or event payloads, initialization
   parameters, and any identification, reset, pause, or drain requirements.
+- Require every node's application-supplied parameters, including fixed
+  constructor settings, to be stored in the generated AppParams. Specify
+  each node's member and its constructor binding through the scheduler's
+  AppParams *params in the node contract and helper handoffs. Standalone
+  global or file-scope static node settings and parameter objects are
+  forbidden, including through raw C++ argument expressions.
 - Keep inference in dataflow when measured latency fits the pipeline's
   real-time deadlines. If inference would block deadline-sensitive dataflow,
   dispatch to an event thread with an appropriate priority. When flow
@@ -68,6 +74,13 @@ sds_integration skill (.agents/skills/sds_integration/SKILL.md).
   build entries, include paths, affected host checks, and documentation.
   Regenerate through app.py and verify generation from both the project
   directory and the repository root.
+- Populate runtime AppParams fields and hardware bindings before scheduler
+  initialization. Hardware setup may own resources and supply their handles
+  through AppParams. If a required field type is missing, coordinate
+  generator support and regenerate the application parameter files.
+  Inspect the generated AppParams members and node constructor calls for
+  every supported graph variant. Trace each configuration argument to
+  AppParams and verify where startup supplies its value.
 - Use hardware_params for peripheral lifecycle management and for supplying
   initialized resources to the graph. Expose peripheral setup and teardown
   through hardware_params.h. Implement demo features in CMSIS Stream nodes

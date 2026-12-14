@@ -87,3 +87,7 @@ to run the app.py script with a different option and rebuild to get a variant of
 * Modification of existing SDS code in common\nodes_impl\c\sds_nodes
 requires approval from the user. You need to explain the user
 why the change is needed and what change you want to do.
+
+* If you ask a question to the user and does not get an answer, it means the user is not
+in front of the computer. Send him a notification to inform him an answer is expected and 
+then wait for his return.

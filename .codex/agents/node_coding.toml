@@ -16,6 +16,13 @@ based on measured bottlenecks and the target's CPU, memory and timing limits.
   required interface or scope changes to coding for resolution. Keep the
   assigned dataflow sample types and counts, event payloads, parameters,
   identification, and lifecycle behavior consistent between Python and C++.
+- Bind all application-supplied node parameters, including fixed constructor
+  settings, through the scheduler's AppParams *params. The Python descriptor
+  must declare the settings and use the agreed AppParams member in its
+  constructor arguments. The C++ wrapper receives them through its
+  interface. Never inject or read standalone global or file-scope static
+  node settings or parameter objects. Report missing generator support or
+  application initialization to coding.
 - Keep event inputs and outputs few so the graph stays readable. Two or
   three event ports are generally acceptable. For related events that can
   share a port, use a type or identifier in the payload so the receiver
@@ -61,8 +68,9 @@ based on measured bottlenecks and the target's CPU, memory and timing limits.
 
 Verify the assigned node using relevant available checks. Return changed
 paths, constructor and ports, parameters and lifecycle behavior, validation
-results, and any graph, build, or approval follow-up to coding. For relocated
-nodes, update owned Python exports, imports, folder properties, host
+results, and any graph, build, or approval follow-up to coding. Include the
+AppParams member and binding for each application-supplied parameter. For
+relocated nodes, update owned Python exports, imports, folder properties, host
 checks, and documentation. Report dependent build paths, include paths,
 and unowned callers to coding. Coding owns graph generation, application
 and board bindings, and on-target integration verification.
