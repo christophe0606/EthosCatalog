@@ -178,13 +178,13 @@ int init_scheduler_app(void *evtQueue_,AppParams *params)
     identifiedNodes[STREAM_APP_CLOCK_ID]=createStreamNode(*nodes.clock);
     nodes.clock->setID(STREAM_APP_CLOCK_ID);
 
-    nodes.crop = new (std::nothrow) Rgb565CenterCrop(evtQueue,params->crop,params->crop.pool,params->crop.resize != 0);
+    nodes.crop = new (std::nothrow) Rgb565CenterCrop(evtQueue,params->crop);
     if (nodes.crop==NULL)
     {
         return(CG_MEMORY_ALLOCATION_FAILURE);
     }
 
-    nodes.decode = new (std::nothrow) FaceDecode(evtQueue,params->decode,params->decode.pool);
+    nodes.decode = new (std::nothrow) FaceDecode(evtQueue,params->decode);
     if (nodes.decode==NULL)
     {
         return(CG_MEMORY_ALLOCATION_FAILURE);
@@ -196,19 +196,19 @@ int init_scheduler_app(void *evtQueue_,AppParams *params)
         return(CG_MEMORY_ALLOCATION_FAILURE);
     }
 
-    nodes.gray = new (std::nothrow) Rgb888ToGrayInt8(evtQueue,params->gray.pool);
+    nodes.gray = new (std::nothrow) Rgb888ToGrayInt8(evtQueue,params->gray);
     if (nodes.gray==NULL)
     {
         return(CG_MEMORY_ALLOCATION_FAILURE);
     }
 
-    nodes.network = new (std::nothrow) FaceInference(evtQueue,params->network,params->network.pool);
+    nodes.network = new (std::nothrow) FaceInference(evtQueue,params->network);
     if (nodes.network==NULL)
     {
         return(CG_MEMORY_ALLOCATION_FAILURE);
     }
 
-    nodes.nms = new (std::nothrow) NonMaximumSuppression(evtQueue,params->nms,params->nms.pool);
+    nodes.nms = new (std::nothrow) NonMaximumSuppression(evtQueue,params->nms);
     if (nodes.nms==NULL)
     {
         return(CG_MEMORY_ALLOCATION_FAILURE);

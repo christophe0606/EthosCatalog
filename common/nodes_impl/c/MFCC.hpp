@@ -1,17 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
 #ifndef MFCC_BACKEND_INTERFACE_H
 #define MFCC_BACKEND_INTERFACE_H
+#include "MfccConfig.h"
 #include "arm_math.h"
 #include <stddef.h>
 #ifdef __cplusplus
 extern "C" {
 #endif
-typedef struct mfcc_config {
-    uint32_t frame_samples, fft_length, mel_filters, features;
-    const float *window, *filter_coefficients, *dct;
-    const uint32_t *filter_positions, *filter_lengths;
-    float log_floor;
-} mfcc_config_t;
 // Private backend. All working storage is owned by the calling node.
 int mfcc_init(const mfcc_config_t *config, arm_rfft_fast_instance_f32 *fft);
 void mfcc_compute(const mfcc_config_t *config, const arm_rfft_fast_instance_f32 *fft,

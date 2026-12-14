@@ -13,4 +13,3 @@ class Inference(ProjectNode, BaseNode):
         self.addEventInput()
         self.addEventOutput()
         self.parameters()
-        self.addVariableArg(f"params->{name}.pool")

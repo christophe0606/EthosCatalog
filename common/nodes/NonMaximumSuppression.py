@@ -19,4 +19,3 @@ class NonMaximumSuppression(ProjectNode, BaseNode):
         if max_boxes > (2**31-1)//20:
             raise ValueError("Box capacity is too large")
         self.parameters()
-        self.addVariableArg(f"params->{name}.pool")

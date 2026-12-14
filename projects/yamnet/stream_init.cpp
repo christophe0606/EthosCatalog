@@ -3,6 +3,7 @@
 // Compiled through the pack's RTE/CMSIS/stream_init.cpp configuration shim.
 #include "stream_init.hpp"
 #include "app_config.hpp"
+#include "frontend.h"
 #include "main.h"
 #include "scheduler_app.h"
 #include "stream_runtime_init.hpp"
@@ -26,6 +27,8 @@ int stream_configure_and_start(const HardwareParams *hardware) {
     if (!hardware)
         return CG_INIT_FAILURE;
     app_params_set_hardware(hardware);
+    // Bind the same coefficients used by the frontend self-test.
+    appParams.log_mel = yamnet_log_mel_config;
     int error = stream_init_memory();
     if (error)
         return error;

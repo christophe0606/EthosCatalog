@@ -13,4 +13,4 @@ class Rgb888ToGrayInt8(ProjectNode, BaseNode):
         super().__init__(name, identified=False)
         self.addEventInput()
         self.addEventOutput()
-        self.addVariableArg(f"params->{name}.pool")
+        self.parameters()

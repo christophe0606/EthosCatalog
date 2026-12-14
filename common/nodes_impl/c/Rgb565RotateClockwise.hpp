@@ -7,7 +7,9 @@
 /** @brief Rotate a shared RGB565 image 90 degrees clockwise without resampling. */
 class Rgb565RotateClockwise : public StreamNode {
 public:
-    Rgb565RotateClockwise(EventQueue* queue, osMemoryPoolId_t pool) : output_(queue), pool_(pool) {}
+    /** @brief Bind the pool that owns the rotated frames. */
+    Rgb565RotateClockwise(EventQueue* queue, const Rgb565RotateClockwiseParams& params)
+        : output_(queue), pool_(params.pool) {}
 
     cg_status init() final { return pool_ ? CG_SUCCESS : CG_INIT_FAILURE; }
 

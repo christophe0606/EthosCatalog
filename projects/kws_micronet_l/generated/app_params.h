@@ -7,8 +7,10 @@ extern "C" {
 #endif
 
 #include <stdint.h>
+#include <stddef.h>
 #include "app_sizes.h"
 #include "hardware_params.h"
+#include "../../../common/nodes_impl/c/MfccConfig.h"
 typedef struct {
     HardwareParams hw_;
     int32_t fps;
@@ -32,9 +34,11 @@ typedef struct {
 typedef struct {
     KwsEventsParams display_clock;
     KwsInferenceParams inference;
+    mfcc_config_t mfcc;
     MicrophoneSourceParams microphone;
     KeywordLCDParams lcd;
 } AppParams;
+
 extern AppParams appParams;
 void app_params_set_hardware(const HardwareParams *params);
 

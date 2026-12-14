@@ -5,6 +5,7 @@
 #include "stream_runtime_init.hpp"
 #include "stream_init.hpp"
 #include "main.h"
+#include "mfcc_tables.h"
 using namespace arm_cmsis_stream;
 extern "C" volatile int32_t pipeline_error;
 namespace {
@@ -26,6 +27,8 @@ int stream_configure_and_start(const HardwareParams *hardware)
 {
     if (!hardware) return CG_INIT_FAILURE;
     app_params_set_hardware(hardware);
+    // Bind the same coefficients used by the frontend self-test.
+    appParams.mfcc = kws_mfcc_config;
     int error = stream_init_memory();
     if (error) return error;
     queue = stream_new_event_queue();

@@ -184,7 +184,7 @@ int init_scheduler_app(void *evtQueue_,AppParams *params)
     identifiedNodes[STREAM_APP_DISPLAY_ID]=createStreamNode(*nodes.display);
     nodes.display->setID(STREAM_APP_DISPLAY_ID);
 
-    nodes.inference = new (std::nothrow) Inference(evtQueue,params->inference,params->inference.pool);
+    nodes.inference = new (std::nothrow) Inference(evtQueue,params->inference);
     if (nodes.inference==NULL)
     {
         return(CG_MEMORY_ALLOCATION_FAILURE);

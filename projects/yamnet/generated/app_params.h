@@ -9,8 +9,10 @@ extern "C" {
 #endif
 
 #include <stdint.h>
+#include <stddef.h>
 #include "app_sizes.h"
 #include "hardware_params.h"
+#include "../../../common/nodes_impl/c/LogMelConfig.h"
 typedef struct {
     HardwareParams hw_;
 } MicrophoneSourceParams;
@@ -28,11 +30,13 @@ typedef struct {
 } YAMNetParams;
 
 typedef struct {
+    log_mel_config_t log_mel;
     MicrophoneSourceParams microphone;
     SendToNetworkParams send;
     EventLCDParams lcd;
     YAMNetParams network;
 } AppParams;
+
 extern AppParams appParams;
 void app_params_set_hardware(const HardwareParams *params);
 

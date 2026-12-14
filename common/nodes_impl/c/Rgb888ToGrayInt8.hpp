@@ -13,7 +13,9 @@ int rgb888_to_gray_int8(const uint8_t *src,uint32_t width,uint32_t height,uint32
 #include "ImageEvent.hpp"
 class Rgb888ToGrayInt8 : public StreamNode {
 public:
-    Rgb888ToGrayInt8(EventQueue* queue, osMemoryPoolId_t pool) : output_(queue), pool_(pool) {}
+    /** @brief Bind the pool that owns the converted frames. */
+    Rgb888ToGrayInt8(EventQueue* queue, const Rgb888ToGrayInt8Params& params)
+        : output_(queue), pool_(params.pool) {}
 
     cg_status init() final { return pool_ ? CG_SUCCESS : CG_INIT_FAILURE; }
     void subscribe(int, StreamNode& dst, int port) final { output_.subscribe(dst, port); }

@@ -19,8 +19,9 @@ int scored_box_nms(const ScoredBox *input,uint32_t count,float threshold,
 
 class NonMaximumSuppression : public StreamNode {
 public:
-    NonMaximumSuppression(EventQueue* queue, const NonMaximumSuppressionParams& params, osMemoryPoolId_t pool)
-        : output_(queue), pool_(pool), capacity_(params.max_boxes), threshold_(params.iou_threshold) {}
+    /** @brief Bind the output pool and suppression settings supplied by the application. */
+    NonMaximumSuppression(EventQueue* queue, const NonMaximumSuppressionParams& params)
+        : output_(queue), pool_(params.pool), capacity_(params.max_boxes), threshold_(params.iou_threshold) {}
 
     cg_status init() final {
         return pool_ && capacity_ > 0 && uint64_t(capacity_) * sizeof(ScoredBox) <= INT32_MAX &&

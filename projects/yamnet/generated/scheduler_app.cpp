@@ -223,7 +223,7 @@ int init_scheduler_app(void *evtQueue_,AppParams *params)
     identifiedNodes[STREAM_APP_AUDIO_WINDOW_ID]=createStreamNode(*nodes.audio_window);
     nodes.audio_window->setID(STREAM_APP_AUDIO_WINDOW_ID);
 
-    nodes.log_mel = new (std::nothrow) LogMel<float,400,float,64>(*(fifos.fifo2),*(fifos.fifo3),yamnet_log_mel_config);
+    nodes.log_mel = new (std::nothrow) LogMel<float,400,float,64>(*(fifos.fifo2),*(fifos.fifo3),params->log_mel);
     if (nodes.log_mel==NULL)
     {
         return(CG_MEMORY_ALLOCATION_FAILURE);

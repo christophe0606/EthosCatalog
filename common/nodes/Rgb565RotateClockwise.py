@@ -13,4 +13,4 @@ class Rgb565RotateClockwise(ProjectNode, BaseNode):
         super().__init__(name)
         self.addEventInput()
         self.addEventOutput()
-        self.addVariableArg(f"params->{name}.pool")
+        self.parameters()

@@ -24,7 +24,7 @@ def make_graph():
     microphone = MicrophoneSource('microphone', 160)
     pcm = PCMToFloat('pcm', 160)
     window = AudioWindow('audio_window')
-    mel = LogMel('log_mel', 400, 64, 'yamnet_log_mel_config')
+    mel = LogMel('log_mel', 400, 64)
     publisher = SendToNetwork('send')
     network = YAMNet('network')
     postprocess = YAMNetPostprocess('postprocess')

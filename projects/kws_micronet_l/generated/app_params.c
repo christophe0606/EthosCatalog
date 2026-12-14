@@ -9,6 +9,18 @@ AppParams appParams = {
         .hw_ = {0},
         .threshold = 0.7f,
     },
+    .mfcc = {
+        .frame_samples = 640,
+        .fft_length = 0,
+        .mel_filters = 0,
+        .features = 10,
+        .log_floor = 0.0f,
+        .window = NULL,
+        .filter_coefficients = NULL,
+        .dct = NULL,
+        .filter_positions = NULL,
+        .filter_lengths = NULL,
+    },
     .microphone = {
         .hw_ = {0},
     },

@@ -277,7 +277,7 @@ int init_scheduler_app(void *evtQueue_,AppParams *params)
         return(CG_MEMORY_ALLOCATION_FAILURE);
     }
 
-    nodes.mfcc = new (std::nothrow) MFCC<float,640,float,10>(*(fifos.fifo2),*(fifos.fifo4),kws_mfcc_config);
+    nodes.mfcc = new (std::nothrow) MFCC<float,640,float,10>(*(fifos.fifo2),*(fifos.fifo4),params->mfcc);
     if (nodes.mfcc==NULL)
     {
         return(CG_MEMORY_ALLOCATION_FAILURE);

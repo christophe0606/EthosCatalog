@@ -17,5 +17,3 @@ class Rgb565CenterCrop(ProjectNode, BaseNode):
         if width * height > (2**31-1)//3:
             raise ValueError("RGB crop is too large")
         self.parameters()
-        self.addVariableArg(f"params->{name}.pool")
-        self.addVariableArg(f"params->{name}.resize != 0")

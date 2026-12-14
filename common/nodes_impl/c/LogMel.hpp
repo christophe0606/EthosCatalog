@@ -2,15 +2,11 @@
 // SPDX-License-Identifier: Apache-2.0
 #ifndef LOG_MEL_BACKEND_H
 #define LOG_MEL_BACKEND_H
+#include "LogMelConfig.h"
 #include "arm_math.h"
 #ifdef __cplusplus
 extern "C" {
 #endif
-typedef struct log_mel_config {
-    unsigned frame_samples, fft_length, bands;
-    const float *window, *weights;
-    float offset;
-} log_mel_config_t;
 int log_mel_init(const log_mel_config_t *, arm_rfft_fast_instance_f32 *);
 void log_mel_compute(const log_mel_config_t *, const arm_rfft_fast_instance_f32 *, const float *,
                      float *, float *, float *);

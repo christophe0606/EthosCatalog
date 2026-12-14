@@ -18,9 +18,10 @@ int rgb565_center_crop_resize(const uint16_t *src, uint32_t width, uint32_t heig
 #include "ImageEvent.hpp"
 class Rgb565CenterCrop : public StreamNode {
 public:
-    Rgb565CenterCrop(EventQueue* queue, const Rgb565CenterCropParams& params, osMemoryPoolId_t pool,
-                     bool resize = false)
-        : output_(queue), pool_(pool), width_(params.width), height_(params.height), resize_(resize) {}
+    /** @brief Bind the output pool, crop dimensions, and resize mode. */
+    Rgb565CenterCrop(EventQueue* queue, const Rgb565CenterCropParams& params)
+        : output_(queue), pool_(params.pool), width_(params.width), height_(params.height),
+          resize_(params.resize != 0) {}
 
     cg_status init() final {
         return pool_ && width_ > 0 && height_ > 0 && uint64_t(width_) * height_ * 3 <= INT32_MAX

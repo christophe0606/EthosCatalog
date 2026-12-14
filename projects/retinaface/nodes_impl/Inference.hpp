@@ -6,8 +6,9 @@
 
 class Inference : public StreamNode {
 public:
-    Inference(EventQueue* queue, const InferenceParams& params, osMemoryPoolId_t pool)
-        : output_(queue), hardware_(params.hw_), pool_(pool) {}
+    /** @brief Bind the inference hardware and its work and output pool. */
+    Inference(EventQueue* queue, const InferenceParams& params)
+        : output_(queue), hardware_(params.hw_), pool_(params.pool) {}
 
     cg_status init() final { return pool_ ? CG_SUCCESS : CG_INIT_FAILURE; }
     void subscribe(int, StreamNode& dst, int port) final { output_.subscribe(dst, port); }

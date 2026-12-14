@@ -11,8 +11,9 @@ public:
     static constexpr uint32_t head0Bytes = 648;
     static constexpr uint32_t head1Bytes = 2592;
 
-    FaceInference(EventQueue* queue, const FaceInferenceParams& params, osMemoryPoolId_t pool)
-        : output_(queue), hardware_(params.hw_), pool_(pool) {}
+    /** @brief Bind the inference hardware and the pool for model outputs. */
+    FaceInference(EventQueue* queue, const FaceInferenceParams& params)
+        : output_(queue), hardware_(params.hw_), pool_(params.pool) {}
 
     cg_status init() final { return hardware_.module && pool_ ? CG_SUCCESS : CG_INIT_FAILURE; }
     void subscribe(int, StreamNode& dst, int port) final { output_.subscribe(dst, port); }

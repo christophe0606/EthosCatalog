@@ -226,7 +226,7 @@ static void exerciseClockwiseImageRotation() {
     TestPictureQueue queue;
     TestPicturePool inputPool, outputPool;
     PictureNotices destination;
-    Rgb565RotateClockwise rotate(&queue, &outputPool);
+    Rgb565RotateClockwise rotate(&queue, {&outputPool});
     assert(rotate.init() == CG_SUCCESS);
     rotate.subscribe(0, destination, 0);
 
