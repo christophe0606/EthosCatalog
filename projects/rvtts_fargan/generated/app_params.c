@@ -4,67 +4,66 @@
 #include "app_params.h"
 AppParams appParams = {
     .editor = {
-        .hw_ = {0},
+        .hw_ = NULL,
     },
     .pcm = {
-        .hw_ = {0},
+        .hw_ = NULL,
     },
     .send = {
-        .hw_ = {0},
+        .hw_ = NULL,
     },
     .speaker = {
-        .hw_ = {0},
+        .hw_ = NULL,
     },
     .uart = {
-        .hw_ = {0},
+        .hw_ = NULL,
     },
     .wave = {
-        .hw_ = {0},
+        .hw_ = NULL,
     },
     .acoustic = {
-        .hw_ = {0},
+        .hw_ = NULL,
         .method = 3,
     },
     .frontend = {
-        .hw_ = {0},
+        .hw_ = NULL,
     },
     .gru = {
-        .hw_ = {0},
+        .hw_ = NULL,
         .method = 1,
     },
     .head = {
-        .hw_ = {0},
+        .hw_ = NULL,
         .method = 2,
     },
     .lcd = {
-        .hw_ = {0},
+        .hw_ = NULL,
     },
     .pitch = {
-        .hw_ = {0},
+        .hw_ = NULL,
     },
     .pre = {
-        .hw_ = {0},
+        .hw_ = NULL,
         .method = 0,
     },
     .vocoder = {
-        .hw_ = {0},
+        .hw_ = NULL,
     },
 };
-void app_params_set_hardware(const HardwareParams *params)
+void app_params_set_hardware(HardwareParams *params)
 {
-    if (!params) return;
-    appParams.editor.hw_ = *params;
-    appParams.pcm.hw_ = *params;
-    appParams.send.hw_ = *params;
-    appParams.speaker.hw_ = *params;
-    appParams.uart.hw_ = *params;
-    appParams.wave.hw_ = *params;
-    appParams.acoustic.hw_ = *params;
-    appParams.frontend.hw_ = *params;
-    appParams.gru.hw_ = *params;
-    appParams.head.hw_ = *params;
-    appParams.lcd.hw_ = *params;
-    appParams.pitch.hw_ = *params;
-    appParams.pre.hw_ = *params;
-    appParams.vocoder.hw_ = *params;
+    appParams.editor.hw_ = params;
+    appParams.pcm.hw_ = params;
+    appParams.send.hw_ = params;
+    appParams.speaker.hw_ = params;
+    appParams.uart.hw_ = params;
+    appParams.wave.hw_ = params;
+    appParams.acoustic.hw_ = params;
+    appParams.frontend.hw_ = params;
+    appParams.gru.hw_ = params;
+    appParams.head.hw_ = params;
+    appParams.lcd.hw_ = params;
+    appParams.pitch.hw_ = params;
+    appParams.pre.hw_ = params;
+    appParams.vocoder.hw_ = params;
 }

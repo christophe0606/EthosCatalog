@@ -14,11 +14,10 @@ AppParams appParams = {
         .timing = NULL,
     },
     .lcd = {
-        .hw_ = {0},
+        .hw_ = NULL,
     },
 };
-void app_params_set_hardware(const HardwareParams *params)
+void app_params_set_hardware(HardwareParams *params)
 {
-    if (!params) return;
-    appParams.lcd.hw_ = *params;
+    appParams.lcd.hw_ = params;
 }

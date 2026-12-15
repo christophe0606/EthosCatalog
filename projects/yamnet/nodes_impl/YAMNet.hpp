@@ -9,7 +9,7 @@ class YAMNet : public StreamNode {
   public:
     static std::array<uint16_t, 3> selectors;
     YAMNet(EventQueue *q, const YAMNetParams &p) : done_(q), results_(q), p_(p) {}
-    cg_status init() final { return p_.hw_.module ? CG_SUCCESS : CG_INIT_FAILURE; }
+    cg_status init() final { return p_.hw_->module ? CG_SUCCESS : CG_INIT_FAILURE; }
     void subscribe(int port, StreamNode &dst, int dstPort) final {
         if (port == 0)
             done_.subscribe(dst, dstPort);
@@ -30,13 +30,13 @@ class YAMNet : public StreamNode {
             return CG_BUFFER_ERROR;
         if (awaiting_postprocess_)
             return CG_BUFFER_ERROR;
-        auto &s = *p_.hw_.stats;
+        auto &s = *p_.hw_->stats;
         uint32_t ticks = 0;
         ethos_benchmark_reset();
         auto *input = reinterpret_cast<float *>(uintptr_t(e.get<uint64_t>()));
         if (!input)
             return CG_BUFFER_ERROR;
-        int error = yamnet_forward(p_.hw_.module, input, scores_, &ticks);
+        int error = yamnet_forward(p_.hw_->module, input, scores_, &ticks);
         if (error)
             return static_cast<cg_status>(error);
         if (ethos_benchmark.invocations != 14 || !ethos_benchmark.cycles ||

@@ -30,6 +30,7 @@ int app_main(void)
                 hardware.run
             };
             error = stream_run_app(app, hardware.streamService);
+            app_params_set_hardware(nullptr);
         }
         hardware_params_uninit(&hardware);
     }

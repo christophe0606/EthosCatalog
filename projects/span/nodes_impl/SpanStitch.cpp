@@ -13,7 +13,7 @@ void releasePicture(void *) { borrowed.store(false); }
 }
 
 cg_status SpanStitch::init() {
-    return hardware_.playback && span::TileGeometry{span::demoScale, hardware_.input_edge}.valid()
+    return hardware_->playback && span::TileGeometry{span::demoScale, hardware_->input_edge}.valid()
         ? CG_SUCCESS : CG_INIT_FAILURE;
 }
 
@@ -24,9 +24,9 @@ cg_status SpanStitch::processEvent(int port, Event&& event) {
 }
 
 cg_status SpanStitch::addTile(uint32_t timeslot, uint32_t index, BufferPtr tile) {
-    if (hardware_.playback->cancel.load()) return CG_SUCCESS;
+    if (hardware_->playback->cancel.load()) return CG_SUCCESS;
     if (!tile || index != nextIndex_) return CG_BUFFER_ERROR;
-    const span::TileGeometry geometry{span::demoScale, hardware_.input_edge};
+    const span::TileGeometry geometry{span::demoScale, hardware_->input_edge};
     const size_t bytes = 3U * geometry.outputEdge() * geometry.outputEdge();
     if (index == 0) {
         if (frame_ || borrowed.exchange(true)) return CG_BUFFER_ERROR;

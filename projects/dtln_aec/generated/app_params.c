@@ -5,45 +5,44 @@
 AppParams appParams = {
     .run_ = NULL,
     .sds_sink = {
-        .hw_ = {0},
+        .hw_ = NULL,
         .run_ = NULL,
         .recorderIndex = 0,
         .periodMs = 8,
     },
     .sds_source = {
-        .hw_ = {0},
+        .hw_ = NULL,
         .run_ = NULL,
         .sampleRate = 16000,
         .framesPerRecord = 128,
     },
     .speaker = {
-        .hw_ = {0},
+        .hw_ = NULL,
     },
     .stage1 = {
-        .hw_ = {0},
+        .hw_ = NULL,
         .stage = 1,
     },
     .stage2 = {
-        .hw_ = {0},
+        .hw_ = NULL,
         .stage = 2,
     },
     .waveform = {
-        .hw_ = {0},
+        .hw_ = NULL,
     },
     .lcd = {
-        .hw_ = {0},
+        .hw_ = NULL,
     },
 };
-void app_params_set_hardware(const HardwareParams *params)
+void app_params_set_hardware(HardwareParams *params)
 {
-    if (!params) return;
-    appParams.sds_sink.hw_ = *params;
-    appParams.sds_source.hw_ = *params;
-    appParams.speaker.hw_ = *params;
-    appParams.stage1.hw_ = *params;
-    appParams.stage2.hw_ = *params;
-    appParams.waveform.hw_ = *params;
-    appParams.lcd.hw_ = *params;
+    appParams.sds_sink.hw_ = params;
+    appParams.sds_source.hw_ = params;
+    appParams.speaker.hw_ = params;
+    appParams.stage1.hw_ = params;
+    appParams.stage2.hw_ = params;
+    appParams.waveform.hw_ = params;
+    appParams.lcd.hw_ = params;
 }
 
 void app_params_set_run_state(struct StreamRunState *run)

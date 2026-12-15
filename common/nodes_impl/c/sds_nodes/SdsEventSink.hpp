@@ -22,7 +22,7 @@ public:
   template <class Settings,
             sds_node_detail::EnableSettings<Settings, SdsEventSinkSettings> = 0>
   SdsEventSink(EventQueue *queue, const Settings &params)
-      : recordBytes_(params.recordBytes), session_(params.hw_.sds),
+      : recordBytes_(params.recordBytes), session_(params.hw_->sds),
         recorderIndex_(params.recorderIndex),
         timeoutTicks_(params.timeoutTicks), queue_(queue), blockDone_(queue) {}
 

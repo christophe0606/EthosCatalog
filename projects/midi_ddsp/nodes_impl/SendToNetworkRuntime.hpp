@@ -187,7 +187,9 @@ int start_demo(){
  if(!score_reader.configure(demo_events,score.event_count,score.duration_us,16))return -811;
  demo_events_flags=osEventFlagsNew(nullptr);if(!demo_events_flags)return -812;
  schedule_report=&midi_schedule[0];schedule_error=0;
- HardwareParams hw{};int error=hardware_params_init(&hw);if(error)return error;
+ // The graph keeps using these callbacks after start_demo returns.
+ static HardwareParams hw{};
+ int error=hardware_params_init(&hw);if(error)return error;
  hw.network=this;hw.invoke=invoke_bridge;hw.next_window=next_bridge;hw.prepare=prepare_bridge;hw.controls=controls_bridge;hw.impulse=impulse_bridge;
  hw.finished=finished_bridge;hw.audio_finish=demo_audio_finish;
  return stream_configure_and_start(&hw);

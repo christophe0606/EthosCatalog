@@ -8,7 +8,7 @@ from ._sds import SdsConfiguredNode
 class SdsSink(SdsConfiguredNode, GenericSink):
     """Record `samples` values of `the_type` as one SDS record per firing.
 
-    `recorder` selects an endpoint from `hw_.sds`. With playback,
+    `recorder` selects an endpoint from `hw_->sds`. With playback,
     it uses the source's timeslot. For recording without playback, configure
     `period_ms` to match this node's block period.
     """

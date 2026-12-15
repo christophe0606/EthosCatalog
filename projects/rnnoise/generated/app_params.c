@@ -4,31 +4,30 @@
 #include "app_params.h"
 AppParams appParams = {
     .analysis = {
-        .hw_ = {0},
+        .hw_ = NULL,
     },
     .inference = {
-        .hw_ = {0},
+        .hw_ = NULL,
     },
     .microphone = {
-        .hw_ = {0},
+        .hw_ = NULL,
     },
     .null_metrics = {
-        .hw_ = {0},
+        .hw_ = NULL,
     },
     .synthesis = {
-        .hw_ = {0},
+        .hw_ = NULL,
     },
     .lcd = {
-        .hw_ = {0},
+        .hw_ = NULL,
     },
 };
-void app_params_set_hardware(const HardwareParams *params)
+void app_params_set_hardware(HardwareParams *params)
 {
-    if (!params) return;
-    appParams.analysis.hw_ = *params;
-    appParams.inference.hw_ = *params;
-    appParams.microphone.hw_ = *params;
-    appParams.null_metrics.hw_ = *params;
-    appParams.synthesis.hw_ = *params;
-    appParams.lcd.hw_ = *params;
+    appParams.analysis.hw_ = params;
+    appParams.inference.hw_ = params;
+    appParams.microphone.hw_ = params;
+    appParams.null_metrics.hw_ = params;
+    appParams.synthesis.hw_ = params;
+    appParams.lcd.hw_ = params;
 }

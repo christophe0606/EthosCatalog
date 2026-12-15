@@ -2,7 +2,7 @@
 #include "app_params.h"
 AppParams appParams = {
     .gain = {
-        .hw_ = {0},
+        .hw_ = NULL,
     },
     .magnitude = {
         .amplitude_scale = 0.001953125f,
@@ -16,15 +16,14 @@ AppParams appParams = {
         .fps = 20,
     },
     .lcd = {
-        .hw_ = {0},
+        .hw_ = NULL,
         .fft_size = 2048,
         .sample_rate = 48000,
         .fps = 20,
     },
 };
-void app_params_set_hardware(const HardwareParams *params)
+void app_params_set_hardware(HardwareParams *params)
 {
-    if (!params) return;
-    appParams.gain.hw_ = *params;
-    appParams.lcd.hw_ = *params;
+    appParams.gain.hw_ = params;
+    appParams.lcd.hw_ = params;
 }

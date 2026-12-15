@@ -16,9 +16,9 @@ public:
             SdsSourceRecordedSettings{params.hw_, params.run_, params.maxGapMs,
                                       params.readTimeoutMs,
                                       params.writeTimeoutMs}),
-        session_(params.hw_.sds), microphone_(params.hw_.microphone),
+        session_(params.hw_->sds), microphone_(params.hw_->microphone),
         sampleRate_(params.sampleRate),
-        canStop_(params.hw_.microphone.stop != nullptr),
+        canStop_(params.hw_->microphone.stop != nullptr),
         canPace_(params.maxGapMs != 0) {
     static_assert(std::is_same_v<OUT, int16_t>);
   }

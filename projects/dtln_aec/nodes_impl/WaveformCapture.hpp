@@ -17,7 +17,7 @@ public:
     WaveformCapture(FIFOBase<MIC>& microphone, FIFOBase<OUT>& output, EventQueue* queue,
                     const WaveformCaptureParams& params)
         : GenericSink<MIC, nm>(microphone), output_(output), events_(queue),
-          playback_(params.hw_.playback), lcd_(params.hw_.lcd) {
+          playback_(params.hw_->playback), lcd_(params.hw_->lcd) {
         static_assert(nm == DTLN_AUDIO_HOP_SAMPLES && no == nm);
     }
 

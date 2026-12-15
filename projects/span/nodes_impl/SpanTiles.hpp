@@ -25,7 +25,7 @@ private:
     cg_status sendTile();
     cg_status processStatus(Event&& event);
     EventOutput output_;
-    HardwareParams hardware_;
+    HardwareParams *hardware_;
     BufferPtr frame_;
     uint32_t timeslot_ = 0;
     uint32_t tileIndex_ = 0;

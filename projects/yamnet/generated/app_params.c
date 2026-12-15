@@ -12,23 +12,22 @@ AppParams appParams = {
         .weights = NULL,
     },
     .microphone = {
-        .hw_ = {0},
+        .hw_ = NULL,
     },
     .send = {
-        .hw_ = {0},
+        .hw_ = NULL,
     },
     .lcd = {
-        .hw_ = {0},
+        .hw_ = NULL,
     },
     .network = {
-        .hw_ = {0},
+        .hw_ = NULL,
     },
 };
-void app_params_set_hardware(const HardwareParams *params)
+void app_params_set_hardware(HardwareParams *params)
 {
-    if (!params) return;
-    appParams.microphone.hw_ = *params;
-    appParams.send.hw_ = *params;
-    appParams.lcd.hw_ = *params;
-    appParams.network.hw_ = *params;
+    appParams.microphone.hw_ = params;
+    appParams.send.hw_ = params;
+    appParams.lcd.hw_ = params;
+    appParams.network.hw_ = params;
 }

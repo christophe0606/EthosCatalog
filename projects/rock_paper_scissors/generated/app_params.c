@@ -5,33 +5,33 @@
 AppParams appParams = {
     .run_ = NULL,
     .inference = {
-        .hw_ = {0},
+        .hw_ = NULL,
         .outputPool = NULL,
     },
     .ml_out = {
-        .hw_ = {0},
+        .hw_ = NULL,
         .recordBytes = 0,
         .timeoutTicks = 0,
         .recorderIndex = 0,
     },
     .ml_raw_output = {
-        .hw_ = {0},
+        .hw_ = NULL,
         .recordBytes = 0,
         .timeoutTicks = 0,
         .recorderIndex = 2,
     },
     .ml_result = {
-        .hw_ = {0},
+        .hw_ = NULL,
         .recordBytes = 0,
         .timeoutTicks = 0,
         .recorderIndex = 1,
     },
     .playback_stop = {
-        .hw_ = {0},
+        .hw_ = NULL,
         .run_ = NULL,
     },
     .replay = {
-        .hw_ = {0},
+        .hw_ = NULL,
         .run_ = NULL,
         .pictureBytes = 0,
         .timeoutTicks = 0,
@@ -45,15 +45,14 @@ AppParams appParams = {
         .pool = NULL,
     },
 };
-void app_params_set_hardware(const HardwareParams *params)
+void app_params_set_hardware(HardwareParams *params)
 {
-    if (!params) return;
-    appParams.inference.hw_ = *params;
-    appParams.ml_out.hw_ = *params;
-    appParams.ml_raw_output.hw_ = *params;
-    appParams.ml_result.hw_ = *params;
-    appParams.playback_stop.hw_ = *params;
-    appParams.replay.hw_ = *params;
+    appParams.inference.hw_ = params;
+    appParams.ml_out.hw_ = params;
+    appParams.ml_raw_output.hw_ = params;
+    appParams.ml_result.hw_ = params;
+    appParams.playback_stop.hw_ = params;
+    appParams.replay.hw_ = params;
 }
 
 void app_params_set_run_state(struct StreamRunState *run)

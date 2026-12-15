@@ -4,52 +4,51 @@
 #include "app_params.h"
 AppParams appParams = {
     .editor = {
-        .hw_ = {0},
+        .hw_ = NULL,
     },
     .send = {
-        .hw_ = {0},
+        .hw_ = NULL,
     },
     .uart = {
-        .hw_ = {0},
+        .hw_ = NULL,
     },
     .attention = {
-        .hw_ = {0},
+        .hw_ = NULL,
         .method = 1,
     },
     .display = {
-        .hw_ = {0},
+        .hw_ = NULL,
     },
     .gmm = {
-        .hw_ = {0},
+        .hw_ = NULL,
         .method = 4,
     },
     .lstm1 = {
-        .hw_ = {0},
+        .hw_ = NULL,
         .method = 0,
     },
     .lstm2 = {
-        .hw_ = {0},
+        .hw_ = NULL,
         .method = 2,
     },
     .lstm3 = {
-        .hw_ = {0},
+        .hw_ = NULL,
         .method = 3,
     },
     .synthesis = {
-        .hw_ = {0},
+        .hw_ = NULL,
     },
 };
-void app_params_set_hardware(const HardwareParams *params)
+void app_params_set_hardware(HardwareParams *params)
 {
-    if (!params) return;
-    appParams.editor.hw_ = *params;
-    appParams.send.hw_ = *params;
-    appParams.uart.hw_ = *params;
-    appParams.attention.hw_ = *params;
-    appParams.display.hw_ = *params;
-    appParams.gmm.hw_ = *params;
-    appParams.lstm1.hw_ = *params;
-    appParams.lstm2.hw_ = *params;
-    appParams.lstm3.hw_ = *params;
-    appParams.synthesis.hw_ = *params;
+    appParams.editor.hw_ = params;
+    appParams.send.hw_ = params;
+    appParams.uart.hw_ = params;
+    appParams.attention.hw_ = params;
+    appParams.display.hw_ = params;
+    appParams.gmm.hw_ = params;
+    appParams.lstm1.hw_ = params;
+    appParams.lstm2.hw_ = params;
+    appParams.lstm3.hw_ = params;
+    appParams.synthesis.hw_ = params;
 }

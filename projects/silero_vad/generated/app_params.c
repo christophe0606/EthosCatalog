@@ -2,27 +2,26 @@
 #include "app_params.h"
 AppParams appParams = {
     .display_clock = {
-        .hw_ = {0},
+        .hw_ = NULL,
         .fps = 20,
         .threshold = 0.5f,
     },
     .inference = {
-        .hw_ = {0},
+        .hw_ = NULL,
     },
     .microphone = {
-        .hw_ = {0},
+        .hw_ = NULL,
     },
     .lcd = {
-        .hw_ = {0},
+        .hw_ = NULL,
         .fade_ms = 1000,
         .fps = 20,
     },
 };
-void app_params_set_hardware(const HardwareParams *params)
+void app_params_set_hardware(HardwareParams *params)
 {
-    if (!params) return;
-    appParams.display_clock.hw_ = *params;
-    appParams.inference.hw_ = *params;
-    appParams.microphone.hw_ = *params;
-    appParams.lcd.hw_ = *params;
+    appParams.display_clock.hw_ = params;
+    appParams.inference.hw_ = params;
+    appParams.microphone.hw_ = params;
+    appParams.lcd.hw_ = params;
 }

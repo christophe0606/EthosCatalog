@@ -11,7 +11,7 @@ public:
     static std::array<uint16_t, 1> selectors;
 
     explicit WaveformDisplay(const WaveformDisplayParams& params)
-        : lcd_(params.hw_.lcd), stats_(params.hw_.stats) {}
+        : lcd_(params.hw_->lcd), stats_(params.hw_->stats) {}
 
     cg_status init() final {
         return lcd_ && stats_ ? CG_SUCCESS : CG_INIT_FAILURE;

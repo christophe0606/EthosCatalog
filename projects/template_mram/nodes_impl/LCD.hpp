@@ -12,7 +12,7 @@ public:
     static std::array<uint16_t,1> selectors;
     explicit LCD(const LCDParams& params) : params_(params) {}
     cg_status init() final {
-        const auto& hw = params_.hw_;
+        const auto& hw = *params_.hw_;
         if (!hw.framebuffers[0] || !hw.framebuffers[1]
             || params_.fft_size < 2 || params_.fft_size % 2 || params_.sample_rate <= 0 || params_.fps <= 0)
             return CG_INIT_FAILURE;
@@ -26,7 +26,7 @@ public:
     uint32_t peak_hz() const { return spectrum_peak_hz_; }
     cg_status processEvent(int dstPort, Event&& evt) final {
         if (dstPort != 0 || evt.event_id != selectors[selSpectrum] || !evt.wellFormed<TensorPtr<float>>()) return CG_BUFFER_ERROR;
-        const auto& hw = params_.hw_;
+        const auto& hw = *params_.hw_;
         uint32_t start = osKernelGetSysTimerCount();
         auto data = evt.get<TensorPtr<float>>();
         bool lock_error = false;

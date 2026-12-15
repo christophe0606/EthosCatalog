@@ -9,7 +9,7 @@ void releaseTile(void *) {}
 }
 
 cg_status SpanTiles::init() {
-    return hardware_.playback && span::TileGeometry{span::demoScale, hardware_.input_edge}.valid()
+    return hardware_->playback && span::TileGeometry{span::demoScale, hardware_->input_edge}.valid()
         ? CG_SUCCESS : CG_INIT_FAILURE;
 }
 
@@ -23,18 +23,18 @@ cg_status SpanTiles::processEvent(int port, Event&& event) {
 
 cg_status SpanTiles::processStatus(Event&& event) {
     if (event.event_id == selectors[pictureEnd] && !frame_) {
-        osThreadFlagsSet(hardware_.playback->supervisor, span::replayFinished);
+        osThreadFlagsSet(hardware_->playback->supervisor, span::replayFinished);
         return CG_SUCCESS;
     }
     if ((event.event_id == selectors[pictureError] || event.event_id == selectors[pictureDropped]) &&
         event.wellFormed<int32_t>()) {
-        return event.apply<int32_t>([&](int32_t status) { hardware_.playback->fail(status); });
+        return event.apply<int32_t>([&](int32_t status) { hardware_->playback->fail(status); });
     }
     return CG_BUFFER_ERROR;
 }
 
 cg_status SpanTiles::beginFrame(uint32_t timeslot, BufferPtr pixels) {
-    if (hardware_.playback->cancel.load()) return CG_SUCCESS;
+    if (hardware_->playback->cancel.load()) return CG_SUCCESS;
     if (!pixels || frame_) return CG_BUFFER_ERROR;
     frame_ = std::move(pixels);
     timeslot_ = timeslot;
@@ -45,10 +45,10 @@ cg_status SpanTiles::beginFrame(uint32_t timeslot, BufferPtr pixels) {
 }
 
 cg_status SpanTiles::sendTile() {
-    if (hardware_.playback->cancel.load()) return CG_SUCCESS;
+    if (hardware_->playback->cancel.load()) return CG_SUCCESS;
     if (!frame_) return CG_BUFFER_ERROR;
 
-    const span::TileGeometry geometry{span::demoScale, hardware_.input_edge};
+    const span::TileGeometry geometry{span::demoScale, hardware_->input_edge};
     const unsigned n = geometry.tilesPerAxis();
     const auto index = tileIndex_++;
     if (index >= n * n) return CG_BUFFER_ERROR;

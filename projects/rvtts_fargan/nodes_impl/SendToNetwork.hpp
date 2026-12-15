@@ -5,7 +5,7 @@
 template<typename IN,int n,typename OUT,int no> class SendToNetwork:public GenericNode<IN,n,OUT,no> {
 public:
     enum selector {selRequest,selAck};static std::array<uint16_t,2> selectors;
-    SendToNetwork(FIFOBase<IN>&i,FIFOBase<OUT>&o,EventQueue*q,const SendToNetworkParams&p):GenericNode<IN,n,OUT,no>(i,o),request_(q),stats_(p.hw_.stats){}
+    SendToNetwork(FIFOBase<IN>&i,FIFOBase<OUT>&o,EventQueue*q,const SendToNetworkParams&p):GenericNode<IN,n,OUT,no>(i,o),request_(q),stats_(p.hw_->stats){}
     void subscribe(int port,StreamNode&dst,int dp) final {if(!port)request_.subscribe(dst,dp);}
     int run() final {*this->getWriteBuffer()=0;const auto& l=*this->getReadBuffer();if(!l.generation||l.generation==done_||busy_.load(std::memory_order_acquire))return CG_SUCCESS;
         line_=l;busy_.store(true,std::memory_order_release);++stats_->requests;

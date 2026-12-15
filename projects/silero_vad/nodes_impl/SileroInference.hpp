@@ -11,16 +11,16 @@ public:
  : GenericNode<IN,inputSamples,OUT,outputSamples>(in,out),p_(p) {
   static_assert(std::is_same_v<IN,float> && std::is_same_v<OUT,float> && inputSamples==512 && outputSamples==1);
  }
- cg_status init() final {return p_.hw_.module && p_.hw_.stats ? CG_SUCCESS:CG_INIT_FAILURE;}
+ cg_status init() final {return p_.hw_->module && p_.hw_->stats ? CG_SUCCESS:CG_INIT_FAILURE;}
  int run() final {
-  const auto* input=this->getReadBuffer(); auto* out=this->getWriteBuffer(); auto& s=*p_.hw_.stats;
+  const auto* input=this->getReadBuffer(); auto* out=this->getWriteBuffer(); auto& s=*p_.hw_->stats;
   if(!started_ || gap_!=s.audio_discontinuities) {
    std::memset(audio_,0,sizeof(audio_));std::memset(h_,0,sizeof(h_));std::memset(c_,0,sizeof(c_));
    gap_=s.audio_discontinuities; started_=true; ++s.state_resets;
   }
   std::memcpy(audio_+64,input,512*sizeof(float));
   uint32_t start=osKernelGetSysTimerCount();
-  int error=silero_forward(p_.hw_.module,audio_,h_,c_,out,h_,c_);
+  int error=silero_forward(p_.hw_->module,audio_,h_,c_,out,h_,c_);
   uint32_t ticks=osKernelGetSysTimerCount()-start;
   if(error)return error;
   uint32_t bits; std::memcpy(&bits,out,sizeof(bits));

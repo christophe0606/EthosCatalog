@@ -19,7 +19,7 @@ class FaceDecode : public StreamNode {
 public:
     /** @brief Bind the statistics and pool used for decoded boxes. */
     FaceDecode(EventQueue* queue, const FaceDecodeParams& params)
-        : output_(queue), stats_(params.hw_.stats), pool_(params.pool) {}
+        : output_(queue), stats_(params.hw_->stats), pool_(params.pool) {}
 
     cg_status init() final { return stats_ && pool_ ? CG_SUCCESS : CG_INIT_FAILURE; }
     void subscribe(int, StreamNode& dst, int port) final { output_.subscribe(dst, port); }

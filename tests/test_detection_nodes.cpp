@@ -159,13 +159,13 @@ int main()
 
     TestQueue queue;
     ImageFrameClock clock(&queue);
-    CameraCapture source(&queue, {hardware});
+    CameraCapture source(&queue, {&hardware});
     Rgb565CenterCrop crop(&queue, {192, 192, 0, rgb});
     Rgb888ToGrayInt8 convert(&queue, {gray});
-    FaceInference inference(&queue, {hardware, heads});
-    FaceDecode decode(&queue, {hardware, boxes});
+    FaceInference inference(&queue, {&hardware, heads});
+    FaceDecode decode(&queue, {&hardware, boxes});
     NonMaximumSuppression nms(&queue, {FACE_MAX_CANDIDATES, .45f, boxes});
-    FaceDisplay display(&queue, {hardware, 200});
+    FaceDisplay display(&queue, {&hardware, 200});
     clock.subscribe(0, source, 0);
     source.subscribe(0, crop, 0);
     crop.subscribe(0, convert, 0);

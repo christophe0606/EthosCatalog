@@ -8,7 +8,7 @@
 class CameraCapture : public StreamNode {
 public:
     CameraCapture(EventQueue* queue, const CameraCaptureParams& params)
-        : camera_(params.hw_.camera), frames_(queue) {}
+        : camera_(params.hw_->camera), frames_(queue) {}
 
     cg_status init() final { return camera_ ? CG_SUCCESS : CG_INIT_FAILURE; }
 

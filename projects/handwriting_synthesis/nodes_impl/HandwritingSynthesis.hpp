@@ -12,7 +12,7 @@ public:
     enum selector { selRequest,selAck,selStroke,selAdvance };
     static std::array<uint16_t,4> selectors;
     HandwritingSynthesis(EventQueue* q,const HandwritingSynthesisParams& p)
-        :acks_(q),results_(q),models_(q),stats_(p.hw_.stats),engine_(static_cast<arm::embedded::EmbeddedModule*>(p.hw_.module)) {}
+        :acks_(q),results_(q),models_(q),stats_(p.hw_->stats),engine_(static_cast<arm::embedded::EmbeddedModule*>(p.hw_->module)) {}
     // oev0 acknowledges SendToNetwork, oev1 publishes to the display, and
     // oev2 starts the model chain. Its gmm output returns on iev1.
     void subscribe(int port,StreamNode& dst,int dstPort) final {

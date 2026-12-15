@@ -15,7 +15,7 @@ public:
     FaceInference(EventQueue* queue, const FaceInferenceParams& params)
         : output_(queue), hardware_(params.hw_), pool_(params.pool) {}
 
-    cg_status init() final { return hardware_.module && pool_ ? CG_SUCCESS : CG_INIT_FAILURE; }
+    cg_status init() final { return hardware_->module && pool_ ? CG_SUCCESS : CG_INIT_FAILURE; }
     void subscribe(int, StreamNode& dst, int port) final { output_.subscribe(dst, port); }
 
     cg_status processEvent(int port, Event&& event) final {
@@ -33,14 +33,14 @@ private:
         const auto status = buffer::readImage(input, IMAGE_FORMAT_GRAY_INT8, [&](const buffer::ImageMetadata& meta, const std::byte* pixels) {
             if (meta.width != 192 || meta.height != 192 || meta.stride != 192) return CG_BUFFER_ERROR;
             sequence = meta.sequence;
-            auto& stats = *hardware_.stats;
+            auto& stats = *hardware_->stats;
             ++stats.cropped;
             ++stats.grayscaled;
             ++stats.preprocessed;
             return buffer::writeBuffer(heads, [&](std::byte* bytes, uint32_t) {
                 uint32_t ticks;
                 auto* output = reinterpret_cast<int8_t*>(bytes);
-                const int error = detection_forward(hardware_.module, reinterpret_cast<const int8_t*>(pixels),
+                const int error = detection_forward(hardware_->module, reinterpret_cast<const int8_t*>(pixels),
                                                     output, output + head0Bytes, &ticks);
                 if (error) return static_cast<cg_status>(error);
                 ++stats.inferences;
@@ -52,6 +52,6 @@ private:
     }
 
     buffer::Output output_;
-    HardwareParams hardware_;
+    HardwareParams *hardware_;
     osMemoryPoolId_t pool_;
 };

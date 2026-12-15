@@ -10,7 +10,7 @@ template<typename IN,int ni,typename OUT,int no>
 class SentenceInput:public GenericNode<IN,ni,OUT,no> {
 public:
     SentenceInput(FIFOBase<IN>& in,FIFOBase<OUT>& out,const SentenceInputParams& p)
-        :GenericNode<IN,ni,OUT,no>(in,out),stats_(p.hw_.stats) { accepted_.current=&generation_; }
+        :GenericNode<IN,ni,OUT,no>(in,out),stats_(p.hw_->stats) { accepted_.current=&generation_; }
     int run() final {
         const auto& b=*this->getReadBuffer();
         for(unsigned i=0;i<b.count;++i) consume(b.bytes[i]);

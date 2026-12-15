@@ -7,10 +7,11 @@ extern "C" {
 #endif
 
 #include <stdint.h>
+#include <stddef.h>
 #include "app_sizes.h"
 #include "hardware_params.h"
 typedef struct {
-    HardwareParams hw_;
+    HardwareParams *hw_;
 } EthosGainParams;
 
 typedef struct {
@@ -28,7 +29,7 @@ typedef struct {
 } SendToLCDParams;
 
 typedef struct {
-    HardwareParams hw_;
+    HardwareParams *hw_;
     int32_t fft_size;
     int32_t sample_rate;
     int32_t fps;
@@ -41,8 +42,12 @@ typedef struct {
     SendToLCDParams send;
     LCDParams lcd;
 } AppParams;
+
 extern AppParams appParams;
-void app_params_set_hardware(const HardwareParams *params);
+/** @brief Bind hardware before scheduler init, or clear it after teardown with NULL.
+ * The caller keeps the hardware alive until the scheduler nodes are freed.
+ */
+void app_params_set_hardware(HardwareParams *params);
 
 #ifdef __cplusplus
 }

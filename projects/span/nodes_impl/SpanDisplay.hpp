@@ -17,5 +17,5 @@ public:
 
 private:
     cg_status display(uint32_t timeslot, BufferPtr pixels);
-    HardwareParams hardware_;
+    HardwareParams *hardware_;
 };

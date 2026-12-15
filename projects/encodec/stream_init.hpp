@@ -4,7 +4,7 @@
 #include "hardware_params.h"
 
 bool encodecPlaybackStopping();
-int encodec_stream_start(const HardwareParams& hardware);
+int encodec_stream_start(HardwareParams& hardware);
 bool encodec_stream_finished();
 
 // Call after completion and before closing either SDS stream.

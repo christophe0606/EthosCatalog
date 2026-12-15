@@ -9,11 +9,11 @@ public:
     static std::array<uint16_t,1> selectors;
     KwsEvents(FIFOBase<IN>& in,EventQueue* queue,const KwsEventsParams& p)
         : GenericSink<IN,inputSamples>(in),events_(queue),p_(p) {}
-    cg_status init() final { return p_.hw_.stats && p_.fps>0 ? CG_SUCCESS : CG_INIT_FAILURE; }
+    cg_status init() final { return p_.hw_->stats && p_.fps>0 ? CG_SUCCESS : CG_INIT_FAILURE; }
     void subscribe(int port,StreamNode& dst,int dstPort) final { if(port==0) events_.subscribe(dst,dstPort); }
     int run() final {
         (void)this->getReadBuffer();
-        auto& s=*p_.hw_.stats;
+        auto& s=*p_.hw_->stats;
         ++s.mfcc_frames;
         uint32_t now=osKernelGetTickCount();
         if(!sent_ || int32_t(now-next_)>=0) {

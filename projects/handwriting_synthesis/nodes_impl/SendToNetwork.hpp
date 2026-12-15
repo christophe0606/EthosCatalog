@@ -9,7 +9,7 @@ public:
     enum selector { selRequest,selAck };
     static std::array<uint16_t,2> selectors;
     SendToNetwork(FIFOBase<IN>& in,EventQueue* q,const SendToNetworkParams& p)
-        :GenericSink<IN,n>(in),requests_(q),stats_(p.hw_.stats) {}
+        :GenericSink<IN,n>(in),requests_(q),stats_(p.hw_->stats) {}
     void subscribe(int port,StreamNode& dst,int dstPort) final { if(port==0) requests_.subscribe(dst,dstPort); }
     int run() final {
         const auto snapshot=*this->getReadBuffer();

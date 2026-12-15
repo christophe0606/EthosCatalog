@@ -11,10 +11,10 @@ public:
  enum selector {selSnapshot=0}; static std::array<uint16_t,1> selectors;
  VADDisplayClock(FIFOBase<IN>& in,EventQueue* queue,const VADDisplayClockParams& p)
  :GenericSink<IN,inputSamples>(in),events_(queue),p_(p) {static_assert(inputSamples==1);}
- cg_status init() final {return p_.hw_.stats && p_.fps>0 ? CG_SUCCESS:CG_INIT_FAILURE;}
+ cg_status init() final {return p_.hw_->stats && p_.fps>0 ? CG_SUCCESS:CG_INIT_FAILURE;}
  void subscribe(int port,StreamNode& dst,int dstPort) final {if(port==0)events_.subscribe(dst,dstPort);}
  int run() final {
-  float probability=*this->getReadBuffer();auto& s=*p_.hw_.stats;uint32_t now=osKernelGetTickCount();
+  float probability=*this->getReadBuffer();auto& s=*p_.hw_->stats;uint32_t now=osKernelGetTickCount();
   if(probability>=p_.threshold) {last_=now;++sequence_;++s.detections;s.last_detection_tick=now;}
   if(!sent_ || int32_t(now-next_)>=0) {
    if(events_.sendAsync(kNormalPriority,selectors[selSnapshot],sequence_,last_))++s.lcd_events_sent;

@@ -17,7 +17,7 @@ public:
     explicit TranscriptLCD(const TranscriptLCDParams &params) : hardware_(params.hw_) {}
 
     cg_status init() final {
-        if (!hardware_.framebuffers[0] || !hardware_.framebuffers[1]) return CG_INIT_FAILURE;
+        if (!hardware_->framebuffers[0] || !hardware_->framebuffers[1]) return CG_INIT_FAILURE;
         mailbox_ = osMessageQueueNew(1, sizeof(Snapshot), nullptr);
         if (!mailbox_) return CG_INIT_FAILURE;
         osThreadAttr_t attributes{};
@@ -92,7 +92,7 @@ private:
         const auto wait = std::max(osKernelGetTickFreq() / 20U, 1U);
         while (!stopping_.load(std::memory_order_acquire)) {
             if (osMessageQueueGet(mailbox_, &snapshot, nullptr, wait) != osOK) continue;
-            auto *frame = hardware_.framebuffers[back];
+            auto *frame = hardware_->framebuffers[back];
             snapshot.transcript.render(frame);
             const int status = lcd_present(frame);
             if (status) {
@@ -112,7 +112,7 @@ private:
         }
     }
 
-    HardwareParams hardware_;
+    HardwareParams *hardware_;
     zipformer::Transcript transcript_;
     osMessageQueueId_t mailbox_ = nullptr;
     osThreadId_t worker_ = nullptr;

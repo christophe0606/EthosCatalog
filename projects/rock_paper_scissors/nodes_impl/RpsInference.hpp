@@ -18,7 +18,7 @@ public:
   RpsInference(EventQueue *queue, const RpsInferenceParams &params)
       : outputs_{buffer::Output(queue), buffer::Output(queue),
                  buffer::Output(queue)},
-        model_(params.hw_.model), pool_(params.outputPool) {}
+        model_(params.hw_->model), pool_(params.outputPool) {}
 
   cg_status init() final {
     return model_ && pool_ ? CG_SUCCESS : CG_INIT_FAILURE;

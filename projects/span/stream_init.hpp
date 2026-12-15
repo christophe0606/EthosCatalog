@@ -4,6 +4,6 @@
 
 #include "hardware_params.h"
 
-int span_stream_start(const HardwareParams& hardware);
+int span_stream_start(HardwareParams& hardware);
 bool span_stream_request_picture();
 void span_stream_stop();

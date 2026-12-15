@@ -5,7 +5,7 @@
 AppParams appParams = {
     .run_ = NULL,
     .capture = {
-        .hw_ = {0},
+        .hw_ = NULL,
         .run_ = NULL,
         .pictureBytes = 0,
         .timeoutTicks = 0,
@@ -19,25 +19,24 @@ AppParams appParams = {
         .pool = NULL,
     },
     .display = {
-        .hw_ = {0},
+        .hw_ = NULL,
     },
     .inference = {
-        .hw_ = {0},
+        .hw_ = NULL,
         .pool = NULL,
     },
     .preprocess = {
-        .hw_ = {0},
+        .hw_ = NULL,
         .run_ = NULL,
         .pool = NULL,
     },
 };
-void app_params_set_hardware(const HardwareParams *params)
+void app_params_set_hardware(HardwareParams *params)
 {
-    if (!params) return;
-    appParams.capture.hw_ = *params;
-    appParams.display.hw_ = *params;
-    appParams.inference.hw_ = *params;
-    appParams.preprocess.hw_ = *params;
+    appParams.capture.hw_ = params;
+    appParams.display.hw_ = params;
+    appParams.inference.hw_ = params;
+    appParams.preprocess.hw_ = params;
 }
 
 void app_params_set_run_state(struct StreamRunState *run)

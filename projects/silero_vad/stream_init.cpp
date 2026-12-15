@@ -23,7 +23,7 @@ bool application_handler(int, void*, Event&& event)
     return true;
 }
 }
-int stream_configure_and_start(const HardwareParams *hardware)
+int stream_configure_and_start(HardwareParams *hardware)
 {
     if (!hardware) return CG_INIT_FAILURE;
     app_params_set_hardware(hardware);

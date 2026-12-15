@@ -25,6 +25,7 @@ extern "C" int app_main(void) {
         &run,
     };
     status = stream_run_app(app, hardware.service);
+    app_params_set_hardware(nullptr);
   }
   hardware_params_uninit();
   return status;

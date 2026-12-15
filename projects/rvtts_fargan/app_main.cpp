@@ -22,7 +22,8 @@ int selftest(){
 }
 }
 extern "C" int app_main(){
-    HardwareParams hw{};int error=hardware_params_init(&hw);if(!error)error=selftest();
+    // The stream workers retain this object after startup.
+    static HardwareParams hw{};int error=hardware_params_init(&hw);if(!error)error=selftest();
     if(!error)error=rvtts_fargan_cpu_selftest();
     if(!error)error=stream_configure_and_start(&hw);pipeline_error=error;
     if(error){printf("rvTTS startup failed error=%ld\r\n",(long)error);return error;}

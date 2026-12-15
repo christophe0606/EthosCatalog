@@ -63,7 +63,7 @@ int main(int argc,char** argv) {
     StreamStats stats{}; HardwareParams hw{}; hw.stats=&stats;hw.lcd_init=display_init;hw.lcd_acquire=acquire;hw.lcd_present=present;
     UartBlock block{};SentenceSnapshot snapshot{};
     FIFO<UartBlock,1,1,0> bytes(&block); FIFO<SentenceSnapshot,1,1,0> text(&snapshot);
-    SentenceInput<UartBlock,1,SentenceSnapshot,1> editor(bytes,text,{hw});
+    SentenceInput<UartBlock,1,SentenceSnapshot,1> editor(bytes,text,{&hw});
     auto input=[&](const std::string& s) {
         for(size_t i=0;i<s.size();i+=32) {
             block.count=unsigned(std::min(size_t(32),s.size()-i));std::memcpy(block.bytes,s.data()+i,block.count);
@@ -94,7 +94,7 @@ int main(int argc,char** argv) {
     input(":bias 2\r:seed 4294967295\r::hello\r");
     assert(std::string(snapshot.text)==":hello" && snapshot.bias==2 && snapshot.seed==UINT32_MAX && snapshot.seed_revision==3);
     input(":bias 1\r:seed 42\rHello\r");
-    Queue q;Sink sink;SendToNetwork<SentenceSnapshot,1> send(text,&q,{hw});send.subscribe(0,sink,0);
+    Queue q;Sink sink;SendToNetwork<SentenceSnapshot,1> send(text,&q,{&hw});send.subscribe(0,sink,0);
     assert(send.run()==0 && q.messages.size()==1);
     auto request=*reinterpret_cast<const SentenceSnapshot*>(uintptr_t(q.messages.front().event.get<uint64_t>()));
     for(int i=0;i<100;++i) assert(send.run()==0);
@@ -103,7 +103,7 @@ int main(int argc,char** argv) {
     Event ack(101,kNormalPriority,uint32_t(request.generation),uint32_t(0));
     assert(send.processEvent(0,std::move(ack))==0);q.clear();
     assert(send.run()==0 && q.messages.size()==1);
-    HandwritingDisplay display({hw});assert(display.init()==0);
+    HandwritingDisplay display({&hw});assert(display.init()==0);
     handwriting::Result r{snapshot,{},1,0,false};
     static uint16_t reference[480*800];handwriting::Layout reference_layout;
     auto deliver=[&] {

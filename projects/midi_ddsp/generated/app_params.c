@@ -4,67 +4,66 @@
 #include "app_params.h"
 AppParams appParams = {
     .audio = {
-        .hw_ = {0},
+        .hw_ = NULL,
     },
     .controls = {
-        .hw_ = {0},
+        .hw_ = NULL,
     },
     .reverb = {
-        .hw_ = {0},
+        .hw_ = NULL,
     },
     .score = {
-        .hw_ = {0},
+        .hw_ = NULL,
     },
     .send = {
-        .hw_ = {0},
+        .hw_ = NULL,
     },
     .context_backward = {
-        .hw_ = {0},
+        .hw_ = NULL,
         .method = 5,
     },
     .context_forward = {
-        .hw_ = {0},
+        .hw_ = NULL,
         .method = 4,
     },
     .expression_backward = {
-        .hw_ = {0},
+        .hw_ = NULL,
         .method = 1,
     },
     .expression_forward = {
-        .hw_ = {0},
+        .hw_ = NULL,
         .method = 0,
     },
     .expression_step = {
-        .hw_ = {0},
+        .hw_ = NULL,
         .method = 2,
     },
     .harmonic = {
-        .hw_ = {0},
+        .hw_ = NULL,
         .method = 7,
     },
     .pitch_step = {
-        .hw_ = {0},
+        .hw_ = NULL,
         .method = 6,
     },
     .precondition = {
-        .hw_ = {0},
+        .hw_ = NULL,
         .method = 3,
     },
 };
-void app_params_set_hardware(const HardwareParams *params)
+void app_params_set_hardware(HardwareParams *params)
 {
-    if (!params) return;
-    appParams.audio.hw_ = *params;
-    appParams.controls.hw_ = *params;
-    appParams.reverb.hw_ = *params;
-    appParams.score.hw_ = *params;
-    appParams.send.hw_ = *params;
-    appParams.context_backward.hw_ = *params;
-    appParams.context_forward.hw_ = *params;
-    appParams.expression_backward.hw_ = *params;
-    appParams.expression_forward.hw_ = *params;
-    appParams.expression_step.hw_ = *params;
-    appParams.harmonic.hw_ = *params;
-    appParams.pitch_step.hw_ = *params;
-    appParams.precondition.hw_ = *params;
+    appParams.audio.hw_ = params;
+    appParams.controls.hw_ = params;
+    appParams.reverb.hw_ = params;
+    appParams.score.hw_ = params;
+    appParams.send.hw_ = params;
+    appParams.context_backward.hw_ = params;
+    appParams.context_forward.hw_ = params;
+    appParams.expression_backward.hw_ = params;
+    appParams.expression_forward.hw_ = params;
+    appParams.expression_step.hw_ = params;
+    appParams.harmonic.hw_ = params;
+    appParams.pitch_step.hw_ = params;
+    appParams.precondition.hw_ = params;
 }

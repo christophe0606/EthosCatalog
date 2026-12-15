@@ -21,7 +21,7 @@ alignas(32) uint8_t replayBuffer[bufferSize], recordBuffer[bufferSize];
 SdsPlaybackTiming playback;
 std::atomic<bool> stopping;
 
-int playClip(const HardwareParams& hardware, uint32_t pollTicks)
+int playClip(HardwareParams& hardware, uint32_t pollTicks)
 {
     sdsState = SDS_STATE_START;
     playback = {};

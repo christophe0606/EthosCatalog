@@ -105,16 +105,16 @@ public:
 int main() {
     StreamStats stats{}; HardwareParams hw{}; hw.stats=&stats;
     Queue queue; Results results;
-    HandwritingSynthesis synthesis(&queue,{hw});
-    HandwritingNetwork lstm1(&queue,{hw,0}),attention(&queue,{hw,1}),
-        lstm2(&queue,{hw,2}),lstm3(&queue,{hw,3}),gmm(&queue,{hw,4});
+    HandwritingSynthesis synthesis(&queue,{&hw});
+    HandwritingNetwork lstm1(&queue,{&hw,0}),attention(&queue,{&hw,1}),
+        lstm2(&queue,{&hw,2}),lstm3(&queue,{&hw,3}),gmm(&queue,{&hw,4});
     HandwritingNetwork* models[]={&lstm1,&attention,&lstm2,&lstm3,&gmm};
     synthesis.subscribe(0,results,1); synthesis.subscribe(1,results,0); synthesis.subscribe(2,lstm1,0);
     for(unsigned i=0;i<5;++i) {
         assert(models[i]->init()==CG_SUCCESS);
         if(i<4) models[i]->subscribe(0,*models[i+1],0); else models[i]->subscribe(0,synthesis,1);
     }
-    HandwritingNetwork invalid(&queue,{hw,5}); assert(invalid.init()==CG_BUFFER_ERROR);
+    HandwritingNetwork invalid(&queue,{&hw,5}); assert(invalid.init()==CG_BUFFER_ERROR);
     std::atomic<uint32_t> generation{1};
     SentenceSnapshot request{}; request.generation=1; request.current=&generation;
     request.seed=42;request.bias=1;

@@ -4,7 +4,7 @@
 #include "app_params.h"
 AppParams appParams = {
     .lcd = {
-        .hw_ = {0},
+        .hw_ = NULL,
     },
     .record = {
         .recordBytes = 0,
@@ -26,20 +26,19 @@ AppParams appParams = {
         .streamHandle = NULL,
     },
     .stitch = {
-        .hw_ = {0},
+        .hw_ = NULL,
     },
     .tiles = {
-        .hw_ = {0},
+        .hw_ = NULL,
     },
     .upscale = {
-        .hw_ = {0},
+        .hw_ = NULL,
     },
 };
-void app_params_set_hardware(const HardwareParams *params)
+void app_params_set_hardware(HardwareParams *params)
 {
-    if (!params) return;
-    appParams.lcd.hw_ = *params;
-    appParams.stitch.hw_ = *params;
-    appParams.tiles.hw_ = *params;
-    appParams.upscale.hw_ = *params;
+    appParams.lcd.hw_ = params;
+    appParams.stitch.hw_ = params;
+    appParams.tiles.hw_ = params;
+    appParams.upscale.hw_ = params;
 }

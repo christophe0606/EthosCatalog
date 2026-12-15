@@ -8,7 +8,7 @@ public:
     enum selector {selAdvance,selAck};
     static std::array<uint16_t,2> selectors;
     PlaybackSource(FIFOBase<IN>&i,FIFOBase<OUT>&o,EventQueue*q,const PlaybackSourceParams&p)
-        :GenericNode<IN,ni,OUT,n>(i,o),ack_(q),stats_(p.hw_.stats){}
+        :GenericNode<IN,ni,OUT,n>(i,o),ack_(q),stats_(p.hw_->stats){}
     void subscribe(int port,StreamNode&dst,int dp) final {if(!port)ack_.subscribe(dst,dp);}
     cg_status processEvent(int port,Event&&e) final {
         if(port||e.event_id!=selectors[selAdvance]||!e.wellFormed<uint64_t>())return CG_BUFFER_ERROR;

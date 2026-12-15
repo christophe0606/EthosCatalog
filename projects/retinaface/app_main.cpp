@@ -21,6 +21,7 @@ int app_main(void)
             STREAM_APP_NB_IDENTIFIED_NODES, STREAM_APP_SCHED_LEN, hardware.run,
         };
         result = stream_run_app(app, hardware.service);
+        app_params_set_hardware(nullptr);
     }
     if (result) retinaface_stats.pipeline_status = result;
     hardware_params_uninit(&hardware);

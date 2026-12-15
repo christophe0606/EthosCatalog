@@ -49,7 +49,7 @@ private:
 }
 
 /** @brief Run the generated graph with initialized hardware until it stops. */
-int run_detection_stream(const HardwareParams& hardware)
+int run_detection_stream(HardwareParams& hardware)
 {
     app_params_set_hardware(&hardware);
     const StreamApplication app{
@@ -60,6 +60,7 @@ int run_detection_stream(const HardwareParams& hardware)
     };
     DetectionRunService service;
     const int error = stream_run_app(app, &service);
+    app_params_set_hardware(nullptr);
 
     // The runner joins the workers before the application reads their state
     // or releases hardware backing the graph's event buffers.

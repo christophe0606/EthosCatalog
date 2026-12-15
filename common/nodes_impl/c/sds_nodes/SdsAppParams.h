@@ -25,7 +25,7 @@ struct StreamRunState;
  *  through the shared run state.
  */
 typedef struct {
-  HardwareParams hw_;
+  HardwareParams *hw_;
   struct StreamRunState *run_;
   uint32_t sampleRate;
   uint32_t framesPerRecord;
@@ -39,7 +39,7 @@ typedef struct {
  *  and records end of input.
  */
 typedef struct {
-  HardwareParams hw_;
+  HardwareParams *hw_;
   struct StreamRunState *run_;
   uint32_t maxGapMs;
   uint32_t readTimeoutMs;
@@ -66,7 +66,7 @@ typedef struct {
  *  session's source timeslot. The shared run state can cancel a replay write.
  */
 typedef struct {
-  HardwareParams hw_;
+  HardwareParams *hw_;
   struct StreamRunState *run_;
   size_t recorderIndex;
   uint32_t periodMs;
@@ -89,7 +89,7 @@ typedef struct {
  *  shared run state for cancellation during reads and pacing.
  */
 typedef struct {
-  HardwareParams hw_;
+  HardwareParams *hw_;
   struct StreamRunState *run_;
   uint32_t pictureBytes;
   uint32_t timeoutTicks;
@@ -139,7 +139,7 @@ typedef struct {
  *  live image timestamps for alignment with other streams.
  */
 typedef struct {
-  HardwareParams hw_;
+  HardwareParams *hw_;
   uint32_t pictureBytes;
   uint32_t timeoutTicks;
   uint32_t format;
@@ -168,7 +168,7 @@ typedef struct {
  *  to use the size of each incoming payload.
  */
 typedef struct {
-  HardwareParams hw_;
+  HardwareParams *hw_;
   uint32_t recordBytes;
   uint32_t timeoutTicks;
   size_t recorderIndex;
@@ -189,7 +189,7 @@ typedef struct {
 /** @brief Configure SdsPicturePlaybackStop to mark picture EOF in the shared
  * run state. */
 typedef struct {
-  HardwareParams hw_;
+  HardwareParams *hw_;
   struct StreamRunState *run_;
 } SdsPicturePlaybackStopParams;
 
@@ -200,7 +200,7 @@ typedef struct {
  *  control replay.
  */
 typedef struct {
-  HardwareParams hw_;
+  HardwareParams *hw_;
   struct StreamRunState *run_;
   uint32_t sampleRate;
   uint32_t maxGapMs;

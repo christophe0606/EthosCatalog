@@ -4,7 +4,7 @@
 #include "../../../common/nodes_impl/c/NodeSupport.hpp"
 #include "app_params.h"
 template<typename OUT,int n>class MidiScore:public GenericSource<OUT,n>{
- HardwareParams hw_;
+ HardwareParams *hw_;
 public:MidiScore(FIFOBase<OUT>&o,const MidiScoreParams&p):GenericSource<OUT,n>(o),hw_(p.hw_){}
- int run()final{*this->getWriteBuffer()=hw_.next_window(hw_.network);return CG_SUCCESS;}
+ int run()final{*this->getWriteBuffer()=hw_->next_window(hw_->network);return CG_SUCCESS;}
 };

@@ -148,7 +148,7 @@ protected:
                 params.pool,
                 nullptr,
                 nullptr},
-        session_(params.hw_.sds), run_(params.run_),
+        session_(params.hw_->sds), run_(params.run_),
         selectors_(eventSelectors) {}
 
   const SdsPictureSourceDirectSettings &pictureParams() const {

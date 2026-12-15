@@ -5,7 +5,7 @@
 class TextFrontend:public StreamNode {
 public:
     enum selector {selRequest,selAdvance,selAck};static std::array<uint16_t,3>selectors;
-    TextFrontend(EventQueue*q,const TextFrontendParams&p):next_(q),ack_(q),stats_(p.hw_.stats){}
+    TextFrontend(EventQueue*q,const TextFrontendParams&p):next_(q),ack_(q),stats_(p.hw_->stats){}
     void subscribe(int port,StreamNode&dst,int dp) final {if(!port)next_.subscribe(dst,dp);else if(port==1)ack_.subscribe(dst,dp);}
     cg_status processEvent(int port,Event&&e) final {
         if(port||e.event_id!=selectors[selRequest]||!e.wellFormed<uint64_t>())return CG_BUFFER_ERROR;

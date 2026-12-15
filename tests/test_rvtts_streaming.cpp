@@ -62,11 +62,11 @@ static void utterances(unsigned event_burst){
     Queue events;Ack ack;StreamStats stats{};HardwareParams hw{};hw.stats=&stats;
     uint32_t dummy=0;AudioBlock out{};
     FIFO<uint32_t,1,1,0> input(&dummy);FIFO<AudioBlock,1,1,0> output(&out);
-    Playback playback(input,output,&events,PlaybackSourceParams{hw});
+    Playback playback(input,output,&events,PlaybackSourceParams{&hw});
 #if RVTTS_TEST_FARGAN
-    Vocoder vocoder(&events,FarganVocoderParams{hw});
+    Vocoder vocoder(&events,FarganVocoderParams{&hw});
 #else
-    Vocoder vocoder(&events,LpcVocoderParams{hw});
+    Vocoder vocoder(&events,LpcVocoderParams{&hw});
 #endif
     vocoder.subscribe(0,playback,0);vocoder.subscribe(1,vocoder,1);playback.subscribe(0,ack,0);
     rvtts::Work work{};

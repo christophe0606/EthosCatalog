@@ -5,7 +5,7 @@
 class RvttsNetwork:public StreamNode {
 public:
     enum selector {selAdvance};static std::array<uint16_t,1>selectors;
-    RvttsNetwork(EventQueue*q,const RvttsNetworkParams&p):next_(q),stats_(p.hw_.stats),method_(p.method){}
+    RvttsNetwork(EventQueue*q,const RvttsNetworkParams&p):next_(q),stats_(p.hw_->stats),method_(p.method){}
     void subscribe(int port,StreamNode&dst,int dp) final {if(!port)next_.subscribe(dst,dp);}
     cg_status processEvent(int port,Event&&e) final {
         if(port||e.event_id!=selectors[selAdvance]||!e.wellFormed<uint64_t>())return CG_BUFFER_ERROR;

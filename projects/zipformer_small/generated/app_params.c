@@ -5,40 +5,39 @@
 AppParams appParams = {
     .run_ = NULL,
     .log_mel = {
-        .hw_ = {0},
+        .hw_ = NULL,
     },
     .sds_source = {
-        .hw_ = {0},
+        .hw_ = NULL,
         .run_ = NULL,
         .sampleRate = 16000,
         .framesPerRecord = 160,
     },
     .encoder = {
-        .hw_ = {0},
+        .hw_ = NULL,
     },
     .greedy_decode = {
-        .hw_ = {0},
+        .hw_ = NULL,
     },
     .joiner = {
-        .hw_ = {0},
+        .hw_ = NULL,
     },
     .lcd = {
-        .hw_ = {0},
+        .hw_ = NULL,
     },
     .predictor = {
-        .hw_ = {0},
+        .hw_ = NULL,
     },
 };
-void app_params_set_hardware(const HardwareParams *params)
+void app_params_set_hardware(HardwareParams *params)
 {
-    if (!params) return;
-    appParams.log_mel.hw_ = *params;
-    appParams.sds_source.hw_ = *params;
-    appParams.encoder.hw_ = *params;
-    appParams.greedy_decode.hw_ = *params;
-    appParams.joiner.hw_ = *params;
-    appParams.lcd.hw_ = *params;
-    appParams.predictor.hw_ = *params;
+    appParams.log_mel.hw_ = params;
+    appParams.sds_source.hw_ = params;
+    appParams.encoder.hw_ = params;
+    appParams.greedy_decode.hw_ = params;
+    appParams.joiner.hw_ = params;
+    appParams.lcd.hw_ = params;
+    appParams.predictor.hw_ = params;
 }
 
 void app_params_set_run_state(struct StreamRunState *run)

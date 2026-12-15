@@ -87,6 +87,7 @@ void freeGraph()
     EventQueue::setHandler(nullptr, nullptr);
     if (eventQueue) eventQueue->clear();
     free_scheduler_app();
+    app_params_set_hardware(nullptr);
     delete eventQueue;
     eventQueue = nullptr;
     if (lcdDrained) osSemaphoreDelete(lcdDrained);
@@ -95,7 +96,7 @@ void freeGraph()
 }
 }
 
-int encodec_stream_start(const HardwareParams& hardware)
+int encodec_stream_start(HardwareParams& hardware)
 {
     finished.store(false, std::memory_order_relaxed);
     schedulerResult = CG_SUCCESS;

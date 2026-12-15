@@ -9,7 +9,7 @@ class SdsSource(SdsConfiguredNode, GenericSource):
     """Play one SDS record per firing as `samples` values of `the_type`.
 
     The shared form takes the sample rate and frames per record and uses
-    `hw_.sds`. Direct handles and timing are initialized through AppParams.
+    `hw_->sds`. Direct handles and timing are initialized through AppParams.
     Use `max_gap_ms` instead of a sample rate for timestamp-paced records.
     """
 

@@ -16,9 +16,9 @@ midi_reverb_banks_t midi_reverb_banks(void);
 #include "app_params.h"
 #include "c/ddsp_reverb256.hpp"
 template<typename IN,int n,typename OUT,int no>class DDSPReverb:public GenericNode<IN,n,OUT,no>{
- HardwareParams hw_;midi_ddsp::Reverb256 reverb_;const float*last_=nullptr;
+ HardwareParams *hw_;midi_ddsp::Reverb256 reverb_;const float*last_=nullptr;
 public:DDSPReverb(FIFOBase<IN>&i,FIFOBase<OUT>&o,const DDSPReverbParams&p):GenericNode<IN,n,OUT,no>(i,o),hw_(p.hw_){}
- int run()final{const float*ir=hw_.impulse(hw_.network);if(ir!=last_){auto banks=midi_reverb_banks();reverb_.init(banks.coefficients,banks.history,ir,true);last_=ir;}
+ int run()final{const float*ir=hw_->impulse(hw_->network);if(ir!=last_){auto banks=midi_reverb_banks();reverb_.init(banks.coefficients,banks.history,ir,true);last_=ir;}
  reverb_.process256(this->getReadBuffer(),this->getWriteBuffer());return CG_SUCCESS;}
 };
 #endif

@@ -5,7 +5,7 @@
 template<typename IN,int ni,typename OUT,int no> class LineInput:public GenericNode<IN,ni,OUT,no> {
 public:
     enum selector {selAdvance}; static std::array<uint16_t,1> selectors;
-    LineInput(FIFOBase<IN>&i,FIFOBase<OUT>&o,const LineInputParams&p):GenericNode<IN,ni,OUT,no>(i,o),stats_(p.hw_.stats){}
+    LineInput(FIFOBase<IN>&i,FIFOBase<OUT>&o,const LineInputParams&p):GenericNode<IN,ni,OUT,no>(i,o),stats_(p.hw_->stats){}
     int run() final {
         const auto& b=*this->getReadBuffer();
         for(unsigned i=0;i<b.count;++i){char c=char(b.bytes[i]);

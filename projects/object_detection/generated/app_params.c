@@ -4,7 +4,7 @@
 #include "app_params.h"
 AppParams appParams = {
     .camera = {
-        .hw_ = {0},
+        .hw_ = NULL,
     },
     .crop = {
         .width = 192,
@@ -13,18 +13,18 @@ AppParams appParams = {
         .pool = NULL,
     },
     .decode = {
-        .hw_ = {0},
+        .hw_ = NULL,
         .pool = NULL,
     },
     .display = {
-        .hw_ = {0},
+        .hw_ = NULL,
         .period_ms = 200,
     },
     .gray = {
         .pool = NULL,
     },
     .network = {
-        .hw_ = {0},
+        .hw_ = NULL,
         .pool = NULL,
     },
     .nms = {
@@ -33,11 +33,10 @@ AppParams appParams = {
         .pool = NULL,
     },
 };
-void app_params_set_hardware(const HardwareParams *params)
+void app_params_set_hardware(HardwareParams *params)
 {
-    if (!params) return;
-    appParams.camera.hw_ = *params;
-    appParams.decode.hw_ = *params;
-    appParams.display.hw_ = *params;
-    appParams.network.hw_ = *params;
+    appParams.camera.hw_ = params;
+    appParams.decode.hw_ = params;
+    appParams.display.hw_ = params;
+    appParams.network.hw_ = params;
 }

@@ -17,7 +17,7 @@ public:
   template <class Settings,
             sds_node_detail::EnableSettings<Settings, SdsSinkSettings> = 0>
   SdsSink(FIFOBase<IN> &in, const Settings &params)
-      : GenericSink<IN, inputSamples>(in), session_(params.hw_.sds),
+      : GenericSink<IN, inputSamples>(in), session_(params.hw_->sds),
         run_(params.run_), timing_(session_ ? &session_->timing() : nullptr),
         recorderIndex_(params.recorderIndex), periodMs_(params.periodMs) {}
 

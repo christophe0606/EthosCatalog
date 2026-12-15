@@ -104,12 +104,13 @@ instance that needs them.
    `StreamStats` plus the LCD and speaker wrappers at startup.
    [Hardware parameters](../hardware_params.h) ·
    [Hardware setup](../hardware_params.cpp)
-4. `app_main()` calls `app_params_set_hardware(&hardware)` to populate the
-   generated hardware fields. At graph creation the runner calls
-   `init_scheduler_app(eventQueue, &appParams)`. The generated scheduler
+4. `app_main()` calls `app_params_set_hardware(&hardware)` to bind each
+   generated `hw_` pointer to its hardware object. It keeps that object alive
+   for the run and clears the bindings after scheduler teardown. At graph
+   creation the runner calls `init_scheduler_app(eventQueue, &appParams)`. The generated scheduler
    passes each block to the matching C++ constructor, for example
    `params->stage1` to the first `DtlnMethod` instance. Both method nodes
-   update the shared statistics through `hw_.stats` and select their own
+   update the shared statistics through `hw_->stats` and select their own
    ExecuTorch method through `stage`. The speaker and LCD nodes take
    their device pointers from the same hardware configuration.
    [Graph startup](../../../common/stream/stream_init.cpp) · [Node construction](../generated/scheduler_app.cpp)

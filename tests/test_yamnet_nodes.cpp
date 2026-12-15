@@ -79,7 +79,7 @@ int main() {
     StreamStats stats{};
     HardwareParams hw{};
     hw.stats = &stats;
-    SendToNetwork<float, 64> send(fifo, &q, SendToNetworkParams{hw});
+    SendToNetwork<float, 64> send(fifo, &q, SendToNetworkParams{&hw});
     send.subscribe(0, sink, 0);
     assert(send.init() == CG_SUCCESS);
     for (unsigned n = 0; n < 98; ++n) {
@@ -113,9 +113,9 @@ int main() {
     hw.framebuffers[0] = fb;
     hw.framebuffers[1] = fb + 1;
     hw.lcd_present = present;
-    YAMNet network(&q, YAMNetParams{hw});
+    YAMNet network(&q, YAMNetParams{&hw});
     YAMNetPostprocess postprocess(&q);
-    EventLCD lcd(EventLCDParams{hw});
+    EventLCD lcd(EventLCDParams{&hw});
     network.subscribe(0, send, 0);
     network.subscribe(1, postprocess, 0);
     postprocess.subscribe(0, lcd, 0);

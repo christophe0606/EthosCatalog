@@ -11,7 +11,7 @@ class SpeakerOutput : public GenericSink<IN, n>, public ResettableStreamState, p
                       public DrainableStreamOutput {
 public:
     SpeakerOutput(FIFOBase<IN>& input, const SpeakerOutputParams& params)
-        : GenericSink<IN, n>(input), speaker_(params.hw_.speaker), stats_(params.hw_.stats) {
+        : GenericSink<IN, n>(input), speaker_(params.hw_->speaker), stats_(params.hw_->stats) {
         static_assert(DTLN_AUDIO_SAMPLE_RATE == DtlnSpeaker::sampleRate);
         static_assert(n == DTLN_AUDIO_HOP_SAMPLES && DtlnSpeaker::blockFrames % n == 0);
     }

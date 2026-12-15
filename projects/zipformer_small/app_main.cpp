@@ -30,6 +30,7 @@ extern "C" int app_main(void) {
             findNode, STREAM_APP_NB_IDENTIFIED_NODES, STREAM_APP_SCHED_LEN, &run
         };
         status = stream_run_app(app, hardware.streamService);
+        app_params_set_hardware(nullptr);
     }
     hardware_params_uninit(&hardware);
     pipeline_error = status;

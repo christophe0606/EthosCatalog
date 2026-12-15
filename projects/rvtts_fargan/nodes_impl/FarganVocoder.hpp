@@ -7,7 +7,7 @@
 class FarganVocoder:public StreamNode {
 public:
     enum selector {selAdvance,selStep};static std::array<uint16_t,2>selectors;
-    FarganVocoder(EventQueue*q,const FarganVocoderParams&p):next_(q),step_(q),stats_(p.hw_.stats){}
+    FarganVocoder(EventQueue*q,const FarganVocoderParams&p):next_(q),step_(q),stats_(p.hw_->stats){}
     void subscribe(int port,StreamNode&dst,int dp) final {if(!port)next_.subscribe(dst,dp);else if(port==1)step_.subscribe(dst,dp);}
     cg_status processEvent(int port,Event&&e) final {
         if(!port&&e.event_id==selectors[selAdvance]&&e.wellFormed<uint64_t>()){

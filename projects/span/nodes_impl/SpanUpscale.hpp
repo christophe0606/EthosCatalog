@@ -21,6 +21,6 @@ public:
 
 private:
     cg_status upscale(uint32_t timeslot, uint32_t tileIndex, BufferPtr input);
-    HardwareParams hardware_;
+    HardwareParams *hardware_;
     EventOutput output_;
 };

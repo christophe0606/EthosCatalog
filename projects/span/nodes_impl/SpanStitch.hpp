@@ -25,7 +25,7 @@ private:
     cg_status addTile(uint32_t timeslot, uint32_t tileIndex, BufferPtr tile);
     EventOutput picture_;
     EventOutput nextTile_;
-    HardwareParams hardware_;
+    HardwareParams *hardware_;
     span::TileStitcher stitcher_;
     UniquePtr<std::byte> frame_;
     uint32_t timeslot_ = 0;

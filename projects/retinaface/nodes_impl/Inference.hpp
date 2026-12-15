@@ -27,17 +27,17 @@ private:
                 if (meta.width != RETINAFACE_EDGE || meta.height != RETINAFACE_EDGE ||
                     meta.stride != RETINAFACE_EDGE * 2) return CG_BUFFER_ERROR;
                 sequence = meta.sequence;
-                retinaface_prepare_input(hardware_.model, reinterpret_cast<const uint16_t*>(pixels), hardware_.input);
+                retinaface_prepare_input(hardware_->model, reinterpret_cast<const uint16_t*>(pixels), hardware_->input);
                 return CG_SUCCESS;
             });
         if (prepared != CG_SUCCESS) return prepared;
 
         RetinaFaceHead heads[RETINAFACE_HEAD_COUNT];
         const auto started = osKernelGetSysTimerCount();
-        const int error = retinaface_forward(hardware_.model, hardware_.input, heads);
+        const int error = retinaface_forward(hardware_->model, hardware_->input, heads);
         if (error) return static_cast<cg_status>(error);
         const auto elapsed = osKernelGetSysTimerCount() - started;
-        auto& stats = *hardware_.stats;
+        auto& stats = *hardware_->stats;
         ++stats.inferred;
         if (elapsed > stats.max_inference_ticks) stats.max_inference_ticks = elapsed;
 
@@ -59,6 +59,6 @@ private:
     }
 
     buffer::Output output_;
-    HardwareParams hardware_;
+    HardwareParams *hardware_;
     osMemoryPoolId_t pool_;
 };

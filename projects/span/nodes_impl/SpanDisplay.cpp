@@ -34,8 +34,8 @@ int present(SpanLcd& lcd, unsigned edge, Pixel sample) {
 }
 
 cg_status SpanDisplay::init() {
-    return hardware_.lcd && hardware_.playback &&
-        span::TileGeometry{span::demoScale, hardware_.input_edge}.valid() ? CG_SUCCESS : CG_INIT_FAILURE;
+    return hardware_->lcd && hardware_->playback &&
+        span::TileGeometry{span::demoScale, hardware_->input_edge}.valid() ? CG_SUCCESS : CG_INIT_FAILURE;
 }
 
 int SpanDisplay::startup(SpanLcd& lcd, const float *planar) {
@@ -57,14 +57,14 @@ cg_status SpanDisplay::processEvent(int port, Event&& event) {
 }
 
 cg_status SpanDisplay::display(uint32_t timeslot, BufferPtr pixels) {
-    if (hardware_.playback->cancel.load()) return CG_SUCCESS;
-    const unsigned edge = hardware_.input_edge * span::demoScale;
+    if (hardware_->playback->cancel.load()) return CG_SUCCESS;
+    const unsigned edge = hardware_->input_edge * span::demoScale;
     if (!pixels) return CG_BUFFER_ERROR;
     bool lockError = false;
     const int status = pixels.lock_shared(lockError, [&](const RawBuffer& buffer) {
         if (buffer.buf_size != 3U * edge * edge || !buffer.buffer()) return -1;
         const auto *rgb = reinterpret_cast<const uint8_t *>(buffer.buffer());
-        return present(*hardware_.lcd, edge, [&](unsigned y, unsigned x) {
+        return present(*hardware_->lcd, edge, [&](unsigned y, unsigned x) {
             const auto *pixel = rgb + 3U * (y * edge + x);
             return rgb565(pixel[0], pixel[1], pixel[2]);
         });
@@ -75,6 +75,6 @@ cg_status SpanDisplay::display(uint32_t timeslot, BufferPtr pixels) {
     }
     ++spanDemoStats.displayed_frames;
     spanDemoStats.last_timeslot = timeslot;
-    osThreadFlagsSet(hardware_.playback->supervisor, span::frameReady);
+    osThreadFlagsSet(hardware_->playback->supervisor, span::frameReady);
     return CG_SUCCESS;
 }

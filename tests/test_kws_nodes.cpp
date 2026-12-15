@@ -43,7 +43,7 @@ int main() {
     frame[0][0]=frame[1][0]=frame[0][800*480+1]=frame[1][800*480+1]=0xdead;
     StreamStats stats{}; HardwareParams hw{};
     hw.stats=&stats; hw.framebuffers[0]=frame[0]+1; hw.framebuffers[1]=frame[1]+1; hw.lcd_present=present;
-    KeywordLCD lcd(KeywordLCDParams{hw,1000,20});
+    KeywordLCD lcd(KeywordLCDParams{&hw,1000,20});
     assert(lcd.init()==CG_SUCCESS);
     tick(lcd); assert(word_brightness()==0);
     test_tick=100;
@@ -62,7 +62,7 @@ int main() {
     // Rendering happens only when the event queue is delivered, never in run().
     Queue queue;
     float values[10]{}; FIFO<float,10,1,0> fifo(values);
-    KwsEvents<float,10> clock(fifo,&queue,KwsEventsParams{hw,20});
+    KwsEvents<float,10> clock(fifo,&queue,KwsEventsParams{&hw,20});
     assert(clock.init()==CG_SUCCESS); clock.subscribe(0,lcd,0);
     unsigned before=stats.frames_presented;
     test_tick=2000; clock.run();

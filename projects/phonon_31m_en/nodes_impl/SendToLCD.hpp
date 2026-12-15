@@ -12,7 +12,7 @@ public:
     SendToLCD(FIFOBase<IN>& in, EventQueue* queue, const SendToLCDParams& params)
         : GenericSink<IN,inputSamples>(in), events_(queue), params_(params) { static_assert(std::is_same_v<IN,float> && inputSamples > 0); }
     cg_status init() final {
-        if (!params_.hw_.stats || params_.fps <= 0 || params_.sample_rate <= 0) return CG_INIT_FAILURE;
+        if (!params_.hw_->stats || params_.fps <= 0 || params_.sample_rate <= 0) return CG_INIT_FAILURE;
         for (unsigned i = 0; i < slots_.size(); ++i) {
             // Persistent payloads; no sample-buffer allocation in run().
             slots_[i] = TensorPtr<float>::create_with(inputSamples, UniquePtr<float>(payload_[i], [](void*){}));
@@ -25,7 +25,7 @@ public:
     }
     int run() final {
         auto* in = this->getReadBuffer();
-        auto& stats = *params_.hw_.stats;
+        auto& stats = *params_.hw_->stats;
         ++stats.spectrum_frames;
         uint32_t now = osKernelGetTickCount();
         if (!sent_ || static_cast<int32_t>(now - next_due_) >= 0) {

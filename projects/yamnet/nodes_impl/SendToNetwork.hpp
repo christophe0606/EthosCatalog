@@ -12,7 +12,7 @@ class SendToNetwork : public GenericSink<IN, inputSamples> {
         : GenericSink<IN, inputSamples>(i), requests_(q), p_(p) {
         static_assert(inputSamples == 64);
     }
-    cg_status init() final { return p_.hw_.stats ? CG_SUCCESS : CG_INIT_FAILURE; }
+    cg_status init() final { return p_.hw_->stats ? CG_SUCCESS : CG_INIT_FAILURE; }
     void subscribe(int port, StreamNode &dst, int dstPort) final {
         if (port == 0)
             requests_.subscribe(dst, dstPort);
@@ -25,7 +25,7 @@ class SendToNetwork : public GenericSink<IN, inputSamples> {
     }
     int run() final {
         auto *in = this->getReadBuffer();
-        auto &s = *p_.hw_.stats;
+        auto &s = *p_.hw_->stats;
         if (++blocks_ > 2) {
             std::memcpy(ring_ + position_ * 64, in, 64 * sizeof(float));
             position_ = (position_ + 1) % 96;

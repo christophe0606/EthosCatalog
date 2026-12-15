@@ -7,7 +7,7 @@ template <typename Sample, int block>
 class Capture : public GenericSource<Sample, block> {
 public:
     Capture(FIFOBase<Sample> &output, const CaptureParams &params)
-        : GenericSource<Sample, block>(output), microphone_(params.hw_.microphone) {
+        : GenericSource<Sample, block>(output), microphone_(params.hw_->microphone) {
         static_assert(block == MIC_BLOCK_SAMPLES);
     }
 

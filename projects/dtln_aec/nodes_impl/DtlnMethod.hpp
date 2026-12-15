@@ -20,7 +20,7 @@ public:
         std::fill_n(next_state_, DTLN_STATE_VALUES, 0.0f);
     }
     cg_status init() final {
-        return params_.hw_.stats &&
+        return params_.hw_->stats &&
             ((params_.stage == 1 && ni == 257) || (params_.stage == 2 && ni == 512)) ?
             CG_SUCCESS : CG_INIT_FAILURE;
     }
@@ -28,7 +28,7 @@ public:
         const auto* input = this->getReadBuffer1();
         const auto* reference = this->getReadBuffer2();
         auto* output = this->getWriteBuffer();
-        auto& stats = *params_.hw_.stats;
+        auto& stats = *params_.hw_->stats;
         DtlnForwardTiming timing{};
         const int error = dtln_forward(params_.stage, input, state_, reference,
                                        output, next_state_, &timing);

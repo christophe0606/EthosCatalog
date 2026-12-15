@@ -281,7 +281,7 @@ static void runGraph(uint32_t runtimeEvents = 0, bool sdsStop = false,
     assert(session.startPattern() == SDS_OK && opened == 2 && sdsState == SDS_STATE_ACTIVE);
     static StreamStats stats;
     stats = {};
-    static const HardwareParams hardware{&stats, &lcd, &speaker, &session, &run, &playback, nullptr};
+    static HardwareParams hardware{&stats, &lcd, &speaker, &session, &run, &playback, nullptr};
     static const StreamApplication app{
         [](void* queue) { return init_scheduler_app(queue, &appParams); },
         free_scheduler_app, scheduler_app, reset_fifos_scheduler_app,
@@ -488,7 +488,7 @@ int main(int argc, char** argv) {
     HardwareParams hardware{&stats, &lcd, &speaker, nullptr, nullptr, nullptr, nullptr};
     float a[257]{}, b[257]{}, result[257]{};
     arm_cmsis_stream::FIFO<float,257,1,0> fa(a), fb(b), fo(result);
-    DtlnMethod<float,257,float,257,float,257> method(fa, fb, fo, {hardware, 1});
+    DtlnMethod<float,257,float,257,float,257> method(fa, fb, fo, {&hardware, 1});
     assert(method.init() == CG_SUCCESS);
     assert(method.run() == CG_SUCCESS);
     auto identified = createStreamNode(method);

@@ -12,8 +12,8 @@ public:
   static std::array<uint16_t, 4> selectors;
 
   SDSCamera(EventQueue *queue, const SDSCameraSettings &params)
-      : SdsPictureSource(queue, params, selectors), session_(params.hw_.sds),
-        camera_(params.hw_.camera) {}
+      : SdsPictureSource(queue, params, selectors), session_(params.hw_->sds),
+        camera_(params.hw_->camera) {}
 
   cg_status init() final {
     if (!session_ || !camera_ || pictureFormat() == IMAGE_FORMAT_UNSPECIFIED)

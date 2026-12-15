@@ -116,6 +116,7 @@ class GraphVariants(unittest.TestCase):
         for run_control in (False, True):
             with self.subTest(run_control=run_control), TemporaryDirectory() as folder:
                 source = SdsSource('source', sample_type, 2, sample_rate=250, frames_per_record=2)
+                source.needsSharedHardware = True
                 sink = SdsSink('sink', sample_type, 2)
                 graph = Graph()
                 graph.connect(source.o, sink.i)
@@ -130,7 +131,11 @@ class GraphVariants(unittest.TestCase):
                 self.assertIn('appParams.sink.run_ = run;', settings)
                 self.assertEqual('appParams.run_ = run;' in settings, run_control)
                 self.assertEqual('struct StreamRunState *run_;' in header, run_control)
+                self.assertIn('HardwareParams *hw_;', header)
+                self.assertIn('appParams.hw_ = params;', settings)
+                self.assertEqual(settings.count('.hw_ = NULL,'), 3)
                 for name in ('source', 'sink'):
+                    self.assertIn(f'appParams.{name}.hw_ = params;', settings)
                     self.assertIn(f',params->{name});', scheduler)
                     self.assertNotIn(f'params->{name}.', scheduler)
 

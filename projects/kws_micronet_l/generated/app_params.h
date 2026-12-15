@@ -12,21 +12,21 @@ extern "C" {
 #include "hardware_params.h"
 #include "../../../common/nodes_impl/c/MfccConfig.h"
 typedef struct {
-    HardwareParams hw_;
+    HardwareParams *hw_;
     int32_t fps;
 } KwsEventsParams;
 
 typedef struct {
-    HardwareParams hw_;
+    HardwareParams *hw_;
     float threshold;
 } KwsInferenceParams;
 
 typedef struct {
-    HardwareParams hw_;
+    HardwareParams *hw_;
 } MicrophoneSourceParams;
 
 typedef struct {
-    HardwareParams hw_;
+    HardwareParams *hw_;
     int32_t fade_ms;
     int32_t fps;
 } KeywordLCDParams;
@@ -40,7 +40,10 @@ typedef struct {
 } AppParams;
 
 extern AppParams appParams;
-void app_params_set_hardware(const HardwareParams *params);
+/** @brief Bind hardware before scheduler init, or clear it after teardown with NULL.
+ * The caller keeps the hardware alive until the scheduler nodes are freed.
+ */
+void app_params_set_hardware(HardwareParams *params);
 
 #ifdef __cplusplus
 }

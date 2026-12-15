@@ -14,27 +14,27 @@ extern "C" {
 #include "hardware_params.h"
 #include "../../../common/nodes_impl/c/sds_nodes/SdsAppParams.h"
 typedef struct {
-    HardwareParams hw_;
+    HardwareParams *hw_;
 } FeatureSenderParams;
 
 typedef struct {
-    HardwareParams hw_;
+    HardwareParams *hw_;
 } StreamingEncoderParams;
 
 typedef struct {
-    HardwareParams hw_;
+    HardwareParams *hw_;
 } TransducerDecoderParams;
 
 typedef struct {
-    HardwareParams hw_;
+    HardwareParams *hw_;
 } TransducerJoinerParams;
 
 typedef struct {
-    HardwareParams hw_;
+    HardwareParams *hw_;
 } TranscriptLCDParams;
 
 typedef struct {
-    HardwareParams hw_;
+    HardwareParams *hw_;
 } StatelessPredictorParams;
 
 typedef struct {
@@ -47,8 +47,12 @@ typedef struct {
     TranscriptLCDParams lcd;
     StatelessPredictorParams predictor;
 } AppParams;
+
 extern AppParams appParams;
-void app_params_set_hardware(const HardwareParams *params);
+/** @brief Bind hardware before scheduler init, or clear it after teardown with NULL.
+ * The caller keeps the hardware alive until the scheduler nodes are freed.
+ */
+void app_params_set_hardware(HardwareParams *params);
 void app_params_set_run_state(struct StreamRunState *run);
 
 #ifdef __cplusplus

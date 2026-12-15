@@ -17,11 +17,11 @@ public:
  void subscribe(int port,StreamNode&dst,int dp) final {if(port==0)result_.subscribe(dst,dp);else if(port==1)ack_.subscribe(dst,dp);}
  cg_status processEvent(int port,Event&&e) final {
   if(port||e.event_id!=selectors[selExecute]||!e.wellFormed<uint32_t>())return CG_BUFFER_ERROR;
-  const float *output=hw_.invoke(hw_.network,method_);if(!output)return CG_INIT_FAILURE;
+  const float *output=hw_->invoke(hw_->network,method_);if(!output)return CG_INIT_FAILURE;
   // Already on the network event thread. Synchronous result/ack delivery
   // avoids two redundant queue trips; the next request remains asynchronous.
   if(!result_.deliver(selectors[selResult],uint64_t(reinterpret_cast<uintptr_t>(output))))return CG_BUFFER_ERROR;
   return ack_.deliver(selectors[selAck],uint32_t(method_))?CG_SUCCESS:CG_BUFFER_ERROR;
  }
-private:MidiResultOutput result_,ack_;HardwareParams hw_;unsigned method_;
+private:MidiResultOutput result_,ack_;HardwareParams *hw_;unsigned method_;
 };

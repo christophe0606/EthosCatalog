@@ -5,7 +5,7 @@
 template<typename IN,int n> class WaveformSink:public GenericSink<IN,n> {
 public:
     enum selector {selWave};static std::array<uint16_t,1>selectors;
-    WaveformSink(FIFOBase<IN>&i,EventQueue*q,const WaveformSinkParams&p):GenericSink<IN,n>(i),next_(q),stats_(p.hw_.stats){}
+    WaveformSink(FIFOBase<IN>&i,EventQueue*q,const WaveformSinkParams&p):GenericSink<IN,n>(i),next_(q),stats_(p.hw_->stats){}
     void subscribe(int port,StreamNode&dst,int dp) final {if(!port)next_.subscribe(dst,dp);}
     int run() final {const auto& b=*this->getReadBuffer();if(++blocks_%5)return CG_SUCCESS;
         if(snapshot_.pending.exchange(true,std::memory_order_acq_rel)){++stats_->lcd_skipped;return CG_SUCCESS;}

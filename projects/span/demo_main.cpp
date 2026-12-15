@@ -81,7 +81,7 @@ int runPlaylist(SpanPlayback& playback, uint32_t pollTicks) {
     }
 }
 
-int playClip(HardwareParams hardware, uint32_t flags, uint32_t pollTicks) {
+int playClip(HardwareParams& hardware, uint32_t flags, uint32_t pollTicks) {
     sdsState = SDS_STATE_START;
     const auto geometry = flags & largePictureFlag ? span::largeGeometry : span::smallGeometry;
     hardware.input_edge = geometry.inputEdge;
@@ -143,6 +143,7 @@ int playClip(HardwareParams hardware, uint32_t flags, uint32_t pollTicks) {
         result = CG_BUFFER_ERROR;
     }
 
+    hardware.playback = nullptr;
     sdsState = SDS_STATE_STOP_REQ;
     const int recordClose = record ? sdsClose(record) : SDS_OK;
     const int replayClose = replay ? sdsClose(replay) : SDS_OK;

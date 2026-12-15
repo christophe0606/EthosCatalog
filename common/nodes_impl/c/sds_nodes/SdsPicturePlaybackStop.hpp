@@ -10,7 +10,7 @@
 class SdsPicturePlaybackStop : public StreamNode {
 public:
   explicit SdsPicturePlaybackStop(const SdsPicturePlaybackStopParams &params)
-      : session_(params.hw_.sds), run_(params.run_) {}
+      : session_(params.hw_->sds), run_(params.run_) {}
 
   cg_status init() final {
     return session_ && session_->hasPlayback() && run_ ? CG_SUCCESS

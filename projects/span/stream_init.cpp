@@ -53,13 +53,14 @@ void freeGraph() {
     EventQueue::setHandler(nullptr, nullptr);
     if (eventQueue) eventQueue->clear();
     free_scheduler_app();
+    app_params_set_hardware(nullptr);
     delete eventQueue;
     eventQueue = nullptr;
     stream_free_memory();
 }
 }
 
-int span_stream_start(const HardwareParams& hardware) {
+int span_stream_start(HardwareParams& hardware) {
     if (stream_init_memory() != 0 || !cg_streamEvent || !cg_streamReplyEvent) {
         stream_free_memory();
         return CG_MEMORY_ALLOCATION_FAILURE;

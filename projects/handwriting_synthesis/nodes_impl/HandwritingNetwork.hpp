@@ -12,7 +12,7 @@ public:
     enum selector { selAdvance };
     static std::array<uint16_t,1> selectors;
     HandwritingNetwork(EventQueue* queue,const HandwritingNetworkParams& params)
-        :next_(queue),stats_(params.hw_.stats),method_(params.method) {}
+        :next_(queue),stats_(params.hw_->stats),method_(params.method) {}
     cg_status init() final { return method_<handwriting::MethodCount?CG_SUCCESS:CG_BUFFER_ERROR; }
     void subscribe(int port,StreamNode& destination,int destinationPort) final {
         if(port==0) next_.subscribe(destination,destinationPort);

@@ -51,7 +51,7 @@ from the graph topology:
 | `STREAM_APP_USES_SDS_SESSION` | A node uses a shared SDS session |
 
 Hardware setup places the session in `HardwareParams.sds`. Session-backed
-descriptors declare `needsHardware` and bind through the generated `hw_.sds`.
+descriptors declare `needsHardware` and bind through the generated `hw_->sds`.
 Nodes that need cancellation or completion declare `needsStreamRunState`
 and use `run_` in their C settings. A picture source obtains the current
 playback handle from the session. Each endpoint

@@ -46,9 +46,9 @@ private:
     }
 
     cg_status present(uint32_t sequence, uint32_t count, const ScoredBox* boxes) {
-        auto& stats = *hardware_.stats;
+        auto& stats = *hardware_->stats;
         uint32_t started = 0;
-        auto* buffer = hardware_.framebuffers[next_];
+        auto* buffer = hardware_->framebuffers[next_];
         const auto rendered = buffer::readImage(preview_, IMAGE_FORMAT_RGB888,
             [&](const buffer::ImageMetadata& meta, const std::byte* pixels) {
                 if (sequence != stats.frames_presented + 1 || meta.sequence != sequence) {
@@ -82,7 +82,7 @@ private:
     }
 
     buffer::Output nextFrame_;
-    HardwareParams hardware_;
+    HardwareParams *hardware_;
     uint32_t periodMs_;
     unsigned next_ = 1;
     BufferPtr preview_;

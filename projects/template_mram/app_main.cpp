@@ -40,6 +40,7 @@ extern "C" int app_main(void)
             STREAM_APP_SCHED_LEN
         };
         error = stream_run_app(app);
+        app_params_set_hardware(nullptr);
     }
     hardware_params_uninit(&hardware);
     pipeline_error = error;

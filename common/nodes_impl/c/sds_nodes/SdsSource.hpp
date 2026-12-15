@@ -17,7 +17,7 @@ public:
   template <class Settings,
             sds_node_detail::EnableSettings<Settings, SdsSourceSettings> = 0>
   SdsSource(FIFOBase<OUT> &out, const Settings &params)
-      : GenericSource<OUT, outputSamples>(out), session_(params.hw_.sds),
+      : GenericSource<OUT, outputSamples>(out), session_(params.hw_->sds),
         run_(params.run_), timing_(session_ ? &session_->timing() : nullptr),
         sampleRate_(params.sampleRate),
         framesPerRecord_(params.framesPerRecord) {}
@@ -25,7 +25,7 @@ public:
   template <class Settings, sds_node_detail::EnableSettings<
                                 Settings, SdsSourceRecordedSettings> = 0>
   SdsSource(FIFOBase<OUT> &out, const Settings &params)
-      : GenericSource<OUT, outputSamples>(out), session_(params.hw_.sds),
+      : GenericSource<OUT, outputSamples>(out), session_(params.hw_->sds),
         run_(params.run_), timing_(session_ ? &session_->timing() : nullptr),
         maxGapMs_(params.maxGapMs), readTimeoutMs_(params.readTimeoutMs),
         writeTimeoutMs_(params.writeTimeoutMs) {}

@@ -17,7 +17,7 @@
 #include <cmath>
 
 // Keep Stream headers separate from the ExecuTorch harness's platform headers.
-int run_detection_stream(const HardwareParams& hardware);
+int run_detection_stream(HardwareParams& hardware);
 
 extern "C" {
 extern StreamStats stream_stats;

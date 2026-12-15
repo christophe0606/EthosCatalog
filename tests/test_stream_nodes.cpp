@@ -176,7 +176,7 @@ int main() {
     hw.module=&hw; hw.inference_input=inference; hw.inference_samples=MIC_BLOCK_SAMPLES;
     MicrophoneSource<int16_t,MIC_BLOCK_SAMPLES> mic(pcm,mic_params);
     PCMToFloat<int16_t,256,float,256> convert(pcm,audio);
-    EthosGain<float,MIC_BLOCK_SAMPLES,float,MIC_BLOCK_SAMPLES> gain(audio,gain_fifo,EthosGainParams{hw});
+    EthosGain<float,MIC_BLOCK_SAMPLES,float,MIC_BLOCK_SAMPLES> gain(audio,gain_fifo,EthosGainParams{&hw});
     SlidingBuffer<float,MIC_BLOCK_SAMPLES,float,SPECTRUM_FFT_SIZE> sliding(gain_fifo,sliding_fifo);
     RemoveDC<float,SPECTRUM_FFT_SIZE,float,SPECTRUM_FFT_SIZE> dc(sliding_fifo,dc_fifo);
     HannWindow<float,SPECTRUM_FFT_SIZE,float,SPECTRUM_FFT_SIZE> window(dc_fifo,window_fifo);
@@ -206,9 +206,11 @@ int main() {
     }
     assert(starts==1 && stats.audio_blocks==6);
     // Model length mismatches are rejected before copying to NPU memory.
-    HardwareParams wrong=hw; wrong.inference_samples=256;
-    EthosGain<float,MIC_BLOCK_SAMPLES,float,MIC_BLOCK_SAMPLES> bad_gain(audio,gain_fifo,EthosGainParams{wrong});
-    assert(bad_gain.init()==CG_INIT_FAILURE);
+    // The existing node sees changes to a scalar in the shared hardware configuration.
+    hw.inference_samples = 256;
+    assert(gain.init() == CG_INIT_FAILURE);
+    hw.inference_samples = MIC_BLOCK_SAMPLES;
+    assert(gain.init() == CG_SUCCESS);
     assert(mic.run()==CG_SUCCESS && convert.run()==CG_SUCCESS && convert.run()==CG_SUCCESS);
     inference_error=-123;
     assert(gain.run()==-123);
@@ -222,7 +224,7 @@ int main() {
     SendToLCD<float,SPECTRUM_BINS> send(spectrum_fifo,&queue,SendToLCDParams{48000,512,20});
     uint16_t frames[2]{};
     hw.framebuffers[0]=frames; hw.framebuffers[1]=frames+1;
-    LCD lcd(LCDParams{hw,2048,48000,20});
+    LCD lcd(LCDParams{&hw,2048,48000,20});
     assert(send.init()==CG_SUCCESS && lcd.init()==CG_SUCCESS);
     send.subscribe(0,lcd,0);
     for (unsigned i=0;i<4;++i) {
@@ -245,7 +247,7 @@ int main() {
     Event malformed(100,kNormalPriority,int32_t(12));
     assert(lcd.processEvent(0,std::move(malformed))==CG_BUFFER_ERROR);
     // Nodes sharing hardware still own independent spectrum snapshots and peaks.
-    LCD other_lcd(LCDParams{hw,2048,48000,20});
+    LCD other_lcd(LCDParams{&hw,2048,48000,20});
     assert(other_lcd.init()==CG_SUCCESS && other_lcd.peak_hz()==0);
     float other_spectrum[SPECTRUM_BINS]{};
     other_spectrum[20]=7.0f;

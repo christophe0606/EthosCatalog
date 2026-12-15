@@ -13,15 +13,15 @@ public:
         static_assert(inputSamples > 0 && inputSamples == outputSamples);
     }
     cg_status init() final {
-        return hw_.module && hw_.inference_input && hw_.inference_samples == inputSamples
+        return hw_->module && hw_->inference_input && hw_->inference_samples == inputSamples
             ? CG_SUCCESS : CG_INIT_FAILURE;
     }
     int run() final {
         auto* in = this->getReadBuffer(); auto* out = this->getWriteBuffer();
         // Inference uses NPU-visible SRAM, independent of FIFO placement.
-        std::memcpy(hw_.inference_input, in, inputSamples*sizeof(IN));
-        return embedded_gain_forward(hw_.module, hw_.inference_input, out, inputSamples);
+        std::memcpy(hw_->inference_input, in, inputSamples*sizeof(IN));
+        return embedded_gain_forward(hw_->module, hw_->inference_input, out, inputSamples);
     }
 private:
-    HardwareParams hw_;
+    HardwareParams *hw_;
 };

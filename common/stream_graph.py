@@ -120,6 +120,8 @@ def mk_app(graph, output, globals, runtime, config=None, source_notice='',
     declares a void* field initialized to NULL. Use params_c_types for an
     explicit field type or a pointer declaration by type alone. Set
     params_header to reuse a C-compatible type declared in a shared header.
+    Hardware bindings borrow the application's HardwareParams for the life
+    of the scheduler nodes.
     """
     output = Path(output)
     output.mkdir(parents=True, exist_ok=True)
@@ -139,9 +141,10 @@ def mk_app(graph, output, globals, runtime, config=None, source_notice='',
     fields, initializers, members, hardware, run_bindings = [], [], [], [], []
     needs_stddef = False
     if any(getattr(node, 'needsSharedHardware', False) for node in nodes):
-        members.append('    HardwareParams hw_;')
-        initializers.append('    .hw_ = {0},')
-        hardware.append('    appParams.hw_ = *params;')
+        members.append('    HardwareParams *hw_;')
+        initializers.append('    .hw_ = NULL,')
+        hardware.append('    appParams.hw_ = params;')
+        needs_stddef = True
     if run_control:
         members.append('    struct StreamRunState *run_;')
         initializers.append('    .run_ = NULL,')
@@ -164,11 +167,12 @@ def mk_app(graph, output, globals, runtime, config=None, source_notice='',
             raise ValueError(f'{node.nodeName} is reserved for AppParams')
         typename = getattr(node, 'params_type_name', node.typeName + 'Params')
         header = getattr(node, 'params_header', None)
-        entries = ['    HardwareParams hw_;'] if hw else []
+        entries = ['    HardwareParams *hw_;'] if hw else []
         values = []
         if hw:
-            values.append('        .hw_ = {0},')
-            hardware.append(f'    appParams.{node.nodeName}.hw_ = *params;')
+            values.append('        .hw_ = NULL,')
+            hardware.append(f'    appParams.{node.nodeName}.hw_ = params;')
+            needs_stddef = True
         if run:
             entries.append('    struct StreamRunState *run_;')
             values.append('        .run_ = NULL,')
@@ -244,14 +248,22 @@ def mk_app(graph, output, globals, runtime, config=None, source_notice='',
         + '\n'.join(members)
         + '\n} AppParams;\n\n'
           'extern AppParams appParams;\n'
-          'void app_params_set_hardware(const HardwareParams *params);\n'
+          '/** @brief Bind hardware before scheduler init, or clear it after teardown with NULL.\n'
+          ' * The caller keeps the hardware alive until the scheduler nodes are freed.\n'
+          ' */\n'
+          'void app_params_set_hardware(HardwareParams *params);\n'
         + run_declaration
         + '\n#ifdef __cplusplus\n'
           '}\n'
           '#endif\n\n'
           '#endif /* APP_PARAMS_H */\n'
     )
-    (output/'app_params.c').write_text(banner + '#include "app_params.h"\nAppParams appParams = {\n' + '\n'.join(initializers) + '\n};\nvoid app_params_set_hardware(const HardwareParams *params)\n{\n    if (!params) return;\n' + '\n'.join(hardware) + '\n}\n' + run_definition)
+    (output/'app_params.c').write_text(
+        banner + '#include "app_params.h"\nAppParams appParams = {\n'
+        + '\n'.join(initializers)
+        + '\n};\nvoid app_params_set_hardware(HardwareParams *params)\n{\n'
+        + '\n'.join(hardware or ['    (void)params;']) + '\n}\n' + run_definition
+    )
     scheduling.ccode(str(output), conf)
     scheduling.genJsonIdentification(str(json_output), conf)
     scheduling.genJsonSelectorsInit(str(json_output), conf)

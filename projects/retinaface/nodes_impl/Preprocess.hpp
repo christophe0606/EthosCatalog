@@ -24,7 +24,7 @@ public:
 #ifdef STREAM_APP_USES_SDS_PLAYBACK
         if (!run_) return CG_INIT_FAILURE;
 #endif
-        return pool_ && hardware_.stats ? CG_SUCCESS : CG_INIT_FAILURE;
+        return pool_ && hardware_->stats ? CG_SUCCESS : CG_INIT_FAILURE;
     }
     void subscribe(int, StreamNode& dst, int port) final { output_.subscribe(dst, port); }
 
@@ -42,14 +42,14 @@ private:
     cg_status onSdsStatus(Event&& event) {
         if (event.event_id == SdsPictureSource::selectors[SdsPictureSource::pictureEnd]) {
             run_->endOfInput = true;
-            hardware_.stats->source_status = SDS_EOS;
+            hardware_->stats->source_status = SDS_EOS;
             return EventQueue::callSyncHandler(nodeID(), Event(kStopGraph, kNormalPriority))
                 ? CG_SUCCESS : CG_BUFFER_ERROR;
         }
         if ((event.event_id == SdsPictureSource::selectors[SdsPictureSource::pictureError] ||
              event.event_id == SdsPictureSource::selectors[SdsPictureSource::pictureDropped]) &&
             event.wellFormed<int32_t>()) {
-            return event.apply<int32_t>([&](int32_t error) { hardware_.stats->source_status = error; });
+            return event.apply<int32_t>([&](int32_t error) { hardware_->stats->source_status = error; });
         }
         return CG_BUFFER_ERROR;
     }
@@ -59,7 +59,7 @@ private:
         BufferPtr preview;
         const auto status = buffer::readImage(frame, IMAGE_FORMAT_RGB565,
             [&](buffer::ImageMetadata meta, const std::byte* pixels) {
-                auto& stats = *hardware_.stats;
+                auto& stats = *hardware_->stats;
 #ifdef STREAM_APP_USES_SDS_PLAYBACK
                 (void)pixels;
                 if (meta.width != RETINAFACE_EDGE || meta.height != RETINAFACE_EDGE ||
@@ -101,7 +101,7 @@ private:
     }
 
     buffer::Output output_;
-    HardwareParams hardware_;
+    HardwareParams *hardware_;
     osMemoryPoolId_t pool_;
 #ifdef STREAM_APP_USES_SDS_PLAYBACK
     StreamRunState* const run_;

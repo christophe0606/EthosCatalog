@@ -10,17 +10,17 @@ public:
     static std::array<uint16_t,1> selectors;
     KwsInference(FIFOBase<IN>& in,EventQueue* queue,const KwsInferenceParams& p)
         : GenericSink<IN,inputSamples>(in),events_(queue),p_(p) { static_assert(inputSamples==490); }
-    cg_status init() final { return p_.hw_.module && p_.hw_.stats ? CG_SUCCESS : CG_INIT_FAILURE; }
+    cg_status init() final { return p_.hw_->module && p_.hw_->stats ? CG_SUCCESS : CG_INIT_FAILURE; }
     void subscribe(int port,StreamNode& dst,int dstPort) final { if(port==0) events_.subscribe(dst,dstPort); }
     int run() final {
         auto *features=this->getReadBuffer();
-        auto& s=*p_.hw_.stats;
+        auto& s=*p_.hw_->stats;
         // Discard the zero-padded startup frame; require a full real context,
         // also after a capture discontinuity.
         constexpr unsigned fresh_blocks = KWS_CONTEXT_FRAMES + (KWS_FRAME_SAMPLES-1)/MIC_BLOCK_SAMPLES;
         if (s.audio_blocks-s.last_discontinuity_block < fresh_blocks) { ++s.warmup_windows; return CG_SUCCESS; }
         int8_t scores[12]; uint32_t ticks;
-        int error=kws_forward(p_.hw_.module,features,scores,&ticks);
+        int error=kws_forward(p_.hw_->module,features,scores,&ticks);
         if(error) return error;
         ++s.inferences;
         if(ticks>s.inference_ticks_max) s.inference_ticks_max=ticks;
