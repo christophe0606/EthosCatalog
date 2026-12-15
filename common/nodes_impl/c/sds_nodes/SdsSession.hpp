@@ -78,13 +78,8 @@ public:
       if (playbackFlagSettleMs) {
         // SDSIO Server applies playlist step flags as it opens the input.
         // It sends the resulting flags asynchronously, separately from OPEN.
-        const auto ticks =
-            (uint64_t{playbackFlagSettleMs} * osKernelGetTickFreq() + 999) /
-            1000;
         const auto status =
-            ticks <= INT32_MAX && osDelay(static_cast<uint32_t>(ticks)) == osOK
-                ? sdsExchange()
-                : SDS_ERROR;
+            sds_timing::delayMs(playbackFlagSettleMs) ? sdsExchange() : SDS_ERROR;
         if (status != SDS_OK) {
           const auto cleanup = close();
           return cleanup == SDS_OK ? status : cleanup;

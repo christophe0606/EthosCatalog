@@ -8,8 +8,10 @@ AppParams appParams = {
         .timing = NULL,
     },
     .sds_source = {
-        .sampleRate = 24000,
-        .framesPerRecord = 2880,
+        .playback = {
+            .sampleRate = 24000,
+            .framesPerRecord = 2880,
+        },
         .stream = NULL,
         .timing = NULL,
     },

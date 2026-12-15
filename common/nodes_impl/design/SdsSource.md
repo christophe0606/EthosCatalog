@@ -5,8 +5,9 @@ the pattern lifecycle.
 
 `SdsSource<OUT, outputSamples>` transfers one complete SDS record into its graph
 output per firing. `SdsSourceSettings` supplies the session, shared run state,
-sample rate, and `framesPerRecord`. A frame is one sample per channel, so `framesPerRecord`
-must divide `outputSamples`. At initialization the source checks that the
+and a `playback` group with the sample rate and `framesPerRecord`. A frame is
+one sample per channel, so `framesPerRecord` must divide `outputSamples`.
+At initialization the source checks that the
 record period is a whole number of SDS milliseconds and a positive whole
 number of RTOS ticks within the signed deadline range. It then clears the
 shared timing. The payload contains `outputSamples * sizeof(OUT)` bytes.
@@ -54,10 +55,11 @@ retains the most recent raw SDS result for diagnostics.
 For camera or other fixed-size records with variable intervals, the shared
 constructor accepts `SdsSourceRecordedSettings` and the Python node accepts
 `max_gap_ms` in place of the sample rate and frame count. This mode preserves
-every wire timeslot, waits for its delta from the previous record, and bounds
-long gaps or backwards jumps to `max_gap_ms`. Its default SDS transfer
-deadlines are two seconds for input and 500 milliseconds for output. A
-runner stop request can interrupt the input or pacing wait. Clearing
+every wire timeslot. Audio and picture playback share a pacer that caps the
+timestamp delta and waits from the previous actual release. The recorded audio
+`playback` group sets the cap and the separate SDS transfer deadlines, which
+default to two seconds for reads and 500 milliseconds for writes. A runner
+stop request can interrupt the input or pacing wait. Clearing
 `SDS_FLAG_PLAYBACK` stops a timestamp-paced run at the scheduler boundary.
 
 DTLN uses 128 frames per record at 16 kHz, for an 8 ms period. Each record

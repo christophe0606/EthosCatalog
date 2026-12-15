@@ -116,7 +116,7 @@ bool encodecPlaybackStopping()
 void encodecRecordCompletedBlock()
 {
     ++encodecDemoStats.completed_blocks;
-    if (sds_node_detail::ticksUntil(playback.nextReleaseTick) < 0) {
+    if (playback.writeDeadline().remaining() < 0) {
         ++encodecDemoStats.replay_deadline_misses;
     }
 }

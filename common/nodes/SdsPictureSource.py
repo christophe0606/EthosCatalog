@@ -20,14 +20,16 @@ class SdsPictureSource(SdsConfiguredNode, BaseNode):
         self.addEventOutput(2)
         settings = {
             "pictureBytes": ("uint32_t", 0),
-            "timeoutTicks": ("uint32_t", 0),
-            "framesPerSecond": ("uint32_t", 0),
+            "playback": ("SdsPictureReplayTiming", {
+                "timeoutTicks": 0,
+                "framesPerSecond": 0,
+                "maxGapMs": max_gap_ms,
+            }),
             "overflowPolicy": ("uint32_t", 0),
             "statusHandlesErrors": ("uint32_t", 0),
             "format": ("uint32_t", 0),
             "width": ("uint32_t", 0),
             "height": ("uint32_t", 0),
-            "maxGapMs": ("uint32_t", max_gap_ms),
         }
         pointers = {"pool": "void*"}
         if direct:

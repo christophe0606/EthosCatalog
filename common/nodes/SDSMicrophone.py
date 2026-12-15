@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: Apache-2.0
 from cmsis_stream.cg.scheduler import CType, GenericSource, SINT16
 from ._base import sample_count
-from ._sds import SdsConfiguredNode
+from ._sds import SdsConfiguredNode, recorded_audio_timing
 
 
 class SDSMicrophone(SdsConfiguredNode, GenericSource):
@@ -16,8 +16,6 @@ class SDSMicrophone(SdsConfiguredNode, GenericSource):
         self.addOutput("o", CType(SINT16), sample_count(samples))
         self.configure({
             "sampleRate": ("uint32_t", sample_count(sample_rate)),
-            "maxGapMs": ("uint32_t", sample_count(max_gap_ms)),
-            "readTimeoutMs": ("uint32_t", 2000),
-            "writeTimeoutMs": ("uint32_t", 500),
+            "playback": recorded_audio_timing(max_gap_ms),
         })
         self.parameters()

@@ -25,14 +25,15 @@ before. Allocate each block with `poolBlockBytes(pictureBytes, format)`.
 
 ## Playback clock
 
-For timestamp-paced playback, set `maxGapMs` to a positive value and leave
-`framesPerSecond` at zero. Request the next frame after handling the current
-one. The first frame is released as soon as it is read. Later frames use the
-unsigned timestamp delta, capped at `maxGapMs`. Repeated timestamps require
-no wait. Backward steps that represent a recording restart wait at most
-`maxGapMs`. The output event retains the original SDS timestamp.
+For timestamp-paced playback, set `playback.maxGapMs` to a positive value and
+leave `playback.framesPerSecond` at zero. Request the next frame after handling
+the current one. The first frame is released as soon as it is read. Later
+frames use the unsigned timestamp delta, capped at `maxGapMs`, and wait from
+the previous actual release using the same pacer as recorded audio. Repeated
+timestamps require no wait. Backward steps that represent a recording restart
+wait at most `maxGapMs`. The output event retains the original SDS timestamp.
 
-With `maxGapMs` at its default of zero, the request clock sets the rate and
+With `playback.maxGapMs` at its default of zero, the request clock sets the rate and
 the source applies the timestamp validation below.
 
 The application sets the playback rate through the timing of `kDo` requests.
@@ -79,7 +80,7 @@ payload size. The pixel format, dimensions, and stride are defined by the
 application's SDS configuration. The first complete record establishes the
 timestamp baseline.
 
-Set `framesPerSecond` to the expected rate of the recording when SDS timeslots
+Set `playback.framesPerSecond` to the expected rate of the recording when SDS timeslots
 are in milliseconds. This field checks the recording and the request clock
 sets the actual playback rate. The default value of zero checks timestamp
 order only. With a rate from 1 to 1000 fps, the source accepts steps from
@@ -132,7 +133,7 @@ per subscriber. Entries already accepted can be delivered when a later
 subscriber's enqueue is rejected.
 
 The source retries `SDS_NO_DATA` and `SDS_ERROR` (which SDS can use for a busy
-stream lock) at one-tick intervals up to `timeoutTicks`. Zero makes one
+stream lock) at one-tick intervals up to `playback.timeoutTicks`. Zero makes one
 attempt. An expired read with `SDS_NO_DATA` returns `CG_BUFFER_UNDERFLOW`.
 A short record, persistent `SDS_ERROR`, or other SDS transfer failure
 returns `CG_BUFFER_ERROR`. A failed retry delay returns `CG_OS_ERROR`.

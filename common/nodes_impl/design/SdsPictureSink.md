@@ -54,7 +54,7 @@ the SDS timeslot in milliseconds. An idle sink releases the event without
 writing. While recording, it attempts one write per frame and reports the
 raw SDS result through `lastSdsStatus()`.
 
-Set `preserveSourceTimeslot = true` to write `buffer::ImageMetadata::timeslot`
+Set `recording.preserveSourceTimeslot` to 1 to write `buffer::ImageMetadata::timeslot`
 verbatim for live typed images. Use it when other streams, such as model
 outputs, already carry the same source timestamp. Starting or restarting a
 recording leaves those timestamps intact. `SdsEventSink` always takes its
@@ -78,7 +78,7 @@ each event and discards the payload if the pattern did not select it. The
 image adapter takes the timeslot and pixel address from typed image events
 in Playback mode.
 
-The sink allows `timeoutTicks` for a write. Zero makes one SDS attempt.
+The sink allows `recording.timeoutTicks` for a write. Zero makes one SDS attempt.
 It retries `SDS_NO_SPACE` and `SDS_ERROR` from a potentially busy stream lock
 at one-tick intervals until the deadline. The buffer stays locked and
 available for the full transfer. An exhausted retry window with

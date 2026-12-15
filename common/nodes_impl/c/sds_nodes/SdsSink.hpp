@@ -4,6 +4,7 @@
 
 #include "NodeSupport.hpp"
 #include "SdsAppParams.h"
+#include "SdsCaptureTiming.hpp"
 #include "SdsSession.hpp"
 #include <atomic>
 
@@ -19,14 +20,14 @@ public:
   SdsSink(FIFOBase<IN> &in, const Settings &params)
       : GenericSink<IN, inputSamples>(in), session_(params.hw_->sds),
         run_(params.run_), timing_(session_ ? &session_->timing() : nullptr),
-        recorderIndex_(params.recorderIndex), periodMs_(params.periodMs) {}
+        recorderIndex_(params.recorderIndex), clock_(params.periodMs) {}
 
   cg_status init() final {
     if (!session_)
       return stream_ && timing_ ? CG_SUCCESS : CG_INIT_FAILURE;
     if (!run_ || !session_->hasRecorder(recorderIndex_))
       return CG_INIT_FAILURE;
-    return session_->hasPlayback() || periodMs_ ? CG_SUCCESS : CG_INIT_FAILURE;
+    return session_->hasPlayback() || clock_.hasOwnPeriod() ? CG_SUCCESS : CG_INIT_FAILURE;
   }
 
   int run() final {
@@ -49,15 +50,14 @@ public:
 
     // Keep this block queued until SDS has accepted the entire record.
     const IN *in = this->getReadBuffer(0);
+    const auto deadline = timing.writeDeadline();
     for (;;) {
       if (run_ && run_->stopRequested.load())
         return CG_STOP_SCHEDULER;
       lastStatus_ = sdsWrite(stream, timing.timeslot, in, bytes_);
       if (lastStatus_ == bytes_)
         break;
-      const auto status = sds_node_detail::waitToRetry(
-          lastStatus_, SDS_NO_SPACE, CG_BUFFER_OVERFLOW,
-          timing.nextReleaseTick);
+      const auto status = deadline.retryWrite(lastStatus_);
       if (status != CG_SUCCESS)
         return status;
     }
@@ -89,17 +89,11 @@ private:
       lastStatus_ = SDS_OK;
       return CG_SUCCESS;
     }
-    if (recordingSequence_ != session_->recordingSequence()) {
-      recordingSequence_ = session_->recordingSequence();
-      recordTimeslot_ = 0;
-    }
-    // A disabled sink or a busy SDS ring still takes one block of capture time.
     const auto timeslot =
-        periodMs_ ? recordTimeslot_ : session_->timing().timeslot;
+        clock_.nextTimeslot(session_->recordingSequence(), timing_->timeslot);
     lastStatus_ = recordingEnabled_.load(std::memory_order_relaxed)
                       ? sdsWrite(write.stream, timeslot, in, bytes_)
                       : SDS_OK;
-    recordTimeslot_ += periodMs_;
     return CG_SUCCESS;
   }
 
@@ -110,9 +104,7 @@ private:
   sdsId_t stream_ = nullptr;
   const SdsPlaybackTiming *const timing_;
   const size_t recorderIndex_ = 0;
-  const uint32_t periodMs_ = 0;
-  uint32_t recordTimeslot_ = 0;
-  uint32_t recordingSequence_ = 0;
+  sds_timing::AudioRecordingClock clock_;
   int32_t lastStatus_ = SDS_OK;
   std::atomic<bool> recordingEnabled_{true};
 };

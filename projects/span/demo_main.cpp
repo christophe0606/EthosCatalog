@@ -126,7 +126,7 @@ int playClip(HardwareParams& hardware, uint32_t flags, uint32_t pollTicks) {
         appParams.replay.stream = replay;
         appParams.replay.pool = pool;
         appParams.replay.pictureBytes = bytesIn;
-        appParams.replay.timeoutTicks = timeout;
+        appParams.replay.playback.timeoutTicks = timeout;
         appParams.record.stream = record;
         appParams.record.recordBytes = bytesOut;
         appParams.record.timeoutTicks = timeout;

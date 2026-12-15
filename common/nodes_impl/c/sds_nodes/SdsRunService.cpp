@@ -7,9 +7,7 @@ namespace {
 constexpr uint32_t stopFlags = SDS_FLAG_RESET | SDS_FLAG_TERMINATE;
 
 void delayMs(uint32_t milliseconds) {
-  const auto ticks =
-      (uint64_t(osKernelGetTickFreq()) * milliseconds + 999) / 1000;
-  osDelay(static_cast<uint32_t>(ticks));
+  osDelay(static_cast<uint32_t>(sds_timing::ticksForMs(milliseconds)));
 }
 } // namespace
 

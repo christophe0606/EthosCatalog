@@ -244,9 +244,17 @@ The sink writes from the event's existing buffer under a shared lock.
 Start the playback controller after the graph is ready. Issue `kDo` requests
 from a timer or a controller thread at the desired playback rate. Keep one
 request outstanding until its picture or status arrives, and clear the pending
-request if the event queue rejects it. `framesPerSecond` validates the incoming
+request if the event queue rejects it. `playback.framesPerSecond` validates the incoming
 SDS timeslots. The controller's request cadence determines playback speed.
-Configure `timeoutTicks` to bound read and write retries on the event thread.
+Use `playback.timeoutTicks` for picture read retries and `recording.timeoutTicks`
+for picture write retries. The opaque event sink uses `timeoutTicks` directly.
+
+The [replay clocks](../c/sds_nodes/SdsReplayTiming.hpp) own picture read
+stamps, timestamp validation, and audio and picture release timing.
+[Transfer deadlines](../c/sds_nodes/SdsTiming.hpp) handle bounded retries.
+The [capture and recording clocks](../c/sds_nodes/SdsCaptureTiming.hpp)
+derive live timeslots from samples or capture ticks and reset their origin
+when a recording changes.
 
 Route `replay["oev1"]` to the playback controller's status node. On
 `pictureEnd`, stop requesting frames, allow pending picture writes to finish,

@@ -134,6 +134,8 @@ class GraphVariants(unittest.TestCase):
                 self.assertIn('HardwareParams *hw_;', header)
                 self.assertIn('appParams.hw_ = params;', settings)
                 self.assertEqual(settings.count('.hw_ = NULL,'), 3)
+                self.assertIn('.playback = {\n            .sampleRate = 250,\n'
+                              '            .framesPerRecord = 2,\n        },', settings)
                 for name in ('source', 'sink'):
                     self.assertIn(f'appParams.{name}.hw_ = params;', settings)
                     self.assertIn(f',params->{name});', scheduler)

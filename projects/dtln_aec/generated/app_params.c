@@ -13,8 +13,10 @@ AppParams appParams = {
     .sds_source = {
         .hw_ = NULL,
         .run_ = NULL,
-        .sampleRate = 16000,
-        .framesPerRecord = 128,
+        .playback = {
+            .sampleRate = 16000,
+            .framesPerRecord = 128,
+        },
     },
     .speaker = {
         .hw_ = NULL,

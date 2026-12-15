@@ -113,7 +113,7 @@ int hardware_params_init(HardwareParams &hardware, StreamRunState &run) {
   const auto tickHz = osKernelGetTickFreq();
 #ifdef STREAM_APP_USES_SDS_PLAYBACK
   input.pictureBytes = RPS_IMAGE_BYTES;
-  input.timeoutTicks = 2 * tickHz;
+  input.playback.timeoutTicks = 2 * tickHz;
   input.format = IMAGE_FORMAT_RGB888;
   input.width = input.height = RPS_IMAGE_EDGE;
 #else

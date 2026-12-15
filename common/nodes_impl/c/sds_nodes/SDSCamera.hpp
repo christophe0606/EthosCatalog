@@ -3,6 +3,7 @@
 #pragma once
 
 #include "CameraCaptureSession.hpp"
+#include "SdsCaptureTiming.hpp"
 #include "SdsPictureSource.hpp"
 
 /** @brief Publish one typed image per request using the input chosen for the
@@ -23,6 +24,7 @@ public:
 
   void resetState() final {
     SdsPictureSource::resetState();
+    captureClock_.reset();
     sequence_ = 0;
   }
 
@@ -63,12 +65,8 @@ public:
               meta.stride ||
           !buffer::isValidImage(meta, pictureFormat(), size - sizeof(meta)))
         return CG_BUFFER_ERROR;
-      if (!sequence_)
-        firstCaptureTick_ = meta.captureTick;
       meta.sequence = ++sequence_;
-      meta.timeslot =
-          static_cast<uint32_t>(uint64_t{meta.captureTick - firstCaptureTick_} *
-                                1000 / osKernelGetTickFreq());
+      meta.timeslot = captureClock_.timeslot(meta.captureTick);
       std::memcpy(data, &meta, sizeof(meta));
       return CG_SUCCESS;
     });
@@ -79,6 +77,6 @@ public:
 private:
   SdsSession *const session_;
   CameraCaptureSession *const camera_;
-  uint32_t firstCaptureTick_ = 0;
+  sds_timing::PictureCaptureClock captureClock_;
   uint32_t sequence_ = 0;
 };

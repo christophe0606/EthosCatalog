@@ -1,9 +1,18 @@
 # Copyright 2026 Arm Limited and/or its affiliates.
 # SPDX-License-Identifier: Apache-2.0
-from ._base import ProjectNode, SDS_NODE_FOLDER
+from ._base import ProjectNode, SDS_NODE_FOLDER, sample_count
 
 
 SDS_PARAMS_HEADER = f"{SDS_NODE_FOLDER}/SdsAppParams.h"
+
+
+def recorded_audio_timing(max_gap_ms):
+    """Build the default gap cap and I/O windows for recorded audio."""
+    return "SdsRecordedAudioTiming", {
+        "maxGapMs": sample_count(max_gap_ms),
+        "readTimeoutMs": 2000,
+        "writeTimeoutMs": 500,
+    }
 
 
 class SdsConfiguredNode(ProjectNode):

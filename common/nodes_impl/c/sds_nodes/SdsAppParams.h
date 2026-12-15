@@ -17,6 +17,32 @@
 struct SdsPlaybackTiming;
 struct StreamRunState;
 
+/** @brief Sample rate in Hz and frame count per fixed-size audio record. */
+typedef struct {
+  uint32_t sampleRate;
+  uint32_t framesPerRecord;
+} SdsAudioPeriod;
+
+/** @brief Gap cap and read and write timeout windows, in milliseconds. */
+typedef struct {
+  uint32_t maxGapMs;
+  uint32_t readTimeoutMs;
+  uint32_t writeTimeoutMs;
+} SdsRecordedAudioTiming;
+
+/** @brief Picture read timeout, optional rate check, and optional gap cap. */
+typedef struct {
+  uint32_t timeoutTicks;     /**< Zero makes one read attempt. */
+  uint32_t framesPerSecond;  /**< Zero disables the fixed-rate check. */
+  uint32_t maxGapMs;         /**< Zero leaves pacing to the request clock. */
+} SdsPictureReplayTiming;
+
+/** @brief Picture write timeout and live timestamp policy. */
+typedef struct {
+  uint32_t timeoutTicks;           /**< Zero makes one write attempt. */
+  uint32_t preserveSourceTimeslot; /**< Nonzero keeps live source timestamps. */
+} SdsPictureRecordTiming;
+
 /** @brief Configure a session-backed SdsSource with a fixed interval between
  * records.
  *
@@ -27,8 +53,7 @@ struct StreamRunState;
 typedef struct {
   HardwareParams *hw_;
   struct StreamRunState *run_;
-  uint32_t sampleRate;
-  uint32_t framesPerRecord;
+  SdsAudioPeriod playback;
 } SdsSourceSettings;
 
 /** @brief Configure a session-backed SdsSource paced by recorded timeslots.
@@ -41,9 +66,7 @@ typedef struct {
 typedef struct {
   HardwareParams *hw_;
   struct StreamRunState *run_;
-  uint32_t maxGapMs;
-  uint32_t readTimeoutMs;
-  uint32_t writeTimeoutMs;
+  SdsRecordedAudioTiming playback;
 } SdsSourceRecordedSettings;
 
 /** @brief Configure a fixed-period SdsSource with an application-opened stream.
@@ -52,8 +75,7 @@ typedef struct {
  *  from this source.
  */
 typedef struct {
-  uint32_t sampleRate;
-  uint32_t framesPerRecord;
+  SdsAudioPeriod playback;
   void *stream;
   struct SdsPlaybackTiming *timing;
 } SdsSourceDirectSettings;
@@ -92,14 +114,12 @@ typedef struct {
   HardwareParams *hw_;
   struct StreamRunState *run_;
   uint32_t pictureBytes;
-  uint32_t timeoutTicks;
-  uint32_t framesPerSecond;
+  SdsPictureReplayTiming playback;
   uint32_t overflowPolicy;
   uint32_t statusHandlesErrors;
   uint32_t format;
   uint32_t width;
   uint32_t height;
-  uint32_t maxGapMs;
   void *pool;
 } SdsPictureSourceSettings;
 
@@ -118,14 +138,12 @@ typedef SdsPictureSourceSettings SDSCameraSettings;
  */
 typedef struct {
   uint32_t pictureBytes;
-  uint32_t timeoutTicks;
-  uint32_t framesPerSecond;
+  SdsPictureReplayTiming playback;
   uint32_t overflowPolicy;
   uint32_t statusHandlesErrors;
   uint32_t format;
   uint32_t width;
   uint32_t height;
-  uint32_t maxGapMs;
   void *pool;
   void *stream;
   void *const *streamHandle;
@@ -141,9 +159,8 @@ typedef struct {
 typedef struct {
   HardwareParams *hw_;
   uint32_t pictureBytes;
-  uint32_t timeoutTicks;
+  SdsPictureRecordTiming recording;
   uint32_t format;
-  uint32_t preserveSourceTimeslot;
   size_t recorderIndex;
 } SdsPictureSinkSettings;
 
@@ -155,9 +172,8 @@ typedef struct {
  */
 typedef struct {
   uint32_t pictureBytes;
-  uint32_t timeoutTicks;
+  SdsPictureRecordTiming recording;
   uint32_t format;
-  uint32_t preserveSourceTimeslot;
   void *stream;
 } SdsPictureSinkDirectSettings;
 
@@ -203,7 +219,5 @@ typedef struct {
   HardwareParams *hw_;
   struct StreamRunState *run_;
   uint32_t sampleRate;
-  uint32_t maxGapMs;
-  uint32_t readTimeoutMs;
-  uint32_t writeTimeoutMs;
+  SdsRecordedAudioTiming playback;
 } SDSMicrophoneSettings;

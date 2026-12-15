@@ -20,9 +20,11 @@ class SdsPictureSink(SdsConfiguredNode, BaseNode):
             self.addEventOutput()
         settings = {
             "pictureBytes": ("uint32_t", 0),
-            "timeoutTicks": ("uint32_t", 0),
+            "recording": ("SdsPictureRecordTiming", {
+                "timeoutTicks": 0,
+                "preserveSourceTimeslot": int(preserve_source_timeslot),
+            }),
             "format": ("uint32_t", 0),
-            "preserveSourceTimeslot": ("uint32_t", int(preserve_source_timeslot)),
         }
         if not direct:
             settings["recorderIndex"] = ("size_t", recorder)

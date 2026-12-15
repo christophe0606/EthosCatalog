@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 #pragma once
 
+#include "SdsCaptureTiming.hpp"
 #include "SdsEventSink.hpp"
 #include "SdsPictureEndpoint.hpp"
 
@@ -20,17 +21,17 @@ public:
   SdsPictureSink(EventQueue *queue, const Settings &params)
       : SdsEventSink(queue,
                      SdsEventSinkSettings{params.hw_, params.pictureBytes,
-                                          params.timeoutTicks,
+                                          params.recording.timeoutTicks,
                                           params.recorderIndex}),
         format_(static_cast<ImageFormat>(params.format)),
-        preserveSourceTimeslot_(params.preserveSourceTimeslot != 0) {}
+        clock_(params.recording.preserveSourceTimeslot != 0) {}
 
   SdsPictureSink(EventQueue *queue, const SdsPictureSinkDirectSettings &params)
       : SdsEventSink(queue, SdsEventSinkDirectSettings{params.pictureBytes,
-                                                       params.timeoutTicks,
+                                                       params.recording.timeoutTicks,
                                                        params.stream}),
         format_(static_cast<ImageFormat>(params.format)),
-        preserveSourceTimeslot_(params.preserveSourceTimeslot != 0) {}
+        clock_(params.recording.preserveSourceTimeslot != 0) {}
 
   cg_status init() final {
     if (!recordBytes_ || !buffer::bytesPerPixel(format_))
@@ -47,28 +48,13 @@ private:
             const auto size = meta.stride * meta.height;
             if (size != recordBytes_)
               return CG_BUFFER_ERROR;
-            const auto timeslot = live && !preserveSourceTimeslot_
-                                      ? captureTimeslot(meta)
-                                      : meta.timeslot;
+            const auto recording = live ? session_->recordingSequence() : 0;
+            const auto timeslot = clock_.timeslot(live, recording, meta.timeslot, meta.captureTick);
             return writeRecord(stream, live, timeslot, pixels, size);
           });
     });
   }
 
-  /** @brief Measure elapsed capture time from the first image of this
-   * recording. */
-  uint32_t captureTimeslot(const buffer::ImageMetadata &meta) {
-    const auto sequence = session_->recordingSequence();
-    if (recordingSequence_ != sequence) {
-      recordingSequence_ = sequence;
-      firstCaptureTick_ = meta.captureTick;
-    }
-    const auto elapsed = uint64_t{meta.captureTick - firstCaptureTick_} * 1000;
-    return static_cast<uint32_t>(elapsed / osKernelGetTickFreq());
-  }
-
   const ImageFormat format_;
-  const bool preserveSourceTimeslot_;
-  uint32_t recordingSequence_ = 0;
-  uint32_t firstCaptureTick_ = 0;
+  sds_timing::PictureRecordingClock clock_;
 };

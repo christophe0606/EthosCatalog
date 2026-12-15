@@ -38,9 +38,9 @@ public:
         return CG_INIT_FAILURE;
       if (!session_->hasPlayback())
         return CG_SUCCESS;
-      return timeoutTicks_ <= INT32_MAX ? CG_SUCCESS : CG_INIT_FAILURE;
+      return sds_timing::Deadline::supports(timeoutTicks_) ? CG_SUCCESS : CG_INIT_FAILURE;
     }
-    return stream_ && timeoutTicks_ <= INT32_MAX ? CG_SUCCESS : CG_INIT_FAILURE;
+    return stream_ && sds_timing::Deadline::supports(timeoutTicks_) ? CG_SUCCESS : CG_INIT_FAILURE;
   }
 
   void subscribe(int port, StreamNode &dst, int dstPort) final {
@@ -97,13 +97,12 @@ protected:
       lastStatus_ = sdsWrite(stream, timeslot, data, size);
       return CG_SUCCESS;
     }
-    const auto deadline = osKernelGetTickCount() + timeoutTicks_;
+    const auto deadline = sds_timing::Deadline::after(timeoutTicks_);
     for (;;) {
       lastStatus_ = sdsWrite(stream, timeslot, data, size);
       if (lastStatus_ == static_cast<int32_t>(size))
         return CG_SUCCESS;
-      const auto status = sds_node_detail::waitToRetry(
-          lastStatus_, SDS_NO_SPACE, CG_BUFFER_OVERFLOW, deadline);
+      const auto status = deadline.retryWrite(lastStatus_);
       if (status != CG_SUCCESS)
         return status;
     }

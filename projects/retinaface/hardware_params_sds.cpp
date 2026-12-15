@@ -82,7 +82,7 @@ int retinaface_sds_init(HardwareParams& hardware)
 #ifdef STREAM_APP_USES_SDS_PLAYBACK
     appParams.capture.pool = appParams.preprocess.pool;
     appParams.capture.pictureBytes = pictureBytes;
-    appParams.capture.timeoutTicks = replayTimeoutSeconds * osKernelGetTickFreq();
+    appParams.capture.playback.timeoutTicks = replayTimeoutSeconds * osKernelGetTickFreq();
     appParams.capture.format = IMAGE_FORMAT_RGB565;
     appParams.capture.width = RETINAFACE_EDGE;
     appParams.capture.height = RETINAFACE_EDGE;

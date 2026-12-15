@@ -120,6 +120,7 @@ def mk_app(graph, output, globals, runtime, config=None, source_notice='',
     declares a void* field initialized to NULL. Use params_c_types for an
     explicit field type or a pointer declaration by type alone. Set
     params_header to reuse a C-compatible type declared in a shared header.
+    A dictionary of integer defaults initializes an explicitly typed aggregate.
     Hardware bindings borrow the application's HardwareParams for the life
     of the scheduler nodes.
     """
@@ -189,6 +190,11 @@ def mk_app(graph, output, globals, runtime, config=None, source_notice='',
             if '*' in c_type:
                 initializer = 'NULL'
                 needs_stddef = True
+            elif isinstance(value, dict):
+                if name not in c_types or not all(type(default) is int for default in value.values()):
+                    raise ValueError(f'{typename}.{name} requires an explicit aggregate type and integer defaults')
+                defaults = ''.join(f'            .{field} = {default},\n' for field, default in value.items())
+                initializer = '{\n' + defaults + '        }' if defaults else '{0}'
             else:
                 if value is None:
                     raise ValueError(f'{typename}.{name} has a None default but {c_type} is not a pointer type')
