@@ -1,61 +1,50 @@
 {
   "project": "projects/span/span.cproject.yml",
-  "config_sha256": "d799dadf6116b39656456b8ad2a508b3d980b6a4cb5de61d2a4ac1bfcd084a40",
-  "pte_sha256": "c00d588fde1359a088da58a2caa08a1fb59a177bbdc6ebb6f393634f3d3c229c",
+  "config_sha256": "410e14daf8d6eb7356055231c10df91b370b3b8b1b834ae939f6bfd8191d59fb",
+  "pte_sha256": "49df9dc367829c05523fdf4f775a473cecc08bf0cdc816da0eb856455158f728",
   "method_caches": {
     "stem": {
-      "graph_sha256": "2ed6affa24e6b654cbf617b5730b288906e5e5061da11e1e900d11bbf6239a64",
-      "safetensors_sha256": "b3f0db23f230b70eb8c3866f9cbdb3c0eb22fa981680907205d2b5036aa14c1b"
+      "graph_sha256": "024e68e082f3f8818bdac29d6e5f6c4e76aae9d1987e5a465cffbf6e7c28d3b1",
+      "safetensors_sha256": "80b699015182c7e0062cedf8bc0a1fd69a19f9cf72ea8651f958089979910e0d"
     },
     "sptb_0": {
-      "graph_sha256": "525312cd9fc3bd591d6231f9464d6b7b39377b093f1175cdb1b06ba27e510367",
-      "safetensors_sha256": "0ad2b4c3d30c4faa42de211feea97c34fcb1b88f8a65bd57618e407f93d8f1f8"
+      "graph_sha256": "20ba539fb976c0a704aad9c60806de2191e2ba99cb0146acedb6241d10e76170",
+      "safetensors_sha256": "53b025bd4c6dae85bd79ece92eb70fb7eadeecfaddcbe27282eb35b9cbe7af90"
     },
     "sptb_1": {
-      "graph_sha256": "62aa5aebf735a95a01d56068ac5c6cd57b26b5e9015ee741cfa6217b182d2071",
-      "safetensors_sha256": "5b237e591de15ed9babcefac4c542309b084436fe26596e6195053d962ced472"
+      "graph_sha256": "07ab4ba588693c9ebafec8f3155def12840cff55cecafe8d5a21f1c1842a1eed",
+      "safetensors_sha256": "a416ae5a0f7899e805b9607bd53e75ce7973bcac62fad77b412487e95cece6ae"
     },
     "sptb_2": {
-      "graph_sha256": "67de170214789e4857a4b35184788ea7b4e553c9802f934e883bfae4fa72ecee",
-      "safetensors_sha256": "aebcae0e59af5e54505d67796c1275443a80e9fca3583b3d146c9e07f6c6428f"
+      "graph_sha256": "960ad2ce68e92354167396a55d2a835c6e7457ee9e97f9888f90a03f3282af98",
+      "safetensors_sha256": "02bf935bebacdd0fd54bc897727625cc6bf11b53176cb393a7dd3384cf9ecc50"
     },
     "sptb_3": {
-      "graph_sha256": "dd68770692d3d30c5ff75258d7a42012db2bb49c154e5fe65e59d0874810a8eb",
-      "safetensors_sha256": "1b463cd04da96562b4177d1b464070dafc13d775b24eb84224a3dd3899cee7fd"
+      "graph_sha256": "5401481092e95218df2a7c107197a4b0675cc39fcb752487305c3184b4bda582",
+      "safetensors_sha256": "ec6f4d872008b1dc8faede0c38cdc0ad686760e8e01a4e8a7439d145812151c0"
     },
     "sptb_4": {
-      "graph_sha256": "164a562f6f140cca101956a902ec09290690c720b881a482962715b81cfeb8eb",
-      "safetensors_sha256": "f3b5cc3984ecb1ef70efca973810e54747626aee8a2b9f99281d1dbe708ce49a"
+      "graph_sha256": "c743f7a57cff87fa29fcf58835314aa3fbfede6ce115a956387ac5a2c9e02e58",
+      "safetensors_sha256": "02e6297ff992c9eeca4fa691c79101bb883a7769c8f3111f519d72076448b60a"
     },
     "sptb_5": {
-      "graph_sha256": "c4a873cb55fc3932bb44dddc0a6b7a0aad5e4fe47db7c9b2529e80d6a2076bc2",
-      "safetensors_sha256": "817898bda002dab764276f4917fccf76308263ad494689e9f6b69d06873b4110"
+      "graph_sha256": "5bc31e13b3f26c0939c0b26261c75b5bffbe2447e91c8149641ec1cd0827add4",
+      "safetensors_sha256": "2fcdfc6ba622bc7e473ffe2b9e283a8b41d8254537c27cf4902f953ec802c6a0"
     },
     "tail": {
-      "graph_sha256": "b045f119b80ba612113673c5c2e40419903adbbbf853624fe2a0fed48fe99c15",
-      "safetensors_sha256": "e3e79d588832db0dbf8abd228c87852ec7d660109fc2937802aa212259306118"
+      "graph_sha256": "fe9018c074aca6065431f7e24b19d20a9be1e972f2c29cc869aa446a90ed7bdc",
+      "safetensors_sha256": "cb2204c522047110f01cd64d6b95079d50075206c86dad33d63717bf122ae5cc"
     }
   },
   "assets": {
     "sr2": {
       "file": "ai_layer/fully_quantized/span_x2.pte",
       "address": 3226468352,
-      "size": 3328944,
-      "sha256": "b5d4313959aeecdc8cd8385deb128741bc4d90a3026393b76165d3938bef9e13",
-      "crc32": 2664803540
+      "size": 2988592,
+      "sha256": "db16e378daa1e6c09ff4bbb1b7132dbf359595ad59a2309f4076283e4a5114b5",
+      "crc32": 2344087658
     }
   },
   "flash_ospi": true,
-  "operators": [
-    "Portable clone_dim_order",
-    "Portable constant_pad_nd",
-    "Portable convolution",
-    "Portable div",
-    "Portable permute_copy",
-    "Portable slice_copy",
-    "Portable unfold_copy",
-    "Portable unsqueeze_copy",
-    "Quantized dequantize",
-    "Quantized quantize"
-  ]
+  "operators": []
 }

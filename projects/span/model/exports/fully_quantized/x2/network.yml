@@ -6,38 +6,38 @@ network:
   quantize: model/staged_quantize.py
   quantization:
     type: post_training_quantization
-    quantization: partial
+    quantization: full
     error:
-      max_absolute_float_error: 0.09896215796470642
-      minimum_vs_float_rgb_psnr_db: 34.54105094437994
-      median_vs_float_rgb_psnr_db: 40.76373729136168
+      max_absolute_float_error: 0.12663400173187256
+      minimum_vs_float_rgb_psnr_db: 35.00498604652908
+      median_vs_float_rgb_psnr_db: 40.334134842381914
       scope: 15 held-out 21-pixel tiles before Vela, compared with the pretrained
         FP32 tile model
   methods:
     stem:
-      graph: model/exports/fully_quantized/x2/span_x2_tile21_staged_8_attention_safe_esa_fully_quantized_stem.pt2
-      safetensors: model/exports/fully_quantized/x2/span_x2_tile21_staged_8_attention_safe_esa_fully_quantized_stem.safetensors
+      graph: model/exports/fully_quantized/x2/span_x2_tile21_staged_8_attention_rank4_int8io_fully_quantized_stem.pt2
+      safetensors: model/exports/fully_quantized/x2/span_x2_tile21_staged_8_attention_rank4_int8io_fully_quantized_stem.safetensors
     sptb_0:
-      graph: model/exports/fully_quantized/x2/span_x2_tile21_staged_8_attention_safe_esa_fully_quantized_sptb_0.pt2
-      safetensors: model/exports/fully_quantized/x2/span_x2_tile21_staged_8_attention_safe_esa_fully_quantized_sptb_0.safetensors
+      graph: model/exports/fully_quantized/x2/span_x2_tile21_staged_8_attention_rank4_int8io_fully_quantized_sptb_0.pt2
+      safetensors: model/exports/fully_quantized/x2/span_x2_tile21_staged_8_attention_rank4_int8io_fully_quantized_sptb_0.safetensors
     sptb_1:
-      graph: model/exports/fully_quantized/x2/span_x2_tile21_staged_8_attention_safe_esa_fully_quantized_sptb_1.pt2
-      safetensors: model/exports/fully_quantized/x2/span_x2_tile21_staged_8_attention_safe_esa_fully_quantized_sptb_1.safetensors
+      graph: model/exports/fully_quantized/x2/span_x2_tile21_staged_8_attention_rank4_int8io_fully_quantized_sptb_1.pt2
+      safetensors: model/exports/fully_quantized/x2/span_x2_tile21_staged_8_attention_rank4_int8io_fully_quantized_sptb_1.safetensors
     sptb_2:
-      graph: model/exports/fully_quantized/x2/span_x2_tile21_staged_8_attention_safe_esa_fully_quantized_sptb_2.pt2
-      safetensors: model/exports/fully_quantized/x2/span_x2_tile21_staged_8_attention_safe_esa_fully_quantized_sptb_2.safetensors
+      graph: model/exports/fully_quantized/x2/span_x2_tile21_staged_8_attention_rank4_int8io_fully_quantized_sptb_2.pt2
+      safetensors: model/exports/fully_quantized/x2/span_x2_tile21_staged_8_attention_rank4_int8io_fully_quantized_sptb_2.safetensors
     sptb_3:
-      graph: model/exports/fully_quantized/x2/span_x2_tile21_staged_8_attention_safe_esa_fully_quantized_sptb_3.pt2
-      safetensors: model/exports/fully_quantized/x2/span_x2_tile21_staged_8_attention_safe_esa_fully_quantized_sptb_3.safetensors
+      graph: model/exports/fully_quantized/x2/span_x2_tile21_staged_8_attention_rank4_int8io_fully_quantized_sptb_3.pt2
+      safetensors: model/exports/fully_quantized/x2/span_x2_tile21_staged_8_attention_rank4_int8io_fully_quantized_sptb_3.safetensors
     sptb_4:
-      graph: model/exports/fully_quantized/x2/span_x2_tile21_staged_8_attention_safe_esa_fully_quantized_sptb_4.pt2
-      safetensors: model/exports/fully_quantized/x2/span_x2_tile21_staged_8_attention_safe_esa_fully_quantized_sptb_4.safetensors
+      graph: model/exports/fully_quantized/x2/span_x2_tile21_staged_8_attention_rank4_int8io_fully_quantized_sptb_4.pt2
+      safetensors: model/exports/fully_quantized/x2/span_x2_tile21_staged_8_attention_rank4_int8io_fully_quantized_sptb_4.safetensors
     sptb_5:
-      graph: model/exports/fully_quantized/x2/span_x2_tile21_staged_8_attention_safe_esa_fully_quantized_sptb_5.pt2
-      safetensors: model/exports/fully_quantized/x2/span_x2_tile21_staged_8_attention_safe_esa_fully_quantized_sptb_5.safetensors
+      graph: model/exports/fully_quantized/x2/span_x2_tile21_staged_8_attention_rank4_int8io_fully_quantized_sptb_5.pt2
+      safetensors: model/exports/fully_quantized/x2/span_x2_tile21_staged_8_attention_rank4_int8io_fully_quantized_sptb_5.safetensors
     tail:
-      graph: model/exports/fully_quantized/x2/span_x2_tile21_staged_8_attention_safe_esa_fully_quantized_tail.pt2
-      safetensors: model/exports/fully_quantized/x2/span_x2_tile21_staged_8_attention_safe_esa_fully_quantized_tail.safetensors
+      graph: model/exports/fully_quantized/x2/span_x2_tile21_staged_8_attention_rank4_int8io_fully_quantized_tail.pt2
+      safetensors: model/exports/fully_quantized/x2/span_x2_tile21_staged_8_attention_rank4_int8io_fully_quantized_tail.safetensors
   flash_ospi: true
   ospi:
     address: 3221225472

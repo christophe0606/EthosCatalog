@@ -3,7 +3,8 @@
   "tile_edge": 21,
   "variant": "fully_quantized",
   "delegated_attention": true,
-  "safe_esa": true,
+  "safe_esa": false,
+  "rank_four_windows": true,
   "extract_delegate_segments": true,
   "calibration": [
     "1916.1359_0_0",
@@ -24,13 +25,13 @@
   ],
   "method_nodes": {
     "stem": 25,
-    "sptb_0": 2231,
-    "sptb_1": 2231,
-    "sptb_2": 2231,
-    "sptb_3": 2231,
-    "sptb_4": 2231,
-    "sptb_5": 2231,
-    "tail": 48
+    "sptb_0": 2197,
+    "sptb_1": 2197,
+    "sptb_2": 2197,
+    "sptb_3": 2199,
+    "sptb_4": 2199,
+    "sptb_5": 2199,
+    "tail": 47
   },
   "benchmark_reference": {
     "fixture": "fixtures/holdout/1916.10.png",
@@ -54,72 +55,72 @@
       "sptb_0": {
         "elements": 26460,
         "samples": [
-          0.2975617051124573,
-          -0.05251089110970497,
-          -0.05251089110970497
+          0.2800580859184265,
+          -0.08751815557479858,
+          -0.07001452147960663
         ],
         "minimum": -1.6978521347045898,
-        "maximum": 2.6605517864227295
+        "maximum": 2.555530071258545
       },
       "sptb_1": {
         "elements": 26460,
         "samples": [
-          0.398380845785141,
-          -0.05311744660139084,
-          0.05311744660139084
+          0.3481297194957733,
+          -0.08033762872219086,
+          0.05355841666460037
         ],
-        "minimum": -1.726317048072815,
-        "maximum": 4.355630397796631
+        "minimum": -1.9013237953186035,
+        "maximum": 4.257894039154053
       },
       "sptb_2": {
         "elements": 26460,
         "samples": [
-          0.17229771614074707,
-          -0.2297302782535553,
-          0.028716284781694412
+          0.17930585145950317,
+          -0.17930585145950317,
+          0.029884308576583862
         ],
-        "minimum": -1.550679326057434,
-        "maximum": 4.250010013580322
+        "minimum": -1.6137526035308838,
+        "maximum": 4.124034404754639
       },
       "sptb_3": {
         "elements": 26460,
         "samples": [
-          0.0,
-          -0.16694268584251404,
-          0.020867835730314255
+          0.02120993472635746,
+          -0.12725961208343506,
+          0.02120993472635746
         ],
-        "minimum": -1.0851274728775024,
-        "maximum": 3.1093075275421143
+        "minimum": -1.0392868518829346,
+        "maximum": 2.948180913925171
       },
       "sptb_4": {
         "elements": 26460,
         "samples": [
           0.0,
-          -0.07916396856307983,
-          0.0
+          -0.05958316847681999,
+          -0.014895792119204998
         ],
-        "minimum": -0.3958198130130768,
-        "maximum": 1.1241283416748047
+        "minimum": -0.37984269857406616,
+        "maximum": 1.1395281553268433
       },
       "sptb_5": {
         "elements": 26460,
         "samples": [
-          0.0,
-          -0.002514707390218973,
-          0.0037720610853284597
+          0.0012220107018947601,
+          -0.0024440214037895203,
+          0.0036660321056842804
         ],
-        "minimum": -0.06789709627628326,
-        "maximum": 0.08550005406141281
+        "minimum": -0.07454265654087067,
+        "maximum": 0.08676275610923767
       },
       "tail": {
         "elements": 11907,
         "samples": [
-          0.03957045450806618,
-          0.20224899053573608,
-          0.5012257695198059
+          0.030451618134975433,
+          0.19141016900539398,
+          0.4480738043785095
         ],
-        "minimum": -0.01758686825633049,
-        "maximum": 0.7782189249992371
+        "minimum": -0.013050693087279797,
+        "maximum": 0.7743411064147949
       }
     },
     "fp32_methods": {
@@ -205,86 +206,188 @@
       }
     }
   },
-  "holdout": {
-    "1916.10_0_0": {
-      "max_absolute_float_error": 0.07654207944869995,
-      "float_rmse": 0.012911790050566196,
-      "quantized_vs_float_rgb_psnr_db": 37.69062833037117
+  "integer_interfaces": {
+    "stem": {
+      "inputs": [
+        {
+          "scale": 0.00392156862745098,
+          "zero_point": -128
+        }
+      ],
+      "output": {
+        "scale": 0.003965635783970356,
+        "zero_point": -7
+      }
     },
-    "1916.10_45_45": {
-      "max_absolute_float_error": 0.06308215856552124,
-      "float_rmse": 0.011009284295141697,
-      "quantized_vs_float_rgb_psnr_db": 39.13542775390974
+    "sptb_0": {
+      "inputs": [
+        {
+          "scale": 0.003965635783970356,
+          "zero_point": -7
+        }
+      ],
+      "output": {
+        "scale": 0.017503630369901657,
+        "zero_point": -31
+      }
     },
-    "1916.10_90_90": {
-      "max_absolute_float_error": 0.1182432770729065,
-      "float_rmse": 0.016296152025461197,
-      "quantized_vs_float_rgb_psnr_db": 35.70172575704728
+    "sptb_1": {
+      "inputs": [
+        {
+          "scale": 0.017503630369901657,
+          "zero_point": -31
+        }
+      ],
+      "output": {
+        "scale": 0.026779208332300186,
+        "zero_point": -32
+      }
     },
-    "1923.995_0_0": {
-      "max_absolute_float_error": 0.20621535181999207,
-      "float_rmse": 0.026840759441256523,
-      "quantized_vs_float_rgb_psnr_db": 31.40190116137969
+    "sptb_2": {
+      "inputs": [
+        {
+          "scale": 0.026779208332300186,
+          "zero_point": -32
+        }
+      ],
+      "output": {
+        "scale": 0.029884308576583862,
+        "zero_point": -38
+      }
     },
-    "1923.995_45_45": {
-      "max_absolute_float_error": 0.11569714546203613,
-      "float_rmse": 0.0233659278601408,
-      "quantized_vs_float_rgb_psnr_db": 32.61256776759644
+    "sptb_3": {
+      "inputs": [
+        {
+          "scale": 0.029884308576583862,
+          "zero_point": -38
+        }
+      ],
+      "output": {
+        "scale": 0.02120993472635746,
+        "zero_point": -37
+      }
     },
-    "1923.995_90_90": {
-      "max_absolute_float_error": 0.16675779223442078,
-      "float_rmse": 0.025702718645334244,
-      "quantized_vs_float_rgb_psnr_db": 31.7850806317937
+    "sptb_4": {
+      "inputs": [
+        {
+          "scale": 0.02120993472635746,
+          "zero_point": -37
+        }
+      ],
+      "output": {
+        "scale": 0.007447896059602499,
+        "zero_point": -60
+      }
     },
-    "1941.292_0_0": {
-      "max_absolute_float_error": 0.062114208936691284,
-      "float_rmse": 0.012872588820755482,
-      "quantized_vs_float_rgb_psnr_db": 37.73581769563846
+    "sptb_5": {
+      "inputs": [
+        {
+          "scale": 0.007447896059602499,
+          "zero_point": -60
+        }
+      ],
+      "output": {
+        "scale": 0.0012220107018947601,
+        "zero_point": -14
+      }
     },
-    "1941.292_45_45": {
-      "max_absolute_float_error": 0.07440966367721558,
-      "float_rmse": 0.01135607622563839,
-      "quantized_vs_float_rgb_psnr_db": 38.79835706035748
-    },
-    "1941.292_90_90": {
-      "max_absolute_float_error": 0.0594944953918457,
-      "float_rmse": 0.011008803732693195,
-      "quantized_vs_float_rgb_psnr_db": 39.041483833412464
-    },
-    "1952.511_0_0": {
-      "max_absolute_float_error": 0.0930967777967453,
-      "float_rmse": 0.015366912819445133,
-      "quantized_vs_float_rgb_psnr_db": 36.20648799326084
-    },
-    "1952.511_45_45": {
-      "max_absolute_float_error": 0.08679628372192383,
-      "float_rmse": 0.01411476545035839,
-      "quantized_vs_float_rgb_psnr_db": 36.948014687503104
-    },
-    "1952.511_90_90": {
-      "max_absolute_float_error": 0.21263936161994934,
-      "float_rmse": 0.025538165122270584,
-      "quantized_vs_float_rgb_psnr_db": 31.839381355511037
-    },
-    "2003.3_0_0": {
-      "max_absolute_float_error": 0.08440124988555908,
-      "float_rmse": 0.013552711345255375,
-      "quantized_vs_float_rgb_psnr_db": 37.29276382259179
-    },
-    "2003.3_45_45": {
-      "max_absolute_float_error": 0.11833271384239197,
-      "float_rmse": 0.015879439190030098,
-      "quantized_vs_float_rgb_psnr_db": 35.922877647237016
-    },
-    "2003.3_90_90": {
-      "max_absolute_float_error": 0.16354134678840637,
-      "float_rmse": 0.01833726465702057,
-      "quantized_vs_float_rgb_psnr_db": 34.69068986441105
+    "tail": {
+      "inputs": [
+        {
+          "scale": 0.0012220107018947601,
+          "zero_point": -14
+        },
+        {
+          "scale": 0.003965635783970356,
+          "zero_point": -7
+        }
+      ],
+      "output": {
+        "scale": 0.0043502310290932655,
+        "zero_point": -108
+      }
     }
   },
-  "delegates": 50,
+  "holdout": {
+    "1916.10_0_0": {
+      "max_absolute_float_error": 0.09356200695037842,
+      "float_rmse": 0.0131183210760355,
+      "quantized_vs_float_rgb_psnr_db": 37.56392401319716
+    },
+    "1916.10_45_45": {
+      "max_absolute_float_error": 0.05252712965011597,
+      "float_rmse": 0.00983235239982605,
+      "quantized_vs_float_rgb_psnr_db": 40.116669044789134
+    },
+    "1916.10_90_90": {
+      "max_absolute_float_error": 0.09267592430114746,
+      "float_rmse": 0.015896838158369064,
+      "quantized_vs_float_rgb_psnr_db": 35.94187246180404
+    },
+    "1923.995_0_0": {
+      "max_absolute_float_error": 0.18496522307395935,
+      "float_rmse": 0.026700492948293686,
+      "quantized_vs_float_rgb_psnr_db": 31.446319893390612
+    },
+    "1923.995_45_45": {
+      "max_absolute_float_error": 0.16472816467285156,
+      "float_rmse": 0.025401944294571877,
+      "quantized_vs_float_rgb_psnr_db": 31.883209337019633
+    },
+    "1923.995_90_90": {
+      "max_absolute_float_error": 0.1844702959060669,
+      "float_rmse": 0.02337060682475567,
+      "quantized_vs_float_rgb_psnr_db": 32.6081268720876
+    },
+    "1941.292_0_0": {
+      "max_absolute_float_error": 0.06126612424850464,
+      "float_rmse": 0.012010356411337852,
+      "quantized_vs_float_rgb_psnr_db": 38.317950188403856
+    },
+    "1941.292_45_45": {
+      "max_absolute_float_error": 0.05626600980758667,
+      "float_rmse": 0.011418631300330162,
+      "quantized_vs_float_rgb_psnr_db": 38.7551026075098
+    },
+    "1941.292_90_90": {
+      "max_absolute_float_error": 0.0764092206954956,
+      "float_rmse": 0.01155273150652647,
+      "quantized_vs_float_rgb_psnr_db": 38.66293501808487
+    },
+    "1952.511_0_0": {
+      "max_absolute_float_error": 0.14092540740966797,
+      "float_rmse": 0.01903994008898735,
+      "quantized_vs_float_rgb_psnr_db": 34.38231789465785
+    },
+    "1952.511_45_45": {
+      "max_absolute_float_error": 0.06848090887069702,
+      "float_rmse": 0.013059481978416443,
+      "quantized_vs_float_rgb_psnr_db": 37.61496023786983
+    },
+    "1952.511_90_90": {
+      "max_absolute_float_error": 0.16313503682613373,
+      "float_rmse": 0.0223260298371315,
+      "quantized_vs_float_rgb_psnr_db": 33.00448435888735
+    },
+    "2003.3_0_0": {
+      "max_absolute_float_error": 0.11104607582092285,
+      "float_rmse": 0.014239519834518433,
+      "quantized_vs_float_rgb_psnr_db": 36.86255456850975
+    },
+    "2003.3_45_45": {
+      "max_absolute_float_error": 0.0936136543750763,
+      "float_rmse": 0.015178730711340904,
+      "quantized_vs_float_rgb_psnr_db": 36.315329448126896
+    },
+    "2003.3_90_90": {
+      "max_absolute_float_error": 0.24929848313331604,
+      "float_rmse": 0.020506197586655617,
+      "quantized_vs_float_rgb_psnr_db": 33.73907455952812
+    }
+  },
+  "delegates": 8,
   "pte": {
-    "pte_bytes": 3358256,
+    "pte_bytes": 2950448,
     "methods": {
       "sptb_0": {
         "inputs": [
@@ -295,7 +398,7 @@
               21,
               21
             ],
-            "dtype": "FLOAT",
+            "dtype": "CHAR",
             "dim_order": [
               0,
               1,
@@ -312,7 +415,7 @@
               21,
               21
             ],
-            "dtype": "FLOAT",
+            "dtype": "CHAR",
             "dim_order": [
               0,
               1,
@@ -322,22 +425,11 @@
           }
         ],
         "activation_arenas_bytes": [
-          882368
+          52928
         ],
-        "ethos_u_delegates": 8,
-        "max_delegate_scratch_bytes": 792288,
-        "cpu_ops": [
-          "quantized_decomposed::quantize_per_tensor.out",
-          "quantized_decomposed::dequantize_per_tensor.out",
-          "aten::unfold_copy.out",
-          "dim_order_ops::_clone_dim_order.out",
-          "aten::permute_copy.out",
-          "aten::slice_copy.Tensor_out",
-          "aten::constant_pad_nd.out",
-          "aten::unsqueeze_copy.out",
-          "aten::div.out",
-          "aten::convolution.out"
-        ],
+        "ethos_u_delegates": 1,
+        "max_delegate_scratch_bytes": 823264,
+        "cpu_ops": [],
         "delegate_io_count_mismatches": [],
         "delegate_io_value_mismatches": []
       },
@@ -350,7 +442,7 @@
               21,
               21
             ],
-            "dtype": "FLOAT",
+            "dtype": "CHAR",
             "dim_order": [
               0,
               1,
@@ -367,7 +459,7 @@
               21,
               21
             ],
-            "dtype": "FLOAT",
+            "dtype": "CHAR",
             "dim_order": [
               0,
               1,
@@ -377,22 +469,11 @@
           }
         ],
         "activation_arenas_bytes": [
-          882368
+          52928
         ],
-        "ethos_u_delegates": 8,
-        "max_delegate_scratch_bytes": 792288,
-        "cpu_ops": [
-          "quantized_decomposed::quantize_per_tensor.out",
-          "quantized_decomposed::dequantize_per_tensor.out",
-          "aten::unfold_copy.out",
-          "dim_order_ops::_clone_dim_order.out",
-          "aten::permute_copy.out",
-          "aten::slice_copy.Tensor_out",
-          "aten::constant_pad_nd.out",
-          "aten::unsqueeze_copy.out",
-          "aten::div.out",
-          "aten::convolution.out"
-        ],
+        "ethos_u_delegates": 1,
+        "max_delegate_scratch_bytes": 823264,
+        "cpu_ops": [],
         "delegate_io_count_mismatches": [],
         "delegate_io_value_mismatches": []
       },
@@ -405,7 +486,7 @@
               21,
               21
             ],
-            "dtype": "FLOAT",
+            "dtype": "CHAR",
             "dim_order": [
               0,
               1,
@@ -422,7 +503,7 @@
               21,
               21
             ],
-            "dtype": "FLOAT",
+            "dtype": "CHAR",
             "dim_order": [
               0,
               1,
@@ -432,22 +513,11 @@
           }
         ],
         "activation_arenas_bytes": [
-          882368
+          52928
         ],
-        "ethos_u_delegates": 8,
-        "max_delegate_scratch_bytes": 792288,
-        "cpu_ops": [
-          "quantized_decomposed::quantize_per_tensor.out",
-          "quantized_decomposed::dequantize_per_tensor.out",
-          "aten::unfold_copy.out",
-          "dim_order_ops::_clone_dim_order.out",
-          "aten::permute_copy.out",
-          "aten::slice_copy.Tensor_out",
-          "aten::constant_pad_nd.out",
-          "aten::unsqueeze_copy.out",
-          "aten::div.out",
-          "aten::convolution.out"
-        ],
+        "ethos_u_delegates": 1,
+        "max_delegate_scratch_bytes": 823264,
+        "cpu_ops": [],
         "delegate_io_count_mismatches": [],
         "delegate_io_value_mismatches": []
       },
@@ -460,7 +530,7 @@
               21,
               21
             ],
-            "dtype": "FLOAT",
+            "dtype": "CHAR",
             "dim_order": [
               0,
               1,
@@ -477,7 +547,7 @@
               21,
               21
             ],
-            "dtype": "FLOAT",
+            "dtype": "CHAR",
             "dim_order": [
               0,
               1,
@@ -487,22 +557,11 @@
           }
         ],
         "activation_arenas_bytes": [
-          882368
+          52928
         ],
-        "ethos_u_delegates": 8,
-        "max_delegate_scratch_bytes": 792288,
-        "cpu_ops": [
-          "quantized_decomposed::quantize_per_tensor.out",
-          "quantized_decomposed::dequantize_per_tensor.out",
-          "aten::unfold_copy.out",
-          "dim_order_ops::_clone_dim_order.out",
-          "aten::permute_copy.out",
-          "aten::slice_copy.Tensor_out",
-          "aten::constant_pad_nd.out",
-          "aten::unsqueeze_copy.out",
-          "aten::div.out",
-          "aten::convolution.out"
-        ],
+        "ethos_u_delegates": 1,
+        "max_delegate_scratch_bytes": 823264,
+        "cpu_ops": [],
         "delegate_io_count_mismatches": [],
         "delegate_io_value_mismatches": []
       },
@@ -515,7 +574,7 @@
               21,
               21
             ],
-            "dtype": "FLOAT",
+            "dtype": "CHAR",
             "dim_order": [
               0,
               1,
@@ -532,7 +591,7 @@
               21,
               21
             ],
-            "dtype": "FLOAT",
+            "dtype": "CHAR",
             "dim_order": [
               0,
               1,
@@ -542,22 +601,11 @@
           }
         ],
         "activation_arenas_bytes": [
-          882368
+          52928
         ],
-        "ethos_u_delegates": 8,
-        "max_delegate_scratch_bytes": 792288,
-        "cpu_ops": [
-          "quantized_decomposed::quantize_per_tensor.out",
-          "quantized_decomposed::dequantize_per_tensor.out",
-          "aten::unfold_copy.out",
-          "dim_order_ops::_clone_dim_order.out",
-          "aten::permute_copy.out",
-          "aten::slice_copy.Tensor_out",
-          "aten::constant_pad_nd.out",
-          "aten::unsqueeze_copy.out",
-          "aten::div.out",
-          "aten::convolution.out"
-        ],
+        "ethos_u_delegates": 1,
+        "max_delegate_scratch_bytes": 823264,
+        "cpu_ops": [],
         "delegate_io_count_mismatches": [],
         "delegate_io_value_mismatches": []
       },
@@ -570,7 +618,7 @@
               21,
               21
             ],
-            "dtype": "FLOAT",
+            "dtype": "CHAR",
             "dim_order": [
               0,
               1,
@@ -587,7 +635,7 @@
               21,
               21
             ],
-            "dtype": "FLOAT",
+            "dtype": "CHAR",
             "dim_order": [
               0,
               1,
@@ -597,22 +645,11 @@
           }
         ],
         "activation_arenas_bytes": [
-          882368
+          52928
         ],
-        "ethos_u_delegates": 8,
-        "max_delegate_scratch_bytes": 792288,
-        "cpu_ops": [
-          "quantized_decomposed::quantize_per_tensor.out",
-          "quantized_decomposed::dequantize_per_tensor.out",
-          "aten::unfold_copy.out",
-          "dim_order_ops::_clone_dim_order.out",
-          "aten::permute_copy.out",
-          "aten::slice_copy.Tensor_out",
-          "aten::constant_pad_nd.out",
-          "aten::unsqueeze_copy.out",
-          "aten::div.out",
-          "aten::convolution.out"
-        ],
+        "ethos_u_delegates": 1,
+        "max_delegate_scratch_bytes": 823264,
+        "cpu_ops": [],
         "delegate_io_count_mismatches": [],
         "delegate_io_value_mismatches": []
       },
@@ -625,7 +662,7 @@
               21,
               21
             ],
-            "dtype": "FLOAT",
+            "dtype": "CHAR",
             "dim_order": [
               0,
               1,
@@ -642,7 +679,7 @@
               21,
               21
             ],
-            "dtype": "FLOAT",
+            "dtype": "CHAR",
             "dim_order": [
               0,
               1,
@@ -652,14 +689,11 @@
           }
         ],
         "activation_arenas_bytes": [
-          132304
+          27792
         ],
         "ethos_u_delegates": 1,
-        "max_delegate_scratch_bytes": 33520,
-        "cpu_ops": [
-          "quantized_decomposed::quantize_per_tensor.out",
-          "quantized_decomposed::dequantize_per_tensor.out"
-        ],
+        "max_delegate_scratch_bytes": 27792,
+        "cpu_ops": [],
         "delegate_io_count_mismatches": [],
         "delegate_io_value_mismatches": []
       },
@@ -672,7 +706,7 @@
               21,
               21
             ],
-            "dtype": "FLOAT",
+            "dtype": "CHAR",
             "dim_order": [
               0,
               1,
@@ -687,7 +721,7 @@
               21,
               21
             ],
-            "dtype": "FLOAT",
+            "dtype": "CHAR",
             "dim_order": [
               0,
               1,
@@ -704,7 +738,7 @@
               63,
               63
             ],
-            "dtype": "FLOAT",
+            "dtype": "CHAR",
             "dim_order": [
               0,
               1,
@@ -714,79 +748,65 @@
           }
         ],
         "activation_arenas_bytes": [
-          238144
+          64848
         ],
         "ethos_u_delegates": 1,
         "max_delegate_scratch_bytes": 95008,
-        "cpu_ops": [
-          "quantized_decomposed::quantize_per_tensor.out",
-          "quantized_decomposed::dequantize_per_tensor.out"
-        ],
+        "cpu_ops": [],
         "delegate_io_count_mismatches": [],
         "delegate_io_value_mismatches": []
       }
     },
-    "program_bytes": 276744,
-    "cmsis_operator_components": [
-      "Portable clone_dim_order",
-      "Portable constant_pad_nd",
-      "Portable convolution",
-      "Portable div",
-      "Portable permute_copy",
-      "Portable slice_copy",
-      "Portable unfold_copy",
-      "Portable unsqueeze_copy",
-      "Quantized dequantize",
-      "Quantized quantize"
-    ],
-    "path": "ai_layer/fully_quantized/span_x3.pte",
-    "sha256": "c00d588fde1359a088da58a2caa08a1fb59a177bbdc6ebb6f393634f3d3c229c",
-    "crc32": 2797637238,
+    "program_bytes": 10048,
+    "cmsis_operator_components": [],
+    "sha256": "49df9dc367829c05523fdf4f775a473cecc08bf0cdc816da0eb856455158f728",
     "method_caches": {
       "stem": {
-        "graph_sha256": "2ed6affa24e6b654cbf617b5730b288906e5e5061da11e1e900d11bbf6239a64",
-        "safetensors_sha256": "b3f0db23f230b70eb8c3866f9cbdb3c0eb22fa981680907205d2b5036aa14c1b"
+        "graph_sha256": "024e68e082f3f8818bdac29d6e5f6c4e76aae9d1987e5a465cffbf6e7c28d3b1",
+        "safetensors_sha256": "80b699015182c7e0062cedf8bc0a1fd69a19f9cf72ea8651f958089979910e0d"
       },
       "sptb_0": {
-        "graph_sha256": "525312cd9fc3bd591d6231f9464d6b7b39377b093f1175cdb1b06ba27e510367",
-        "safetensors_sha256": "0ad2b4c3d30c4faa42de211feea97c34fcb1b88f8a65bd57618e407f93d8f1f8"
+        "graph_sha256": "20ba539fb976c0a704aad9c60806de2191e2ba99cb0146acedb6241d10e76170",
+        "safetensors_sha256": "53b025bd4c6dae85bd79ece92eb70fb7eadeecfaddcbe27282eb35b9cbe7af90"
       },
       "sptb_1": {
-        "graph_sha256": "62aa5aebf735a95a01d56068ac5c6cd57b26b5e9015ee741cfa6217b182d2071",
-        "safetensors_sha256": "5b237e591de15ed9babcefac4c542309b084436fe26596e6195053d962ced472"
+        "graph_sha256": "07ab4ba588693c9ebafec8f3155def12840cff55cecafe8d5a21f1c1842a1eed",
+        "safetensors_sha256": "a416ae5a0f7899e805b9607bd53e75ce7973bcac62fad77b412487e95cece6ae"
       },
       "sptb_2": {
-        "graph_sha256": "67de170214789e4857a4b35184788ea7b4e553c9802f934e883bfae4fa72ecee",
-        "safetensors_sha256": "aebcae0e59af5e54505d67796c1275443a80e9fca3583b3d146c9e07f6c6428f"
+        "graph_sha256": "960ad2ce68e92354167396a55d2a835c6e7457ee9e97f9888f90a03f3282af98",
+        "safetensors_sha256": "02bf935bebacdd0fd54bc897727625cc6bf11b53176cb393a7dd3384cf9ecc50"
       },
       "sptb_3": {
-        "graph_sha256": "dd68770692d3d30c5ff75258d7a42012db2bb49c154e5fe65e59d0874810a8eb",
-        "safetensors_sha256": "1b463cd04da96562b4177d1b464070dafc13d775b24eb84224a3dd3899cee7fd"
+        "graph_sha256": "5401481092e95218df2a7c107197a4b0675cc39fcb752487305c3184b4bda582",
+        "safetensors_sha256": "ec6f4d872008b1dc8faede0c38cdc0ad686760e8e01a4e8a7439d145812151c0"
       },
       "sptb_4": {
-        "graph_sha256": "164a562f6f140cca101956a902ec09290690c720b881a482962715b81cfeb8eb",
-        "safetensors_sha256": "f3b5cc3984ecb1ef70efca973810e54747626aee8a2b9f99281d1dbe708ce49a"
+        "graph_sha256": "c743f7a57cff87fa29fcf58835314aa3fbfede6ce115a956387ac5a2c9e02e58",
+        "safetensors_sha256": "02e6297ff992c9eeca4fa691c79101bb883a7769c8f3111f519d72076448b60a"
       },
       "sptb_5": {
-        "graph_sha256": "c4a873cb55fc3932bb44dddc0a6b7a0aad5e4fe47db7c9b2529e80d6a2076bc2",
-        "safetensors_sha256": "817898bda002dab764276f4917fccf76308263ad494689e9f6b69d06873b4110"
+        "graph_sha256": "5bc31e13b3f26c0939c0b26261c75b5bffbe2447e91c8149641ec1cd0827add4",
+        "safetensors_sha256": "2fcdfc6ba622bc7e473ffe2b9e283a8b41d8254537c27cf4902f953ec802c6a0"
       },
       "tail": {
-        "graph_sha256": "b045f119b80ba612113673c5c2e40419903adbbbf853624fe2a0fed48fe99c15",
-        "safetensors_sha256": "e3e79d588832db0dbf8abd228c87852ec7d660109fc2937802aa212259306118"
+        "graph_sha256": "fe9018c074aca6065431f7e24b19d20a9be1e972f2c29cc869aa446a90ed7bdc",
+        "safetensors_sha256": "cb2204c522047110f01cd64d6b95079d50075206c86dad33d63717bf122ae5cc"
       }
-    }
+    },
+    "path": "ai_layer/fully_quantized/span_x3.pte",
+    "crc32": 717128767
   },
   "accuracy_summary": {
-    "max_absolute_float_error": 0.21263936161994934,
-    "minimum_vs_float_rgb_psnr_db": 31.40190116137969,
-    "median_vs_float_rgb_psnr_db": 36.20648799326084,
+    "max_absolute_float_error": 0.24929848313331604,
+    "minimum_vs_float_rgb_psnr_db": 31.446319893390612,
+    "median_vs_float_rgb_psnr_db": 36.315329448126896,
     "scope": "15 held-out 21-pixel tiles before Vela, compared with the pretrained FP32 tile model"
   },
   "tool_versions": {
-    "torch": "2.13.0",
+    "torch": "2.15.0",
     "torchao": "0.18.0",
-    "executorch": "1.4.1",
-    "ethos-u-vela": "5.1.0"
+    "executorch": "1.6.0",
+    "ethos-u-vela": "5.2.0"
   }
 }

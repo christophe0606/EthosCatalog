@@ -27,8 +27,8 @@ def main():
     report = json.loads(args.pte.with_suffix(".json").read_text(encoding="utf-8"))
     pte = args.pte.read_bytes()
     scale, variant = report["scale"], report["variant"]
-    if scale not in (2, 3) or variant not in ("lower_accuracy", "fully_quantized"):
-        raise ValueError("Unsupported SPAN comparison scale or variant")
+    if scale not in (2, 3) or variant not in ("fully_accurate", "lower_accuracy", "fully_quantized"):
+        raise ValueError("Unsupported SPAN scale or variant")
 
     plan = report["pte"]
     pte_hash = sha256(pte).hexdigest()
@@ -45,9 +45,18 @@ def main():
     for name, method in plan["methods"].items():
         if method["delegate_io_count_mismatches"] or method["delegate_io_value_mismatches"]:
             raise ValueError(f"{name} has inconsistent delegate I/O")
+    integer_interfaces = report.get("integer_interfaces")
+    if integer_interfaces is not None and (
+            variant != "fully_quantized" or set(integer_interfaces) != expected
+            or any(method["cpu_ops"] or not method["ethos_u_delegates"]
+                   or any(tensor["dtype"] != "CHAR" for tensor in method["inputs"] + method["outputs"])
+                   for method in plan["methods"].values())):
+        raise ValueError("Full INT8 publication requires all eight methods to have INT8 I/O and run on Ethos")
 
     relative = Path(f"model/exports/{variant}/x{scale}")
     directory = PROJECT / relative
+    # The default CMSIS solution already names the fully accurate x3 caches here.
+    cache_relative = relative.parent.parent if (variant, scale) == ("fully_accurate", 3) else relative
     model_path = Path(f"ai_layer/{variant}/span_x{scale}.pte")
     copies = [(args.pte, PROJECT / model_path)]
     methods = {}
@@ -60,8 +69,9 @@ def main():
             source = args.pte.with_name(filename)
             if not source.is_file():
                 raise FileNotFoundError(source)
-            copies.append((source, directory / filename))
-            methods[name][key] = (relative / filename).as_posix()
+            cache_path = cache_relative / filename
+            copies.append((source, PROJECT / cache_path))
+            methods[name][key] = cache_path.as_posix()
             source_caches[name][key] = source.resolve()
     if plan.get("method_caches") != cache_provenance(PROJECT, {"methods": source_caches})["method_caches"]:
         raise ValueError("The method caches do not match the conversion report")
@@ -77,9 +87,11 @@ def main():
     }
     network = load_network(PROJECT / "model/network.yml")
     network.pop("assets", None)
-    network.update(name=f"SPAN x{scale} tile21 staged {variant}", variant=variant,
+    variant_label = "" if variant == "fully_accurate" else f" {variant}"
+    network.update(name=f"SPAN x{scale} tile21 staged{variant_label}", variant=variant,
                    pte=model_path.as_posix(), methods=methods)
     network["quantization"]["error"] = summary
+    network["quantization"]["quantization"] = "full" if integer_interfaces is not None else "partial"
     config = {"network": network}
     errors = list(validation_errors(config, validator()))
     if errors:

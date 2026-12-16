@@ -50,6 +50,7 @@ an absolute error, a confusion matrix if it is possible with the fake data.
 This should be documented in the conversion report.
 
 Those quantization details will later be recorded in the network.yml in the project.
+The vela version that was used to convert the project must be recorded in network.yml.
 
 If a network is already quantized, we should try to get 
 information about the conversion error from the original source.

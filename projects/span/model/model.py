@@ -35,7 +35,7 @@ class FloatEsaProjection(torch.nn.Module):
 
 
 @cache
-def _load_architecture(*, portable=False, serial_attention=False):
+def _load_architecture(*, portable=False, serial_attention=False, rank_four_windows=False):
     path = UPSTREAM / "span_arch.py"
     tree = ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
     optional_imports = {"basicsr.utils.registry", "basicsr.archs.arch_util", "fvcore.nn"}
@@ -45,6 +45,8 @@ def _load_architecture(*, portable=False, serial_attention=False):
     span.decorator_list = []
 
     variant = "serial" if serial_attention else "portable" if portable else "upstream"
+    if rank_four_windows:
+        variant = "rank_four"
     name = f"ethos_catalog_span_{variant}"
     architecture = ModuleType(name)
     architecture.__file__ = str(path)
@@ -58,7 +60,10 @@ def _load_architecture(*, portable=False, serial_attention=False):
         from portable_windows import partition, reverse
         architecture.window_overlap_partition = partition
         architecture.window_overlap_reverse = reverse
-    if serial_attention:
+    if rank_four_windows:
+        from portable_windows import rank_four_attention_forward
+        architecture.SPAB.forward = rank_four_attention_forward
+    elif serial_attention:
         from portable_windows import serial_attention_forward
         architecture.SPAB.forward = serial_attention_forward
     return architecture
@@ -67,10 +72,13 @@ def _load_architecture(*, portable=False, serial_attention=False):
 _ARCHITECTURE = _load_architecture()
 
 
-def load_model(scale, *, portable=False, serial_attention=False, delegated_attention=False, safe_esa=False):
+def load_model(scale, *, portable=False, serial_attention=False, delegated_attention=False, safe_esa=False,
+               rank_four_windows=False):
     """Load the SRx2 or SRx3 EMA weights and return an RGB NCHW float32 model."""
     if scale not in INPUT_EDGES:
         raise ValueError(f"Unsupported SPAN scale: {scale}")
+    if rank_four_windows and not delegated_attention:
+        raise ValueError("Rank-four windows require delegated attention")
     path = UPSTREAM / f"test_SPAN_SRx{scale}.yml"
     config = yaml.safe_load(path.read_text(encoding="utf-8"))
     options = config["network_g"]
@@ -79,7 +87,8 @@ def load_model(scale, *, portable=False, serial_attention=False, delegated_atten
     weights_path = UPSTREAM / Path(config["path"]["pretrain_network_g"]).name
     checkpoint = torch.load(weights_path, map_location="cpu", weights_only=True)
     serial_attention = serial_attention or delegated_attention
-    architecture = _load_architecture(portable=portable or serial_attention, serial_attention=serial_attention)
+    architecture = _load_architecture(portable=portable or serial_attention, serial_attention=serial_attention,
+                                      rank_four_windows=rank_four_windows)
     model = architecture.SPAN(**options)
     model.load_state_dict(checkpoint["params_ema"], strict=True)
     if safe_esa:

@@ -19,6 +19,7 @@ from executorch.backends.arm.quantizer.arm_quantizer_utils import NodeFinder
 from torchao.quantization.pt2e import MinMaxObserver
 from torchao.quantization.pt2e.quantize_pt2e import convert_pt2e, prepare_pt2e
 
+from integer_io import RGB888_ENCODING, decode, encode, export_integer_method
 from inspect_pte import inspect_pte
 from portable_windows import WindowAttention
 from quantize import (PROJECT, ROOT, compare_outputs, compile_spec, export_model,
@@ -100,7 +101,7 @@ class WindowLayoutRankLimit(NodeFinder):
 
 
 def compile_stage(spec, stage, samples, *, delegated_attention=False,
-                  variant="fully_accurate", safe_esa=False):
+                  variant="fully_accurate", safe_esa=False, rank_four_windows=False):
     graph = torch.export.export(stage, samples[0]).module(check_guards=False)
     a16 = get_symmetric_a16w8_quantization_config(is_per_channel=True, epsilon=2**-24)
     a8 = get_symmetric_quantization_config(is_per_channel=True)
@@ -109,7 +110,8 @@ def compile_stage(spec, stage, samples, *, delegated_attention=False,
         # Global annotation introduces observers at many more activation sites.
         activation = replace(a8.input_activation, observer_or_fake_quant_ctr=MinMaxObserver.with_args(eps=2**-16))
         quantizer.set_global(replace(a8, input_activation=activation, output_activation=activation))
-        quantizer.set_node_finder(None, WindowLayoutRankLimit())
+        if not rank_four_windows:
+            quantizer.set_node_finder(None, WindowLayoutRankLimit())
         if safe_esa:
             quantizer.set_module_name("esa.conv1", None)
     else:
@@ -139,13 +141,17 @@ def main():
     parser.add_argument("--delegate-attention", action="store_true",
                         help="quantize each attention window as well as convolutions")
     parser.add_argument("--safe-esa", action="store_true", help="retain the shared ESA conv1 in float")
+    parser.add_argument("--rank-four-windows", action="store_true",
+                        help="quantize the rank-four window layout and normalization")
+    parser.add_argument("--integer-io", action="store_true",
+                        help="use signed INT8 tensor interfaces between named methods")
     parser.add_argument("--extract-delegate-segments", action="store_true",
                         help="emit a segmented PTE for SRAM staging of the Program metadata")
     args = parser.parse_args()
     project_caches = None
     if args.solution or args.project:
         if (args.scale or args.output or args.variant or args.limit_stages != 8 or args.delegate_attention or
-                args.safe_esa or args.extract_delegate_segments):
+                args.safe_esa or args.rank_four_windows or args.integer_io or args.extract_delegate_segments):
             parser.error("Select either the configured project or an explicit diagnostic export")
         solution_file, _, project, _, network = selected_project(args.solution or DEFAULT_SOLUTION, args.project)
         if project.parent != PROJECT:
@@ -155,12 +161,14 @@ def main():
         first_graph = Path(project_caches["stem"]["graph"])
         match = re.fullmatch(
             r"span_x([23])_tile21_staged_([1-8])(_attention)?(_safe_esa)?"
-            r"(_lower_accuracy|_fully_quantized)?_stem", first_graph.stem)
+            r"(_rank4)?(_int8io)?(_lower_accuracy|_fully_quantized)?_stem", first_graph.stem)
         if not match or int(match[2]) != len(project_caches):
             parser.error("The configured cache names must identify the scale and staged method count")
         args.scale, args.limit_stages = int(match[1]), int(match[2])
         args.delegate_attention, args.safe_esa = bool(match[3]), bool(match[4])
-        if (match[5] or "_fully_accurate")[1:] != args.variant:
+        args.rank_four_windows = bool(match[5])
+        args.integer_io = bool(match[6])
+        if (match[7] or "_fully_accurate")[1:] != args.variant:
             parser.error("The configured cache names and network variant disagree")
         args.output = (PROJECT / first_graph).parent
     else:
@@ -168,6 +176,10 @@ def main():
             parser.error("An explicit diagnostic export requires --scale and --output")
         solution_file = PROJECT / "span.csolution.yml"
         args.variant = args.variant or "fully_accurate"
+    if args.rank_four_windows and (args.variant != "fully_quantized" or not args.delegate_attention):
+        parser.error("--rank-four-windows requires fully_quantized and --delegate-attention")
+    if args.integer_io and (not args.rank_four_windows or args.safe_esa):
+        parser.error("--integer-io requires rank-four windows and a quantized ESA projection")
     args.output = args.output.resolve()
     args.output.mkdir(parents=True, exist_ok=True)
     scratch = ROOT / "tmp"
@@ -180,11 +192,15 @@ def main():
         tag += "_attention"
     if args.safe_esa:
         tag += "_safe_esa"
+    if args.rank_four_windows:
+        tag += "_rank4"
+    if args.integer_io:
+        tag += "_int8io"
     if args.variant != "fully_accurate":
         tag += f"_{args.variant}"
     spec = compile_spec(solution_file)
     model = load_model(args.scale, serial_attention=True, delegated_attention=args.delegate_attention,
-                       safe_esa=args.safe_esa)
+                       safe_esa=args.safe_esa, rank_four_windows=args.rank_four_windows)
     original = load_model(args.scale)
     parts = stages(model)
     selected_parts = list(parts.items())[:args.limit_stages]
@@ -194,8 +210,10 @@ def main():
     holdout = fixture_tiles("holdout", args.scale, edge, 21)
     calibrate = [(image,) for _, image, _ in fixtures]
     validation = [(image,) for _, image, _ in holdout]
+    integer_validation = []
     exported = {}
     saved_caches = {}
+    integer_interfaces = {}
     reference_path = PROJECT / "model/benchmark_references.json"
     reference = json.loads(reference_path.read_text(encoding="utf-8"))[f"x{args.scale}"]
     fixture_id = Path(reference["fixture"]).stem
@@ -207,10 +225,13 @@ def main():
     benchmark["fp32_methods"] = {}
     report = {"scale": args.scale, "tile_edge": 21, "variant": args.variant,
               "delegated_attention": args.delegate_attention, "safe_esa": args.safe_esa,
+              "rank_four_windows": args.rank_four_windows,
               "extract_delegate_segments": (network.get("extract_delegate_segments", False)
                                             if project_caches is not None else args.extract_delegate_segments),
               "calibration": [name for name, _, _ in fixtures], "method_nodes": {},
               "benchmark_reference": benchmark}
+    if args.integer_io:
+        report["integer_interfaces"] = integer_interfaces
     expected = args.output / f"{tag}.json"
     try:
         with torch.no_grad():
@@ -227,12 +248,32 @@ def main():
                 print(f"Calibrating {name}", flush=True)
                 samples = calibrate if name == "tail" else [(state[0],) for state in calibrate]
                 deployed, program = compile_stage(spec, stage, samples, delegated_attention=args.delegate_attention,
-                                                  variant=args.variant, safe_esa=args.safe_esa)
+                                                  variant=args.variant, safe_esa=args.safe_esa,
+                                                  rank_four_windows=args.rank_four_windows)
                 calibrate = [run_stage(name, deployed, state) for state in calibrate]
                 validation = [run_stage(name, deployed, state) for state in validation]
                 benchmark["methods"][name] = benchmark_output(name, validation[benchmark_index])
                 if name == "tail" and (step := tail_quantization_step(program, stage.img_range)) is not None:
                     benchmark["tail_quantization_step"] = step
+                if args.integer_io:
+                    incoming = [RGB888_ENCODING] if name == "stem" else [
+                        next(reversed(integer_interfaces.values()))["output"]
+                    ]
+                    if name == "tail":
+                        incoming.append(integer_interfaces["stem"]["output"])
+                    program, interface = export_integer_method(program, samples[0], incoming)
+                    integer_interfaces[name] = interface
+                    if name == "stem":
+                        integer_validation = [(encode(image, interface["inputs"][0]),) for _, image, _ in holdout]
+                    integer_stage = program.module(check_guards=False)
+                    integer_validation = [run_stage(name, integer_stage, state) for state in integer_validation]
+                    output = integer_validation[benchmark_index]
+                    if name != "tail":
+                        output = (decode(output[0], interface["output"]),)
+                    else:
+                        validation = [decode(output, interface["output"]) for output in integer_validation]
+                        output = validation[benchmark_index]
+                    benchmark["methods"][name] = benchmark_output(name, output)
                 cache = {"model": "model/model.py", "quantize": "model/staged_quantize.py",
                          "graph": args.output / f"{tag}_{name}.pt2",
                          "safetensors": args.output / f"{tag}_{name}.safetensors"}

@@ -7,8 +7,7 @@ catalog: false
 # SPAN super-resolution on Alif DevKit-E8
 
 **Port status.** SPAN missed the real-time requirement on the DevKit-E8 and is
-excluded from the catalog. Both pretrained scales ran on the NPU. A follow-up
-USB replay captured one full 3× frame for timing and RGB PSNR.
+excluded from the catalog. Both pretrained scales ran on the NPU.
 
 ## License
 
@@ -75,9 +74,6 @@ one tile around each ExecuTorch call, and the supervisor keeps the USB control
 heartbeat active during inference. The next input is requested
 after the previous image reaches the record and display nodes. The LCD scales
 large images to fit while the capture retains every reconstructed pixel.
-Fully accurate tile times project to approximately 24–96 minutes per 2× image and
-43 minutes for a 639×639 image at 3×, plus stitching and image transport.
-[Tile benchmark measurements](model/benchmark.yml)
 
 `spanDemoStats` exposes debugger-readable startup state, tile and frame
 counts, last frame timing in kernel ticks, and error counters. Startup state
@@ -93,6 +89,9 @@ error fields are zero.
 
 ## Named-method board measurements
 
+The timing tables cover Vela 5.2 board runs. The benchmark records retain
+the SHA-256 of each measured PTE.
+
 **Variant**, **PTE**, and **Method** identify the quantization recipe, compiled
 model file, and exported method measured in each row.
 
@@ -101,65 +100,62 @@ model file, and exported method measured in each row.
   dispatch, synchronization, and tensor copies within the call.
 - **Ethos (ms)** is the sum of hardware PMU time across all Ethos delegate
   invocations in that same call. It is already included in ExecuTorch time.
-- **Max sampled error vs FP32** is the largest absolute difference among the
-  first, middle, and last output elements compared with the corresponding
-  FP32 stage on the same input tile.
 
 Each timing column reports its own median across five calls. Subtracting the
 medians gives an approximate remainder that includes CPU work and runtime
 overhead.
-[Original FP32 stage samples](model/benchmark_fp32_reference.json) · [Complete benchmark records](model/benchmark.yml)
+[Complete benchmark records](model/benchmark.yml)
 
-| Variant | PTE | Method | ExecuTorch (ms) | Ethos (ms) | Max sampled error vs FP32 |
-| --- | --- | --- | ---: | ---: | ---: |
-| `fully_accurate` | [x3][span-fully_accurate-x3] | `stem` | 8.843 | 0.858 | 0.0004031 |
-| `fully_accurate` | [x3][span-fully_accurate-x3] | `sptb_0` | 2943.566 | 122.545 | 0.01229 |
-| `fully_accurate` | [x3][span-fully_accurate-x3] | `sptb_1` | 2933.631 | 122.438 | 0.0040001 |
-| `fully_accurate` | [x3][span-fully_accurate-x3] | `sptb_2` | 2938.372 | 122.379 | 0.0061474 |
-| `fully_accurate` | [x3][span-fully_accurate-x3] | `sptb_3` | 2942.100 | 122.259 | 0.0019947 |
-| `fully_accurate` | [x3][span-fully_accurate-x3] | `sptb_4` | 2943.685 | 122.153 | 0.0010023 |
-| `fully_accurate` | [x3][span-fully_accurate-x3] | `sptb_5` | 2931.242 | 122.242 | 9.8409e-05 |
-| `fully_accurate` | [x3][span-fully_accurate-x3] | `tail` | 112.757 | 14.927 | 0.00099519 |
-| `fully_accurate` | [x2][span-fully_accurate-x2] | `stem` | 8.862 | 0.869 | 7.0758e-05 |
-| `fully_accurate` | [x2][span-fully_accurate-x2] | `sptb_0` | 2936.250 | 122.546 | 0.018818 |
-| `fully_accurate` | [x2][span-fully_accurate-x2] | `sptb_1` | 2954.669 | 122.486 | 0.022041 |
-| `fully_accurate` | [x2][span-fully_accurate-x2] | `sptb_2` | 2945.767 | 122.511 | 0.031984 |
-| `fully_accurate` | [x2][span-fully_accurate-x2] | `sptb_3` | 2941.334 | 122.354 | 0.023013 |
-| `fully_accurate` | [x2][span-fully_accurate-x2] | `sptb_4` | 2950.666 | 122.222 | 0.0020639 |
-| `fully_accurate` | [x2][span-fully_accurate-x2] | `sptb_5` | 2941.612 | 122.256 | 0.00015279 |
-| `fully_accurate` | [x2][span-fully_accurate-x2] | `tail` | 70.631 | 10.610 | 0.0044534 |
-| `lower_accuracy` | [x2][span-lower-accuracy-x2] | `stem` | 8.497 | 0.637 | 0.0018522 |
-| `lower_accuracy` | [x2][span-lower-accuracy-x2] | `sptb_0` | 2924.093 | 118.270 | 0.023311 |
-| `lower_accuracy` | [x2][span-lower-accuracy-x2] | `sptb_1` | 2946.971 | 118.269 | 0.044532 |
-| `lower_accuracy` | [x2][span-lower-accuracy-x2] | `sptb_2` | 2938.959 | 118.267 | 0.089114 |
-| `lower_accuracy` | [x2][span-lower-accuracy-x2] | `sptb_3` | 2934.098 | 118.260 | 0.029032 |
-| `lower_accuracy` | [x2][span-lower-accuracy-x2] | `sptb_4` | 2943.676 | 118.191 | 0.010103 |
-| `lower_accuracy` | [x2][span-lower-accuracy-x2] | `sptb_5` | 2931.042 | 118.207 | 0.00028448 |
-| `lower_accuracy` | [x2][span-lower-accuracy-x2] | `tail` | 67.469 | 7.143 | 0.0061931 |
-| `lower_accuracy` | [x3][span-lower-accuracy-x3] | `stem` | 8.509 | 0.637 | 0.00075947 |
-| `lower_accuracy` | [x3][span-lower-accuracy-x3] | `sptb_0` | 2933.066 | 118.248 | 0.043842 |
-| `lower_accuracy` | [x3][span-lower-accuracy-x3] | `sptb_1` | 2927.712 | 118.252 | 0.040383 |
-| `lower_accuracy` | [x3][span-lower-accuracy-x3] | `sptb_2` | 2931.942 | 118.248 | 0.023959 |
-| `lower_accuracy` | [x3][span-lower-accuracy-x3] | `sptb_3` | 2936.639 | 118.192 | 0.00044182 |
-| `lower_accuracy` | [x3][span-lower-accuracy-x3] | `sptb_4` | 2937.290 | 118.136 | 0.0020841 |
-| `lower_accuracy` | [x3][span-lower-accuracy-x3] | `sptb_5` | 2920.532 | 118.176 | 0.00033318 |
-| `lower_accuracy` | [x3][span-lower-accuracy-x3] | `tail` | 108.076 | 9.953 | 0.0055779 |
-| `fully_quantized` | [x2][span-fully_quantized-x2] | `stem` | 1.244 | 0.667 | 0.0015371 |
-| `fully_quantized` | [x2][span-fully_quantized-x2] | `sptb_0` | 912.499 | 111.659 | 0.29239 |
-| `fully_quantized` | [x2][span-fully_quantized-x2] | `sptb_1` | 914.153 | 111.790 | 0.11945 |
-| `fully_quantized` | [x2][span-fully_quantized-x2] | `sptb_2` | 914.776 | 111.594 | 0.11966 |
-| `fully_quantized` | [x2][span-fully_quantized-x2] | `sptb_3` | 914.078 | 111.663 | 0.49348 |
-| `fully_quantized` | [x2][span-fully_quantized-x2] | `sptb_4` | 913.244 | 111.589 | 0.030467 |
-| `fully_quantized` | [x2][span-fully_quantized-x2] | `sptb_5` | 913.634 | 111.726 | 0.0082015 |
-| `fully_quantized` | [x2][span-fully_quantized-x2] | `tail` | 13.447 | 7.506 | 0.017866 |
-| `fully_quantized` | [x3][span-fully_quantized-x3] | `stem` | 1.243 | 0.667 | 0.0033464 |
-| `fully_quantized` | [x3][span-fully_quantized-x3] | `sptb_0` | 914.958 | 111.499 | 0.18043 |
-| `fully_quantized` | [x3][span-fully_quantized-x3] | `sptb_1` | 912.762 | 111.752 | 0.17943 |
-| `fully_quantized` | [x3][span-fully_quantized-x3] | `sptb_2` | 914.270 | 111.638 | 0.19072 |
-| `fully_quantized` | [x3][span-fully_quantized-x3] | `sptb_3` | 914.113 | 111.571 | 0.15283 |
-| `fully_quantized` | [x3][span-fully_quantized-x3] | `sptb_4` | 914.475 | 111.522 | 0.1938 |
-| `fully_quantized` | [x3][span-fully_quantized-x3] | `sptb_5` | 912.168 | 111.516 | 0.0012848 |
-| `fully_quantized` | [x3][span-fully_quantized-x3] | `tail` | 14.759 | 8.206 | 0.096322 |
+| Variant | PTE | Method | Vela | ExecuTorch (ms) | Ethos (ms) |
+| --- | --- | --- | --- | ---: | ---: |
+| `fully_accurate` | [x3][span-fully_accurate-x3] | `stem` | 5.2.0 | 8.682 | 0.858 |
+| `fully_accurate` | [x3][span-fully_accurate-x3] | `sptb_0` | 5.2.0 | 3109.685 | 122.530 |
+| `fully_accurate` | [x3][span-fully_accurate-x3] | `sptb_1` | 5.2.0 | 3100.321 | 122.423 |
+| `fully_accurate` | [x3][span-fully_accurate-x3] | `sptb_2` | 5.2.0 | 3104.807 | 122.364 |
+| `fully_accurate` | [x3][span-fully_accurate-x3] | `sptb_3` | 5.2.0 | 3108.602 | 122.244 |
+| `fully_accurate` | [x3][span-fully_accurate-x3] | `sptb_4` | 5.2.0 | 3109.966 | 122.139 |
+| `fully_accurate` | [x3][span-fully_accurate-x3] | `sptb_5` | 5.2.0 | 3097.725 | 122.226 |
+| `fully_accurate` | [x3][span-fully_accurate-x3] | `tail` | 5.2.0 | 110.168 | 14.927 |
+| `fully_accurate` | [x2][span-fully_accurate-x2] | `stem` | 5.2.0 | 8.693 | 0.869 |
+| `fully_accurate` | [x2][span-fully_accurate-x2] | `sptb_0` | 5.2.0 | 3101.984 | 122.531 |
+| `fully_accurate` | [x2][span-fully_accurate-x2] | `sptb_1` | 5.2.0 | 3120.305 | 122.471 |
+| `fully_accurate` | [x2][span-fully_accurate-x2] | `sptb_2` | 5.2.0 | 3111.762 | 122.496 |
+| `fully_accurate` | [x2][span-fully_accurate-x2] | `sptb_3` | 5.2.0 | 3107.443 | 122.339 |
+| `fully_accurate` | [x2][span-fully_accurate-x2] | `sptb_4` | 5.2.0 | 3116.584 | 122.207 |
+| `fully_accurate` | [x2][span-fully_accurate-x2] | `sptb_5` | 5.2.0 | 3107.603 | 122.241 |
+| `fully_accurate` | [x2][span-fully_accurate-x2] | `tail` | 5.2.0 | 68.011 | 10.610 |
+| `lower_accuracy` | [x2][span-lower-accuracy-x2] | `stem` | 5.2.0 | 8.352 | 0.637 |
+| `lower_accuracy` | [x2][span-lower-accuracy-x2] | `sptb_0` | 5.2.0 | 3094.374 | 118.256 |
+| `lower_accuracy` | [x2][span-lower-accuracy-x2] | `sptb_1` | 5.2.0 | 3116.375 | 118.257 |
+| `lower_accuracy` | [x2][span-lower-accuracy-x2] | `sptb_2` | 5.2.0 | 3108.368 | 118.254 |
+| `lower_accuracy` | [x2][span-lower-accuracy-x2] | `sptb_3` | 5.2.0 | 3102.828 | 118.246 |
+| `lower_accuracy` | [x2][span-lower-accuracy-x2] | `sptb_4` | 5.2.0 | 3112.515 | 118.179 |
+| `lower_accuracy` | [x2][span-lower-accuracy-x2] | `sptb_5` | 5.2.0 | 3100.603 | 118.193 |
+| `lower_accuracy` | [x2][span-lower-accuracy-x2] | `tail` | 5.2.0 | 65.203 | 7.143 |
+| `lower_accuracy` | [x3][span-lower-accuracy-x3] | `stem` | 5.2.0 | 8.352 | 0.636 |
+| `lower_accuracy` | [x3][span-lower-accuracy-x3] | `sptb_0` | 5.2.0 | 3103.110 | 118.248 |
+| `lower_accuracy` | [x3][span-lower-accuracy-x3] | `sptb_1` | 5.2.0 | 3096.705 | 118.252 |
+| `lower_accuracy` | [x3][span-lower-accuracy-x3] | `sptb_2` | 5.2.0 | 3100.535 | 118.248 |
+| `lower_accuracy` | [x3][span-lower-accuracy-x3] | `sptb_3` | 5.2.0 | 3104.785 | 118.191 |
+| `lower_accuracy` | [x3][span-lower-accuracy-x3] | `sptb_4` | 5.2.0 | 3104.995 | 118.136 |
+| `lower_accuracy` | [x3][span-lower-accuracy-x3] | `sptb_5` | 5.2.0 | 3089.812 | 118.176 |
+| `lower_accuracy` | [x3][span-lower-accuracy-x3] | `tail` | 5.2.0 | 105.793 | 9.953 |
+| `fully_quantized` | [x2][span-fully_quantized-x2] | `stem` | 5.2.0 | 0.835 | 0.667 |
+| `fully_quantized` | [x2][span-fully_quantized-x2] | `sptb_0` | 5.2.0 | 118.430 | 118.185 |
+| `fully_quantized` | [x2][span-fully_quantized-x2] | `sptb_1` | 5.2.0 | 118.450 | 118.204 |
+| `fully_quantized` | [x2][span-fully_quantized-x2] | `sptb_2` | 5.2.0 | 118.407 | 118.161 |
+| `fully_quantized` | [x2][span-fully_quantized-x2] | `sptb_3` | 5.2.0 | 118.361 | 118.113 |
+| `fully_quantized` | [x2][span-fully_quantized-x2] | `sptb_4` | 5.2.0 | 118.351 | 118.103 |
+| `fully_quantized` | [x2][span-fully_quantized-x2] | `sptb_5` | 5.2.0 | 118.375 | 118.127 |
+| `fully_quantized` | [x2][span-fully_quantized-x2] | `tail` | 5.2.0 | 7.823 | 7.506 |
+| `fully_quantized` | [x3][span-fully_quantized-x3] | `stem` | 5.2.0 | 0.836 | 0.667 |
+| `fully_quantized` | [x3][span-fully_quantized-x3] | `sptb_0` | 5.2.0 | 118.431 | 118.185 |
+| `fully_quantized` | [x3][span-fully_quantized-x3] | `sptb_1` | 5.2.0 | 118.514 | 118.268 |
+| `fully_quantized` | [x3][span-fully_quantized-x3] | `sptb_2` | 5.2.0 | 118.409 | 118.163 |
+| `fully_quantized` | [x3][span-fully_quantized-x3] | `sptb_3` | 5.2.0 | 118.308 | 118.060 |
+| `fully_quantized` | [x3][span-fully_quantized-x3] | `sptb_4` | 5.2.0 | 118.294 | 118.046 |
+| `fully_quantized` | [x3][span-fully_quantized-x3] | `sptb_5` | 5.2.0 | 118.316 | 118.068 |
+| `fully_quantized` | [x3][span-fully_quantized-x3] | `tail` | 5.2.0 | 8.536 | 8.206 |
 
 [span-fully_accurate-x3]: ai_layer/fully_accurate/span_x3.pte
 [span-fully_accurate-x2]: ai_layer/fully_accurate/span_x2.pte
@@ -168,47 +164,61 @@ overhead.
 [span-fully_quantized-x2]: ai_layer/fully_quantized/span_x2.pte
 [span-fully_quantized-x3]: ai_layer/fully_quantized/span_x3.pte
 
-
 ### Complete tile
 
 Each row gives one warmed-up tile measurement for a quantization variant and
 upscaling factor. **Tile (s)** is the wall-clock time for all eight method
 calls and their intermediate copies. **Ethos (ms)** is the sum of hardware
 PMU time across all delegate invocations for that tile and is included in tile
-time. The single-frame measurement below also includes stitching, SDS
-transport, and display.
+time. Frame processing adds tile stitching, SDS transport, and display.
 
-| Variant | Scale | Tile (s) | Ethos (ms) |
+| Variant | Scale | Vela | Tile (s) | Ethos (ms) |
+| --- | --- | --- | ---: | ---: |
+| `fully_accurate` | x3 | 5.2.0 | 18.752 | 749.712 |
+| `fully_accurate` | x2 | 5.2.0 | 18.744 | 745.763 |
+| `lower_accuracy` | x2 | 5.2.0 | 18.711 | 717.164 |
+| `lower_accuracy` | x3 | 5.2.0 | 18.716 | 719.839 |
+| `fully_quantized` | x2 | 5.2.0 | 0.719 | 717.065 |
+| `fully_quantized` | x3 | 5.2.0 | 0.720 | 717.662 |
+
+## RGB errors
+
+For each sampled output component, `x` is the input RGB component,
+`yh` is the output of the original FP32 network on the host, and `yn`
+is the output of the selected network on Ethos. Each input pixel supplies
+`x` for its corresponding 2×2 or 3×3 output block in the same color channel.
+
+Input RGB bytes are divided by 255, and outputs are clipped to [0, 1].
+Each table entry is the maximum absolute difference over the first,
+middle, and last RGB components of the same benchmark output tile.
+[FP32 samples](model/benchmark_fp32_reference.json) · [Board benchmark records](model/benchmark.yml)
+
+### Comparison with the host reference
+
+| Network | Scale | Max `abs(yn - yh)` |
+| --- | --- | ---: |
+| `fully_accurate` | 2× | 0.00445 |
+| `fully_accurate` | 3× | 0.00100 |
+| `fully_quantized` | 2× | 0.02477 |
+| `fully_quantized` | 3× | 0.03951 |
+| `lower_accuracy` | 2× | 0.00508 |
+| `lower_accuracy` | 3× | 0.00945 |
+
+### Reproduction error
+
+| Network | Scale | Ethos network, max `abs(yn - x)` | FP32 host, max `abs(yh - x)` |
 | --- | --- | ---: | ---: |
-| `fully_accurate` | x3 | 17.755 | 749.802 |
-| `fully_accurate` | x2 | 17.751 | 745.853 |
-| `lower_accuracy` | x2 | 17.697 | 717.245 |
-| `lower_accuracy` | x3 | 17.704 | 719.841 |
-| `fully_quantized` | x2 | 5.499 | 678.194 |
-| `fully_quantized` | x3 | 5.500 | 678.372 |
+| `fully_accurate` | 2× | 0.03983 | 0.03971 |
+| `fully_accurate` | 3× | 0.01058 | 0.00980 |
+| `fully_quantized` | 2× | 0.01630 | 0.03971 |
+| `fully_quantized` | 3× | 0.03609 | 0.00980 |
+| `lower_accuracy` | 2× | 0.03919 | 0.03971 |
+| `lower_accuracy` | 3× | 0.00843 | 0.00980 |
 
-Global INT8 reduced tile time by about 3.2×. At 3×, 36 tiles still take about
-198 seconds of inference for a 321×321 frame. The largest sampled RGB errors
-against the original FP32 tile were 0.017866 at 2× and 0.096322 at 3× on the
-unit RGB scale. Both runs passed the firmware execution, shape, repeatability
-and PMU checks. The lower-accuracy variant saved at most 0.054 seconds per tile, so
-the final demo uses the fully accurate model.
-
-## Single-frame board measurement
-
-The 3× demo replayed one 107 × 107 RGB input from holdout `1916.10` and
-captured one 321 × 321 RGB frame. The firmware completed 36 tiles, reported one
-LCD presentation, and logged zero model, display, stream and transport errors.
-
-| Metric | Result |
-| --- | ---: |
-| Full-frame time from replay request through capture and display | 640.357 s |
-| Complete SDS session including stream open and close | 642.068 s |
-| Frame rate equivalent for this frame | 0.001562 fps |
-| Captured RGB PSNR against the high-resolution reference | 30.345 dB |
-| Original full-frame PyTorch RGB PSNR on the same input | 30.434 dB |
-
-[Board counters and capture checksum](model/benchmark_sds_usb_evidence.json)
+Reproduction error measures how much the output changes the input color.
+The FP32 host column repeats at each scale because the three variants
+use the same input tile and host reference.
+[Separate host holdout accuracy results](model/CONVERSION.md#integer-tile-interfaces-with-vela-52)
 
 ## Holdout images and capture scoring
 

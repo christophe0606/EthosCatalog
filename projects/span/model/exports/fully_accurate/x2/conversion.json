@@ -1,0 +1,889 @@
+{
+  "scale": 2,
+  "tile_edge": 21,
+  "variant": "fully_accurate",
+  "delegated_attention": true,
+  "safe_esa": true,
+  "extract_delegate_segments": true,
+  "calibration": [
+    "1916.1359_0_0",
+    "1916.1359_72_72",
+    "1916.1359_144_144",
+    "1920.1157_0_0",
+    "1920.1157_72_72",
+    "1920.1157_144_144",
+    "1939.506_0_0",
+    "1939.506_72_72",
+    "1939.506_144_144",
+    "1948.102_0_0",
+    "1948.102_72_72",
+    "1948.102_144_144",
+    "1956.323_0_0",
+    "1956.323_72_72",
+    "1956.323_144_144"
+  ],
+  "method_nodes": {
+    "stem": 19,
+    "sptb_0": 850,
+    "sptb_1": 850,
+    "sptb_2": 850,
+    "sptb_3": 850,
+    "sptb_4": 850,
+    "sptb_5": 850,
+    "tail": 35
+  },
+  "benchmark_reference": {
+    "fixture": "fixtures/holdout/1916.10.png",
+    "input_edge": 160,
+    "tile_corner": [
+      72,
+      72
+    ],
+    "tile_edge": 21,
+    "methods": {
+      "stem": {
+        "elements": 26460,
+        "samples": [
+          -0.0869838073849678,
+          0.006211939733475447,
+          0.08027224987745285
+        ],
+        "minimum": -0.3753976821899414,
+        "maximum": 0.43250423669815063
+      },
+      "sptb_0": {
+        "elements": 26460,
+        "samples": [
+          -0.1696605533361435,
+          -0.08867329359054565,
+          0.22030803561210632
+        ],
+        "minimum": -1.1933670043945312,
+        "maximum": 1.5505609512329102
+      },
+      "sptb_1": {
+        "elements": 26460,
+        "samples": [
+          -0.4859951138496399,
+          -0.4107171297073364,
+          0.09919994324445724
+        ],
+        "minimum": -1.823157548904419,
+        "maximum": 2.5073673725128174
+      },
+      "sptb_2": {
+        "elements": 26460,
+        "samples": [
+          -0.6944876909255981,
+          -0.3018312454223633,
+          0.0352942980825901
+        ],
+        "minimum": -1.4712941646575928,
+        "maximum": 2.683546304702759
+      },
+      "sptb_3": {
+        "elements": 26460,
+        "samples": [
+          -0.7119894027709961,
+          -0.3857123851776123,
+          0.05331878364086151
+        ],
+        "minimum": -1.5002447366714478,
+        "maximum": 3.150411605834961
+      },
+      "sptb_4": {
+        "elements": 26460,
+        "samples": [
+          -0.1292126476764679,
+          -0.1259126216173172,
+          0.019660457968711853
+        ],
+        "minimum": -0.36582374572753906,
+        "maximum": 0.5206983685493469
+      },
+      "sptb_5": {
+        "elements": 26460,
+        "samples": [
+          -0.001740006497129798,
+          -0.0011898301308974624,
+          0.004611846059560776
+        ],
+        "minimum": -0.10619259625673294,
+        "maximum": 0.08236616104841232
+      },
+      "tail": {
+        "elements": 5292,
+        "samples": [
+          -0.005711287260055542,
+          0.004627823829650879,
+          0.42413920164108276
+        ],
+        "minimum": -0.0059126317501068115,
+        "maximum": 0.6820114850997925
+      }
+    },
+    "fp32_methods": {
+      "stem": {
+        "elements": 26460,
+        "samples": [
+          -0.08693976700305939,
+          0.006249621510505676,
+          0.08034300804138184
+        ],
+        "minimum": -0.3757449984550476,
+        "maximum": 0.4309508204460144
+      },
+      "sptb_0": {
+        "elements": 26460,
+        "samples": [
+          -0.1887686401605606,
+          -0.08005181699991226,
+          0.22416344285011292
+        ],
+        "minimum": -1.1766753196716309,
+        "maximum": 1.5142990350723267
+      },
+      "sptb_1": {
+        "elements": 26460,
+        "samples": [
+          -0.464535117149353,
+          -0.41868969798088074,
+          0.09840258955955505
+        ],
+        "minimum": -1.781270146369934,
+        "maximum": 2.5931568145751953
+      },
+      "sptb_2": {
+        "elements": 26460,
+        "samples": [
+          -0.6628568172454834,
+          -0.2951323091983795,
+          0.03420424461364746
+        ],
+        "minimum": -1.4312838315963745,
+        "maximum": 2.718766927719116
+      },
+      "sptb_3": {
+        "elements": 26460,
+        "samples": [
+          -0.6891109943389893,
+          -0.38409996032714844,
+          0.0533304288983345
+        ],
+        "minimum": -1.4437247514724731,
+        "maximum": 3.197481393814087
+      },
+      "sptb_4": {
+        "elements": 26460,
+        "samples": [
+          -0.13124726712703705,
+          -0.1274925023317337,
+          0.01957889460027218
+        ],
+        "minimum": -0.3621395528316498,
+        "maximum": 0.5178239941596985
+      },
+      "sptb_5": {
+        "elements": 26460,
+        "samples": [
+          -0.0017714790301397443,
+          -0.0012329197488725185,
+          0.0047646379098296165
+        ],
+        "minimum": -0.10577745735645294,
+        "maximum": 0.08417753130197525
+      },
+      "tail": {
+        "elements": 5292,
+        "samples": [
+          -0.00150260329246521,
+          0.00909772515296936,
+          0.4240245521068573
+        ],
+        "minimum": -0.005059629678726196,
+        "maximum": 0.6825675964355469
+      }
+    }
+  },
+  "holdout": {
+    "1916.10_0_0": {
+      "max_absolute_float_error": 0.0043038129806518555,
+      "float_rmse": 0.0009916789131239057,
+      "quantized_vs_float_rgb_psnr_db": 55.38005039297043
+    },
+    "1916.10_72_72": {
+      "max_absolute_float_error": 0.005398392677307129,
+      "float_rmse": 0.001086283242329955,
+      "quantized_vs_float_rgb_psnr_db": 55.43705099004175
+    },
+    "1916.10_144_144": {
+      "max_absolute_float_error": 0.004937171936035156,
+      "float_rmse": 0.0010285790776833892,
+      "quantized_vs_float_rgb_psnr_db": 54.9887546492062
+    },
+    "1923.995_0_0": {
+      "max_absolute_float_error": 0.01468658447265625,
+      "float_rmse": 0.0025587771087884903,
+      "quantized_vs_float_rgb_psnr_db": 50.47304280520126
+    },
+    "1923.995_72_72": {
+      "max_absolute_float_error": 0.011405229568481445,
+      "float_rmse": 0.00220662378706038,
+      "quantized_vs_float_rgb_psnr_db": 51.39803738517518
+    },
+    "1923.995_144_144": {
+      "max_absolute_float_error": 0.02133047580718994,
+      "float_rmse": 0.0028420970775187016,
+      "quantized_vs_float_rgb_psnr_db": 49.75837537544428
+    },
+    "1941.292_0_0": {
+      "max_absolute_float_error": 0.002296626567840576,
+      "float_rmse": 0.00047682534204795957,
+      "quantized_vs_float_rgb_psnr_db": 58.767839877690726
+    },
+    "1941.292_72_72": {
+      "max_absolute_float_error": 0.0028948187828063965,
+      "float_rmse": 0.0006715332856401801,
+      "quantized_vs_float_rgb_psnr_db": 57.06111484118104
+    },
+    "1941.292_144_144": {
+      "max_absolute_float_error": 0.00264132022857666,
+      "float_rmse": 0.00065212621120736,
+      "quantized_vs_float_rgb_psnr_db": 57.13225957998759
+    },
+    "1952.511_0_0": {
+      "max_absolute_float_error": 0.006800234317779541,
+      "float_rmse": 0.0016105836257338524,
+      "quantized_vs_float_rgb_psnr_db": 52.877465775405
+    },
+    "1952.511_72_72": {
+      "max_absolute_float_error": 0.0055432915687561035,
+      "float_rmse": 0.0011919473763555288,
+      "quantized_vs_float_rgb_psnr_db": 54.32213054196733
+    },
+    "1952.511_144_144": {
+      "max_absolute_float_error": 0.0066031813621521,
+      "float_rmse": 0.0013950665015727282,
+      "quantized_vs_float_rgb_psnr_db": 53.61768613694395
+    },
+    "2003.3_0_0": {
+      "max_absolute_float_error": 0.005483269691467285,
+      "float_rmse": 0.0013011955888941884,
+      "quantized_vs_float_rgb_psnr_db": 54.05723569378107
+    },
+    "2003.3_72_72": {
+      "max_absolute_float_error": 0.006571292877197266,
+      "float_rmse": 0.0016738218255341053,
+      "quantized_vs_float_rgb_psnr_db": 52.64162412408896
+    },
+    "2003.3_144_144": {
+      "max_absolute_float_error": 0.007755100727081299,
+      "float_rmse": 0.0016476358287036419,
+      "quantized_vs_float_rgb_psnr_db": 52.860363103332794
+    }
+  },
+  "delegates": 117,
+  "pte": {
+    "pte_bytes": 4339648,
+    "methods": {
+      "sptb_0": {
+        "inputs": [
+          {
+            "shape": [
+              1,
+              60,
+              21,
+              21
+            ],
+            "dtype": "FLOAT",
+            "dim_order": [
+              0,
+              1,
+              2,
+              3
+            ]
+          }
+        ],
+        "outputs": [
+          {
+            "shape": [
+              1,
+              60,
+              21,
+              21
+            ],
+            "dtype": "FLOAT",
+            "dim_order": [
+              0,
+              1,
+              2,
+              3
+            ]
+          }
+        ],
+        "activation_arenas_bytes": [
+          1041120
+        ],
+        "ethos_u_delegates": 19,
+        "max_delegate_scratch_bytes": 672192,
+        "cpu_ops": [
+          "aten::convolution.out",
+          "quantized_decomposed::quantize_per_tensor.out",
+          "quantized_decomposed::dequantize_per_tensor.out",
+          "aten::gelu.out",
+          "aten::add.out",
+          "aten::permute_copy.out",
+          "dim_order_ops::_clone_dim_order.out",
+          "aten::native_layer_norm.out",
+          "aten::unfold_copy.out",
+          "aten::select_copy.int_out",
+          "aten::split_with_sizes_copy.out",
+          "aten::mul.out",
+          "aten::cat.out",
+          "aten::slice_copy.Tensor_out",
+          "aten::constant_pad_nd.out",
+          "aten::unsqueeze_copy.out",
+          "aten::div.out",
+          "aten::_adaptive_avg_pool2d.out",
+          "aten::upsample_nearest2d.vec_out",
+          "aten::sub.out",
+          "aten::sigmoid.out",
+          "aten::max_pool2d_with_indices.out",
+          "aten::upsample_bilinear2d.vec_out"
+        ],
+        "delegate_io_count_mismatches": [],
+        "delegate_io_value_mismatches": []
+      },
+      "sptb_1": {
+        "inputs": [
+          {
+            "shape": [
+              1,
+              60,
+              21,
+              21
+            ],
+            "dtype": "FLOAT",
+            "dim_order": [
+              0,
+              1,
+              2,
+              3
+            ]
+          }
+        ],
+        "outputs": [
+          {
+            "shape": [
+              1,
+              60,
+              21,
+              21
+            ],
+            "dtype": "FLOAT",
+            "dim_order": [
+              0,
+              1,
+              2,
+              3
+            ]
+          }
+        ],
+        "activation_arenas_bytes": [
+          1041120
+        ],
+        "ethos_u_delegates": 19,
+        "max_delegate_scratch_bytes": 672192,
+        "cpu_ops": [
+          "aten::convolution.out",
+          "quantized_decomposed::quantize_per_tensor.out",
+          "quantized_decomposed::dequantize_per_tensor.out",
+          "aten::gelu.out",
+          "aten::add.out",
+          "aten::permute_copy.out",
+          "dim_order_ops::_clone_dim_order.out",
+          "aten::native_layer_norm.out",
+          "aten::unfold_copy.out",
+          "aten::select_copy.int_out",
+          "aten::split_with_sizes_copy.out",
+          "aten::mul.out",
+          "aten::cat.out",
+          "aten::slice_copy.Tensor_out",
+          "aten::constant_pad_nd.out",
+          "aten::unsqueeze_copy.out",
+          "aten::div.out",
+          "aten::_adaptive_avg_pool2d.out",
+          "aten::upsample_nearest2d.vec_out",
+          "aten::sub.out",
+          "aten::sigmoid.out",
+          "aten::max_pool2d_with_indices.out",
+          "aten::upsample_bilinear2d.vec_out"
+        ],
+        "delegate_io_count_mismatches": [],
+        "delegate_io_value_mismatches": []
+      },
+      "sptb_2": {
+        "inputs": [
+          {
+            "shape": [
+              1,
+              60,
+              21,
+              21
+            ],
+            "dtype": "FLOAT",
+            "dim_order": [
+              0,
+              1,
+              2,
+              3
+            ]
+          }
+        ],
+        "outputs": [
+          {
+            "shape": [
+              1,
+              60,
+              21,
+              21
+            ],
+            "dtype": "FLOAT",
+            "dim_order": [
+              0,
+              1,
+              2,
+              3
+            ]
+          }
+        ],
+        "activation_arenas_bytes": [
+          1041120
+        ],
+        "ethos_u_delegates": 19,
+        "max_delegate_scratch_bytes": 672192,
+        "cpu_ops": [
+          "aten::convolution.out",
+          "quantized_decomposed::quantize_per_tensor.out",
+          "quantized_decomposed::dequantize_per_tensor.out",
+          "aten::gelu.out",
+          "aten::add.out",
+          "aten::permute_copy.out",
+          "dim_order_ops::_clone_dim_order.out",
+          "aten::native_layer_norm.out",
+          "aten::unfold_copy.out",
+          "aten::select_copy.int_out",
+          "aten::split_with_sizes_copy.out",
+          "aten::mul.out",
+          "aten::cat.out",
+          "aten::slice_copy.Tensor_out",
+          "aten::constant_pad_nd.out",
+          "aten::unsqueeze_copy.out",
+          "aten::div.out",
+          "aten::_adaptive_avg_pool2d.out",
+          "aten::upsample_nearest2d.vec_out",
+          "aten::sub.out",
+          "aten::sigmoid.out",
+          "aten::max_pool2d_with_indices.out",
+          "aten::upsample_bilinear2d.vec_out"
+        ],
+        "delegate_io_count_mismatches": [],
+        "delegate_io_value_mismatches": []
+      },
+      "sptb_3": {
+        "inputs": [
+          {
+            "shape": [
+              1,
+              60,
+              21,
+              21
+            ],
+            "dtype": "FLOAT",
+            "dim_order": [
+              0,
+              1,
+              2,
+              3
+            ]
+          }
+        ],
+        "outputs": [
+          {
+            "shape": [
+              1,
+              60,
+              21,
+              21
+            ],
+            "dtype": "FLOAT",
+            "dim_order": [
+              0,
+              1,
+              2,
+              3
+            ]
+          }
+        ],
+        "activation_arenas_bytes": [
+          1041120
+        ],
+        "ethos_u_delegates": 19,
+        "max_delegate_scratch_bytes": 672192,
+        "cpu_ops": [
+          "aten::convolution.out",
+          "quantized_decomposed::quantize_per_tensor.out",
+          "quantized_decomposed::dequantize_per_tensor.out",
+          "aten::gelu.out",
+          "aten::add.out",
+          "aten::permute_copy.out",
+          "dim_order_ops::_clone_dim_order.out",
+          "aten::native_layer_norm.out",
+          "aten::unfold_copy.out",
+          "aten::select_copy.int_out",
+          "aten::split_with_sizes_copy.out",
+          "aten::mul.out",
+          "aten::cat.out",
+          "aten::slice_copy.Tensor_out",
+          "aten::constant_pad_nd.out",
+          "aten::unsqueeze_copy.out",
+          "aten::div.out",
+          "aten::_adaptive_avg_pool2d.out",
+          "aten::upsample_nearest2d.vec_out",
+          "aten::sub.out",
+          "aten::sigmoid.out",
+          "aten::max_pool2d_with_indices.out",
+          "aten::upsample_bilinear2d.vec_out"
+        ],
+        "delegate_io_count_mismatches": [],
+        "delegate_io_value_mismatches": []
+      },
+      "sptb_4": {
+        "inputs": [
+          {
+            "shape": [
+              1,
+              60,
+              21,
+              21
+            ],
+            "dtype": "FLOAT",
+            "dim_order": [
+              0,
+              1,
+              2,
+              3
+            ]
+          }
+        ],
+        "outputs": [
+          {
+            "shape": [
+              1,
+              60,
+              21,
+              21
+            ],
+            "dtype": "FLOAT",
+            "dim_order": [
+              0,
+              1,
+              2,
+              3
+            ]
+          }
+        ],
+        "activation_arenas_bytes": [
+          1041120
+        ],
+        "ethos_u_delegates": 19,
+        "max_delegate_scratch_bytes": 672192,
+        "cpu_ops": [
+          "aten::convolution.out",
+          "quantized_decomposed::quantize_per_tensor.out",
+          "quantized_decomposed::dequantize_per_tensor.out",
+          "aten::gelu.out",
+          "aten::add.out",
+          "aten::permute_copy.out",
+          "dim_order_ops::_clone_dim_order.out",
+          "aten::native_layer_norm.out",
+          "aten::unfold_copy.out",
+          "aten::select_copy.int_out",
+          "aten::split_with_sizes_copy.out",
+          "aten::mul.out",
+          "aten::cat.out",
+          "aten::slice_copy.Tensor_out",
+          "aten::constant_pad_nd.out",
+          "aten::unsqueeze_copy.out",
+          "aten::div.out",
+          "aten::_adaptive_avg_pool2d.out",
+          "aten::upsample_nearest2d.vec_out",
+          "aten::sub.out",
+          "aten::sigmoid.out",
+          "aten::max_pool2d_with_indices.out",
+          "aten::upsample_bilinear2d.vec_out"
+        ],
+        "delegate_io_count_mismatches": [],
+        "delegate_io_value_mismatches": []
+      },
+      "sptb_5": {
+        "inputs": [
+          {
+            "shape": [
+              1,
+              60,
+              21,
+              21
+            ],
+            "dtype": "FLOAT",
+            "dim_order": [
+              0,
+              1,
+              2,
+              3
+            ]
+          }
+        ],
+        "outputs": [
+          {
+            "shape": [
+              1,
+              60,
+              21,
+              21
+            ],
+            "dtype": "FLOAT",
+            "dim_order": [
+              0,
+              1,
+              2,
+              3
+            ]
+          }
+        ],
+        "activation_arenas_bytes": [
+          1041120
+        ],
+        "ethos_u_delegates": 19,
+        "max_delegate_scratch_bytes": 672192,
+        "cpu_ops": [
+          "aten::convolution.out",
+          "quantized_decomposed::quantize_per_tensor.out",
+          "quantized_decomposed::dequantize_per_tensor.out",
+          "aten::gelu.out",
+          "aten::add.out",
+          "aten::permute_copy.out",
+          "dim_order_ops::_clone_dim_order.out",
+          "aten::native_layer_norm.out",
+          "aten::unfold_copy.out",
+          "aten::select_copy.int_out",
+          "aten::split_with_sizes_copy.out",
+          "aten::mul.out",
+          "aten::cat.out",
+          "aten::slice_copy.Tensor_out",
+          "aten::constant_pad_nd.out",
+          "aten::unsqueeze_copy.out",
+          "aten::div.out",
+          "aten::_adaptive_avg_pool2d.out",
+          "aten::upsample_nearest2d.vec_out",
+          "aten::sub.out",
+          "aten::sigmoid.out",
+          "aten::max_pool2d_with_indices.out",
+          "aten::upsample_bilinear2d.vec_out"
+        ],
+        "delegate_io_count_mismatches": [],
+        "delegate_io_value_mismatches": []
+      },
+      "stem": {
+        "inputs": [
+          {
+            "shape": [
+              1,
+              3,
+              21,
+              21
+            ],
+            "dtype": "FLOAT",
+            "dim_order": [
+              0,
+              1,
+              2,
+              3
+            ]
+          }
+        ],
+        "outputs": [
+          {
+            "shape": [
+              1,
+              60,
+              21,
+              21
+            ],
+            "dtype": "FLOAT",
+            "dim_order": [
+              0,
+              1,
+              2,
+              3
+            ]
+          }
+        ],
+        "activation_arenas_bytes": [
+          158768
+        ],
+        "ethos_u_delegates": 1,
+        "max_delegate_scratch_bytes": 67040,
+        "cpu_ops": [
+          "aten::sub.out",
+          "aten::mul.out",
+          "quantized_decomposed::quantize_per_tensor.out",
+          "quantized_decomposed::dequantize_per_tensor.out"
+        ],
+        "delegate_io_count_mismatches": [],
+        "delegate_io_value_mismatches": []
+      },
+      "tail": {
+        "inputs": [
+          {
+            "shape": [
+              1,
+              60,
+              21,
+              21
+            ],
+            "dtype": "FLOAT",
+            "dim_order": [
+              0,
+              1,
+              2,
+              3
+            ]
+          },
+          {
+            "shape": [
+              1,
+              60,
+              21,
+              21
+            ],
+            "dtype": "FLOAT",
+            "dim_order": [
+              0,
+              1,
+              2,
+              3
+            ]
+          }
+        ],
+        "outputs": [
+          {
+            "shape": [
+              1,
+              3,
+              42,
+              42
+            ],
+            "dtype": "FLOAT",
+            "dim_order": [
+              0,
+              1,
+              2,
+              3
+            ]
+          }
+        ],
+        "activation_arenas_bytes": [
+          317520
+        ],
+        "ethos_u_delegates": 2,
+        "max_delegate_scratch_bytes": 115728,
+        "cpu_ops": [
+          "quantized_decomposed::quantize_per_tensor.out",
+          "quantized_decomposed::dequantize_per_tensor.out",
+          "aten::add.out",
+          "aten::permute_copy.out",
+          "dim_order_ops::_clone_dim_order.out",
+          "aten::div.out"
+        ],
+        "delegate_io_count_mismatches": [],
+        "delegate_io_value_mismatches": []
+      }
+    },
+    "program_bytes": 456232,
+    "cmsis_operator_components": [
+      "Portable adaptive_avg_pool2d",
+      "Portable add",
+      "Portable cat",
+      "Portable clone_dim_order",
+      "Portable constant_pad_nd",
+      "Portable convolution",
+      "Portable div",
+      "Portable gelu",
+      "Portable max_pool2d_with_indices",
+      "Portable mul",
+      "Portable native_layer_norm",
+      "Portable permute_copy",
+      "Portable select_copy",
+      "Portable sigmoid",
+      "Portable slice_copy",
+      "Portable split_with_sizes_copy",
+      "Portable sub",
+      "Portable unfold_copy",
+      "Portable unsqueeze_copy",
+      "Portable upsample_bilinear2d",
+      "Portable upsample_nearest2d",
+      "Quantized dequantize",
+      "Quantized quantize"
+    ],
+    "sha256": "cf348a56a6438a430ea56ef8de9cbec5d015bc23231b55672213b9b68fe6c030",
+    "method_caches": {
+      "stem": {
+        "graph_sha256": "3bab20120388e1c7569ec7da2c0ac3f31ae66ff845bef41870b5e45e2a4da965",
+        "safetensors_sha256": "3ac2471f878fb6810c8e4ab1103e809a66efce78db1f7e5095fb653127dc46c5"
+      },
+      "sptb_0": {
+        "graph_sha256": "31e72d79d99820480a351299bf4736eb1c33cb0218772a9f9a4979e0782a5479",
+        "safetensors_sha256": "b194eecb252c8786dbb1bd67e23b02d9c1517ed4efe24febced3a1c344e29735"
+      },
+      "sptb_1": {
+        "graph_sha256": "a180990204fd7607ed124c5beabf625f440b897f4e1bbd8d5ce2f09370fddefa",
+        "safetensors_sha256": "22ec0ed38668c81cac5eee1080b756a482926ef97f690c0941f141a622cabe3e"
+      },
+      "sptb_2": {
+        "graph_sha256": "5b4f530b7dd643aef27b829d8f0b7997974307f8675f33674c06ab2830b60d75",
+        "safetensors_sha256": "767ab12006ebe11dcf8c88569f87e3537212fcff97f794275309569e0e3f1510"
+      },
+      "sptb_3": {
+        "graph_sha256": "99fdf5f4e64ed96c5dc9fe3de4d5342ce1b49a5f311f403cb7eb72f6850fa65e",
+        "safetensors_sha256": "160bcda8d13c4fb2eb75fd3add8f2570fce04cc9a1794a6cfac11b8a92cc7c0c"
+      },
+      "sptb_4": {
+        "graph_sha256": "62a3f738e4cdb745328a6588f4c7d7ace1d2f82b37d426f832f98bb41aee06f4",
+        "safetensors_sha256": "7048d65a0b810e59ddaec9431817c607b9454034d76b1852f18616ec0b57da23"
+      },
+      "sptb_5": {
+        "graph_sha256": "f9f7b15060b6c43f07b07304d83bc89d20df27281010a649fbe493ab0fb63160",
+        "safetensors_sha256": "c9e3c07535f5413b09b9f446198d1c96a0904db05bb618441695afdd202bbcb6"
+      },
+      "tail": {
+        "graph_sha256": "cd1cd92a964581a2122cb3d9cd81b4c2d968f4b68c0b1d6f4844aca7590fe6a9",
+        "safetensors_sha256": "1c081e961356f0879f7d42620db89a764b23bf423e2852c0ace8e156782e6504"
+      }
+    },
+    "path": "ai_layer/fully_accurate/span_x2.pte",
+    "crc32": 1037821466
+  },
+  "accuracy_summary": {
+    "max_absolute_float_error": 0.02133047580718994,
+    "minimum_vs_float_rgb_psnr_db": 49.75837537544428,
+    "median_vs_float_rgb_psnr_db": 54.05723569378107,
+    "scope": "15 held-out 21-pixel tiles before Vela, compared with the pretrained FP32 tile model"
+  },
+  "tool_versions": {
+    "torch": "2.15.0",
+    "torchao": "0.18.0",
+    "executorch": "1.6.0",
+    "ethos-u-vela": "5.2.0"
+  }
+}

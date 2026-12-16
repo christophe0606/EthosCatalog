@@ -48,3 +48,7 @@ network:
     system_config: Ethos_U85_SRAM_OSPI
     memory_mode: Shared_Sram
   extract_delegate_segments: true
+  assets:
+    sr2:
+      file: ai_layer/lower_accuracy/span_x2.pte
+      address: 3226468352

@@ -5,23 +5,6 @@
   "delegated_attention": true,
   "safe_esa": true,
   "extract_delegate_segments": true,
-  "calibration": [
-    "1916.1359_0_0",
-    "1916.1359_72_72",
-    "1916.1359_144_144",
-    "1920.1157_0_0",
-    "1920.1157_72_72",
-    "1920.1157_144_144",
-    "1939.506_0_0",
-    "1939.506_72_72",
-    "1939.506_144_144",
-    "1948.102_0_0",
-    "1948.102_72_72",
-    "1948.102_144_144",
-    "1956.323_0_0",
-    "1956.323_72_72",
-    "1956.323_144_144"
-  ],
   "method_nodes": {
     "stem": 19,
     "sptb_0": 850,
@@ -285,7 +268,7 @@
   },
   "delegates": 117,
   "pte": {
-    "pte_bytes": 4583888,
+    "pte_bytes": 4343120,
     "methods": {
       "sptb_0": {
         "inputs": [
@@ -332,9 +315,9 @@
           "quantized_decomposed::quantize_per_tensor.out",
           "quantized_decomposed::dequantize_per_tensor.out",
           "aten::gelu.out",
-          "dim_order_ops::_clone_dim_order.out",
           "aten::add.out",
           "aten::permute_copy.out",
+          "dim_order_ops::_clone_dim_order.out",
           "aten::native_layer_norm.out",
           "aten::unfold_copy.out",
           "aten::select_copy.int_out",
@@ -400,9 +383,9 @@
           "quantized_decomposed::quantize_per_tensor.out",
           "quantized_decomposed::dequantize_per_tensor.out",
           "aten::gelu.out",
-          "dim_order_ops::_clone_dim_order.out",
           "aten::add.out",
           "aten::permute_copy.out",
+          "dim_order_ops::_clone_dim_order.out",
           "aten::native_layer_norm.out",
           "aten::unfold_copy.out",
           "aten::select_copy.int_out",
@@ -468,9 +451,9 @@
           "quantized_decomposed::quantize_per_tensor.out",
           "quantized_decomposed::dequantize_per_tensor.out",
           "aten::gelu.out",
-          "dim_order_ops::_clone_dim_order.out",
           "aten::add.out",
           "aten::permute_copy.out",
+          "dim_order_ops::_clone_dim_order.out",
           "aten::native_layer_norm.out",
           "aten::unfold_copy.out",
           "aten::select_copy.int_out",
@@ -536,9 +519,9 @@
           "quantized_decomposed::quantize_per_tensor.out",
           "quantized_decomposed::dequantize_per_tensor.out",
           "aten::gelu.out",
-          "dim_order_ops::_clone_dim_order.out",
           "aten::add.out",
           "aten::permute_copy.out",
+          "dim_order_ops::_clone_dim_order.out",
           "aten::native_layer_norm.out",
           "aten::unfold_copy.out",
           "aten::select_copy.int_out",
@@ -604,9 +587,9 @@
           "quantized_decomposed::quantize_per_tensor.out",
           "quantized_decomposed::dequantize_per_tensor.out",
           "aten::gelu.out",
-          "dim_order_ops::_clone_dim_order.out",
           "aten::add.out",
           "aten::permute_copy.out",
+          "dim_order_ops::_clone_dim_order.out",
           "aten::native_layer_norm.out",
           "aten::unfold_copy.out",
           "aten::select_copy.int_out",
@@ -672,9 +655,9 @@
           "quantized_decomposed::quantize_per_tensor.out",
           "quantized_decomposed::dequantize_per_tensor.out",
           "aten::gelu.out",
-          "dim_order_ops::_clone_dim_order.out",
           "aten::add.out",
           "aten::permute_copy.out",
+          "dim_order_ops::_clone_dim_order.out",
           "aten::native_layer_norm.out",
           "aten::unfold_copy.out",
           "aten::select_copy.int_out",
@@ -811,7 +794,7 @@
         "delegate_io_value_mismatches": []
       }
     },
-    "program_bytes": 701104,
+    "program_bytes": 460664,
     "cmsis_operator_components": [
       "Portable adaptive_avg_pool2d",
       "Portable add",
@@ -837,9 +820,7 @@
       "Quantized dequantize",
       "Quantized quantize"
     ],
-    "path": "ai_layer/lower_accuracy/span_x2.pte",
-    "sha256": "65f033e102ea028e73bcdaea609d32401de8da2c71f3a8f4b56408840bc2fd61",
-    "crc32": 2243295545,
+    "sha256": "e6d0b39d8334a6a9e09e9099aadef46f61c9a299bda8931e06056c5cd8a5b1d8",
     "method_caches": {
       "stem": {
         "graph_sha256": "b32f7197aaecdb080b4b4054af9d845fa16ba9849f19cc9c4fc982bca5ad141e",
@@ -873,18 +854,20 @@
         "graph_sha256": "0de57197d091d1a17adcf192a109c6d059c62690d285d829754d72e5c0cd61de",
         "safetensors_sha256": "7834d34a0c3655251b005a1aa652588f818569d4cbf33422cdaa32e53ad761c7"
       }
-    }
-  },
-  "tool_versions": {
-    "torch": "2.13.0",
-    "torchao": "0.18.0",
-    "executorch": "1.4.1",
-    "ethos-u-vela": "5.1.0"
+    },
+    "path": "ai_layer/lower_accuracy/span_x2.pte",
+    "crc32": 1643212748
   },
   "accuracy_summary": {
     "max_absolute_float_error": 0.054458022117614746,
     "minimum_vs_float_rgb_psnr_db": 40.583502090514365,
     "median_vs_float_rgb_psnr_db": 47.00312798629366,
     "scope": "15 held-out 21-pixel tiles before Vela, compared with the pretrained FP32 tile model"
+  },
+  "tool_versions": {
+    "torch": "2.15.0",
+    "torchao": "0.18.0",
+    "executorch": "1.6.0",
+    "ethos-u-vela": "5.2.0"
   }
 }

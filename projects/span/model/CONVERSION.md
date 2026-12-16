@@ -127,7 +127,7 @@ All eight evaluated frames meet the 3 dB comparison limit. The largest pre-Vela 
 
 The mixed-precision tail dequantizes a uniform INT8 output immediately before pixel shuffle and denormalization. One code changes final normalized RGB by approximately 0.00390167 at ×2 or 0.00387658 at ×3. Each conversion report records its exact step for sampled fixture comparisons. [×2 conversion evidence](exports/lower_accuracy/x2/conversion.json) · [×3 conversion evidence](exports/lower_accuracy/x3/conversion.json)
 
-### Global INT8 exports
+### Global INT8 exports with Vela 5.1
 
 Both scales compiled all eight methods with 50 delegates, with one each in `stem` and `tail` and eight in each SPTB. The delegate I/O and CMSIS operator checks passed. The portable components support tensor layout, padding, window extraction and normalization, the shared float ESA projection, and quantization boundaries. The largest activation arena is 882,368 bytes and the largest delegate scratch region is 792,288 bytes at both scales.
 
@@ -136,4 +136,49 @@ Both scales compiled all eight methods with 50 delegates, with one each in `stem
 | ×2 | 3,328,944 B | 276,768 B | 40.76 dB | 34.54 dB | 0.09896 |
 | ×3 | 3,358,256 B | 276,744 B | 36.21 dB | 31.40 dB | 0.21264 |
 
-The accuracy figures compare 15 held-out tiles at each scale before Vela against the pretrained FP32 tile model. The per-scale reports contain the PTE and method-cache hashes and the original FP32 and pre-Vela outputs for the board fixture. [×2 conversion evidence](exports/fully_quantized/x2/conversion.json) · [×3 conversion evidence](exports/fully_quantized/x3/conversion.json)
+The accuracy figures compare 15 held-out tiles at each scale before Vela against the pretrained FP32 tile model.
+
+### Integer tile interfaces with Vela 5.2
+
+Vela 5.2 accepts the quantized shared ESA projection in the diagnostic
+SPTB and preserves its delegate outputs. For the fully quantized export,
+the rank-four window implementation slices each fixed tile directly and
+overlap-adds its padded windows. This removes the CPU unfold operation
+and allows the normalization to use a quantized reciprocal and multiply.
+
+The integer interface uses signed INT8 tensors between named methods.
+The stem accepts a scale of 1/255 and a zero point of −128, so preparing an
+RGB888 benchmark fixture only subtracts 128 from each byte. The method
+encodings are recorded in the conversion report. The host decodes the
+benchmark's sampled output codes when measuring error in FP32 units.
+
+Each of the eight methods maps to one Ethos-U85 delegate at both scales.
+The ExecuTorch programs report zero portable operators. The largest
+activation arena is 58,224 bytes at 2× and 64,848 bytes at 3×. Both scales
+use up to 823,264 bytes of delegate scratch.
+
+```powershell
+.venv/Scripts/python.exe projects/span/model/staged_quantize.py --scale 2 --variant fully_quantized --delegate-attention --rank-four-windows --integer-io --extract-delegate-segments --output tmp/span-int8-x2
+```
+
+Use `--scale 3` and a separate output directory for the 3× model. Publishing
+an integer-interface export requires zero CPU operators and consistent
+delegate I/O in all eight methods.
+
+The refresh rechecked 15 held-out tiles per scale against the original
+FP32 tile model. These pre-Vela PSNR values compare RGB after clipping and
+rounding to bytes.
+
+| Variant | 2× median / minimum (dB) | 3× median / minimum (dB) |
+| --- | ---: | ---: |
+| `fully_accurate` | 54.06 / 49.76 | 52.94 / 47.89 |
+| `lower_accuracy` | 47.00 / 40.58 | 43.95 / 37.35 |
+| `fully_quantized` integer interface | 40.33 / 35.00 | 36.32 / 31.45 |
+
+The [2×](exports/fully_accurate/x2/conversion.json) and
+[3×](exports/fully_accurate/x3/conversion.json) fully accurate reports
+record the pre-Vela comparisons and compiled model hashes, as do the
+lower-accuracy reports for [2×](exports/lower_accuracy/x2/conversion.json)
+and [3×](exports/lower_accuracy/x3/conversion.json) and the INT8 reports for
+[2×](exports/fully_quantized/x2/conversion.json) and
+[3×](exports/fully_quantized/x3/conversion.json).

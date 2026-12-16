@@ -5,4 +5,4 @@
 // Source PTE (sr2): ai_layer/fully_accurate/span_x2.pte
 #include "model_pte.h"
 const unsigned char *const model_pte = (const unsigned char *)0xc0000000UL;
-const unsigned long model_pte_size = 4589184UL;
+const unsigned long model_pte_size = 4345728UL;

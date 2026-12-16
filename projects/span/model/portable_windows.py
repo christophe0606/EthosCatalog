@@ -92,6 +92,42 @@ def serial_attention_forward(block, x):
     summed = summed.reshape(batch, block.num_heads, block.head_dim, height, width)
     counts = reverse(denominator, height, width, batch, size, overlap, padding)
     attended = (summed / counts.unsqueeze(2)).reshape(batch, channels, height, width)
+    return _attention_residual(block, x, attended)
+
+
+def rank_four_attention_forward(block, x):
+    """Keep fixed-tile window extraction and overlap normalization within rank four."""
+    batch, channels, height, width = x.shape
+    if batch != 1 or block.padding_size:
+        raise ValueError("Rank-four SPAN attention requires one tile with unpadded windows")
+    projected = block.qkv(block.norm1(x))
+    size = block.window_size
+    stride = size - block.overlap_size
+    heads = block.num_heads
+    area = size * size
+    numerators, denominators = [], []
+    # Visit windows in the same row-major order as the reference overlap-add.
+    for top in range(0, height - size + 1, stride):
+        for left in range(0, width - size + 1, stride):
+            window = projected[:, :, top:top + size, left:left + size]
+            window = window.reshape(3 * heads, block.head_dim, area).transpose(1, 2)
+            query, key, value = window.chunk(3, dim=0)
+            weighted, weights = block.window_attention(
+                (query * block.temperature).contiguous(),
+                key.transpose(-2, -1).contiguous(),
+                value.contiguous(),
+            )
+            padding = (left, width - left - size, top, height - top - size)
+            numerators.append(F.pad(weighted.transpose(1, 2).reshape(batch, channels, size, size), padding))
+            denominators.append(F.pad(weights.transpose(1, 2).reshape(batch, heads, size, size), padding))
+    # A flattened spatial dimension lets the denominator broadcast over head features.
+    numerator = sum(numerators[1:], numerators[0]).reshape(batch, heads, block.head_dim, height * width)
+    denominator = sum(denominators[1:], denominators[0]).reshape(batch, heads, 1, height * width)
+    attended = (numerator * torch.reciprocal(denominator)).reshape(batch, channels, height, width)
+    return _attention_residual(block, x, attended)
+
+
+def _attention_residual(block, x, attended):
     attended = block.hft_attention(block.proj_drop(block.proj_out(attended)))
     attended = x + block.drop_path(attended)
     return attended + block.drop_path(block.conv_ffn(block.norm2(attended)))

@@ -1,459 +1,630 @@
 {
   "variant": "fully_quantized",
   "scale": "x3",
-  "target": "DevKit-E8@SPAN_Benchmark_Quantized",
-  "context": "span.ReleaseSpanQuantized+DevKit-E8",
+  "target": "DevKit-E8@Benchmark",
+  "context": "span.Release+DevKit-E8",
   "pte": "ai_layer/fully_quantized/span_x3.pte",
-  "model_bytes": 3358256,
-  "model_sha256": "c00d588fde1359a088da58a2caa08a1fb59a177bbdc6ebb6f393634f3d3c229c",
-  "expected_crc32": 2797637238,
-  "firmware_build": "b-22",
-  "load_job": "d-23",
-  "recorded_at": "2026-12-03T10:03:45.951Z",
-  "app_result": 0,
-  "runtime_error": 0,
-  "completed_methods": 8,
-  "current_method": 7,
-  "system_timer_hz": 400000000,
-  "kernel_timer_hz": 1000,
-  "program_bytes": 276744,
-  "method_pool_peak_bytes": 185072,
-  "temp_pool_peak_bytes": 792288,
-  "crc32": "0xa6c08e76",
+  "model_bytes": 2950448,
+  "model_sha256": "49df9dc367829c05523fdf4f775a473cecc08bf0cdc816da0eb856455158f728",
+  "expected_crc32": 717128767,
+  "firmware_build": "b-41",
+  "load_job": "r-42",
+  "recorded_at": "2026-12-15T12:50:23.706355+00:00",
+  "compiler": "AC6@6.24.0",
+  "vela": "5.2.0",
+  "packs": {
+    "runtime": "PyTorch::ExecuTorch@1.6.0"
+  },
+  "transport": "CMSIS UART capture",
+  "integer_interfaces": {
+    "stem": {
+      "inputs": [
+        {
+          "scale": 0.00392156862745098,
+          "zero_point": -128
+        }
+      ],
+      "output": {
+        "scale": 0.003965635783970356,
+        "zero_point": -7
+      }
+    },
+    "sptb_0": {
+      "inputs": [
+        {
+          "scale": 0.003965635783970356,
+          "zero_point": -7
+        }
+      ],
+      "output": {
+        "scale": 0.017503630369901657,
+        "zero_point": -31
+      }
+    },
+    "sptb_1": {
+      "inputs": [
+        {
+          "scale": 0.017503630369901657,
+          "zero_point": -31
+        }
+      ],
+      "output": {
+        "scale": 0.026779208332300186,
+        "zero_point": -32
+      }
+    },
+    "sptb_2": {
+      "inputs": [
+        {
+          "scale": 0.026779208332300186,
+          "zero_point": -32
+        }
+      ],
+      "output": {
+        "scale": 0.029884308576583862,
+        "zero_point": -38
+      }
+    },
+    "sptb_3": {
+      "inputs": [
+        {
+          "scale": 0.029884308576583862,
+          "zero_point": -38
+        }
+      ],
+      "output": {
+        "scale": 0.02120993472635746,
+        "zero_point": -37
+      }
+    },
+    "sptb_4": {
+      "inputs": [
+        {
+          "scale": 0.02120993472635746,
+          "zero_point": -37
+        }
+      ],
+      "output": {
+        "scale": 0.007447896059602499,
+        "zero_point": -60
+      }
+    },
+    "sptb_5": {
+      "inputs": [
+        {
+          "scale": 0.007447896059602499,
+          "zero_point": -60
+        }
+      ],
+      "output": {
+        "scale": 0.0012220107018947601,
+        "zero_point": -14
+      }
+    },
+    "tail": {
+      "inputs": [
+        {
+          "scale": 0.0012220107018947601,
+          "zero_point": -14
+        },
+        {
+          "scale": 0.003965635783970356,
+          "zero_point": -7
+        }
+      ],
+      "output": {
+        "scale": 0.0043502310290932655,
+        "zero_point": -108
+      }
+    }
+  },
   "methods": {
     "stem": {
       "output_elements": 26460,
       "output_samples": [
         0.03172508627176285,
-        0.03965635597705841,
+        0.03965635783970356,
         0.03172508627176285
       ],
       "weights_region_peak_bytes": 3040,
-      "arena_region_peak_bytes": 33520,
+      "arena_region_peak_bytes": 27792,
       "samples": [
         {
-          "cycles": 499387,
+          "cycles": 336210,
           "kernel_ticks": 1,
           "delegate_calls": 1,
-          "npu_cycles": 266805,
-          "active_cycles": 266805,
+          "npu_cycles": 266799,
+          "active_cycles": 266799,
           "overflow": 0
         },
         {
-          "cycles": 497363,
+          "cycles": 334335,
           "kernel_ticks": 1,
           "delegate_calls": 1,
-          "npu_cycles": 266813,
-          "active_cycles": 266813,
+          "npu_cycles": 266799,
+          "active_cycles": 266799,
           "overflow": 0
         },
         {
-          "cycles": 496326,
+          "cycles": 334481,
           "kernel_ticks": 1,
           "delegate_calls": 1,
-          "npu_cycles": 266804,
-          "active_cycles": 266804,
+          "npu_cycles": 266803,
+          "active_cycles": 266803,
           "overflow": 0
         },
         {
-          "cycles": 497289,
-          "kernel_ticks": 2,
+          "cycles": 334420,
+          "kernel_ticks": 0,
           "delegate_calls": 1,
-          "npu_cycles": 266800,
-          "active_cycles": 266800,
+          "npu_cycles": 266809,
+          "active_cycles": 266809,
           "overflow": 0
         },
         {
-          "cycles": 496642,
+          "cycles": 334558,
           "kernel_ticks": 1,
           "delegate_calls": 1,
-          "npu_cycles": 266814,
-          "active_cycles": 266814,
+          "npu_cycles": 266798,
+          "active_cycles": 266798,
           "overflow": 0
         }
-      ]
+      ],
+      "output_codes": [
+        1,
+        3,
+        1
+      ],
+      "max_sampled_error_vs_fp32": 0.003346432000398636,
+      "max_sampled_error_vs_pre_vela": 1.862645149230957e-09
     },
     "sptb_0": {
       "output_elements": 26460,
       "output_samples": [
-        0.402583509683609,
-        -0.10502178221940994,
-        -0.22754719853401184
+        0.5951234325766563,
+        -0.15753267332911491,
+        -0.22754719480872154
       ],
-      "weights_region_peak_bytes": 125472,
-      "arena_region_peak_bytes": 792288,
+      "weights_region_peak_bytes": 425856,
+      "arena_region_peak_bytes": 823264,
       "samples": [
         {
-          "cycles": 365993255,
-          "kernel_ticks": 915,
-          "delegate_calls": 8,
-          "npu_cycles": 44599751,
-          "active_cycles": 44599751,
+          "cycles": 47372631,
+          "kernel_ticks": 118,
+          "delegate_calls": 1,
+          "npu_cycles": 47274026,
+          "active_cycles": 47274026,
           "overflow": 0
         },
         {
-          "cycles": 365981027,
-          "kernel_ticks": 915,
-          "delegate_calls": 8,
-          "npu_cycles": 44599749,
-          "active_cycles": 44599749,
+          "cycles": 47372315,
+          "kernel_ticks": 119,
+          "delegate_calls": 1,
+          "npu_cycles": 47274082,
+          "active_cycles": 47274082,
           "overflow": 0
         },
         {
-          "cycles": 365970990,
-          "kernel_ticks": 915,
-          "delegate_calls": 8,
-          "npu_cycles": 44599784,
-          "active_cycles": 44599784,
+          "cycles": 47372235,
+          "kernel_ticks": 118,
+          "delegate_calls": 1,
+          "npu_cycles": 47274028,
+          "active_cycles": 47274028,
           "overflow": 0
         },
         {
-          "cycles": 366014573,
-          "kernel_ticks": 915,
-          "delegate_calls": 8,
-          "npu_cycles": 44599876,
-          "active_cycles": 44599876,
+          "cycles": 47372500,
+          "kernel_ticks": 119,
+          "delegate_calls": 1,
+          "npu_cycles": 47274070,
+          "active_cycles": 47274070,
           "overflow": 0
         },
         {
-          "cycles": 365983097,
-          "kernel_ticks": 915,
-          "delegate_calls": 8,
-          "npu_cycles": 44599860,
-          "active_cycles": 44599860,
+          "cycles": 47372338,
+          "kernel_ticks": 118,
+          "delegate_calls": 1,
+          "npu_cycles": 47274064,
+          "active_cycles": 47274064,
           "overflow": 0
         }
-      ]
+      ],
+      "output_codes": [
+        3,
+        -40,
+        -44
+      ],
+      "max_sampled_error_vs_fp32": 0.285002700984478,
+      "max_sampled_error_vs_pre_vela": 0.31506534665822983
     },
     "sptb_1": {
       "output_elements": 26460,
       "output_samples": [
-        0.584291934967041,
-        -0.15935233235359192,
-        0
+        0.6427009999752045,
+        -0.428467333316803,
+        0.0
       ],
-      "weights_region_peak_bytes": 125472,
-      "arena_region_peak_bytes": 792288,
+      "weights_region_peak_bytes": 426944,
+      "arena_region_peak_bytes": 823264,
       "samples": [
         {
-          "cycles": 365113583,
-          "kernel_ticks": 913,
-          "delegate_calls": 8,
-          "npu_cycles": 44700823,
-          "active_cycles": 44700823,
+          "cycles": 47406689,
+          "kernel_ticks": 118,
+          "delegate_calls": 1,
+          "npu_cycles": 47307140,
+          "active_cycles": 47307140,
           "overflow": 0
         },
         {
-          "cycles": 365116211,
-          "kernel_ticks": 913,
-          "delegate_calls": 8,
-          "npu_cycles": 44700981,
-          "active_cycles": 44700981,
+          "cycles": 47405885,
+          "kernel_ticks": 119,
+          "delegate_calls": 1,
+          "npu_cycles": 47307032,
+          "active_cycles": 47307032,
           "overflow": 0
         },
         {
-          "cycles": 365098337,
-          "kernel_ticks": 913,
-          "delegate_calls": 8,
-          "npu_cycles": 44700721,
-          "active_cycles": 44700721,
+          "cycles": 47405552,
+          "kernel_ticks": 118,
+          "delegate_calls": 1,
+          "npu_cycles": 47307146,
+          "active_cycles": 47307146,
           "overflow": 0
         },
         {
-          "cycles": 365104853,
-          "kernel_ticks": 912,
-          "delegate_calls": 8,
-          "npu_cycles": 44700720,
-          "active_cycles": 44700720,
+          "cycles": 47405786,
+          "kernel_ticks": 119,
+          "delegate_calls": 1,
+          "npu_cycles": 47307140,
+          "active_cycles": 47307140,
           "overflow": 0
         },
         {
-          "cycles": 365099171,
-          "kernel_ticks": 913,
-          "delegate_calls": 8,
-          "npu_cycles": 44700815,
-          "active_cycles": 44700815,
+          "cycles": 47405434,
+          "kernel_ticks": 118,
+          "delegate_calls": 1,
+          "npu_cycles": 47307034,
+          "active_cycles": 47307034,
           "overflow": 0
         }
-      ]
+      ],
+      "output_codes": [
+        -8,
+        -48,
+        -32
+      ],
+      "max_sampled_error_vs_fp32": 0.39912345074117184,
+      "max_sampled_error_vs_pre_vela": 0.3481297045946121
     },
     "sptb_2": {
       "output_elements": 26460,
       "output_samples": [
-        0.08614885807037354,
-        -0.34459543228149414,
-        -0.057432569563388824
+        0.1494215428829193,
+        -0.8068763315677643,
+        -0.059768617153167725
       ],
-      "weights_region_peak_bytes": 125472,
-      "arena_region_peak_bytes": 792288,
+      "weights_region_peak_bytes": 437504,
+      "arena_region_peak_bytes": 823264,
       "samples": [
         {
-          "cycles": 365714447,
-          "kernel_ticks": 914,
-          "delegate_calls": 8,
-          "npu_cycles": 44655228,
-          "active_cycles": 44655228,
+          "cycles": 47364477,
+          "kernel_ticks": 119,
+          "delegate_calls": 1,
+          "npu_cycles": 47265014,
+          "active_cycles": 47265014,
           "overflow": 0
         },
         {
-          "cycles": 365722175,
-          "kernel_ticks": 915,
-          "delegate_calls": 8,
-          "npu_cycles": 44655375,
-          "active_cycles": 44655375,
+          "cycles": 47363668,
+          "kernel_ticks": 118,
+          "delegate_calls": 1,
+          "npu_cycles": 47265044,
+          "active_cycles": 47265044,
           "overflow": 0
         },
         {
-          "cycles": 365708171,
-          "kernel_ticks": 914,
-          "delegate_calls": 8,
-          "npu_cycles": 44655426,
-          "active_cycles": 44655426,
+          "cycles": 47363549,
+          "kernel_ticks": 118,
+          "delegate_calls": 1,
+          "npu_cycles": 47265130,
+          "active_cycles": 47265130,
           "overflow": 0
         },
         {
-          "cycles": 365701529,
-          "kernel_ticks": 914,
-          "delegate_calls": 8,
-          "npu_cycles": 44655389,
-          "active_cycles": 44655389,
+          "cycles": 47363441,
+          "kernel_ticks": 119,
+          "delegate_calls": 1,
+          "npu_cycles": 47265016,
+          "active_cycles": 47265016,
           "overflow": 0
         },
         {
-          "cycles": 365696663,
-          "kernel_ticks": 915,
-          "delegate_calls": 8,
-          "npu_cycles": 44655122,
-          "active_cycles": 44655122,
+          "cycles": 47363123,
+          "kernel_ticks": 118,
+          "delegate_calls": 1,
+          "npu_cycles": 47265002,
+          "active_cycles": 47265002,
           "overflow": 0
         }
-      ]
+      ],
+      "output_codes": [
+        -33,
+        -65,
+        -40
+      ],
+      "max_sampled_error_vs_fp32": 0.6529971361160278,
+      "max_sampled_error_vs_pre_vela": 0.6275704801082611
     },
     "sptb_3": {
       "output_elements": 26460,
       "output_samples": [
-        0.04173567146062851,
-        -0.29214969277381897,
-        0.020867835730314255
+        0.04241986945271492,
+        -0.40298875980079174,
+        0.0
       ],
-      "weights_region_peak_bytes": 125472,
-      "arena_region_peak_bytes": 792288,
+      "weights_region_peak_bytes": 425968,
+      "arena_region_peak_bytes": 823264,
       "samples": [
         {
-          "cycles": 365625833,
-          "kernel_ticks": 915,
-          "delegate_calls": 8,
-          "npu_cycles": 44628527,
-          "active_cycles": 44628527,
+          "cycles": 47323500,
+          "kernel_ticks": 118,
+          "delegate_calls": 1,
+          "npu_cycles": 47223966,
+          "active_cycles": 47223966,
           "overflow": 0
         },
         {
-          "cycles": 365652605,
-          "kernel_ticks": 914,
-          "delegate_calls": 8,
-          "npu_cycles": 44628322,
-          "active_cycles": 44628322,
+          "cycles": 47323223,
+          "kernel_ticks": 118,
+          "delegate_calls": 1,
+          "npu_cycles": 47224024,
+          "active_cycles": 47224024,
           "overflow": 0
         },
         {
-          "cycles": 365639801,
-          "kernel_ticks": 914,
-          "delegate_calls": 8,
-          "npu_cycles": 44628497,
-          "active_cycles": 44628497,
+          "cycles": 47323120,
+          "kernel_ticks": 119,
+          "delegate_calls": 1,
+          "npu_cycles": 47223932,
+          "active_cycles": 47223932,
           "overflow": 0
         },
         {
-          "cycles": 365645021,
-          "kernel_ticks": 914,
-          "delegate_calls": 8,
-          "npu_cycles": 44628374,
-          "active_cycles": 44628374,
+          "cycles": 47323091,
+          "kernel_ticks": 118,
+          "delegate_calls": 1,
+          "npu_cycles": 47223980,
+          "active_cycles": 47223980,
           "overflow": 0
         },
         {
-          "cycles": 365647841,
-          "kernel_ticks": 914,
-          "delegate_calls": 8,
-          "npu_cycles": 44628569,
-          "active_cycles": 44628569,
+          "cycles": 47322917,
+          "kernel_ticks": 118,
+          "delegate_calls": 1,
+          "npu_cycles": 47223922,
+          "active_cycles": 47223922,
           "overflow": 0
         }
-      ]
+      ],
+      "output_codes": [
+        -35,
+        -56,
+        -37
+      ],
+      "max_sampled_error_vs_fp32": 0.26366437785327435,
+      "max_sampled_error_vs_pre_vela": 0.2757291477173567
     },
     "sptb_4": {
       "output_elements": 26460,
       "output_samples": [
-        0.055414773523807526,
-        -0.26124107837677,
-        -0.007916396483778954
+        0.029791584238409996,
+        -0.21598898572847247,
+        -0.022343688178807497
       ],
-      "weights_region_peak_bytes": 125472,
-      "arena_region_peak_bytes": 792288,
+      "weights_region_peak_bytes": 425632,
+      "arena_region_peak_bytes": 823264,
       "samples": [
         {
-          "cycles": 365785727,
-          "kernel_ticks": 915,
-          "delegate_calls": 8,
-          "npu_cycles": 44608667,
-          "active_cycles": 44608667,
+          "cycles": 47317707,
+          "kernel_ticks": 118,
+          "delegate_calls": 1,
+          "npu_cycles": 47218303,
+          "active_cycles": 47218303,
           "overflow": 0
         },
         {
-          "cycles": 365783075,
-          "kernel_ticks": 914,
-          "delegate_calls": 8,
-          "npu_cycles": 44608541,
-          "active_cycles": 44608541,
+          "cycles": 47317451,
+          "kernel_ticks": 118,
+          "delegate_calls": 1,
+          "npu_cycles": 47218199,
+          "active_cycles": 47218199,
           "overflow": 0
         },
         {
-          "cycles": 365789897,
-          "kernel_ticks": 915,
-          "delegate_calls": 8,
-          "npu_cycles": 44608903,
-          "active_cycles": 44608903,
+          "cycles": 47317905,
+          "kernel_ticks": 119,
+          "delegate_calls": 1,
+          "npu_cycles": 47218247,
+          "active_cycles": 47218247,
           "overflow": 0
         },
         {
-          "cycles": 365803925,
-          "kernel_ticks": 914,
-          "delegate_calls": 8,
-          "npu_cycles": 44608828,
-          "active_cycles": 44608828,
+          "cycles": 47317703,
+          "kernel_ticks": 118,
+          "delegate_calls": 1,
+          "npu_cycles": 47218359,
+          "active_cycles": 47218359,
           "overflow": 0
         },
         {
-          "cycles": 365790341,
-          "kernel_ticks": 915,
-          "delegate_calls": 8,
-          "npu_cycles": 44608898,
-          "active_cycles": 44608898,
+          "cycles": 47317451,
+          "kernel_ticks": 118,
+          "delegate_calls": 1,
+          "npu_cycles": 47218293,
+          "active_cycles": 47218293,
           "overflow": 0
         }
-      ]
+      ],
+      "output_codes": [
+        -56,
+        -89,
+        -63
+      ],
+      "max_sampled_error_vs_fp32": 0.1485479990951717,
+      "max_sampled_error_vs_pre_vela": 0.15640581725165248
     },
     "sptb_5": {
       "output_elements": 26460,
       "output_samples": [
-        0.0012573536951094866,
-        -0.002514707390218973,
-        0
+        0.0036660321056842804,
+        -0.0012220107018947601,
+        -0.0024440214037895203
       ],
-      "weights_region_peak_bytes": 125472,
-      "arena_region_peak_bytes": 792288,
+      "weights_region_peak_bytes": 425200,
+      "arena_region_peak_bytes": 823264,
       "samples": [
         {
-          "cycles": 364863113,
-          "kernel_ticks": 912,
-          "delegate_calls": 8,
-          "npu_cycles": 44606442,
-          "active_cycles": 44606442,
+          "cycles": 47326797,
+          "kernel_ticks": 118,
+          "delegate_calls": 1,
+          "npu_cycles": 47227159,
+          "active_cycles": 47227159,
           "overflow": 0
         },
         {
-          "cycles": 364883867,
-          "kernel_ticks": 912,
-          "delegate_calls": 8,
-          "npu_cycles": 44606766,
-          "active_cycles": 44606766,
+          "cycles": 47326682,
+          "kernel_ticks": 118,
+          "delegate_calls": 1,
+          "npu_cycles": 47227205,
+          "active_cycles": 47227205,
           "overflow": 0
         },
         {
-          "cycles": 364867037,
-          "kernel_ticks": 912,
-          "delegate_calls": 8,
-          "npu_cycles": 44606429,
-          "active_cycles": 44606429,
+          "cycles": 47326454,
+          "kernel_ticks": 119,
+          "delegate_calls": 1,
+          "npu_cycles": 47227165,
+          "active_cycles": 47227165,
           "overflow": 0
         },
         {
-          "cycles": 364857941,
-          "kernel_ticks": 912,
-          "delegate_calls": 8,
-          "npu_cycles": 44606666,
-          "active_cycles": 44606666,
+          "cycles": 47326514,
+          "kernel_ticks": 118,
+          "delegate_calls": 1,
+          "npu_cycles": 47227175,
+          "active_cycles": 47227175,
           "overflow": 0
         },
         {
-          "cycles": 364870379,
-          "kernel_ticks": 912,
-          "delegate_calls": 8,
-          "npu_cycles": 44606569,
-          "active_cycles": 44606569,
+          "cycles": 47326167,
+          "kernel_ticks": 118,
+          "delegate_calls": 1,
+          "npu_cycles": 47227149,
+          "active_cycles": 47227149,
           "overflow": 0
         }
-      ]
+      ],
+      "output_codes": [
+        -11,
+        -15,
+        -16
+      ],
+      "max_sampled_error_vs_fp32": 0.0037288514431566,
+      "max_sampled_error_vs_pre_vela": 0.006110053509473801
     },
     "tail": {
       "output_elements": 11907,
       "output_samples": [
-        0.03517373651266098,
-        0.1846621185541153,
-        0.3869110941886902
+        0.04785254132002592,
+        0.19141016528010368,
+        0.4437235649675131
       ],
       "weights_region_peak_bytes": 48864,
       "arena_region_peak_bytes": 95008,
       "samples": [
         {
-          "cycles": 5904201,
-          "kernel_ticks": 15,
+          "cycles": 3414651,
+          "kernel_ticks": 9,
           "delegate_calls": 1,
-          "npu_cycles": 3282512,
-          "active_cycles": 3282512,
+          "npu_cycles": 3282511,
+          "active_cycles": 3282511,
           "overflow": 0
         },
         {
-          "cycles": 5903699,
-          "kernel_ticks": 15,
+          "cycles": 3414394,
+          "kernel_ticks": 8,
           "delegate_calls": 1,
-          "npu_cycles": 3282510,
-          "active_cycles": 3282510,
+          "npu_cycles": 3282395,
+          "active_cycles": 3282395,
           "overflow": 0
         },
         {
-          "cycles": 5903075,
-          "kernel_ticks": 14,
+          "cycles": 3414494,
+          "kernel_ticks": 9,
           "delegate_calls": 1,
-          "npu_cycles": 3282461,
-          "active_cycles": 3282461,
+          "npu_cycles": 3282487,
+          "active_cycles": 3282487,
           "overflow": 0
         },
         {
-          "cycles": 5903423,
-          "kernel_ticks": 15,
+          "cycles": 3414518,
+          "kernel_ticks": 8,
           "delegate_calls": 1,
-          "npu_cycles": 3282413,
-          "active_cycles": 3282413,
+          "npu_cycles": 3282419,
+          "active_cycles": 3282419,
           "overflow": 0
         },
         {
-          "cycles": 5903069,
-          "kernel_ticks": 15,
+          "cycles": 3414332,
+          "kernel_ticks": 9,
           "delegate_calls": 1,
-          "npu_cycles": 3282461,
-          "active_cycles": 3282461,
+          "npu_cycles": 3282511,
+          "active_cycles": 3282511,
           "overflow": 0
         }
-      ]
+      ],
+      "output_codes": [
+        -97,
+        -64,
+        -6
+      ],
+      "max_sampled_error_vs_fp32": 0.039509380236268044,
+      "max_sampled_error_vs_pre_vela": 0.017400923185050488
     }
   },
   "tile": {
-    "output_elements": 11907,
-    "output_samples": [
-      0.03517373651266098,
-      0.1846621185541153,
-      0.3869110941886902
-    ],
     "samples": [
       {
         "cycles": 0,
-        "kernel_ticks": 5500,
-        "delegate_calls": 50,
-        "npu_cycles": 271348856,
-        "active_cycles": 271348856,
+        "kernel_ticks": 720,
+        "delegate_calls": 8,
+        "npu_cycles": 287064874,
+        "active_cycles": 287064874,
         "overflow": 0
       }
-    ]
-  }
+    ],
+    "output_elements": 11907,
+    "output_samples": [
+      0.04785254132002592,
+      0.19141016528010368,
+      0.4437235649675131
+    ],
+    "output_codes": [
+      -97,
+      -64,
+      -6
+    ],
+    "max_sampled_error_vs_fp32": 0.039509380236268044,
+    "max_sampled_error_vs_pre_vela": 0.017400923185050488
+  },
+  "app_result": 0,
+  "runtime_error": 0,
+  "crc32": "0x2abe843f",
+  "system_timer_hz": 400000000,
+  "kernel_timer_hz": 1000,
+  "program_bytes": 10048,
+  "current_method": 7,
+  "completed_methods": 8,
+  "method_pool_peak_bytes": 2880,
+  "temp_pool_peak_bytes": 823264
 }

@@ -1,7 +1,7 @@
 {
   "project": "projects/span/span.cproject.yml",
-  "config_sha256": "d13d48126e2e335b7d9ebe8eb033fd1a5659de42bf33f34f9543a035cdf8fa44",
-  "pte_sha256": "c0bf283034f2cd511aa3c1c4fe8f7c5c23f45c5ef851e980b6ec8babd37649f9",
+  "config_sha256": "5b2780f54aefe77a836219d74b90c28fcf8b6f84c18648056e62acaeebad32cb",
+  "pte_sha256": "2d97293b7c5b97e72c5c8ec76e4c7293a761db7048758f07337c921bd7174729",
   "method_caches": {
     "stem": {
       "graph_sha256": "02addbf47ca2806bf3d45456b0f2eb17111628ea9870db5815f7d094fb65e288",
@@ -40,9 +40,9 @@
     "sr2": {
       "file": "ai_layer/lower_accuracy/span_x2.pte",
       "address": 3226468352,
-      "size": 4583888,
-      "sha256": "65f033e102ea028e73bcdaea609d32401de8da2c71f3a8f4b56408840bc2fd61",
-      "crc32": 2243295545
+      "size": 4343120,
+      "sha256": "e6d0b39d8334a6a9e09e9099aadef46f61c9a299bda8931e06056c5cd8a5b1d8",
+      "crc32": 1643212748
     }
   },
   "flash_ospi": true,

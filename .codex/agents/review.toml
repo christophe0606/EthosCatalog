@@ -34,6 +34,8 @@ generated setters before scheduler initialization.
 Flag any split configuration arguments, field-by-field bindings, literal
 settings, or global settings that bypass AppParams. Include the node, variant,
 and relevant paths or symbols in the findings.
+Check that we have all information needed to interpret a benchmark recorded:
+clocks, memories, vela config, tool versions, vela version etc ...
 2. If any discrepancies or violations are found, 
 document them in the .flow folder and provide recommendations for correction.
 

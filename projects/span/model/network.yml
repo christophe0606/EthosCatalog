@@ -10,8 +10,9 @@ network:
     error:
       max_absolute_float_error: 0.040205180644989014
       minimum_vs_float_rgb_psnr_db: 47.89374741544389
-      scope: 15 held-out 21-pixel tiles before Vela, compared with the full pretrained
-        tile model
+      median_vs_float_rgb_psnr_db: 52.937172864857374
+      scope: 15 held-out 21-pixel tiles before Vela, compared with the pretrained
+        FP32 tile model
   methods:
     stem:
       graph: model/exports/span_x3_tile21_staged_8_attention_safe_esa_stem.pt2

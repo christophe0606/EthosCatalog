@@ -1,58 +1,51 @@
 {
   "project": "projects/span/span.cproject.yml",
-  "config_sha256": "c4517b17a871815d2de48eae1b8e72b8fd3507d0a90fd911f3b9051440ee9be3",
-  "pte_sha256": "50af010d71bbbf4d052cb5cc4d548fce140bab8cf8a8de21c088ca9662839fc7",
+  "config_sha256": "10598b1acc9cc88007295702bdcafe1d3d6c44594234f22aedb60a9d9e056c06",
+  "pte_sha256": "ea6c223f28673021968e5dff440922411fa8e2462dd031f1ad24af994b3bb956",
   "method_caches": {
     "stem": {
-      "graph_sha256": "173885ced521b0eafb955e4c8ed79f0dd8cfb0e085f3a5f44e0729d891324f93",
-      "safetensors_sha256": "1728afb6a4bc6ed788ba1fb47fad831fa7c4df13a5a18f3b630f70cb7b1c6971"
+      "graph_sha256": "fc3cd9680ff367a0f12bbc875744eab3b0acb85120bf7598d389c5bd992e3a6d",
+      "safetensors_sha256": "6f14c37911708ec96a241177d3b163329610da7b56ff04fdffc996df00c56312"
     },
     "sptb_0": {
-      "graph_sha256": "3d6dcb01748e6bb4a4aac617d5c7296bc1757306d79715023f6efa8f5364fe61",
-      "safetensors_sha256": "8c00c26eec791f446c5847979d213775f7f53d2f2ee3a7906b39ff1eb0814008"
+      "graph_sha256": "a4162145d181b560825e3a08d1e46b6dc3bf3ed80b2bd4e66eb5da09bf337a2b",
+      "safetensors_sha256": "c586518a9f2a2a8c660c9560f2189ad640f593106f4d52e77caf70bec01912b4"
     },
     "sptb_1": {
-      "graph_sha256": "85ce9d85e1dd9d8a977809072a9ef5f706ad16f31b5ba9e482929cc51031f26f",
-      "safetensors_sha256": "c5208e18ac74dbefcd659dd9a9440fe38bf0e34a56b05140be004b9403cdeb4a"
+      "graph_sha256": "24145fbe5bd80150310eee960de7daad46fe43d6bd8ad19a1d94a36df0e9af48",
+      "safetensors_sha256": "bbd1cfd2263a05f9bab447be9a2c039a9bc6a8efc44374517d25ea234754616a"
     },
     "sptb_2": {
-      "graph_sha256": "44f81cbfdcd5844fbf48e5e9762fabe886e9d891608cd665ac22795d9f4771d0",
-      "safetensors_sha256": "25d629c5a0b06d1930825688781bdf08a8081b9ed80b926e45c2dc0a0e18dd56"
+      "graph_sha256": "955b4709e37a7b080adb6e7c4d20b85b7606ceb7b20071661382b28cded1d2df",
+      "safetensors_sha256": "b1662d7e79ddf1ac955dab2d0fa275cb41ea67b0f41b06807231f2f8312003f1"
     },
     "sptb_3": {
-      "graph_sha256": "5e89edb816b40e23913653d31d769bf68f61ecb195568c2ab8e4e4d3d1ad7607",
-      "safetensors_sha256": "c6c55113a096eb29c6bf8c499112b65fd487496a20282c308bafec09d424e640"
+      "graph_sha256": "4d6b54be4d151a8ed4a12f2999a362b66811a90f6c26b7e8995769e86f4b23c9",
+      "safetensors_sha256": "3657186822e984b9cd70f4259f971dcc5a7db2fa340ddc266870362dbbaed3ac"
     },
     "sptb_4": {
-      "graph_sha256": "5f0b8bb0bc78b928328357316b5aa8ce194e9c8015ab5020b88dee2314cfae77",
-      "safetensors_sha256": "a0ff229d136dd58629e3c4068fb32d6dd5cb7a0c5ad55d56090bf44cb5d87959"
+      "graph_sha256": "812be2c8e6d94851be06f6017990a683d5839be56b601aaa9bfe0e34dbac2dfd",
+      "safetensors_sha256": "b59569778b02559d3b4f6d8e0df1efcfbae143bec7e96566381b586ef6284e78"
     },
     "sptb_5": {
-      "graph_sha256": "aadfba4ac0adf795139eb959d1488ac87356dbc624f429399a03d6e9044c1752",
-      "safetensors_sha256": "a8fa0136181278f1bb572cba36d89e064bfd2e386f8481e6c81a2819277623a3"
+      "graph_sha256": "2cd7c685decf0b634c8e3e7a8e9f4ed4f07527a883b031d1bc0ad70ea7689a6f",
+      "safetensors_sha256": "3c73e2002a0556d70b224deec9c49b971c4394716bfb29e17430c0cc29dfa386"
     },
     "tail": {
-      "graph_sha256": "ba86d38ec4db897e2748255adef435a5a4f9b2b3aa61f668373bfe12ca7b728a",
-      "safetensors_sha256": "40217cd308168b8de611a17aab1805730766557934f66705ad783460a9c34975"
+      "graph_sha256": "7c4ecb715fdc917c0852f9d628e857e2401ddbcfc23a60aeab0dc3a239ff8305",
+      "safetensors_sha256": "fceb5977347516a307f5279754c21a7fd5e2e08e728df058bab05bb534eaaf72"
     }
   },
   "assets": {
     "sr2": {
       "file": "ai_layer/fully_accurate/span_x2.pte",
       "address": 3226468352,
-      "size": 4583104,
-      "sha256": "76e906cd4b490c442ab09db634639aa802bb8ffaaffcfd67703f45e93cd7958c",
-      "crc32": 3193241100
+      "size": 4339648,
+      "sha256": "cf348a56a6438a430ea56ef8de9cbec5d015bc23231b55672213b9b68fe6c030",
+      "crc32": 1037821466
     }
   },
   "flash_ospi": true,
-  "vela": {
-    "ini": "../../.cmsis/ensemble_vela.ini",
-    "system_config": "Ethos_U85_SRAM_OSPI",
-    "memory_mode": "Shared_Sram"
-  },
-  "extract_delegate_segments": true,
-  "delegates": 117,
   "operators": [
     "Portable adaptive_avg_pool2d",
     "Portable add",
@@ -77,6 +70,5 @@
     "Portable upsample_nearest2d",
     "Quantized dequantize",
     "Quantized quantize"
-  ],
-  "pte_bytes": 4589184
+  ]
 }

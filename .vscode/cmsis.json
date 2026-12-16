@@ -1,6 +1,6 @@
 {
-    "activeSolution": "../projects/rock_paper_scissors/rock_paper_scissors.csolution.yml",
-    "activeTarget": "DevKit-E8@Demo",
+    "activeSolution": "../projects/span/span.csolution.yml",
+    "activeTarget": "DevKit-E8@Benchmark",
     "targetSet": {
         "board/flash/loader/FlashLoader": {
             "activeTargetType": "DevKit-E8"
@@ -19,7 +19,7 @@
         },
         "projects/span/span": {
             "activeTargetType": "DevKit-E8",
-            "DevKit-E8": 0
+            "DevKit-E8": 1
         },
         "projects/dtln_aec/dtln_aec": {
             "activeTargetType": "DevKit-E8",

@@ -26,7 +26,7 @@ SCALE2_ASSET = Path("ai_layer/fully_accurate/span_x2.pte")
 SCALE2_OFFSET = 5 * 1024 * 1024
 
 
-def check_program(pte, scale):
+def check_program(pte, scale, *, integer_io=False):
     extended = _get_extended_header(pte)
     if not extended or not 0 < extended.program_size <= extended.segment_base_offset < len(pte):
         raise ValueError(f"The {scale}× PTE must have separate delegate segments")
@@ -42,8 +42,10 @@ def check_program(pte, scale):
            for method in methods.values()):
         raise ValueError(f"The {scale}× PTE contains inconsistent delegate I/O")
 
+    dtype = "CHAR" if integer_io else "FLOAT"
+
     def tensor(channels, edge):
-        return {"shape": [1, channels, edge, edge], "dtype": "FLOAT", "dim_order": [0, 1, 2, 3]}
+        return {"shape": [1, channels, edge, edge], "dtype": dtype, "dim_order": [0, 1, 2, 3]}
 
     rgb_input = tensor(3, 21)
     rgb_output = tensor(3, 21 * scale)
@@ -52,7 +54,9 @@ def check_program(pte, scale):
         inputs = [rgb_input] if name == "stem" else [features, features] if name == "tail" else [features]
         outputs = [rgb_output if name == "tail" else features]
         if method["inputs"] != inputs or method["outputs"] != outputs:
-            raise ValueError(f"The {scale}× PTE method {name} does not match the float32 NCHW interface")
+            raise ValueError(f"The {scale}× PTE method {name} does not match its {dtype} NCHW interface")
+        if integer_io and method["cpu_ops"]:
+            raise ValueError(f"The {scale}× INT8 PTE method {name} requires CPU operators: {method['cpu_ops']}")
     return report
 
 

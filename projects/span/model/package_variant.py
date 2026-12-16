@@ -23,8 +23,24 @@ METHODS = ("stem", *(f"sptb_{index}" for index in range(6)), "tail")
 PROGRAM_CAPACITY = 704 * 1024
 # Both models share the same total NPU-visible SRAM reservation. The global
 # A8W8 plan trades part of the activation arena for more delegate scratch.
-POOL_CAPACITIES = {"lower_accuracy": (1056 * 1024, 672 * 1024),
+POOL_CAPACITIES = {"fully_accurate": (1056 * 1024, 672 * 1024),
+                   "lower_accuracy": (1056 * 1024, 672 * 1024),
                    "fully_quantized": (912 * 1024, 816 * 1024)}
+
+
+def check_integer_interfaces(interfaces, scale):
+    """Verify the INT8 interfaces can exchange codes without CPU rescaling."""
+    if set(interfaces) != set(METHODS):
+        raise ValueError(f"Missing {scale}× integer method encodings")
+    incoming = {"scale": 1 / 255, "zero_point": -128}
+    for name in METHODS:
+        entry = interfaces[name]
+        expected = [incoming, interfaces["stem"]["output"]] if name == "tail" else [incoming]
+        if entry["inputs"] != expected:
+            raise ValueError(f"The {scale}× {name} input encoding differs from its producer")
+        incoming = entry["output"]
+        if not math.isfinite(incoming["scale"]) or incoming["scale"] <= 0 or not -128 <= incoming["zero_point"] <= 127:
+            raise ValueError(f"The {scale}× {name} has an invalid INT8 output encoding")
 
 
 def read_export(variant, scale):
@@ -41,7 +57,12 @@ def read_export(variant, scale):
     if plan["sha256"] != sha256(binary).hexdigest() or any(
             plan.get(key) != value for key, value in cache_provenance(PROJECT, network).items()):
         raise ValueError(f"{path} does not match its conversion report")
-    inspection = check_program(binary, scale)
+    integer_io = network["quantization"]["quantization"] == "full"
+    if integer_io:
+        if variant != "fully_quantized":
+            raise ValueError("Full INT8 interfaces are supported for the fully_quantized variant")
+        check_integer_interfaces(report["integer_interfaces"], scale)
+    inspection = check_program(binary, scale, integer_io=integer_io)
     if inspection["program_bytes"] > PROGRAM_CAPACITY:
         raise ValueError(f"{scale}× {variant} Program exceeds the board's SRAM shadow")
     methods = inspection["methods"]
@@ -70,6 +91,11 @@ def expectations_header(variant, exports):
              f"#define SPAN_MODEL_TEMP_BYTES {temp_capacity}"]
     if variant == "fully_quantized":
         lines.append("#define SPAN_MODEL_BENCHMARK_ONLY 1")
+        integer_io = {result[0]["quantization"]["quantization"] == "full" for result in exports.values()}
+        if len(integer_io) != 1:
+            raise ValueError("Both SPAN scales must use the same interface type")
+        if True in integer_io:
+            lines.append("#define SPAN_MODEL_INTEGER_IO 1")
     for scale, (_, _, _, counts, samples, tolerance) in exports.items():
         calls = ", ".join(map(str, counts))
         values = ", ".join(f"{value:.9e}F" for value in samples)
@@ -105,7 +131,8 @@ def comparison(variant):
     offset = max(SCALE2_OFFSET, (len(primary) + sector_size - 1) // sector_size * sector_size)
     network["assets"] = {"sr2": {"file": sr2_path.relative_to(PROJECT).as_posix(),
                                  "address": network["ospi"]["address"] + offset}}
-    config_path = PROJECT / f"model/exports/{variant}/x3/network.yml"
+    config_path = PROJECT / ("model/network.yml" if variant == "fully_accurate"
+                             else f"model/exports/{variant}/x3/network.yml")
     return config_path, network, model, primary, sr2, model_assets(PROJECT, network, len(primary)), exports
 
 
@@ -119,7 +146,10 @@ def main():
     if (args.output or args.algorithm) and not args.run:
         parser.error("--output and --algorithm require --run")
 
-    if args.variant == "fully_accurate":
+    legacy_baseline = args.variant == "fully_accurate" and not all(
+        (PROJECT / f"model/exports/fully_accurate/x{scale}/conversion.json").is_file() for scale in (2, 3)
+    )
+    if legacy_baseline:
         config_path, network, model, primary, sr2, assets = baseline()
         extra_header = ""
     else:
@@ -138,7 +168,7 @@ def main():
     generated = {"model_pte.c": c_array(primary, network),
                  "model_pte.h": header(network, primary, assets) + extra_header,
                  "ai_layer.clayer.yml": clayer(network, runtime, operators, version, pack=pack)}
-    if args.variant != "fully_accurate":
+    if not legacy_baseline:
         config_path.write_text(yaml.safe_dump({"network": network}, sort_keys=False), encoding="utf-8", newline="\n")
         report = {"project": project_file.relative_to(ROOT).as_posix(),
                   "config_sha256": sha256(config_path.read_bytes()).hexdigest(),
