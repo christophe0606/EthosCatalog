@@ -1,0 +1,73 @@
+{
+  "recorded_at": "2026-12-16T09:19:34.319825+00:00",
+  "build_job": "b-7",
+  "execution_job": "r-8",
+  "firmware_sha256": "5a26f7405f679b38c32ccf7a979d9125675ab5c7ff0227108687ae4a24516f11",
+  "pte_sha256": "8589e4e1282f044b9b2b5356365da2e390c994b879fb1c704003381399765cf0",
+  "pte": "ai_layer/lower_accuracy/model.pte",
+  "method": "forward",
+  "timing_scope": "One loaded ExecuTorch forward call from invocation through return. Includes CPU and delegate execution. Excludes model loading, RGB565 conversion, argument construction and box decoding. Ethos PMU time is included in wall time.",
+  "status": 0,
+  "completed": 5,
+  "model_verified": 1,
+  "model_crc32": 903846368,
+  "timer_hz": 400000000,
+  "cpu_hz": 400000000,
+  "npu_hz": 400000000,
+  "weights_address": 2149863504,
+  "weights_bytes": 214064,
+  "arena_address": 33677248,
+  "arena_bytes": 819744,
+  "method_peak_bytes": 1836,
+  "temp_peak_bytes": 819744,
+  "samples": [
+    {
+      "cycles": 1637269,
+      "active_cycles": 1637269,
+      "ticks": 1988322,
+      "delegates": 1,
+      "overflow": 0,
+      "boxes": 16,
+      "min_iou": 0.688301861
+    },
+    {
+      "cycles": 1637213,
+      "active_cycles": 1637213,
+      "ticks": 1986209,
+      "delegates": 1,
+      "overflow": 0,
+      "boxes": 16,
+      "min_iou": 0.688301861
+    },
+    {
+      "cycles": 1637207,
+      "active_cycles": 1637207,
+      "ticks": 1985315,
+      "delegates": 1,
+      "overflow": 0,
+      "boxes": 16,
+      "min_iou": 0.688301861
+    },
+    {
+      "cycles": 1637231,
+      "active_cycles": 1637231,
+      "ticks": 1984602,
+      "delegates": 1,
+      "overflow": 0,
+      "boxes": 16,
+      "min_iou": 0.688301861
+    },
+    {
+      "cycles": 1637237,
+      "active_cycles": 1637237,
+      "ticks": 1984973,
+      "delegates": 1,
+      "overflow": 0,
+      "boxes": 16,
+      "min_iou": 0.688301861
+    }
+  ],
+  "reference_boxes": 16,
+  "minimum_matched_iou": 0.688301861,
+  "planned_tensor_bytes": 122800
+}

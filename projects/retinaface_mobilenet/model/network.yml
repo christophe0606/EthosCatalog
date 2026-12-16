@@ -1,0 +1,23 @@
+network:
+  name: RetinaFace MobileNetV1 0.25x (320 x 320)
+  variant: fully_quantized
+  model: model/model.py
+  quantize: model/quantize.py
+  quantization:
+    type: post_training_quantization
+    quantization: full
+    error:
+      reference: MobileNet 0.25x FP32 at 320 x 320
+      evidence: model/evidence/fully_quantized.json
+  graph: model/generated/fully_quantized/model.pt2
+  safetensors: model/generated/fully_quantized/model.safetensors
+  pte: ai_layer/fully_quantized/model.pte
+  alloc_graph_input: false
+  flash_ospi: false
+  # Compiled with Arm Ethos-U Vela 5.2.0.
+  vela:
+    ini: .cmsis/ensemble_vela.ini
+    system_config: Ethos_U85_SRAM_MRAM
+    memory_mode: Shared_Sram
+  quantized_inputs:
+  - 0

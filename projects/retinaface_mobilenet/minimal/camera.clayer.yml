@@ -1,0 +1,42 @@
+layer:
+  type: Board
+  description: DevKit-E8 M55_HP camera and Ethos-U85 with a single bare-metal execution loop
+  for-board: Alif Semiconductor::DevKit-E8
+  for-device: Alif Semiconductor::AE822FA0E5597LS0:M55_HP
+  device: :M55_HP
+  processor:
+    trustzone: off
+  add-path:
+    - .
+    - ../../../board/DevKit-E8
+  define:
+    - ETHOSU85
+    - ETHOSU_MACS: 256
+  packs:
+    - pack: ARM::CMSIS-Compiler@^2.1.0
+    - pack: ARM::CMSIS-Driver@^2.10.0
+    - pack: ARM::CMSIS-Ethos-U@1.0.0
+  components:
+    - component: Device:Startup
+    - component: CMSIS:CORE
+    - component: CMSIS-Compiler:CORE
+    - component: CMSIS-Compiler:STDOUT:Custom
+    - component: BSP:Board Config
+    - component: BSP:DevKit Config&DevKit-e8
+    - component: BSP:External peripherals:CAMERA Sensor MT9M114
+    - component: CMSIS Driver:I2C
+    - component: Device:SOC Peripherals:CPI
+    - component: Device:SOC Peripherals:GPIO
+    - component: Device:SOC Peripherals:MHU
+    - component: Device:SOC Peripherals:MIPI CSI2
+    - component: Device:SOC Peripherals:MIPI DSI CSI2 DPHY
+    - component: Device:SOC Peripherals:PINCONF
+    - component: Services:Secure Enclave:core&Source
+    - component: Services:Secure Enclave:Initialization Helper&Source
+    - component: Machine Learning:NPU Support:Ethos-U Driver&Generic U85
+  groups:
+    - group: Bare-metal camera platform
+      files:
+        - file: camera_platform.c
+        - file: retarget_stdio.c
+        - file: ../../../board/DevKit-E8/ethosu_cb_dcache.c

@@ -1,6 +1,6 @@
 {
-    "activeSolution": "../projects/span/span.csolution.yml",
-    "activeTarget": "DevKit-E8@Benchmark",
+    "activeSolution": "../projects/retinaface_mobilenet/retinaface_mobilenet.csolution.yml",
+    "activeTarget": "DevKit-E8@Demo",
     "targetSet": {
         "board/flash/loader/FlashLoader": {
             "activeTargetType": "DevKit-E8"
@@ -22,6 +22,14 @@
             "DevKit-E8": 1
         },
         "projects/dtln_aec/dtln_aec": {
+            "activeTargetType": "DevKit-E8",
+            "DevKit-E8": 0
+        },
+        "projects/retinaface_mobilenet/retinaface_mobilenet": {
+            "activeTargetType": "DevKit-E8",
+            "DevKit-E8": 2
+        },
+        "projects/template_mram/template_mram": {
             "activeTargetType": "DevKit-E8",
             "DevKit-E8": 0
         }

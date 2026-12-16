@@ -1,0 +1,73 @@
+{
+  "recorded_at": "2026-12-16T09:22:05.894692+00:00",
+  "build_job": "b-9",
+  "execution_job": "r-10",
+  "firmware_sha256": "0476c35dbdfa8611f41652721d29c64e7b8fdf3ea7a2b6bdc143b06c0add25c2",
+  "pte_sha256": "d6763535246e37412a8910a39876e8fb714b5db4d710f3607d4aaad9071962fd",
+  "pte": "ai_layer/fully_accurate/model.pte",
+  "method": "forward",
+  "timing_scope": "One loaded ExecuTorch forward call from invocation through return. Includes CPU and delegate execution. Excludes model loading, RGB565 conversion, argument construction and box decoding. Ethos PMU time is included in wall time.",
+  "status": 0,
+  "completed": 5,
+  "model_verified": 1,
+  "model_crc32": 3650671543,
+  "timer_hz": 400000000,
+  "cpu_hz": 400000000,
+  "npu_hz": 400000000,
+  "weights_address": 2149887696,
+  "weights_bytes": 462128,
+  "arena_address": 34219232,
+  "arena_bytes": 1639168,
+  "method_peak_bytes": 1752,
+  "temp_peak_bytes": 1639168,
+  "samples": [
+    {
+      "cycles": 3207175,
+      "active_cycles": 3207175,
+      "ticks": 11060121,
+      "delegates": 1,
+      "overflow": 0,
+      "boxes": 16,
+      "min_iou": 0.984423637
+    },
+    {
+      "cycles": 3207097,
+      "active_cycles": 3207097,
+      "ticks": 11057456,
+      "delegates": 1,
+      "overflow": 0,
+      "boxes": 16,
+      "min_iou": 0.984423637
+    },
+    {
+      "cycles": 3207085,
+      "active_cycles": 3207085,
+      "ticks": 11057356,
+      "delegates": 1,
+      "overflow": 0,
+      "boxes": 16,
+      "min_iou": 0.984423637
+    },
+    {
+      "cycles": 3207091,
+      "active_cycles": 3207091,
+      "ticks": 11055975,
+      "delegates": 1,
+      "overflow": 0,
+      "boxes": 16,
+      "min_iou": 0.984423637
+    },
+    {
+      "cycles": 3206857,
+      "active_cycles": 3206857,
+      "ticks": 11056239,
+      "delegates": 1,
+      "overflow": 0,
+      "boxes": 16,
+      "min_iou": 0.984423637
+    }
+  ],
+  "reference_boxes": 16,
+  "minimum_matched_iou": 0.984423637,
+  "planned_tensor_bytes": 664800
+}

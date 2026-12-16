@@ -1,0 +1,73 @@
+{
+  "recorded_at": "2026-12-16T09:17:27.602644+00:00",
+  "build_job": "b-5",
+  "execution_job": "r-6",
+  "firmware_sha256": "fe615b6957bf013d1d9d573baf11db4254f73ed7d9e99c65023676710535386c",
+  "pte_sha256": "d13f2a81ccb7c0fe6f4948758fddb3e27fa7fe6f67b9b80dedf99d7a4407ace8",
+  "pte": "ai_layer/fully_quantized/model.pte",
+  "method": "forward",
+  "timing_scope": "One loaded ExecuTorch forward call from invocation through return. Includes CPU and delegate execution. Excludes model loading, RGB565 conversion, argument construction and box decoding. Ethos PMU time is included in wall time.",
+  "status": 0,
+  "completed": 5,
+  "model_verified": 1,
+  "model_crc32": 3361215039,
+  "timer_hz": 400000000,
+  "cpu_hz": 400000000,
+  "npu_hz": 400000000,
+  "weights_address": 2149863936,
+  "weights_bytes": 451904,
+  "arena_address": 33677248,
+  "arena_bytes": 819952,
+  "method_peak_bytes": 1836,
+  "temp_peak_bytes": 819952,
+  "samples": [
+    {
+      "cycles": 1644247,
+      "active_cycles": 1644247,
+      "ticks": 1991070,
+      "delegates": 1,
+      "overflow": 0,
+      "boxes": 16,
+      "min_iou": 0.909688294
+    },
+    {
+      "cycles": 1644247,
+      "active_cycles": 1644247,
+      "ticks": 1989599,
+      "delegates": 1,
+      "overflow": 0,
+      "boxes": 16,
+      "min_iou": 0.909688294
+    },
+    {
+      "cycles": 1644223,
+      "active_cycles": 1644223,
+      "ticks": 1988958,
+      "delegates": 1,
+      "overflow": 0,
+      "boxes": 16,
+      "min_iou": 0.909688294
+    },
+    {
+      "cycles": 1644271,
+      "active_cycles": 1644271,
+      "ticks": 1988718,
+      "delegates": 1,
+      "overflow": 0,
+      "boxes": 16,
+      "min_iou": 0.909688294
+    },
+    {
+      "cycles": 1644187,
+      "active_cycles": 1644187,
+      "ticks": 1989193,
+      "delegates": 1,
+      "overflow": 0,
+      "boxes": 16,
+      "min_iou": 0.909688294
+    }
+  ],
+  "reference_boxes": 16,
+  "minimum_matched_iou": 0.909688294,
+  "planned_tensor_bytes": 122800
+}

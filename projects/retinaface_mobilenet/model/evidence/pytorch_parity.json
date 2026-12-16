@@ -1,0 +1,84 @@
+{
+  "checkpoint_sha256": "2979b33ffafda5d74b6948cd7a5b9a7a62f62b949cef24e95fd15d2883a65220",
+  "torch": "2.15.0+cpu",
+  "reference": "https://github.com/biubug6/Pytorch_Retinaface",
+  "reference_torchvision": "Equivalent IntermediateLayerGetter adapter for the three MobileNet stages",
+  "inputs": {
+    "portrait": {
+      "loc_max_abs_error": 0.0,
+      "confidence_max_abs_error": 0.0,
+      "landmarks_max_abs_error": 0.0
+    },
+    "portrait_mirror": {
+      "loc_max_abs_error": 0.0,
+      "confidence_max_abs_error": 0.0,
+      "landmarks_max_abs_error": 0.0
+    },
+    "portrait_dim": {
+      "loc_max_abs_error": 0.0,
+      "confidence_max_abs_error": 0.0,
+      "landmarks_max_abs_error": 0.0
+    },
+    "portrait_bright": {
+      "loc_max_abs_error": 0.0,
+      "confidence_max_abs_error": 0.0,
+      "landmarks_max_abs_error": 0.0
+    },
+    "portrait_crop": {
+      "loc_max_abs_error": 0.0,
+      "confidence_max_abs_error": 0.0,
+      "landmarks_max_abs_error": 0.0
+    },
+    "portrait_inner": {
+      "loc_max_abs_error": 0.0,
+      "confidence_max_abs_error": 0.0,
+      "landmarks_max_abs_error": 0.0
+    },
+    "black": {
+      "loc_max_abs_error": 0.0,
+      "confidence_max_abs_error": 0.0,
+      "landmarks_max_abs_error": 0.0
+    },
+    "sds_0": {
+      "loc_max_abs_error": 0.0,
+      "confidence_max_abs_error": 0.0,
+      "landmarks_max_abs_error": 0.0
+    },
+    "sds_1": {
+      "loc_max_abs_error": 0.0,
+      "confidence_max_abs_error": 0.0,
+      "landmarks_max_abs_error": 0.0
+    },
+    "sds_2": {
+      "loc_max_abs_error": 0.0,
+      "confidence_max_abs_error": 0.0,
+      "landmarks_max_abs_error": 0.0
+    },
+    "sds_3": {
+      "loc_max_abs_error": 0.0,
+      "confidence_max_abs_error": 0.0,
+      "landmarks_max_abs_error": 0.0
+    },
+    "sds_4": {
+      "loc_max_abs_error": 0.0,
+      "confidence_max_abs_error": 0.0,
+      "landmarks_max_abs_error": 0.0
+    },
+    "sds_5": {
+      "loc_max_abs_error": 0.0,
+      "confidence_max_abs_error": 0.0,
+      "landmarks_max_abs_error": 0.0
+    },
+    "sds_6": {
+      "loc_max_abs_error": 0.0,
+      "confidence_max_abs_error": 0.0,
+      "landmarks_max_abs_error": 0.0
+    },
+    "sds_7": {
+      "loc_max_abs_error": 0.0,
+      "confidence_max_abs_error": 0.0,
+      "landmarks_max_abs_error": 0.0
+    }
+  },
+  "params": 426608
+}

@@ -1,0 +1,116 @@
+{
+  "variant": "fully_accurate",
+  "weights_sha256": "2979b33ffafda5d74b6948cd7a5b9a7a62f62b949cef24e95fd15d2883a65220",
+  "vela_version": "5.2.0",
+  "calibration": [
+    "portrait",
+    "portrait_mirror",
+    "portrait_dim",
+    "portrait_bright",
+    "portrait_crop"
+  ],
+  "score_threshold": 0.6,
+  "nms_threshold": 0.4,
+  "holdout": {
+    "portrait_inner": {
+      "reference_boxes": 1,
+      "quantized_boxes": 1,
+      "matched_at_iou_0_5": 1,
+      "min_matched_iou": 0.9936250153930138,
+      "max_logit_abs_error": 0.410980224609375,
+      "max_box_delta_abs_error": 0.5716965794563293
+    },
+    "black": {
+      "reference_boxes": 0,
+      "quantized_boxes": 0,
+      "matched_at_iou_0_5": 0,
+      "min_matched_iou": null,
+      "max_logit_abs_error": 0.7357921600341797,
+      "max_box_delta_abs_error": 1.1441078186035156
+    },
+    "sds_0": {
+      "reference_boxes": 16,
+      "quantized_boxes": 16,
+      "matched_at_iou_0_5": 16,
+      "min_matched_iou": 0.9839049796725577,
+      "max_logit_abs_error": 0.16908597946166992,
+      "max_box_delta_abs_error": 0.44041872024536133
+    },
+    "sds_1": {
+      "reference_boxes": 16,
+      "quantized_boxes": 16,
+      "matched_at_iou_0_5": 16,
+      "min_matched_iou": 0.9815108276566138,
+      "max_logit_abs_error": 0.27233171463012695,
+      "max_box_delta_abs_error": 0.6851015090942383
+    },
+    "sds_2": {
+      "reference_boxes": 16,
+      "quantized_boxes": 16,
+      "matched_at_iou_0_5": 16,
+      "min_matched_iou": 0.9780897166417194,
+      "max_logit_abs_error": 0.24123573303222656,
+      "max_box_delta_abs_error": 0.5924563407897949
+    },
+    "sds_3": {
+      "reference_boxes": 16,
+      "quantized_boxes": 16,
+      "matched_at_iou_0_5": 16,
+      "min_matched_iou": 0.9795119249016548,
+      "max_logit_abs_error": 0.25199317932128906,
+      "max_box_delta_abs_error": 0.6244893074035645
+    },
+    "sds_4": {
+      "reference_boxes": 16,
+      "quantized_boxes": 16,
+      "matched_at_iou_0_5": 16,
+      "min_matched_iou": 0.9820620549501422,
+      "max_logit_abs_error": 0.1858983039855957,
+      "max_box_delta_abs_error": 0.46942996978759766
+    },
+    "sds_5": {
+      "reference_boxes": 16,
+      "quantized_boxes": 16,
+      "matched_at_iou_0_5": 16,
+      "min_matched_iou": 0.9490850645770755,
+      "max_logit_abs_error": 0.268709659576416,
+      "max_box_delta_abs_error": 0.6706051826477051
+    },
+    "sds_6": {
+      "reference_boxes": 16,
+      "quantized_boxes": 16,
+      "matched_at_iou_0_5": 16,
+      "min_matched_iou": 0.9549103607869903,
+      "max_logit_abs_error": 0.16527748107910156,
+      "max_box_delta_abs_error": 0.5083637237548828
+    },
+    "sds_7": {
+      "reference_boxes": 16,
+      "quantized_boxes": 16,
+      "matched_at_iou_0_5": 16,
+      "min_matched_iou": 0.9813390679295935,
+      "max_logit_abs_error": 0.25897884368896484,
+      "max_box_delta_abs_error": 0.6513485908508301
+    }
+  },
+  "pte": "ai_layer/fully_accurate/model.pte",
+  "methods": [
+    "forward"
+  ],
+  "pte_bytes": 475168,
+  "pte_sha256": "d6763535246e37412a8910a39876e8fb714b5db4d710f3607d4aaad9071962fd",
+  "delegates": 1,
+  "activation_arenas_bytes": [
+    664800
+  ],
+  "cpu_operators": [
+    "quantized_decomposed::quantize_per_tensor",
+    "quantized_decomposed::dequantize_per_tensor"
+  ],
+  "vela_estimate": {
+    "macs": 242732800,
+    "milliseconds": 8.0671575,
+    "scratch_bytes": 1639168,
+    "packed_weights_bytes": 462128
+  }
+}

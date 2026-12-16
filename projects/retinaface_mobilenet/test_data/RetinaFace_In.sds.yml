@@ -1,0 +1,13 @@
+sds:
+  name: RetinaFace RGB565 images
+  description: >-
+    Each block contains one 320×320 frame in little-endian RGB565.
+    Frame timeslots are 100 ms apart.
+  sample-frequency: 10
+  tick-frequency: 1000
+  content:
+    - image:
+        pixel_format: RGB565
+        width: 320
+        height: 320
+        stride_bytes: 640

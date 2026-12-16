@@ -1,0 +1,35 @@
+{
+  "SdsPictureSource": {
+    "isTemplate": false,
+    "selectors": [
+      "SEL_PICTURE_ID",
+      "SEL_PICTUREEND_ID",
+      "SEL_PICTUREERROR_ID",
+      "SEL_PICTUREDROPPED_ID"
+    ]
+  },
+  "ImageFrameClock": {
+    "isTemplate": false,
+    "selectors": []
+  },
+  "Display": {
+    "isTemplate": false,
+    "selectors": []
+  },
+  "Inference": {
+    "isTemplate": false,
+    "selectors": []
+  },
+  "SdsPicturePlaybackStop": {
+    "isTemplate": false,
+    "selectors": []
+  },
+  "Postprocess": {
+    "isTemplate": false,
+    "selectors": []
+  },
+  "Preprocess": {
+    "isTemplate": false,
+    "selectors": []
+  }
+}

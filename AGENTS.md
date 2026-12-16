@@ -94,3 +94,5 @@ then wait for his return.
 
 * Format all C and C++ headers and sources you create with
 uvx --from "clang-format==19.1.2" clang-format --style=file -i <the path to the file to format>
+
+* For code size estimations, MRAM should not be considered as RAM but as read-only memory

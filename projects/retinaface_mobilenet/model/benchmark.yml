@@ -1,0 +1,398 @@
+benchmarks:
+  networks:
+  - network:
+      name: RetinaFace MobileNet A8W8 INT8 input forward
+      variant: fully_quantized
+      pte: ai_layer/fully_quantized/model.pte
+      method: forward
+      operation: Face logits and bounding-box deltas
+      input_shape:
+      - 1
+      - 320
+      - 320
+      - 3
+      output_shapes:
+      - - 1
+        - 40
+        - 40
+        - 4
+      - - 1
+        - 40
+        - 40
+        - 8
+      - - 1
+        - 20
+        - 20
+        - 4
+      - - 1
+        - 20
+        - 20
+        - 8
+      - - 1
+        - 10
+        - 10
+        - 4
+      - - 1
+        - 10
+        - 10
+        - 8
+      float_boundary: false
+      quantization: A8W8 INT8 input
+    benchmark:
+    - platform:
+        os: RTX5
+        os_version: 5.9.1
+        cpu: Cortex-M55
+        memory:
+          weights:
+            type: MRAM
+          activations:
+            type: SRAM0
+      measurements:
+        time:
+          ms: 4.1106175
+          cycles: 1644247
+          statistic: median
+          min_cycles: 1644187
+          max_cycles: 1644271
+          mean_cycles: 1644235
+          forward_ms: 4.9729825
+          forward_timer_hz: 400000000
+          cycles_samples:
+          - 1644247
+          - 1644247
+          - 1644223
+          - 1644271
+          - 1644187
+          forward_ticks_samples:
+          - 1991070
+          - 1989599
+          - 1988958
+          - 1988718
+          - 1989193
+        memory:
+          model_bytes: 468016
+          input_tensor_bytes: 307200
+          ethos:
+            weights_region_bytes: 451904
+            arena_region_bytes: 819952
+          executorch:
+            method_pool_peak_bytes: 1836
+            temp_pool_peak_bytes: 819952
+      run:
+        recorded_at: '2026-12-16T09:17:27.602644+00:00'
+        target: DevKit-E8@Benchmark
+        context: retinaface_mobilenet.Release+DevKit-E8
+        device: AE822FA0E5597LS0
+        core: M55_HP
+        npu: Ethos-U85
+        macs: 256
+        compiler: AC6@6.24.0
+        optimize: -O3 -ffast-math
+        build_job: b-5
+        execution_job: r-6
+        cpu_clock_mhz: 400.0
+        npu_clock_mhz: 400.0
+        warmup: 1
+        samples: 5
+        pmu_overflow: 0
+        pmu_cross_check: PMCCNTR equals PMEVCNTR0 on every forward
+        npu_invocations_per_forward: 1
+        test_result: PASS
+        firmware_sha256: fe615b6957bf013d1d9d573baf11db4254f73ed7d9e99c65023676710535386c
+        model_sha256: d13f2a81ccb7c0fe6f4948758fddb3e27fa7fe6f67b9b80dedf99d7a4407ace8
+        input: First dense-picture RGB565 SDS frame, expanded to centered BGR
+        timing_scope: One loaded ExecuTorch forward call from invocation through return.
+          Includes CPU and delegate execution. Excludes model loading, RGB565 conversion,
+          argument construction and box decoding. Ethos PMU time is included in wall
+          time.
+        measurement_source: evidence/board_fully_quantized.json
+      estimates:
+        vela:
+          ini: .cmsis/ensemble_vela.ini
+          ini_sha256: 18ade4f3797bc99d30e269315853376bb0539fa220a8f3d7dc755d8afbea61ea
+          system_config: Ethos_U85_SRAM_MRAM
+          memory_mode: Shared_Sram
+          version: 5.2.0
+          accelerator_config: Ethos_U85_256
+          model_sha256: d13f2a81ccb7c0fe6f4948758fddb3e27fa7fe6f67b9b80dedf99d7a4407ace8
+          summary: evidence/vela_fully_quantized.csv
+          cycles: 2031106
+          time_ms: 5.077764999999999
+          bandwidth:
+            sram:
+              memory: SRAM0
+              vela_memory_area: sram
+              total_bytes_per_inference: 15624032
+              average_bytes_per_second: 3076950587.5124197
+              design_peak_bytes_per_second: 12800000000.0
+            weights:
+              memory: MRAM
+              vela_memory_area: off_chip_flash
+              total_bytes_per_inference: 442176
+              average_bytes_per_second: 87080831.82266214
+              design_peak_bytes_per_second: 774400000.0
+  - network:
+      name: RetinaFace MobileNet A8W4 INT8 input forward
+      variant: lower_accuracy
+      pte: ai_layer/lower_accuracy/model.pte
+      method: forward
+      operation: Face logits and bounding-box deltas
+      input_shape:
+      - 1
+      - 320
+      - 320
+      - 3
+      output_shapes:
+      - - 1
+        - 40
+        - 40
+        - 4
+      - - 1
+        - 40
+        - 40
+        - 8
+      - - 1
+        - 20
+        - 20
+        - 4
+      - - 1
+        - 20
+        - 20
+        - 8
+      - - 1
+        - 10
+        - 10
+        - 4
+      - - 1
+        - 10
+        - 10
+        - 8
+      float_boundary: false
+      quantization: A8W4 INT8 input
+    benchmark:
+    - platform:
+        os: RTX5
+        os_version: 5.9.1
+        cpu: Cortex-M55
+        memory:
+          weights:
+            type: MRAM
+          activations:
+            type: SRAM0
+      measurements:
+        time:
+          ms: 4.0930775
+          cycles: 1637231
+          statistic: median
+          min_cycles: 1637207
+          max_cycles: 1637269
+          mean_cycles: 1637231.4
+          forward_ms: 4.9632875
+          forward_timer_hz: 400000000
+          cycles_samples:
+          - 1637269
+          - 1637213
+          - 1637207
+          - 1637231
+          - 1637237
+          forward_ticks_samples:
+          - 1988322
+          - 1986209
+          - 1985315
+          - 1984602
+          - 1984973
+        memory:
+          model_bytes: 229744
+          input_tensor_bytes: 307200
+          ethos:
+            weights_region_bytes: 214064
+            arena_region_bytes: 819744
+          executorch:
+            method_pool_peak_bytes: 1836
+            temp_pool_peak_bytes: 819744
+      run:
+        recorded_at: '2026-12-16T09:19:34.319825+00:00'
+        target: DevKit-E8@Benchmark
+        context: retinaface_mobilenet.Release+DevKit-E8
+        device: AE822FA0E5597LS0
+        core: M55_HP
+        npu: Ethos-U85
+        macs: 256
+        compiler: AC6@6.24.0
+        optimize: -O3 -ffast-math
+        build_job: b-7
+        execution_job: r-8
+        cpu_clock_mhz: 400.0
+        npu_clock_mhz: 400.0
+        warmup: 1
+        samples: 5
+        pmu_overflow: 0
+        pmu_cross_check: PMCCNTR equals PMEVCNTR0 on every forward
+        npu_invocations_per_forward: 1
+        test_result: PASS
+        firmware_sha256: 5a26f7405f679b38c32ccf7a979d9125675ab5c7ff0227108687ae4a24516f11
+        model_sha256: 8589e4e1282f044b9b2b5356365da2e390c994b879fb1c704003381399765cf0
+        input: First dense-picture RGB565 SDS frame, expanded to centered BGR
+        timing_scope: One loaded ExecuTorch forward call from invocation through return.
+          Includes CPU and delegate execution. Excludes model loading, RGB565 conversion,
+          argument construction and box decoding. Ethos PMU time is included in wall
+          time.
+        measurement_source: evidence/board_lower_accuracy.json
+      estimates:
+        vela:
+          ini: .cmsis/ensemble_vela.ini
+          ini_sha256: 18ade4f3797bc99d30e269315853376bb0539fa220a8f3d7dc755d8afbea61ea
+          system_config: Ethos_U85_SRAM_MRAM
+          memory_mode: Shared_Sram
+          version: 5.2.0
+          accelerator_config: Ethos_U85_256
+          model_sha256: 8589e4e1282f044b9b2b5356365da2e390c994b879fb1c704003381399765cf0
+          summary: evidence/vela_lower_accuracy.csv
+          cycles: 2026242
+          time_ms: 5.065605
+          bandwidth:
+            sram:
+              memory: SRAM0
+              vela_memory_area: sram
+              total_bytes_per_inference: 13567776
+              average_bytes_per_second: 2678411759.306144
+              design_peak_bytes_per_second: 12800000000.0
+            weights:
+              memory: MRAM
+              vela_memory_area: off_chip_flash
+              total_bytes_per_inference: 204336
+              average_bytes_per_second: 40337926.07200917
+              design_peak_bytes_per_second: 774400000.0
+  - network:
+      name: RetinaFace MobileNet A16W8 FP32 input forward
+      variant: fully_accurate
+      pte: ai_layer/fully_accurate/model.pte
+      method: forward
+      operation: Face logits and bounding-box deltas
+      input_shape:
+      - 1
+      - 320
+      - 320
+      - 3
+      output_shapes:
+      - - 1
+        - 40
+        - 40
+        - 4
+      - - 1
+        - 40
+        - 40
+        - 8
+      - - 1
+        - 20
+        - 20
+        - 4
+      - - 1
+        - 20
+        - 20
+        - 8
+      - - 1
+        - 10
+        - 10
+        - 4
+      - - 1
+        - 10
+        - 10
+        - 8
+      float_boundary: true
+      quantization: A16W8 FP32 input
+    benchmark:
+    - platform:
+        os: RTX5
+        os_version: 5.9.1
+        cpu: Cortex-M55
+        memory:
+          weights:
+            type: MRAM
+          activations:
+            type: SRAM0
+      measurements:
+        time:
+          ms: 8.0177275
+          cycles: 3207091
+          statistic: median
+          min_cycles: 3206857
+          max_cycles: 3207175
+          mean_cycles: 3207061
+          forward_ms: 27.64339
+          forward_timer_hz: 400000000
+          cycles_samples:
+          - 3207175
+          - 3207097
+          - 3207085
+          - 3207091
+          - 3206857
+          forward_ticks_samples:
+          - 11060121
+          - 11057456
+          - 11057356
+          - 11055975
+          - 11056239
+        memory:
+          model_bytes: 475168
+          input_tensor_bytes: 1228800
+          ethos:
+            weights_region_bytes: 462128
+            arena_region_bytes: 1639168
+          executorch:
+            method_pool_peak_bytes: 1752
+            temp_pool_peak_bytes: 1639168
+      run:
+        recorded_at: '2026-12-16T09:22:05.894692+00:00'
+        target: DevKit-E8@Benchmark
+        context: retinaface_mobilenet.Release+DevKit-E8
+        device: AE822FA0E5597LS0
+        core: M55_HP
+        npu: Ethos-U85
+        macs: 256
+        compiler: AC6@6.24.0
+        optimize: -O3 -ffast-math
+        build_job: b-9
+        execution_job: r-10
+        cpu_clock_mhz: 400.0
+        npu_clock_mhz: 400.0
+        warmup: 1
+        samples: 5
+        pmu_overflow: 0
+        pmu_cross_check: PMCCNTR equals PMEVCNTR0 on every forward
+        npu_invocations_per_forward: 1
+        test_result: PASS
+        firmware_sha256: 0476c35dbdfa8611f41652721d29c64e7b8fdf3ea7a2b6bdc143b06c0add25c2
+        model_sha256: d6763535246e37412a8910a39876e8fb714b5db4d710f3607d4aaad9071962fd
+        input: First dense-picture RGB565 SDS frame, expanded to centered BGR
+        timing_scope: One loaded ExecuTorch forward call from invocation through return.
+          Includes CPU and delegate execution. Excludes model loading, RGB565 conversion,
+          argument construction and box decoding. Ethos PMU time is included in wall
+          time.
+        measurement_source: evidence/board_fully_accurate.json
+      estimates:
+        vela:
+          ini: .cmsis/ensemble_vela.ini
+          ini_sha256: 18ade4f3797bc99d30e269315853376bb0539fa220a8f3d7dc755d8afbea61ea
+          system_config: Ethos_U85_SRAM_MRAM
+          memory_mode: Shared_Sram
+          version: 5.2.0
+          accelerator_config: Ethos_U85_256
+          model_sha256: d6763535246e37412a8910a39876e8fb714b5db4d710f3607d4aaad9071962fd
+          summary: evidence/vela_fully_accurate.csv
+          cycles: 3226863
+          time_ms: 8.0671575
+          bandwidth:
+            sram:
+              memory: SRAM0
+              vela_memory_area: sram
+              total_bytes_per_inference: 30462208
+              average_bytes_per_second: 3776077013.49577
+              design_peak_bytes_per_second: 12800000000.0
+            weights:
+              memory: MRAM
+              vela_memory_area: off_chip_flash
+              total_bytes_per_inference: 443696
+              average_bytes_per_second: 55000289.75509652
+              design_peak_bytes_per_second: 774400000.0

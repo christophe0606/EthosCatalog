@@ -1,0 +1,18 @@
+{
+  "project": "projects/retinaface_mobilenet/retinaface_mobilenet.cproject.yml",
+  "config_sha256": "3bcd53d3cd5b6c5eae17870f120d536ea99c22dfb6890fe5e197e2d7ea83af81",
+  "pte_sha256": "8589e4e1282f044b9b2b5356365da2e390c994b879fb1c704003381399765cf0",
+  "graph_sha256": "d5f0e04e4e8035da4d321e870b8d171684c2ad8aaa0982e7eef7e9f64faab5ad",
+  "safetensors_sha256": "0883430adaab7886a8ef44b0ee016794b5c227572361df517ea87445316cde81",
+  "assets": {},
+  "flash_ospi": false,
+  "alloc_graph_input": false,
+  "delegates": 1,
+  "operators": [
+    "Quantized dequantize"
+  ],
+  "pte_bytes": 229744,
+  "quantized_inputs": [
+    0
+  ]
+}

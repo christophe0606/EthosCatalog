@@ -1,0 +1,122 @@
+{
+  "variant": "fully_quantized",
+  "weights_sha256": "2979b33ffafda5d74b6948cd7a5b9a7a62f62b949cef24e95fd15d2883a65220",
+  "vela_version": "5.2.0",
+  "calibration": [
+    "portrait",
+    "portrait_mirror",
+    "portrait_dim",
+    "portrait_bright",
+    "portrait_crop"
+  ],
+  "score_threshold": 0.6,
+  "nms_threshold": 0.4,
+  "holdout": {
+    "portrait_inner": {
+      "reference_boxes": 1,
+      "quantized_boxes": 1,
+      "matched_at_iou_0_5": 1,
+      "min_matched_iou": 0.959376969088782,
+      "max_logit_abs_error": 1.3812294006347656,
+      "max_box_delta_abs_error": 2.019986391067505
+    },
+    "black": {
+      "reference_boxes": 0,
+      "quantized_boxes": 0,
+      "matched_at_iou_0_5": 0,
+      "min_matched_iou": null,
+      "max_logit_abs_error": 1.7595930099487305,
+      "max_box_delta_abs_error": 2.391033411026001
+    },
+    "sds_0": {
+      "reference_boxes": 16,
+      "quantized_boxes": 16,
+      "matched_at_iou_0_5": 16,
+      "min_matched_iou": 0.9096879262956644,
+      "max_logit_abs_error": 0.5534651875495911,
+      "max_box_delta_abs_error": 1.9706913232803345
+    },
+    "sds_1": {
+      "reference_boxes": 16,
+      "quantized_boxes": 16,
+      "matched_at_iou_0_5": 16,
+      "min_matched_iou": 0.8988671006132727,
+      "max_logit_abs_error": 0.9127235412597656,
+      "max_box_delta_abs_error": 1.7841849327087402
+    },
+    "sds_2": {
+      "reference_boxes": 16,
+      "quantized_boxes": 16,
+      "matched_at_iou_0_5": 16,
+      "min_matched_iou": 0.9164649019289609,
+      "max_logit_abs_error": 0.7110636234283447,
+      "max_box_delta_abs_error": 1.7032597064971924
+    },
+    "sds_3": {
+      "reference_boxes": 16,
+      "quantized_boxes": 16,
+      "matched_at_iou_0_5": 16,
+      "min_matched_iou": 0.8900096511160421,
+      "max_logit_abs_error": 0.7494877576828003,
+      "max_box_delta_abs_error": 1.802195429801941
+    },
+    "sds_4": {
+      "reference_boxes": 16,
+      "quantized_boxes": 16,
+      "matched_at_iou_0_5": 16,
+      "min_matched_iou": 0.9067711194917147,
+      "max_logit_abs_error": 0.6987964510917664,
+      "max_box_delta_abs_error": 1.9068922996520996
+    },
+    "sds_5": {
+      "reference_boxes": 16,
+      "quantized_boxes": 16,
+      "matched_at_iou_0_5": 16,
+      "min_matched_iou": 0.8551557129827292,
+      "max_logit_abs_error": 0.7862963676452637,
+      "max_box_delta_abs_error": 1.9713836908340454
+    },
+    "sds_6": {
+      "reference_boxes": 16,
+      "quantized_boxes": 16,
+      "matched_at_iou_0_5": 16,
+      "min_matched_iou": 0.9198836487272184,
+      "max_logit_abs_error": 0.535556435585022,
+      "max_box_delta_abs_error": 1.9945526123046875
+    },
+    "sds_7": {
+      "reference_boxes": 16,
+      "quantized_boxes": 16,
+      "matched_at_iou_0_5": 16,
+      "min_matched_iou": 0.880168007916158,
+      "max_logit_abs_error": 0.8468831777572632,
+      "max_box_delta_abs_error": 1.848012924194336
+    }
+  },
+  "pte": "ai_layer/fully_quantized/model.pte",
+  "methods": [
+    "forward"
+  ],
+  "pte_bytes": 468016,
+  "pte_sha256": "d13f2a81ccb7c0fe6f4948758fddb3e27fa7fe6f67b9b80dedf99d7a4407ace8",
+  "delegates": 1,
+  "activation_arenas_bytes": [
+    122800
+  ],
+  "cpu_operators": [
+    "quantized_decomposed::dequantize_per_tensor"
+  ],
+  "vela_estimate": {
+    "macs": 242732800,
+    "milliseconds": 5.077764999999999,
+    "scratch_bytes": 819952,
+    "packed_weights_bytes": 451904
+  },
+  "int8_input": {
+    "scale": 1.0739850997924805,
+    "zp": -13,
+    "quant_min": -128,
+    "quant_max": 127,
+    "dtype": 1
+  }
+}

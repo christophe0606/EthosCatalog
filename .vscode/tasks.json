@@ -24,7 +24,7 @@
             "type": "cmsis-csolution.pyocd",
             "command": "pyocd",
             "options": {
-                "cwd": "${workspaceFolder}/projects/span"
+                "cwd": "${workspaceFolder}/projects/retinaface_mobilenet"
             },
             "problemMatcher": [],
             "args": [
@@ -41,7 +41,7 @@
             "type": "cmsis-csolution.pyocd",
             "command": "pyocd",
             "options": {
-                "cwd": "${workspaceFolder}/projects/span"
+                "cwd": "${workspaceFolder}/projects/retinaface_mobilenet"
             },
             "problemMatcher": [],
             "args": [
@@ -57,7 +57,7 @@
             "type": "cmsis-csolution.pyocd",
             "command": "pyocd",
             "options": {
-                "cwd": "${workspaceFolder}/projects/span"
+                "cwd": "${workspaceFolder}/projects/retinaface_mobilenet"
             },
             "args": [
                 "gdbserver",
@@ -217,7 +217,7 @@
             "type": "shell",
             "command": "pyocd",
             "options": {
-                "cwd": "${workspaceFolder}/projects/span",
+                "cwd": "${workspaceFolder}/projects/retinaface_mobilenet",
                 "shell": {
                     "executable": "cmd.exe",
                     "args": [
