@@ -9,6 +9,55 @@ For models executed directly from OSPI without an SRAM copy, use the verified
 configuration in [documentation/ospi-in-place-inference.md](documentation/ospi-in-place-inference.md).
 The `template_ospi` and `handwriting_synthesis` projects are the direct-OSPI references.
 
+## Delegating in Herdr
+
+When this project runs in Herdr, launch delegated agents as named `hc` child
+terminals so they appear under their parent in the Agents block. This applies to
+planner stages and to the coding stage's `node_reuse` and `node_coding` helpers.
+Read `~/.config/herdr-app/AGENTS.md` and `hc --skill` before delegating in Herdr.
+Herdr gets its helper list from child terminals. Start parent sessions with
+`codex --no-daemon` so their commands use the correct terminal identity.
+
+- Confirm the calling agent's live address with `hc get` and check its project
+  and foreground process. Use `hc ls --table` and `herdr-app ls` to resolve a
+  missing or stale `HC_TERMINAL_ID`. Pass the confirmed address as `--parent`.
+  A coding-stage helper uses the coding agent's terminal as its parent.
+- Start each worker interactively with `hc run --bg` and `codex --no-daemon`,
+  using the repository root as `--cwd`. Use the model and reasoning effort from
+  `.codex/agents/<role>.toml`. In the initial prompt, tell the worker to read
+  and follow its role file. Include the task scope, relevant user requirements
+  and checkpoint path when available. This example launches the analysis stage
+  after setting `$parent`, `$repo` and `$brief`.
+
+  ```powershell
+  hc run --json --bg --parent $parent --name analyze --cwd $repo -- codex --no-daemon --model gpt-6-luna -c model_reasoning_effort=high $brief
+  ```
+
+- Verify the child address and parent with `hc get`. Expand the parent's
+  helpers in the Agents block if folded. If a sandboxed `hc` call gets Windows
+  pipe access denied, use the normal tool approval flow for the specific call.
+- Collect the worker's result with `hc wait` and `hc read` or its checkpoint
+  handoff. After collecting the result, use `hc kill` and `hc rm` on the worker
+  you launched.
+  Keep the planner's existing stage order and one-helper-at-a-time rule.
+- Use Codex agent threads when running outside Herdr. If a Herdr session's
+  terminal launch is blocked, surface that before using Codex threads.
+
+## Updating the Herdr project strip
+
+During a Herdr project task, the coordinating agent owns the shared
+`out/herdr-status.json` file. Write an update at the start of work as soon as
+the project is known, when switching projects or planner stages, when blocked,
+and before finishing or pausing. Delegated workers report progress to the
+coordinating agent, who updates the strip.
+
+Write UTF-8 JSON without a byte order mark. Set `project` to the directory name
+under `projects/` or to `EthosCatalog` for repository-wide work. Set `message`
+to a short description of the current stage, blocker, or outcome. Preserve
+the existing `followCmsisSelection` setting if present. When enabled, Herdr
+uses the selected CMSIS solution for the displayed project name and still
+reads the message from this file.
+
 ## Mandatory Repository guidelines
 
 * This repository uses executorch. Network saved in .pt2 / .safetensor format are loaded from pytorch and use the executorch flow to be compiled by vela.
