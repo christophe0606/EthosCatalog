@@ -22,23 +22,27 @@ Herdr gets its helper list from child terminals. Start parent sessions with
   and foreground process. Use `hc ls --table` and `herdr-app ls` to resolve a
   missing or stale `HC_TERMINAL_ID`. Pass the confirmed address as `--parent`.
   A coding-stage helper uses the coding agent's terminal as its parent.
-- Start each worker interactively with `hc run --bg` and `codex --no-daemon`,
-  using the repository root as `--cwd`. Use the model and reasoning effort from
-  `.codex/agents/<role>.toml`. In the initial prompt, tell the worker to read
-  and follow its role file. Include the task scope, relevant user requirements
-  and checkpoint path when available. This example launches the analysis stage
-  after setting `$parent`, `$repo` and `$brief`.
+- Start each worker interactively with `hc run --bg --no-notify` and
+  `codex --no-daemon`, using the repository root as `--cwd`. Use the model and
+  reasoning effort from `.codex/agents/<role>.toml`. In the initial prompt,
+  tell the worker to read and follow its role file. Include the task scope,
+  relevant user requirements, checkpoint path when available, and the reporting
+  instructions below. This example launches the analysis stage after setting
+  `$parent`, `$repo` and `$brief`.
 
   ```powershell
-  hc run --json --bg --parent $parent --name analyze --cwd $repo -- codex --no-daemon --model gpt-6-luna -c model_reasoning_effort=high $brief
+  hc run --json --bg --no-notify --parent $parent --name analyze --cwd $repo -- codex --no-daemon --model gpt-6-luna -c model_reasoning_effort=high $brief
   ```
 
 - Verify the child address and parent with `hc get`. Expand the parent's
   helpers in the Agents block if folded. If a sandboxed `hc` call gets Windows
   pipe access denied, use the normal tool approval flow for the specific call.
 - Collect the worker's result with `hc wait` and `hc read` or its checkpoint
-  handoff. After collecting the result, use `hc kill` and `hc rm` on the worker
-  you launched.
+  handoff. Tell workers to write progress, blockers, questions, and final
+  results to the handoff file or their own terminal. Workers must never use
+  `hc send` to report into the parent's terminal because it types into the
+  parent's Codex input. After collecting the result, use `hc kill` and `hc rm`
+  on the worker you launched.
   Keep the planner's existing stage order and one-helper-at-a-time rule.
 - Use Codex agent threads when running outside Herdr. If a Herdr session's
   terminal launch is blocked, surface that before using Codex threads.
@@ -137,9 +141,6 @@ to run the app.py script with a different option and rebuild to get a variant of
 requires approval from the user. You need to explain the user
 why the change is needed and what change you want to do.
 
-* If you ask a question to the user and does not get an answer, it means the user is not
-in front of the computer. Send him a notification to inform him an answer is expected and 
-then wait for his return.
 
 * Format all C and C++ headers and sources you create with
 uvx --from "clang-format==19.1.2" clang-format --style=file -i <the path to the file to format>

@@ -11,8 +11,8 @@
         "./schema/network.schema.yml": ["projects/**/network.yml", "projects/**/network.yaml"]
     },
     "clangd.arguments": [
-        "--compile-commands-dir=${workspaceFolder}/out/retinaface_mobilenet/DevKit-E8/ReleaseDemo"
+        "--compile-commands-dir=${workspaceFolder}/out/ocria_nano/DevKit-E8/MRAM_Release"
     ],
     "cmake.sourceDirectory": "${workspaceFolder}/tmp/retinaface",
-    "cmsis-sds.sdsio.configFile": "projects/retinaface_mobilenet/test_data/retinaface.sdsio.yml"
+    "cmsis-sds.sdsio.configFile": "projects/ocria_nano/test_data/ocria.sdsio.yml"
 }

@@ -24,7 +24,7 @@
             "type": "cmsis-csolution.pyocd",
             "command": "pyocd",
             "options": {
-                "cwd": "${workspaceFolder}/projects/retinaface_mobilenet"
+                "cwd": "${workspaceFolder}/projects/ocria_nano"
             },
             "problemMatcher": [],
             "args": [
@@ -41,7 +41,7 @@
             "type": "cmsis-csolution.pyocd",
             "command": "pyocd",
             "options": {
-                "cwd": "${workspaceFolder}/projects/retinaface_mobilenet"
+                "cwd": "${workspaceFolder}/projects/ocria_nano"
             },
             "problemMatcher": [],
             "args": [
@@ -57,7 +57,7 @@
             "type": "cmsis-csolution.pyocd",
             "command": "pyocd",
             "options": {
-                "cwd": "${workspaceFolder}/projects/retinaface_mobilenet"
+                "cwd": "${workspaceFolder}/projects/ocria_nano"
             },
             "args": [
                 "gdbserver",
@@ -92,7 +92,7 @@
                 "cp './.alif/M55_HE_mram_stub.bin' '${config:alif.setools.root}/build/images/M55_HE_mram_stub.bin';",
                 "cd '${config:alif.setools.root}';",
                 "./app-gen-toc -f 'build/config/${command:cmsis-csolution.getProcessorName}_mram_cfg.json';",
-                "./app-write-mram -p ${input:discoverCOM};"
+                "./app-write-mram -b 57600 -p ${input:discoverCOM};"
             ],
             "windows": {
                 "options": {
@@ -135,7 +135,7 @@
                 "cp './.alif/M55_HE_mram_stub.bin' '${config:alif.setools.root}/build/images/M55_HE_mram_stub.bin';",
                 "cd '${config:alif.setools.root}';",
                 "./app-gen-toc -f 'build/config/M55_HP_HE_mram_cfg.json';",
-                "./app-write-mram -p ${input:discoverCOM};"
+                "./app-write-mram -b 57600 -p ${input:discoverCOM};"
             ],
             "windows": {
                 "options": {
@@ -217,7 +217,7 @@
             "type": "shell",
             "command": "pyocd",
             "options": {
-                "cwd": "${workspaceFolder}/projects/retinaface_mobilenet",
+                "cwd": "${workspaceFolder}/projects/ocria_nano",
                 "shell": {
                     "executable": "cmd.exe",
                     "args": [

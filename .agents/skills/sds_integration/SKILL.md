@@ -101,3 +101,23 @@ For either sink, supply `recorder` in the descriptor to select the session's rec
 - List the endpoint names in the host `.sdsio.yml` and provide matching `.sds.yml` metadata and fixtures. Compare captured record counts, payload sizes, and timeslots with the graph schedule and fixture. Verify layout and timestamp alignment across related streams.
 - Run consecutive playback patterns and check fresh timing and state, clean EOF, and capture flush before advancement. For continuous recording, verify startup without a host, repeated Record/Stop without graph reset, and continued live processing under backpressure. Exercise both modes when the host can switch the input.
 - Verify USB on the intended demo target. For an SDS-free variant, check startup with its live peripherals.
+
+## vscode integration
+
+Generate the configuration files so that the user can do a replay from vscode SDS extension.
+If record is also supported by the demo with perhaps a different record graph, then generate a different SDS configuration for vscode recording.
+
+Use filenames that Arm SDS for VS Code can discover. The extension expects
+the last segment before `.sds` or `.p.sds` to be a decimal number. Keep the
+stream name before the first dot and use that name for its `<stream>.sds.yml`
+metadata in the playlist's `metadir`.
+
+- Use a quoted numeric playlist label such as `"0"` for a simple fixture.
+  This gives names such as `Image_In.0.sds` and `Image_Out.0.p.sds`.
+- End descriptive labels with a numeric segment, for example `dense.0`.
+  Generate the input as `Image_In.dense.0.sds` and use `labels: [dense.0]`
+  in the playlist. The server uses the same label for the recorded output
+  `Image_Out.dense.0.p.sds`.
+- List raw image streams with `view: image` and provide image metadata for
+  both playback and recorded streams. Check both files from their stream
+  groups using **Open Media Viewer** in the SDS view.

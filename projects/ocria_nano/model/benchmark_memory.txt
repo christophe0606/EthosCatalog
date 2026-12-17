@@ -1,0 +1,47 @@
+CMSIS Developer Assistant get_memory_usage, DevKit-E8@Benchmark, build b-8.
+Build: target DevKit-E8, device Alif Semiconductor::AE822FA0E5597LS0, compiler AC6, board DevKit-E8 — from out/ocria_nano+DevKit-E8.cbuild-run.yml
+Image ocria_nano (M55_HP): out/ocria_nano/DevKit-E8/Benchmark/ocria_nano.axf, map out/ocria_nano/DevKit-E8/Benchmark/ocria_nano.axf.map (armlink)
+[ocria_nano.axf] size: text 283852 + data 10472 + bss 4424400 = 4718724 B (ROM ≈ 294324 B, RAM ≈ 4434872 B)
+[ocria_nano.axf.map] totals: code 244536, ro-data 38104, rw-data 10453, zi-data 4424398 → RO 282640, RW 4434851, ROM 293093 B
+Note: no "Image component sizes" in the map (link without --info sizes); per-object sizes are summed from the memory map
+
+Regions (device regions from ocria_nano+DevKit-E8.cbuild-run.yml, usage from ocria_nano.axf LOAD segments):
+  MRAM           0x80000000    294352 /   5767168 B   5.1%  ER_ROM_VECTORS ER_ROM
+  SRAM0          0x02000000   4131760 /   4194304 B    99%  RW_SRAM0 PADDING
+  unused: SRAM1, SRAM2, SRAM3, SRAM4, SRAM5, OSPI_FLASH, OSPI_FLASH_REMAINDER
+  outside the listed regions: 0x20000000 +135976 B  RW_RAM RW_RAM
+  outside the listed regions: 0x20024000 +3296 B  NS_REGION_0
+  outside the listed regions: 0x20028000 +131072 B  ARM_LIB_HEAP APP_HEAP
+  outside the listed regions: 0x200f8000 +32768 B  ARM_LIB_STACK
+  [ocria_nano.axf.map] execution regions: ITCM_RAM 0/262144 B, RW_SRAM0 4131744/4194304 B, PADDING 16/16 B, RW_RAM 135976/884736 B, NS_REGION_0 3296/4294967295 B, NS_REGION_0_PAD 0/4294967295 B, ARM_LIB_HEAP 98304/98304 B, APP_HEAP 32768/32768 B, ARM_LIB_STACK 32768/32768 B, ER_ROM_VECTORS 1984/4294967295 B, ER_ROM 281868/4294967295 B, MRAM_USER 0/1572864 B
+
+Largest symbols [ocria_nano.axf] (top 10, object from ocria_nano.axf.map):
+   2097152 B  obj   0x02052000  _ZN12_GLOBAL__N_19temp_poolE  RW_SRAM0 @SRAM0  ← benchmark_main.o
+   1228800 B  obj   0x022b1fa0  _ZN12_GLOBAL__N_15inputE  RW_SRAM0 @SRAM0  ← benchmark_main.o
+    393120 B  obj   0x02252000  _ZN12_GLOBAL__N_113planned_arenaE  RW_SRAM0 @SRAM0  ← benchmark_main.o
+    204800 B  obj   0x02000000  _ZN12_GLOBAL__N_15frameE  RW_SRAM0 @SRAM0  ← benchmark_main.o
+    131072 B  obj   0x02032000  _ZN12_GLOBAL__N_111method_poolE  RW_SRAM0 @SRAM0  ← benchmark_main.o
+     76800 B  obj   0x023ddfa0  _ZN12_GLOBAL__N_19workspaceE  RW_SRAM0 @SRAM0  ← benchmark_main.o
+     65536 B  obj   0x200109a0  os_mem  RW_RAM  ← rtx_lib.o
+     34460 B  func  0x8021a9d0  _ZN5torch8executor6native26dequantize_per_channel_outERKN10executorch7runtime7etensor6TensorES7_RKNSt3__28optionalIS5_EExxxNS4_10ScalarTypeENS9_ISD_EERS5_  ER_ROM @MRAM  ← op_dequantize.o
+     32768 B  obj   0x20008028  main.thread_stack  RW_RAM  ← main.o
+     24000 B  obj   0x2000201c  _ZN10executorch7runtime12_GLOBAL__N_123registered_kernels_dataE  RW_RAM  ← operator_registry.o
+
+Largest objects [ocria_nano.axf.map] (top 10 of 233; code / ro-data / rw-data / zi-data):
+   4163677 B  benchmark_main.o  6270 / 23295 / 4 / 4134108
+    163904 B  anon$$obj.o  0 / 48 / 0 / 163856
+     81048 B  op_dequantize.o  80640 / 408 / 0 / 0
+     68100 B  rtx_lib.o  390 / 297 / 0 / 67413
+     33178 B  main.o  358 / 48 / 0 / 32772
+     26254 B  op_quantize.o  26166 / 88 / 0 / 0
+     24918 B  operator_registry.o  898 / 16 / 0 / 24004
+     13965 B  method_meta.o  13526 / 439 / 0 / 0
+     11053 B  method.o  10036 / 1017 / 0 / 0
+      6848 B  Driver_DMA.o  3648 / 0 / 3200 / 0
+Libraries [ocria_nano.axf.map]:
+     11343 B  c_wu.l  10730 / 241 / 24 / 348
+      8273 B  libcppabi_wnux.l  6290 / 1443 / 8 / 532
+      4864 B  libunwind_wnux.l  4468 / 395 / 0 / 1
+      2827 B  libcpp_wnux.l  2048 / 779 / 0 / 0
+       292 B  fz_wv.l  292 / 0 / 0 / 0
+        48 B  m_wv.l  48 / 0 / 0 / 0

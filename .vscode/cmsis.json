@@ -1,6 +1,6 @@
 {
-    "activeSolution": "../projects/retinaface_mobilenet/retinaface_mobilenet.csolution.yml",
-    "activeTarget": "DevKit-E8@Demo",
+    "activeSolution": "../projects/ocria_nano/ocria_nano.csolution.yml",
+    "activeTarget": "DevKit-E8@MRAM_Release",
     "targetSet": {
         "board/flash/loader/FlashLoader": {
             "activeTargetType": "DevKit-E8"
@@ -32,6 +32,10 @@
         "projects/template_mram/template_mram": {
             "activeTargetType": "DevKit-E8",
             "DevKit-E8": 0
+        },
+        "projects/ocria_nano/ocria_nano": {
+            "activeTargetType": "DevKit-E8",
+            "DevKit-E8": 2
         }
     }
 }

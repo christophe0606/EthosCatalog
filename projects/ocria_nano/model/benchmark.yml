@@ -1,0 +1,697 @@
+benchmarks:
+  networks:
+  - network:
+      name: detect
+      operation: Text-line probability map from an RGB page
+      variant: fully_quantized
+      pte: ai_layer/fully_quantized/model.pte
+      method: detect
+      input_shape:
+      - 1
+      - 3
+      - 320
+      - 320
+      output_shape:
+      - 1
+      - 1
+      - 160
+      - 160
+      float_boundary: true
+      quantization: A8W8
+    benchmark:
+    - platform:
+        os: RTX5
+        cpu: Cortex-M55
+        memory:
+          weights:
+            type: OSPI1
+          activations:
+            type: SRAM0
+      measurements:
+        memory:
+          model_bytes: 4849232
+          input_tensor_bytes: 1228800
+          ethos:
+            weights_region_bytes: 493520
+            arena_region_bytes: 2048000
+          executorch:
+            method_pool_peak_bytes: 1380
+            temp_pool_peak_bytes: 2048000
+        time:
+          ms: 24.9433175
+          cycles: 9977327
+          statistic: median
+          min_cycles: 9977319
+          max_cycles: 9977333
+          mean_cycles: 9977325.222222222
+          forward_ms: 49.264375
+          forward_timer_hz: 400000000
+          cycles_samples:
+          - 9977323
+          - 9977321
+          - 9977327
+          - 9977321
+          - 9977329
+          - 9977333
+          - 9977327
+          - 9977327
+          - 9977319
+          forward_ticks_samples:
+          - 19707419
+          - 19706999
+          - 19705802
+          - 19705565
+          - 19705406
+          - 19705190
+          - 19705500
+          - 19705750
+          - 19705873
+      run:
+        recorded_at: '2026-12-16T14:50:00+00:00'
+        context: ocria_nano.Benchmark+DevKit-E8
+        target: DevKit-E8@Benchmark
+        device: AE822FA0E5597LS0
+        core: Cortex-M55
+        npu: Ethos-U85
+        macs: 256
+        compiler: AC6
+        optimize: -O3 -ffast-math
+        build_job: b-8
+        npu_clock_mhz: 400.0
+        warmup: 1
+        samples: 9
+        pmu_cross_check: Cycle counter and active-cycle event agree on every invocation.
+        pmu_overflow: 0
+        npu_invocations_per_forward: 1
+        test_result: PASS
+        model_sha256: 75cf81395492d3d2356a5ce8ed7ed2f8698d086d44543ae8b7c6e113ff8008c3
+        input: RGB565 upright Latin page
+        timing_scope: One warmed ExecuTorch execute call including CPU operators and
+          the Ethos delegate. PMU covers the same call's NPU work. Pixel packing and
+          decoding are outside the timer.
+        uart_run: model/benchmark_a8w8.txt
+        measurement_source: DevKit-E8 UART, RTX system timer and Ethos PMU
+  - network:
+      name: recognize
+      operation: Latin CTC scores from an independent line crop
+      variant: fully_quantized
+      pte: ai_layer/fully_quantized/model.pte
+      method: recognize
+      input_shape:
+      - 1
+      - 1
+      - 48
+      - 320
+      output_shape:
+      - 1
+      - 819
+      - 80
+      float_boundary: true
+      quantization: A8W8
+    benchmark:
+    - platform:
+        os: RTX5
+        cpu: Cortex-M55
+        memory:
+          weights:
+            type: OSPI1
+          activations:
+            type: SRAM0
+      measurements:
+        memory:
+          model_bytes: 4849232
+          input_tensor_bytes: 61440
+          ethos:
+            weights_region_bytes: 4307440
+            arena_region_bytes: 565936
+          executorch:
+            method_pool_peak_bytes: 700
+            temp_pool_peak_bytes: 565936
+        time:
+          ms: 273.1468125
+          cycles: 109258725
+          statistic: median
+          min_cycles: 109258717
+          max_cycles: 109258727
+          mean_cycles: 109258723.22222222
+          forward_ms: 275.1692825
+          forward_timer_hz: 400000000
+          cycles_samples:
+          - 109258727
+          - 109258719
+          - 109258727
+          - 109258721
+          - 109258727
+          - 109258725
+          - 109258717
+          - 109258721
+          - 109258725
+          forward_ticks_samples:
+          - 110067668
+          - 110067685
+          - 110067750
+          - 110067803
+          - 110067713
+          - 110066983
+          - 110068023
+          - 110068435
+          - 110067194
+      run:
+        recorded_at: '2026-12-16T14:50:00+00:00'
+        context: ocria_nano.Benchmark+DevKit-E8
+        target: DevKit-E8@Benchmark
+        device: AE822FA0E5597LS0
+        core: Cortex-M55
+        npu: Ethos-U85
+        macs: 256
+        compiler: AC6
+        optimize: -O3 -ffast-math
+        build_job: b-8
+        npu_clock_mhz: 400.0
+        warmup: 3
+        samples: 9
+        pmu_cross_check: Cycle counter and active-cycle event agree on every invocation.
+        pmu_overflow: 0
+        npu_invocations_per_forward: 1
+        test_result: PASS
+        model_sha256: 75cf81395492d3d2356a5ce8ed7ed2f8698d086d44543ae8b7c6e113ff8008c3
+        input: Three fixed ONNX line crops from the RGB565 page
+        timing_scope: One warmed ExecuTorch execute call including CPU operators and
+          the Ethos delegate. PMU covers the same call's NPU work. Pixel packing and
+          decoding are outside the timer.
+        uart_run: model/benchmark_a8w8.txt
+        measurement_source: DevKit-E8 UART, RTX system timer and Ethos PMU
+  - network:
+      name: detect
+      operation: Text-line probability map from an RGB page
+      variant: fully_accurate
+      pte: ai_layer/fully_accurate/model.pte
+      method: detect
+      input_shape:
+      - 1
+      - 3
+      - 320
+      - 320
+      output_shape:
+      - 1
+      - 1
+      - 160
+      - 160
+      float_boundary: true
+      quantization: A8W8
+    benchmark:
+    - platform:
+        os: RTX5
+        cpu: Cortex-M55
+        memory:
+          weights:
+            type: OSPI1
+          activations:
+            type: SRAM0
+      measurements:
+        memory:
+          model_bytes: 4834528
+          input_tensor_bytes: 1228800
+          ethos:
+            weights_region_bytes: 493520
+            arena_region_bytes: 2048000
+          executorch:
+            method_pool_peak_bytes: 1364
+            temp_pool_peak_bytes: 2048000
+        time:
+          ms: 24.9444725
+          cycles: 9977789
+          statistic: median
+          min_cycles: 9977781
+          max_cycles: 9977793
+          mean_cycles: 9977787.666666666
+          forward_ms: 49.265655
+          forward_timer_hz: 400000000
+          cycles_samples:
+          - 9977781
+          - 9977793
+          - 9977781
+          - 9977791
+          - 9977787
+          - 9977785
+          - 9977789
+          - 9977793
+          - 9977789
+          forward_ticks_samples:
+          - 19707449
+          - 19706443
+          - 19705984
+          - 19705963
+          - 19706774
+          - 19706155
+          - 19706401
+          - 19706262
+          - 19705801
+      run:
+        recorded_at: '2026-12-16T14:59:08+00:00'
+        context: ocria_nano.Benchmark+DevKit-E8
+        target: DevKit-E8@Benchmark
+        device: AE822FA0E5597LS0
+        core: Cortex-M55
+        npu: Ethos-U85
+        macs: 256
+        compiler: AC6
+        optimize: -O3 -ffast-math
+        build_job: b-13
+        npu_clock_mhz: 400.0
+        warmup: 1
+        samples: 9
+        pmu_cross_check: Cycle counter and active-cycle event agree on every invocation.
+        pmu_overflow: 0
+        npu_invocations_per_forward: 1
+        test_result: PASS
+        model_sha256: 1705dbfe9e59d1e6608495cf1f1842e61db3f4bb44d99729177fda2ea26be7d6
+        input: RGB565 upright Latin page
+        timing_scope: One warmed ExecuTorch execute call including CPU operators and
+          the Ethos delegate. PMU covers the same call's NPU work. Pixel packing and
+          decoding are outside the timer.
+        uart_run: model/benchmark_a16w8.txt
+        measurement_source: DevKit-E8 UART, RTX system timer and Ethos PMU
+  - network:
+      name: recognize
+      operation: Latin CTC scores from an independent line crop
+      variant: fully_accurate
+      pte: ai_layer/fully_accurate/model.pte
+      method: recognize
+      input_shape:
+      - 1
+      - 1
+      - 48
+      - 320
+      output_shape:
+      - 1
+      - 819
+      - 80
+      float_boundary: true
+      quantization: A16W8
+    benchmark:
+    - platform:
+        os: RTX5
+        cpu: Cortex-M55
+        memory:
+          weights:
+            type: OSPI1
+          activations:
+            type: SRAM0
+      measurements:
+        memory:
+          model_bytes: 4834528
+          input_tensor_bytes: 61440
+          ethos:
+            weights_region_bytes: 4290128
+            arena_region_bytes: 1486352
+          executorch:
+            method_pool_peak_bytes: 684
+            temp_pool_peak_bytes: 1486352
+        time:
+          ms: 411.3650975
+          cycles: 164546039
+          statistic: median
+          min_cycles: 164546035
+          max_cycles: 164546047
+          mean_cycles: 164546039
+          forward_ms: 413.4275425
+          forward_timer_hz: 400000000
+          cycles_samples:
+          - 164546037
+          - 164546039
+          - 164546047
+          - 164546035
+          - 164546039
+          - 164546037
+          - 164546037
+          - 164546039
+          - 164546041
+          forward_ticks_samples:
+          - 165371537
+          - 165371156
+          - 165371359
+          - 165370879
+          - 165371281
+          - 165370993
+          - 165370982
+          - 165370868
+          - 165371017
+      run:
+        recorded_at: '2026-12-16T14:59:08+00:00'
+        context: ocria_nano.Benchmark+DevKit-E8
+        target: DevKit-E8@Benchmark
+        device: AE822FA0E5597LS0
+        core: Cortex-M55
+        npu: Ethos-U85
+        macs: 256
+        compiler: AC6
+        optimize: -O3 -ffast-math
+        build_job: b-13
+        npu_clock_mhz: 400.0
+        warmup: 3
+        samples: 9
+        pmu_cross_check: Cycle counter and active-cycle event agree on every invocation.
+        pmu_overflow: 0
+        npu_invocations_per_forward: 1
+        test_result: PASS
+        model_sha256: 1705dbfe9e59d1e6608495cf1f1842e61db3f4bb44d99729177fda2ea26be7d6
+        input: Three fixed ONNX line crops from the RGB565 page
+        timing_scope: One warmed ExecuTorch execute call including CPU operators and
+          the Ethos delegate. PMU covers the same call's NPU work. Pixel packing and
+          decoding are outside the timer.
+        uart_run: model/benchmark_a16w8.txt
+        measurement_source: DevKit-E8 UART, RTX system timer and Ethos PMU
+  - network:
+      name: detect
+      operation: Text-line probability map from an RGB page
+      variant: lower_accuracy
+      pte: ai_layer/lower_accuracy/model.pte
+      method: detect
+      input_shape:
+      - 1
+      - 3
+      - 320
+      - 320
+      output_shape:
+      - 1
+      - 1
+      - 160
+      - 160
+      float_boundary: true
+      quantization: A8W4
+    benchmark:
+    - platform:
+        os: RTX5
+        cpu: Cortex-M55
+        memory:
+          weights:
+            type: OSPI1
+            clock_mhz: 100.0
+            clock_source: Configured OCRia DevKit-E8 BSP OSPI clock
+          activations:
+            type: SRAM0
+      measurements:
+        memory:
+          model_bytes: 2175920
+          input_tensor_bytes: 1228800
+          ethos:
+            weights_region_bytes: 244016
+            arena_region_bytes: 2048000
+          executorch:
+            method_pool_peak_bytes: 1380
+            temp_pool_peak_bytes: 2048000
+        time:
+          ms: 17.4104325
+          cycles: 6964173
+          statistic: median
+          min_cycles: 6964167
+          max_cycles: 6964181
+          mean_cycles: 6964173.444444444
+          forward_ms: 41.7317675
+          forward_timer_hz: 400000000
+          cycles_samples:
+          - 6964179
+          - 6964167
+          - 6964175
+          - 6964173
+          - 6964171
+          - 6964181
+          - 6964173
+          - 6964171
+          - 6964171
+          forward_ticks_samples:
+          - 16694509
+          - 16692845
+          - 16692707
+          - 16692708
+          - 16692397
+          - 16692449
+          - 16692366
+          - 16693333
+          - 16692259
+      run:
+        recorded_at: '2026-12-17T08:11:06.456177+01:00'
+        context: ocria_nano.Benchmark+DevKit-E8
+        target: DevKit-E8@Benchmark
+        device: AE822FA0E5597LS0
+        core: Cortex-M55
+        npu: Ethos-U85
+        macs: 256
+        compiler: AC6
+        optimize: -O3 -ffast-math
+        build_job: rb-17
+        npu_clock_mhz: 400.0
+        warmup: 1
+        samples: 9
+        pmu_cross_check: Cycle counter and active-cycle event agree on every invocation.
+        pmu_overflow: 0
+        npu_invocations_per_forward: 1
+        test_result: PASS
+        model_sha256: 774f33d9760fac9cce92ef3a7ce96f8a5668574114d4efe4aec3e7a01cd6edeb
+        input: RGB565 upright Latin page
+        timing_scope: One warmed ExecuTorch execute call including CPU operators and
+          the Ethos delegate. PMU covers the same call's NPU work. Pixel packing and
+          decoding are outside the timer.
+        uart_run: model/benchmark_a8w4.txt
+        measurement_source: DevKit-E8 UART, RTX system timer and Ethos PMU
+    - platform:
+        os: RTX5
+        cpu: Cortex-M55
+        memory:
+          weights:
+            type: MRAM
+          activations:
+            type: SRAM0
+      measurements:
+        memory:
+          model_bytes: 2175920
+          input_tensor_bytes: 1228800
+          ethos:
+            weights_region_bytes: 244016
+            arena_region_bytes: 2048000
+          executorch:
+            method_pool_peak_bytes: 1380
+            temp_pool_peak_bytes: 2048000
+        time:
+          ms: 11.5316125
+          cycles: 4612645
+          statistic: median
+          min_cycles: 4612604
+          max_cycles: 4612729
+          mean_cycles: 4612658.888888889
+          forward_ms: 35.6637
+          forward_timer_hz: 400000000
+          cycles_samples:
+          - 4612642
+          - 4612604
+          - 4612645
+          - 4612714
+          - 4612618
+          - 4612712
+          - 4612621
+          - 4612729
+          - 4612645
+          forward_ticks_samples:
+          - 14267232
+          - 14265944
+          - 14265480
+          - 14265198
+          - 14265744
+          - 14265354
+          - 14265416
+          - 14265656
+          - 14265474
+      run:
+        recorded_at: '2026-12-17T10:00:27.519607+01:00'
+        context: ocria_nano.Benchmark_MRAM+DevKit-E8
+        target: DevKit-E8@Benchmark_MRAM
+        device: AE822FA0E5597LS0
+        core: Cortex-M55
+        npu: Ethos-U85
+        macs: 256
+        compiler: AC6
+        optimize: -O3 -ffast-math
+        build_job: b-28
+        npu_clock_mhz: 400.0
+        warmup: 1
+        samples: 9
+        pmu_cross_check: Cycle counter and active-cycle event agree on every invocation.
+        pmu_overflow: 0
+        npu_invocations_per_forward: 1
+        test_result: PASS
+        model_sha256: 774f33d9760fac9cce92ef3a7ce96f8a5668574114d4efe4aec3e7a01cd6edeb
+        input: RGB565 upright Latin page
+        timing_scope: One warmed ExecuTorch execute call including CPU operators and
+          the Ethos delegate. PMU covers the same call's NPU work. Pixel packing and
+          decoding are outside the timer.
+        uart_run: model/benchmark_a8w4_mram.txt
+        measurement_source: DevKit-E8 UART, RTX system timer and Ethos PMU. Unchanged
+          PTE compiled by Vela 5.2.0 with Ethos_U85_SRAM_OSPI and Shared_Sram.
+        uart: 83.22% mask IoU, 71.93% minimum box IoU, 3 boxes on each invocation
+  - network:
+      name: recognize
+      operation: Latin CTC scores from an independent line crop
+      variant: lower_accuracy
+      pte: ai_layer/lower_accuracy/model.pte
+      method: recognize
+      input_shape:
+      - 1
+      - 1
+      - 48
+      - 320
+      output_shape:
+      - 1
+      - 819
+      - 80
+      float_boundary: true
+      quantization: A8W4
+    benchmark:
+    - platform:
+        os: RTX5
+        cpu: Cortex-M55
+        memory:
+          weights:
+            type: OSPI1
+            clock_mhz: 100.0
+            clock_source: Configured OCRia DevKit-E8 BSP OSPI clock
+          activations:
+            type: SRAM0
+      measurements:
+        memory:
+          model_bytes: 2175920
+          input_tensor_bytes: 61440
+          ethos:
+            weights_region_bytes: 1885840
+            arena_region_bytes: 559760
+          executorch:
+            method_pool_peak_bytes: 700
+            temp_pool_peak_bytes: 559760
+        time:
+          ms: 119.8530725
+          cycles: 47941229
+          statistic: median
+          min_cycles: 47941223
+          max_cycles: 47941233
+          mean_cycles: 47941228.55555555
+          forward_ms: 121.874965
+          forward_timer_hz: 400000000
+          cycles_samples:
+          - 47941233
+          - 47941227
+          - 47941231
+          - 47941227
+          - 47941225
+          - 47941231
+          - 47941229
+          - 47941231
+          - 47941223
+          forward_ticks_samples:
+          - 48750152
+          - 48750604
+          - 48749983
+          - 48750217
+          - 48749986
+          - 48749379
+          - 48750014
+          - 48749944
+          - 48749866
+      run:
+        recorded_at: '2026-12-17T08:11:06.456177+01:00'
+        context: ocria_nano.Benchmark+DevKit-E8
+        target: DevKit-E8@Benchmark
+        device: AE822FA0E5597LS0
+        core: Cortex-M55
+        npu: Ethos-U85
+        macs: 256
+        compiler: AC6
+        optimize: -O3 -ffast-math
+        build_job: rb-17
+        npu_clock_mhz: 400.0
+        warmup: 3
+        samples: 9
+        pmu_cross_check: Cycle counter and active-cycle event agree on every invocation.
+        pmu_overflow: 0
+        npu_invocations_per_forward: 1
+        test_result: PASS
+        model_sha256: 774f33d9760fac9cce92ef3a7ce96f8a5668574114d4efe4aec3e7a01cd6edeb
+        input: Three fixed ONNX line crops from the RGB565 page
+        timing_scope: One warmed ExecuTorch execute call including CPU operators and
+          the Ethos delegate. PMU covers the same call's NPU work. Pixel packing and
+          decoding are outside the timer.
+        uart_run: model/benchmark_a8w4.txt
+        measurement_source: DevKit-E8 UART, RTX system timer and Ethos PMU
+    - platform:
+        os: RTX5
+        cpu: Cortex-M55
+        memory:
+          weights:
+            type: MRAM
+          activations:
+            type: SRAM0
+      measurements:
+        memory:
+          model_bytes: 2175920
+          input_tensor_bytes: 61440
+          ethos:
+            weights_region_bytes: 1885840
+            arena_region_bytes: 559760
+          executorch:
+            method_pool_peak_bytes: 700
+            temp_pool_peak_bytes: 559760
+        time:
+          ms: 7.62511
+          cycles: 3050044
+          statistic: median
+          min_cycles: 3049991
+          max_cycles: 3050052
+          mean_cycles: 3050032.3333333335
+          forward_ms: 9.450955
+          forward_timer_hz: 400000000
+          cycles_samples:
+          - 3050026
+          - 3049991
+          - 3050052
+          - 3050051
+          - 3050044
+          - 3050044
+          - 3050033
+          - 3050052
+          - 3049998
+          forward_ticks_samples:
+          - 3780382
+          - 3779985
+          - 3780588
+          - 3780504
+          - 3781339
+          - 3779947
+          - 3780644
+          - 3780223
+          - 3780349
+      run:
+        recorded_at: '2026-12-17T10:00:27.519607+01:00'
+        context: ocria_nano.Benchmark_MRAM+DevKit-E8
+        target: DevKit-E8@Benchmark_MRAM
+        device: AE822FA0E5597LS0
+        core: Cortex-M55
+        npu: Ethos-U85
+        macs: 256
+        compiler: AC6
+        optimize: -O3 -ffast-math
+        build_job: b-28
+        npu_clock_mhz: 400.0
+        warmup: 3
+        samples: 9
+        pmu_cross_check: Cycle counter and active-cycle event agree on every invocation.
+        pmu_overflow: 0
+        npu_invocations_per_forward: 1
+        test_result: PASS
+        model_sha256: 774f33d9760fac9cce92ef3a7ce96f8a5668574114d4efe4aec3e7a01cd6edeb
+        input: Three fixed ONNX line crops from the RGB565 page
+        timing_scope: One warmed ExecuTorch execute call including CPU operators and
+          the Ethos delegate. PMU covers the same call's NPU work. Pixel packing and
+          decoding are outside the timer.
+        uart_run: model/benchmark_a8w4_mram.txt
+        measurement_source: DevKit-E8 UART, RTX system timer and Ethos PMU. Unchanged
+          PTE compiled by Vela 5.2.0 with Ethos_U85_SRAM_OSPI and Shared_Sram.
+        uart: 9/9 exact strings

@@ -1,0 +1,11 @@
+{
+  "boxes": 0,
+  "capture": 1,
+  "clock": 2,
+  "detect": 3,
+  "display": 4,
+  "lines": 5,
+  "pack": 6,
+  "playback_stop": 7,
+  "recognize": 8
+}

@@ -1,0 +1,31 @@
+# Compiled with Arm Ethos-U Vela 5.2.0.
+network:
+  name: OCRia-nano detector and Latin recognizer
+  variant: fully_quantized
+  model: model/model.py
+  quantize: model/quantize.py
+  quantization:
+    type: post_training_quantization
+    quantization: synthetic
+    error:
+      reference: Pinned OCRia-nano ONNX Runtime outputs
+      recipe: A8W8 per channel
+      evidence: out/fully_quantized/parity.json
+  pte: ai_layer/fully_quantized/model.pte
+  methods:
+    detect:
+      graph: model/cache/fully_quantized/detect.pt2
+      safetensors: model/cache/fully_quantized/detect.safetensors
+    recognize:
+      graph: model/cache/fully_quantized/recognize.pt2
+      safetensors: model/cache/fully_quantized/recognize.safetensors
+  alloc_graph_input: false
+  flash_ospi: true
+  ospi:
+    address: 3221225472
+    size: 33554432
+    pname: M55_HP
+  vela:
+    ini: ../../.cmsis/ensemble_vela.ini
+    system_config: Ethos_U85_SRAM_OSPI
+    memory_mode: Shared_Sram

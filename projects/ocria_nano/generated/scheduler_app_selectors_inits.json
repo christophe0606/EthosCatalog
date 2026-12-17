@@ -1,0 +1,47 @@
+{
+  "OcriaBoxes": {
+    "isTemplate": false,
+    "selectors": []
+  },
+  "SdsPictureSource": {
+    "isTemplate": false,
+    "selectors": [
+      "SEL_PICTURE_ID",
+      "SEL_PICTUREEND_ID",
+      "SEL_PICTUREERROR_ID",
+      "SEL_PICTUREDROPPED_ID"
+    ]
+  },
+  "ImageFrameClock": {
+    "isTemplate": false,
+    "selectors": []
+  },
+  "OcriaMethod": {
+    "isTemplate": false,
+    "selectors": []
+  },
+  "OcriaDisplay": {
+    "isTemplate": false,
+    "selectors": []
+  },
+  "OcriaLines": {
+    "isTemplate": false,
+    "selectors": []
+  },
+  "OcriaPack": {
+    "isTemplate": false,
+    "selectors": []
+  },
+  "SdsPicturePlaybackStop": {
+    "isTemplate": false,
+    "selectors": []
+  },
+  "OcriaRecord": {
+    "isTemplate": false,
+    "selectors": []
+  },
+  "SdsPictureSink": {
+    "isTemplate": false,
+    "selectors": []
+  }
+}

@@ -1,0 +1,11 @@
+sds:
+  name: OCRia-nano LCD preview
+  description: One annotated 800 by 480 landscape frame of little-endian RGB565 pixels at the input image timeslot.
+  sample-frequency: 3
+  tick-frequency: 1000
+  content:
+    - image:
+        pixel_format: RGB565
+        width: 800
+        height: 480
+        stride_bytes: 1600

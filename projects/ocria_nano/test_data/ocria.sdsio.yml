@@ -1,0 +1,38 @@
+sdsio:
+  interface:
+    usb:
+  workdir: ./out
+  metadir: .
+  streams:
+    - name: OCRia_In
+      view: image
+    - name: OCRia_Text
+    - name: OCRia_Annotated
+      view: image
+  flag-info:
+    - 0: Fast single-pass detection
+  play:
+    - step: OCR example image
+      labels: ["0"]
+      clearflags: 0x01
+    - step: Serif typography
+      labels: [serif.0]
+      clearflags: 0x01
+    - step: Monospaced text
+      labels: [mono.0]
+      clearflags: 0x01
+    - step: Mixed styles and edge placement
+      labels: [mixed.0]
+      clearflags: 0x01
+    - step: Dense text frame
+      labels: [dense.0]
+      clearflags: 0x01
+    - step: Blank frame
+      labels: [blank.0]
+      clearflags: 0x01
+    - step: Multi-frame throughput sequence
+      labels: [burst.0]
+      setflags: 0x01
+    - step: Dense multi-frame throughput sequence
+      labels: [dense-burst.0]
+      setflags: 0x01

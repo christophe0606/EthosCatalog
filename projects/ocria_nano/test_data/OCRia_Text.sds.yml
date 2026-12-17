@@ -1,0 +1,12 @@
+sds:
+  name: OCRia_Text
+  description: >-
+    One SDS block per input image, at the matching OCRia_In timeslot.
+    The full block is one variable-length UTF-8 page. Lines appear in
+    reading order, separated by LF (0x0A). A page with no detected lines
+    contains a single LF. Use the SDS block size to determine the byte count.
+  tick-frequency: 1000
+  content:
+    # All payload bytes share the image timeslot.
+    - value: utf8_byte
+      type: uint8_t
