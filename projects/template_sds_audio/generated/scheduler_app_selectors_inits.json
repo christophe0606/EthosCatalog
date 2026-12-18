@@ -1,0 +1,30 @@
+{
+  "AudioDcRemoval<int16_t,80,int16_t,80>": {
+    "isTemplate": true,
+    "selectors": []
+  },
+  "SdsSource<int16_t,80>": {
+    "isTemplate": true,
+    "selectors": []
+  },
+  "SendToNode<int16_t,80>": {
+    "isTemplate": true,
+    "selectors": []
+  },
+  "AudioIdentity": {
+    "isTemplate": false,
+    "selectors": []
+  },
+  "PlaybackLCD": {
+    "isTemplate": false,
+    "selectors": []
+  },
+  "EthosInversion": {
+    "isTemplate": false,
+    "selectors": []
+  },
+  "SdsEventSink": {
+    "isTemplate": false,
+    "selectors": []
+  }
+}

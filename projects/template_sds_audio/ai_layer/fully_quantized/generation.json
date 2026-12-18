@@ -1,0 +1,13 @@
+{
+  "project": "projects/template_sds_audio/template_sds_audio.cproject.yml",
+  "config_sha256": "3bbfe6d904d1a479d0b5a15d558df70d29dd07d6f7c6bc65b59ebd05ed4a578f",
+  "pte_sha256": "27f427fbf89537b090ea5503c1dc9f61ed02a79fa7643efac882f375a30c83a9",
+  "graph_sha256": "3c6e3e80cee03f454c90aa7534da87ae6f0cd743d295a8ca66bc6bb4ab175aa2",
+  "safetensors_sha256": "832258661656d0186e3ad691ca6eb824934a8bdbeb2a54a0d2d11357a55be64b",
+  "assets": {},
+  "flash_ospi": false,
+  "extract_delegate_segments": false,
+  "delegates": 1,
+  "operators": [],
+  "pte_bytes": 2048
+}

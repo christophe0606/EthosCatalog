@@ -1,0 +1,49 @@
+# Copyright 2026 Arm Limited and/or its affiliates.
+# SPDX-License-Identifier: Apache-2.0
+project:
+  device: :M55_HP
+  packs:
+    - pack: ARM::CMSIS-RTX@^5.9.0
+  add-path:
+    - ../../common
+    - ../../board/DevKit-E8/RTE/Device/AE822FA0E5597LS0_M55_HP
+    - ../../board/DevKit-E8/RTE/BSP/AE822FA0E5597LS0_M55_HP
+  define:
+    # Shared_Sram assigns the arena to AXI0 SRAM and constants to AXI1 MRAM.
+    - NPU_QCONFIG: 2
+    - NPU_REGIONCFG_0: 3
+    - NPU_REGIONCFG_1: 0
+    - OS_THREAD_NUM: 3
+    - OS_DYNAMIC_MEM_SIZE: 32768
+  components:
+    - component: CMSIS:RTOS2:Keil RTX5&Source
+    - component: CMSIS:OS Tick:SysTick
+  connections:
+    - connect: Isolated SDS audio model benchmark
+      provides:
+        - CMSIS-RTOS2
+  linker:
+    - script: linker_ac6.sct.src
+      for-compiler: AC6
+      regions: ../../board/DevKit-E8/RTE/Device/AE822FA0E5597LS0_M55_HP/app_mem_regions.h
+  misc:
+    - for-compiler: AC6
+      C-CPP: [-ffunction-sections, -fdata-sections]
+      CPP: [-std=gnu++17, -Wno-deprecated-declarations, -fno-color-diagnostics]
+      Link: [--remove]
+  groups:
+    - group: Isolated benchmark
+      files:
+        - file: benchmark_main.cpp
+        - file: model/benchmark_frames.hpp
+    - group: Embedded ExecuTorch runtime
+      files:
+        - file: ../../common/arm_embedded_module.cpp
+        - file: ../../common/nodes_impl/c/embedded_runtime.cpp
+  layers:
+    - layer: $Board-Layer$
+      type: Board
+    - layer: ai_layer/ai_layer.clayer.yml
+      type: AI
+  output:
+    type: [elf, bin, hex, map]

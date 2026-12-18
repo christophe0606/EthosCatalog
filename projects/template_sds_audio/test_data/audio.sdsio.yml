@@ -1,0 +1,17 @@
+sdsio:
+  interface:
+    usb:
+  workdir: ./sds_run
+  metadir: .
+  streams:
+    - name: Audio_In
+      view: wav
+    - name: Audio_Out
+      view: wav
+  play:
+    - step: sine
+      labels: [sine.0]
+    - step: triangle
+      labels: [triangle.1]
+    - step: square
+      labels: [square.2]

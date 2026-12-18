@@ -1,0 +1,180 @@
+benchmarks:
+  networks:
+  - network:
+      name: SDS audio inversion forward
+      variant: fully_quantized
+      pte: ai_layer/fully_quantized/model.pte
+      method: forward
+      operation: Per-sample inversion y = 1 - x
+      input_shape:
+      - 1
+      - 1
+      - 80
+      - 1
+      output_shape:
+      - 1
+      - 1
+      - 80
+      - 1
+      samples_per_forward: 80
+      sample_rate_hz: 8000
+      block_deadline_ms: 10
+      float_boundary: false
+      quantization: Signed int8 input and output with scale 1/127 and zero points 0 and -128
+    benchmark:
+    - platform:
+        os: RTX5
+        cpu: Cortex-M55
+        memory:
+          weights:
+            type: MRAM
+          activations:
+            type: SRAM0
+      measurements:
+        memory:
+          model_bytes: 2048
+          input_tensor_bytes: 80
+          ethos:
+            weights_region_bytes: 16
+            arena_region_bytes: 80
+          executorch:
+            method_pool_peak_bytes: 508
+            temp_pool_peak_bytes: 80
+        time:
+          ms: 0.0007525
+          cycles: 301
+          statistic: median
+          min_cycles: 301
+          max_cycles: 331
+          mean_cycles: 313.57575757575756
+          forward_ms: 0.073965
+          forward_timer_hz: 400000000
+          cycles_samples:
+          - 326
+          - 301
+          - 301
+          - 301
+          - 301
+          - 331
+          - 331
+          - 301
+          - 331
+          - 301
+          - 301
+          - 301
+          - 331
+          - 301
+          - 301
+          - 301
+          - 331
+          - 331
+          - 301
+          - 331
+          - 331
+          - 331
+          - 301
+          - 331
+          - 331
+          - 331
+          - 301
+          - 331
+          - 301
+          - 301
+          - 301
+          - 301
+          - 301
+          forward_ticks_samples:
+          - 30702
+          - 29521
+          - 29568
+          - 29376
+          - 29658
+          - 29526
+          - 29634
+          - 29634
+          - 29376
+          - 29586
+          - 29640
+          - 29799
+          - 29475
+          - 29311
+          - 29599
+          - 29503
+          - 29677
+          - 29689
+          - 29623
+          - 29515
+          - 29617
+          - 29617
+          - 29744
+          - 29677
+          - 29496
+          - 29508
+          - 29424
+          - 29592
+          - 29388
+          - 29844
+          - 29574
+          - 29430
+          - 29532
+      estimates:
+        vela:
+          ini: ../../.cmsis/ensemble_vela.ini
+          system_config: Ethos_U85_SRAM_MRAM
+          memory_mode: Shared_Sram
+          version: 5.2.0
+          accelerator_config: Ethos_U85_256
+          model_sha256: 27f427fbf89537b090ea5503c1dc9f61ed02a79fa7643efac882f375a30c83a9
+          ini_sha256: 987eae279faa938e560220621278a54af1f8581ae1c3b5f9cf4e9ae32e7083b2
+          summary: benchmark_vela_summary.csv
+          cycles: 20
+          time_ms: 4.9999999999999996e-05
+          bandwidth:
+            sram:
+              memory: SRAM0
+              vela_memory_area: sram
+              total_bytes_per_inference: 160
+              average_bytes_per_second: 3200000000.0
+              design_peak_bytes_per_second: 12800000000.0
+            weights:
+              memory: MRAM
+              vela_memory_area: off_chip_flash
+              total_bytes_per_inference: 0
+              average_bytes_per_second: 0.0
+              design_peak_bytes_per_second: 774400000.0
+      run:
+        recorded_at: '2026-12-18T07:41:44.015Z'
+        context: template_sds_audio_benchmark.Benchmark+DevKit-E8
+        target: DevKit-E8@Benchmark
+        device: AE822FA0E5597LS0
+        core: M55_HP
+        npu: Ethos-U85
+        macs: 256
+        packs:
+          driver: ARM::CMSIS-Ethos-U@1.0.0
+          board: AlifSemiconductor::Ensemble@2.2.1
+          runtime: PyTorch::ExecuTorch@1.6.0
+        optimize: -O3 -ffast-math
+        build_job: b-5
+        execution_job: CMSIS flash after board power cycle
+        cpu_clock_mhz: 400.0
+        npu_clock_mhz: 400.0
+        warmup: 6
+        samples: 33
+        pmu_cross_check: PMCCNTR equals PMEVCNTR0 (NPU_ACTIVE) for every measured call
+        pmu_overflow: 0
+        npu_invocations_per_forward: 1
+        test_result: PASS
+        max_absolute_error: 0.0036789300873523723
+        uart: benchmark_uart.txt
+        model_sha256: 27f427fbf89537b090ea5503c1dc9f61ed02a79fa7643efac882f375a30c83a9
+        firmware_sha256: 16803de9110eb95cdd3d22303ac91e7103bdbcd6fc796bfeb3c59b2c95a6598d
+        input: One 80-sample sine, triangle and square frame each from benchmark_frames.safetensors. Two warmups
+          and eleven timed calls per frame. All 80 signed output codes checked on every call.
+        timing_scope: Preloaded module.forward() invocation to return, including runtime and delegate overhead.
+          Ethos time is the sum of PMU cycle counts within that call. Timer reads surround the call. Input
+          setup, output checking, UART and the SDS demo are outside the timed interval.
+        uart_run: DevKit-E8 COM5 post-power-cycle run
+        measurement_source: COM5 at 115200 baud, RTX5 system timer, Ethos-U85 PMU and ExecuTorch allocator
+          high-water marks. Firmware SRAM layout is in benchmark_memory.txt.
+        compiler: AC6 6.24.0

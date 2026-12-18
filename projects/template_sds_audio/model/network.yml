@@ -1,0 +1,25 @@
+# Paths are relative to the project directory.
+network:
+  name: SDS audio inversion
+  variant: fully_quantized
+  model: model/model.py
+  quantize: model/quantize.py
+  quantization:
+    type: post_training_quantization
+    quantization: synthetic
+    # Absolute error in normalized units against the analytic 1 - x reference.
+    # See CONVERSION.md for the signed int8 ABI and evaluation inputs.
+    error:
+      dense_sweep_samples: 10240
+      dense_sweep_max_absolute_error: 0.003936623363
+      dense_sweep_mean_absolute_error: 0.001968311682
+      recorder_dense_sweep_max_absolute_error: 0.003964209256
+  graph: model/model_quantized.pt2
+  safetensors: model/model_quantized.safetensors
+  pte: ai_layer/fully_quantized/model.pte
+  flash_ospi: false
+  # Compiled with ethos-u-vela 5.2.0 from the catalog environment.
+  vela:
+    ini: ../../.cmsis/ensemble_vela.ini
+    system_config: Ethos_U85_SRAM_MRAM
+    memory_mode: Shared_Sram

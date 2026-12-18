@@ -1,0 +1,39 @@
+SDS_BENCH method=forward model_bytes=2048 model_addr=802202d0 crc32=7b0da944 timer_hz=400000000 cpu_hz=400000000 npu_hz=400000000
+SDS_BENCH input_bytes=80 weights_bytes=16 weights_addr=0x802204d0 arena_bytes=80 arena_addr=0x02010000 method_peak=508 temp_peak=80 pool_bytes_each=65536
+SDS_BENCH output=sine hex=8da3dc225b715b22dca38da3dc225b715b22dca38da3dc225b715b22dca38da3dc225b715b22dca38da3dc225b715b22dca38da3dc225b715b22dca38da3dc225b715b22dca38da3dc225b715b22dca3
+SDS_BENCH fixture=sine ticks=30702 cycles=326 active=326 delegates=1 overflow=0
+SDS_BENCH fixture=sine ticks=29521 cycles=301 active=301 delegates=1 overflow=0
+SDS_BENCH fixture=sine ticks=29568 cycles=301 active=301 delegates=1 overflow=0
+SDS_BENCH fixture=sine ticks=29376 cycles=301 active=301 delegates=1 overflow=0
+SDS_BENCH fixture=sine ticks=29658 cycles=301 active=301 delegates=1 overflow=0
+SDS_BENCH fixture=sine ticks=29526 cycles=331 active=331 delegates=1 overflow=0
+SDS_BENCH fixture=sine ticks=29634 cycles=331 active=331 delegates=1 overflow=0
+SDS_BENCH fixture=sine ticks=29634 cycles=301 active=301 delegates=1 overflow=0
+SDS_BENCH fixture=sine ticks=29376 cycles=331 active=331 delegates=1 overflow=0
+SDS_BENCH fixture=sine ticks=29586 cycles=301 active=301 delegates=1 overflow=0
+SDS_BENCH fixture=sine ticks=29640 cycles=301 active=301 delegates=1 overflow=0
+SDS_BENCH output=triangle hex=8dbae81644714416e8ba8dbae81644714416e8ba8dbae81644714416e8ba8dbae81644714416e8ba8dbae81644714416e8ba8dbae81644714416e8ba8dbae81644714416e8ba8dbae81644714416e8ba
+SDS_BENCH fixture=triangle ticks=29799 cycles=301 active=301 delegates=1 overflow=0
+SDS_BENCH fixture=triangle ticks=29475 cycles=331 active=331 delegates=1 overflow=0
+SDS_BENCH fixture=triangle ticks=29311 cycles=301 active=301 delegates=1 overflow=0
+SDS_BENCH fixture=triangle ticks=29599 cycles=301 active=301 delegates=1 overflow=0
+SDS_BENCH fixture=triangle ticks=29503 cycles=301 active=301 delegates=1 overflow=0
+SDS_BENCH fixture=triangle ticks=29677 cycles=331 active=331 delegates=1 overflow=0
+SDS_BENCH fixture=triangle ticks=29689 cycles=331 active=331 delegates=1 overflow=0
+SDS_BENCH fixture=triangle ticks=29623 cycles=301 active=301 delegates=1 overflow=0
+SDS_BENCH fixture=triangle ticks=29515 cycles=331 active=331 delegates=1 overflow=0
+SDS_BENCH fixture=triangle ticks=29617 cycles=331 active=331 delegates=1 overflow=0
+SDS_BENCH fixture=triangle ticks=29617 cycles=331 active=331 delegates=1 overflow=0
+SDS_BENCH output=square hex=8d8d8d8d8d71717171718d8d8d8d8d71717171718d8d8d8d8d71717171718d8d8d8d8d71717171718d8d8d8d8d71717171718d8d8d8d8d71717171718d8d8d8d8d71717171718d8d8d8d8d7171717171
+SDS_BENCH fixture=square ticks=29744 cycles=301 active=301 delegates=1 overflow=0
+SDS_BENCH fixture=square ticks=29677 cycles=331 active=331 delegates=1 overflow=0
+SDS_BENCH fixture=square ticks=29496 cycles=331 active=331 delegates=1 overflow=0
+SDS_BENCH fixture=square ticks=29508 cycles=331 active=331 delegates=1 overflow=0
+SDS_BENCH fixture=square ticks=29424 cycles=301 active=301 delegates=1 overflow=0
+SDS_BENCH fixture=square ticks=29592 cycles=331 active=331 delegates=1 overflow=0
+SDS_BENCH fixture=square ticks=29388 cycles=301 active=301 delegates=1 overflow=0
+SDS_BENCH fixture=square ticks=29844 cycles=301 active=301 delegates=1 overflow=0
+SDS_BENCH fixture=square ticks=29574 cycles=301 active=301 delegates=1 overflow=0
+SDS_BENCH fixture=square ticks=29430 cycles=301 active=301 delegates=1 overflow=0
+SDS_BENCH fixture=square ticks=29532 cycles=301 active=301 delegates=1 overflow=0
+SDS_BENCH result=PASS status=0 warmups_per_fixture=2 samples_per_fixture=11

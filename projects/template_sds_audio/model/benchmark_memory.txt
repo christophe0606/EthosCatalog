@@ -1,0 +1,95 @@
+Alif DevKit-E8 benchmark firmware memory, CMSIS Developer Assistant artefact tools
+
+SRAM0 has 4,063,136 B unallocated in the linked image (4,194,304 B capacity minus 131,168 B occupied). This includes 16 B of linker padding in occupied bytes. MRAM is read-only model and firmware storage. TCM sections, heap reservations and stack reservations are reported separately below.
+
+get_memory_usage
+Build: target DevKit-E8, device Alif Semiconductor::AE822FA0E5597LS0, compiler AC6, board DevKit-E8 — from out/benchmark_stage+DevKit-E8.cbuild-run.yml
+Image template_sds_audio_benchmark (M55_HP): out/template_sds_audio_benchmark/DevKit-E8/Benchmark/template_sds_audio_benchmark.axf, map out/template_sds_audio_benchmark/DevKit-E8/Benchmark/template_sds_audio_benchmark.axf.map (armlink)
+[template_sds_audio_benchmark.axf] size: text 139760 + data 10328 + bss 389912 = 540000 B (ROM ≈ 150088 B, RAM ≈ 400240 B)
+[template_sds_audio_benchmark.axf.map] totals: code 121776, ro-data 16833, rw-data 10305, zi-data 389906 → RO 138609, RW 400211, ROM 148914 B
+Note: no "Image component sizes" in the map (link without --info sizes); per-object sizes are summed from the memory map
+
+Regions (device regions from benchmark_stage+DevKit-E8.cbuild-run.yml, usage from template_sds_audio_benchmark.axf LOAD segments):
+  MRAM           0x80000000    150096 /   5767168 B   2.6%  ER_ROM_VECTORS ER_ROM
+  SRAM0          0x02000000    131168 /   4194304 B   3.1%  RW_SRAM0 PADDING
+  unused: SRAM1, SRAM2, SRAM3, SRAM4, SRAM5, OSPI_FLASH, OSPI_FLASH_REMAINDER
+  outside the listed regions: 0x20000000 +101936 B  RW_RAM RW_RAM
+  outside the listed regions: 0x2001c000 +3296 B  NS_REGION_0
+  outside the listed regions: 0x20020000 +131072 B  ARM_LIB_HEAP APP_HEAP
+  outside the listed regions: 0x200f8000 +32768 B  ARM_LIB_STACK
+  [template_sds_audio_benchmark.axf.map] execution regions: ITCM_RAM 0/262144 B, RW_SRAM0 131152/4194304 B, PADDING 16/16 B, RW_RAM 101936/884736 B, NS_REGION_0 3296/4294967295 B, NS_REGION_0_PAD 0/4294967295 B, ARM_LIB_HEAP 98304/98304 B, APP_HEAP 32768/32768 B, ARM_LIB_STACK 32768/32768 B, ER_ROM_VECTORS 1984/4294967295 B, ER_ROM 137776/4294967295 B, MRAM_USER 0/1572864 B
+
+Largest symbols [template_sds_audio_benchmark.axf] (top 5, object from template_sds_audio_benchmark.axf.map):
+     65536 B  obj   0x02000000  _ZN12_GLOBAL__N_111method_poolE  RW_SRAM0 @SRAM0  ← benchmark_main.o
+     65536 B  obj   0x02010000  _ZN12_GLOBAL__N_19temp_poolE  RW_SRAM0 @SRAM0  ← benchmark_main.o
+     32768 B  obj   0x20008460  main.thread_stack  RW_RAM  ← main.o
+     32768 B  obj   0x200104a8  os_mem  RW_RAM  ← rtx_lib.o
+     24000 B  obj   0x20001f44  _ZN10executorch7runtime12_GLOBAL__N_123registered_kernels_dataE  RW_RAM  ← operator_registry.o
+
+Largest objects [template_sds_audio_benchmark.axf.map] (top 5 of 221; code / ro-data / rw-data / zi-data):
+    163904 B  anon$$obj.o  0 / 48 / 0 / 163856
+    136262 B  benchmark_main.o  2784 / 1030 / 0 / 132448
+     35332 B  rtx_lib.o  390 / 297 / 0 / 34645
+     33190 B  main.o  362 / 56 / 0 / 32772
+     24718 B  operator_registry.o  706 / 8 / 0 / 24004
+Libraries [template_sds_audio_benchmark.axf.map]:
+     11035 B  c_wu.l  10422 / 241 / 24 / 348
+      8281 B  libcppabi_wnux.l  6290 / 1451 / 8 / 532
+      4872 B  libunwind_wnux.l  4468 / 403 / 0 / 1
+      2719 B  libcpp_wnux.l  2004 / 715 / 0 / 0
+        48 B  m_wv.l  48 / 0 / 0 / 0
+
+Next: lookup_symbol { name } for one symbol's address/object, get_section_layout for per-section contributors, top: N for longer lists.
+
+get_section_layout
+Build: target DevKit-E8, device Alif Semiconductor::AE822FA0E5597LS0, compiler AC6, board DevKit-E8 — from out/benchmark_stage+DevKit-E8.cbuild-run.yml
+Image template_sds_audio_benchmark: out/template_sds_audio_benchmark/DevKit-E8/Benchmark/template_sds_audio_benchmark.axf, map out/template_sds_audio_benchmark/DevKit-E8/Benchmark/template_sds_audio_benchmark.axf.map (armlink)
+
+Segments [template_sds_audio_benchmark.axf]:
+  LOAD 0x80200000 memsz   540008 filesz   150096 RWX @MRAM
+
+Sections [template_sds_audio_benchmark.axf] (allocated, 10):
+  RW_SRAM0               0x02000000    131152 B  bss    @SRAM0
+  PADDING                0x02020050        16 B  data   @SRAM0
+  RW_RAM                 0x20000000      7016 B  data  
+  RW_RAM                 0x20001b68     94920 B  bss   
+  NS_REGION_0            0x2001c000      3296 B  data  
+  ARM_LIB_HEAP           0x20020000     98304 B  bss   
+  APP_HEAP               0x20038000     32768 B  bss   
+  ARM_LIB_STACK          0x200f8000     32768 B  bss   
+  ER_ROM_VECTORS         0x80200000      1984 B  rodata @MRAM
+  ER_ROM                 0x802007c0    137776 B  code   @MRAM
+
+Contributors [template_sds_audio_benchmark.axf.map] (per execution region, top 2 objects each):
+  RW_SRAM0 0x02000000 131152 B @LR_ROM — 1 input sections, 1 objects
+        131152 B  benchmark_main.o
+  PADDING 0x02020050 16 B @LR_ROM — 1 input sections, 1 objects
+            16 B  anon$$obj.o
+  RW_RAM 0x20000000 101936 B @LR_ROM, fill 29 — 106 input sections, 40 objects
+         34645 B  rtx_lib.o
+         32772 B  main.o
+      … 38 more objects
+  NS_REGION_0 0x2001c000 3296 B @LR_ROM — 1 input sections, 1 objects
+          3296 B  Driver_USBD.o
+  ARM_LIB_HEAP 0x20020000 98304 B @LR_ROM — 1 input sections, 1 objects
+         98304 B  anon$$obj.o
+  APP_HEAP 0x20038000 32768 B @LR_ROM — 1 input sections, 1 objects
+         32768 B  anon$$obj.o
+  ARM_LIB_STACK 0x200f8000 32768 B @LR_ROM — 1 input sections, 1 objects
+         32768 B  anon$$obj.o
+  ER_ROM_VECTORS 0x80200000 1984 B @LR_ROM — 1 input sections, 1 objects
+          1984 B  vectors.o
+  ER_ROM 0x802007c0 137776 B @LR_ROM, fill 1151 — 1545 input sections, 222 objects
+         13899 B  method_meta.o
+         11053 B  method.o
+      … 220 more objects
+
+Next: get_memory_usage for the region budget, lookup_symbol { name } for one symbol, top: N for more objects per section.
+
+lookup_symbol (model_pte)
+Build: target DevKit-E8, device Alif Semiconductor::AE822FA0E5597LS0, compiler AC6, board DevKit-E8 — from out/benchmark_stage+DevKit-E8.cbuild-run.yml
+Image template_sds_audio_benchmark: out/template_sds_audio_benchmark/DevKit-E8/Benchmark/template_sds_audio_benchmark.axf, map out/template_sds_audio_benchmark/DevKit-E8/Benchmark/template_sds_audio_benchmark.axf.map
+Symbol 'model_pte' — exact match:
+  [template_sds_audio_benchmark.axf] model_pte: 0x802202d0, 2048 B, object global, section ER_ROM @MRAM [template_sds_audio_benchmark.axf.map] defined in model_pte.o (.rodata.model_pte)
+
+Next: lookup_symbol { address: "0x…" } for a fault PC, get_memory_usage for the largest symbols, read_memory (debugger) at the address.

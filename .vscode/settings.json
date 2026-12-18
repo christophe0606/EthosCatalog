@@ -14,5 +14,5 @@
         "--compile-commands-dir=${workspaceFolder}/out/ocria_nano/DevKit-E8/MRAM_Release"
     ],
     "cmake.sourceDirectory": "${workspaceFolder}/tmp/retinaface",
-    "cmsis-sds.sdsio.configFile": "projects/ocria_nano/test_data/ocria.sdsio.yml"
+    "cmsis-sds.sdsio.configFile": "projects/template_sds_audio/test_data/audio.sdsio.yml"
 }

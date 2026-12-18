@@ -1,0 +1,8 @@
+sds:
+  name: Inverted audio with 14 fractional bits
+  sample-frequency: 8000
+  content:
+    - audio:
+        bit-depth: 16
+        channels: 1
+        format: pcm
